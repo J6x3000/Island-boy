@@ -6,51 +6,84 @@
 <title>Island Boy</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { width:100%; height:100%; overflow:hidden; background:#87b8d8; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; touch-action:none; user-select:none; -webkit-user-select:none; }
-  #game { position:fixed; inset:0; }
-  canvas { display:block; }
-  .hud { position:fixed; z-index:10; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.55); }
-  #bars { top:calc(10px + env(safe-area-inset-top)); left:12px; width:min(230px,38vw); }
-  .bar { height:15px; border-radius:8px; background:rgba(20,30,25,.55); border:1.5px solid rgba(255,255,255,.65); overflow:hidden; margin-bottom:6px; position:relative; }
-  .bar .fill { height:100%; border-radius:6px; transition:width .25s; }
-  #healthFill { background:linear-gradient(90deg,#e5484d,#ff7a72); width:100%; }
-  #hungerFill { background:linear-gradient(90deg,#e08a1e,#ffb84d); width:100%; }
-  .bar span { position:absolute; left:8px; top:0; font-size:10px; font-weight:700; letter-spacing:.06em; line-height:15px; }
-  #counters { top:calc(10px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:flex; gap:6px; }
-  .counter { display:flex; align-items:center; gap:5px; background:rgba(20,30,25,.55); border:1.5px solid rgba(255,255,255,.45); border-radius:20px; padding:4px 11px 4px 7px; font-weight:700; font-size:15px; min-width:58px; justify-content:center; }
-  .counter svg { width:19px; height:19px; flex:none; }
-  .counter.pop { animation:pop .3s; }
-  @keyframes pop { 40% { transform:scale(1.18); } }
-  #clock { top:calc(52px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); font-size:13px; font-weight:600; background:rgba(20,30,25,.45); padding:3px 12px; border-radius:14px; }
-  #prompt { bottom:23%; left:50%; transform:translateX(-50%); background:rgba(20,30,25,.62); border:1.5px solid rgba(255,255,255,.5); padding:8px 18px; border-radius:22px; font-size:16px; font-weight:700; white-space:nowrap; display:none; }
-  #toast { bottom:31%; left:50%; transform:translateX(-50%); font-size:17px; font-weight:700; opacity:0; transition:opacity .3s; white-space:nowrap; pointer-events:none; }
-  #joyBase { position:fixed; z-index:10; width:128px; height:128px; border-radius:50%; background:rgba(255,255,255,.13); border:2px solid rgba(255,255,255,.45); left:26px; bottom:calc(26px + env(safe-area-inset-bottom)); display:none; }
-  #joyKnob { position:absolute; width:56px; height:56px; border-radius:50%; background:rgba(255,255,255,.55); border:2px solid rgba(255,255,255,.8); left:36px; top:36px; }
-  .btn { position:fixed; z-index:10; border-radius:50%; border:2px solid rgba(255,255,255,.65); background:rgba(20,40,30,.55); color:#fff; font-weight:700; font-size:14px; text-shadow:0 1px 3px rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; text-align:center; cursor:pointer; }
-  .btn:active { background:rgba(70,140,80,.75); transform:scale(.94); }
-  #btnGather { width:96px; height:96px; right:24px; bottom:calc(30px + env(safe-area-inset-bottom)); font-size:17px; background:rgba(38,110,52,.62); }
-  #btnJump { width:66px; height:66px; right:134px; bottom:calc(24px + env(safe-area-inset-bottom)); }
-  #btnEat { width:66px; height:66px; right:30px; bottom:calc(140px + env(safe-area-inset-bottom)); }
-  #btnCraft { width:66px; height:66px; right:110px; bottom:calc(106px + env(safe-area-inset-bottom)); }
-  #btnHelp { width:auto; height:38px; border-radius:19px; padding:0 18px; right:12px; top:calc(10px + env(safe-area-inset-top)); font-size:14px; }
-  .panel { position:fixed; z-index:20; left:50%; top:50%; transform:translate(-50%,-50%); background:rgba(18,30,24,.92); border:2px solid rgba(255,255,255,.5); border-radius:18px; color:#fff; padding:20px 22px; width:min(430px,92vw); max-height:86vh; overflow:auto; display:none; box-shadow:0 12px 40px rgba(0,0,0,.5); }
-  .panel h2 { font-size:21px; margin-bottom:4px; }
-  .panel .sub { opacity:.8; font-size:13px; margin-bottom:14px; }
-  .recipe { display:flex; align-items:center; gap:12px; background:rgba(255,255,255,.08); border:1.5px solid rgba(255,255,255,.3); border-radius:14px; padding:12px 14px; margin-bottom:10px; width:100%; color:#fff; text-align:left; font-family:inherit; cursor:pointer; }
-  .recipe:active { background:rgba(90,160,90,.4); }
-  .recipe:disabled { opacity:.45; cursor:default; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#9fb4b5; font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; touch-action:none; user-select:none; -webkit-user-select:none; color:#eef3f1; }
+  #game { position:fixed; inset:0; } canvas { display:block; }
+  .glass { background:linear-gradient(160deg,rgba(16,28,30,.72),rgba(13,22,24,.58)); backdrop-filter:blur(14px) saturate(1.15); -webkit-backdrop-filter:blur(14px) saturate(1.15); border:1px solid rgba(255,255,255,.16); box-shadow:0 14px 36px rgba(5,15,16,.35), inset 0 1px 0 rgba(255,255,255,.10); }
+  .hud { position:fixed; z-index:10; }
+  /* Island Boy identity: deep lagoon slate + sand amber, left rail */
+  #brand { top:calc(12px + env(safe-area-inset-top)); left:14px; pointer-events:none; text-shadow:0 2px 10px rgba(0,0,0,.45); }
+  #brand .name { font-size:15px; font-weight:800; letter-spacing:.34em; }
+  #brand .name em { font-style:normal; color:#e8b45a; }
+  #brand .rule { width:44px; height:3px; border-radius:2px; background:#e8b45a; margin-top:5px; }
+  #status { top:calc(58px + env(safe-area-inset-top)); left:14px; width:min(248px,42vw); border-radius:18px; padding:12px 14px 11px; }
+  #dayRow { display:flex; align-items:baseline; gap:9px; }
+  #dayLabel { font-size:11px; font-weight:800; letter-spacing:.14em; background:rgba(232,180,90,.18); color:#f0c67c; border:1px solid rgba(232,180,90,.35); padding:3px 8px; border-radius:20px; }
+  #clockTime { font-size:24px; font-weight:750; letter-spacing:.02em; font-variant-numeric:tabular-nums; }
+  #phaseLabel { font-size:11px; font-weight:800; letter-spacing:.18em; color:#8fd8c8; }
+  #airRow { font-size:12px; color:rgba(238,243,241,.72); margin:3px 0 10px; }
+  .stat { display:grid; grid-template-columns:64px 1fr 34px; align-items:center; gap:8px; margin-top:7px; font-size:10px; font-weight:800; letter-spacing:.13em; }
+  .stat .val { text-align:right; font-size:12px; letter-spacing:0; font-variant-numeric:tabular-nums; color:rgba(255,255,255,.92); }
+  .track { height:6px; border-radius:4px; background:rgba(255,255,255,.16); overflow:hidden; }
+  .fill { height:100%; border-radius:4px; transition:width .3s; }
+  #healthFill { background:linear-gradient(90deg,#c94f4f,#e07a63); width:100%; }
+  #hungerFill { background:linear-gradient(90deg,#d9903a,#e8b45a); width:100%; }
+  #thirstFill { background:linear-gradient(90deg,#3d8fb5,#63b8cf); width:100%; }
+  #warmthFill { background:linear-gradient(90deg,#5b7fa6,#d9903a); width:80%; }
+  #actions { top:calc(12px + env(safe-area-inset-top)); right:14px; display:flex; gap:8px; }
+  .pill { border-radius:24px; padding:11px 18px; font-family:inherit; font-size:14px; font-weight:700; color:#eef3f1; cursor:pointer; }
+  .pill:active { transform:scale(.95); background:rgba(87,200,180,.35); }
+  .pill.on { border-color:rgba(232,180,90,.75); color:#f0c67c; }
+  #btnPause { width:44px; padding:11px 0; text-align:center; }
+  #crosshair { left:50%; top:50%; width:6px; height:6px; margin:-3px; border-radius:50%; background:rgba(255,255,255,.85); box-shadow:0 0 0 1.5px rgba(10,20,20,.35); pointer-events:none; }
+  #prompt { bottom:24%; left:50%; transform:translateX(-50%); border-radius:24px; padding:9px 20px; font-size:15px; font-weight:700; white-space:nowrap; display:none; }
+  #prompt b { color:#8fd8c8; }
+  #toast { bottom:31%; left:50%; transform:translateX(-50%); font-size:16px; font-weight:750; opacity:0; transition:opacity .3s; white-space:nowrap; pointer-events:none; text-shadow:0 2px 10px rgba(0,0,0,.65); }
+  #joyBase { position:fixed; z-index:10; width:132px; height:132px; border-radius:50%; background:radial-gradient(circle,rgba(20,34,36,.18),rgba(16,28,30,.42)); border:1px solid rgba(255,255,255,.28); backdrop-filter:blur(6px); left:28px; bottom:calc(30px + env(safe-area-inset-bottom)); display:none; }
+  #joyKnob { position:absolute; width:56px; height:56px; border-radius:50%; background:radial-gradient(circle at 38% 32%,rgba(255,255,255,.95),rgba(205,220,218,.75)); box-shadow:0 6px 18px rgba(0,0,0,.35); left:38px; top:38px; }
+  .round { position:fixed; z-index:10; border-radius:50%; color:#eef3f1; font-family:inherit; font-weight:800; letter-spacing:.08em; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .round:active { transform:scale(.93); }
+  #btnSwing { width:104px; height:104px; right:26px; bottom:calc(28px + env(safe-area-inset-bottom)); font-size:16px; background:radial-gradient(circle at 35% 30%,rgba(127,216,199,.55),rgba(38,110,102,.62)); border:1.5px solid rgba(143,216,200,.75); backdrop-filter:blur(10px); box-shadow:0 14px 34px rgba(5,20,18,.4); }
+  #btnUse { width:72px; height:72px; right:146px; bottom:calc(34px + env(safe-area-inset-bottom)); font-size:13px; }
+  #btnJump { width:72px; height:72px; right:40px; bottom:calc(148px + env(safe-area-inset-bottom)); font-size:13px; }
+  #hotbar { bottom:calc(16px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); display:flex; gap:7px; padding:8px; border-radius:20px; }
+  .slot { position:relative; width:64px; height:58px; border-radius:14px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.055); color:#eef3f1; font-family:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; }
+  .slot svg { width:27px; height:27px; }
+  .slot .lbl { font-size:9.5px; font-weight:700; letter-spacing:.04em; color:rgba(238,243,241,.82); }
+  .slot .num { position:absolute; top:4px; left:7px; font-size:9px; font-weight:800; color:rgba(255,255,255,.5); }
+  .slot .cnt { position:absolute; bottom:3px; right:7px; font-size:12px; font-weight:800; text-shadow:0 1px 4px rgba(0,0,0,.7); }
+  .slot.sel { border-color:#8fd8c8; background:rgba(87,200,180,.20); box-shadow:0 0 0 1px rgba(143,216,200,.55), 0 6px 18px rgba(0,0,0,.3); }
+  .slot.empty { opacity:.38; }
+  .slot.pop { animation:pop .3s; } @keyframes pop { 40% { transform:scale(1.14); } }
+  .panel { position:fixed; z-index:20; left:50%; top:50%; transform:translate(-50%,-50%); border-radius:22px; padding:22px; width:min(440px,92vw); max-height:86vh; overflow:auto; display:none; }
+  .panel h2 { font-size:20px; letter-spacing:.06em; margin-bottom:4px; }
+  .panel .sub { opacity:.75; font-size:13px; margin-bottom:14px; line-height:1.45; }
+  .recipe { display:flex; align-items:center; gap:13px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16); border-radius:16px; padding:13px 15px; margin-bottom:10px; width:100%; color:#eef3f1; text-align:left; font-family:inherit; cursor:pointer; }
+  .recipe:active { background:rgba(87,200,180,.28); }
+  .recipe:disabled { opacity:.42; cursor:default; }
   .recipe svg { width:36px; height:36px; flex:none; }
-  .recipe b { font-size:16px; display:block; }
-  .recipe small { opacity:.85; font-size:13px; }
-  .closeBtn { width:100%; padding:12px; border-radius:12px; border:2px solid rgba(255,255,255,.5); background:rgba(255,255,255,.12); color:#fff; font-size:16px; font-weight:700; font-family:inherit; cursor:pointer; margin-top:4px; }
-  #helpPanel p { font-size:15px; line-height:1.55; margin-bottom:8px; }
-  #title { position:fixed; z-index:30; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:linear-gradient(rgba(10,40,50,.25),rgba(10,40,50,.55)); color:#fff; text-align:center; transition:opacity .6s; }
-  #title h1 { font-size:min(76px,14vw); letter-spacing:.04em; text-shadow:0 4px 24px rgba(0,0,0,.55); }
-  #title h1 .boy { color:#ffd65a; }
-  #title p { font-size:min(19px,4.5vw); margin:8px 0 26px; text-shadow:0 2px 8px rgba(0,0,0,.6); }
-  #playBtn { font-size:24px; font-weight:800; padding:16px 64px; border-radius:40px; border:3px solid #fff; background:rgba(38,130,60,.85); color:#fff; font-family:inherit; cursor:pointer; box-shadow:0 8px 28px rgba(0,0,0,.45); }
+  .recipe b { font-size:15.5px; display:block; }
+  .recipe small { opacity:.8; font-size:12.5px; line-height:1.4; }
+  .closeBtn { width:100%; padding:13px; border-radius:14px; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.09); color:#eef3f1; font-size:15px; font-weight:750; font-family:inherit; cursor:pointer; margin-top:4px; }
+  #helpPanel p { font-size:14.5px; line-height:1.55; margin-bottom:9px; color:rgba(238,243,241,.92); }
+  #pausePanel { text-align:center; }
+  #pausePanel .big { font-size:13px; letter-spacing:.34em; font-weight:800; margin-bottom:6px; }
+  #pausePanel .big em { font-style:normal; color:#e8b45a; }
+  #title { position:fixed; z-index:30; inset:0; display:flex; flex-direction:column; justify-content:flex-end; padding:0 0 9vh 7vw; background:linear-gradient(100deg,rgba(8,20,22,.62) 0%,rgba(8,20,22,.28) 46%,transparent 72%),linear-gradient(transparent 55%,rgba(8,20,22,.55)); transition:opacity .6s; }
+  #title .kicker { font-size:12px; font-weight:800; letter-spacing:.42em; color:#8fd8c8; margin-bottom:10px; }
+  #title h1 { font-size:min(84px,15vw); line-height:.96; letter-spacing:.015em; font-weight:850; text-shadow:0 6px 34px rgba(0,0,0,.55); }
+  #title h1 .boy { color:#e8b45a; }
+  #title p { font-size:min(17px,4.2vw); margin:14px 0 26px; color:rgba(238,243,241,.88); max-width:430px; line-height:1.5; text-shadow:0 2px 10px rgba(0,0,0,.6); }
+  #playBtn { align-self:flex-start; font-size:18px; font-weight:800; letter-spacing:.1em; padding:16px 58px; border-radius:40px; border:1px solid rgba(143,216,200,.8); background:linear-gradient(160deg,rgba(87,200,180,.5),rgba(38,110,102,.65)); backdrop-filter:blur(10px); color:#fff; font-family:inherit; cursor:pointer; box-shadow:0 14px 36px rgba(0,0,0,.45); }
   #playBtn:active { transform:scale(.96); }
-  #vignette { position:fixed; inset:0; z-index:5; pointer-events:none; background:radial-gradient(ellipse at center, transparent 62%, rgba(10,25,20,.32) 100%); }
+  #vignette { position:fixed; inset:0; z-index:5; pointer-events:none; background:radial-gradient(ellipse at center, transparent 56%, rgba(8,18,18,.42) 100%); }
+  body:not(.started) .hud, body:not(.started) .round, body:not(.started) #joyBase { display:none !important; }
+  @media (max-width:1100px) {
+    #status { width:min(218px,44vw); padding:10px 12px 9px; }
+    #clockTime { font-size:20px; }
+    .slot { width:50px; height:52px; } .slot svg { width:23px; height:23px; }
+    .pill { padding:10px 14px; font-size:13px; }
+    #btnSwing { width:92px; height:92px; } #btnUse { width:64px; height:64px; right:126px; bottom:calc(132px + env(safe-area-inset-bottom)); } #btnJump { width:64px; height:64px; right:34px; bottom:calc(132px + env(safe-area-inset-bottom)); } #hotbar { gap:5px; padding:6px; }
+  }
 </style>
 <script type="importmap">
 { "imports": { "three": "./three.module.min.js" } }
@@ -60,57 +93,83 @@
 <div id="game"></div>
 <div id="vignette"></div>
 
-<div class="hud" id="bars">
-  <div class="bar"><div class="fill" id="healthFill"></div><span>HEALTH</span></div>
-  <div class="bar"><div class="fill" id="hungerFill"></div><span>HUNGER</span></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em></div><div class="rule"></div></div>
+<div class="hud glass" id="status">
+  <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
+  <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
+  <div class="stat"><span>HEALTH</span><div class="track"><div class="fill" id="healthFill"></div></div><span class="val" id="healthVal">100</span></div>
+  <div class="stat"><span>HUNGER</span><div class="track"><div class="fill" id="hungerFill"></div></div><span class="val" id="hungerVal">100</span></div>
+  <div class="stat"><span>THIRST</span><div class="track"><div class="fill" id="thirstFill"></div></div><span class="val" id="thirstVal">100</span></div>
+  <div class="stat"><span>WARMTH</span><div class="track"><div class="fill" id="warmthFill"></div></div><span class="val" id="warmthVal">36.8&deg;</span></div>
 </div>
 
-<div class="hud" id="counters">
-  <div class="counter" id="cWood"><svg viewBox="0 0 24 24"><rect x="2" y="9" width="17" height="7" rx="3.5" fill="#8a5a33"/><ellipse cx="19" cy="12.5" rx="3" ry="3.5" fill="#d9b078"/><ellipse cx="19" cy="12.5" rx="1.4" ry="1.8" fill="#b98d52"/></svg><span>0</span></div>
-  <div class="counter" id="cStone"><svg viewBox="0 0 24 24"><polygon points="4,18 7,8 14,4 20,10 19,18" fill="#9aa3ab"/><polygon points="7,8 14,4 15,12 9,14" fill="#c3ccd4"/></svg><span>0</span></div>
-  <div class="counter" id="cFiber"><svg viewBox="0 0 24 24"><path d="M12 21 C12 12 8 7 3 4 C9 3 14 7 13 14 C15 8 18 5 21 4 C20 11 16 16 12 21Z" fill="#4da653"/></svg><span>0</span></div>
-  <div class="counter" id="cBerry"><svg viewBox="0 0 24 24"><circle cx="9" cy="14" r="5.5" fill="#d63a4a"/><circle cx="16" cy="16" r="4.5" fill="#b02a3a"/><path d="M11 9 C12 5 15 3 18 3 C18 7 15 9 11 9Z" fill="#4da653"/><circle cx="7.5" cy="12" r="1.4" fill="#ffb3ba"/></svg><span>0</span></div>
+<div class="hud" id="actions">
+  <button class="pill glass" id="btnBuild">Build</button>
+  <button class="pill glass" id="btnTorch">Torch</button>
+  <button class="pill glass" id="btnCraft">Craft</button>
+  <button class="pill glass" id="btnView">View</button>
+  <button class="pill glass" id="btnPause" aria-label="Pause">&#10073;&#10073;</button>
 </div>
-<div class="hud" id="clock">Morning</div>
-<div class="hud" id="prompt"></div>
+<div class="hud" id="crosshair"></div>
+<div class="hud glass" id="prompt"></div>
 <div class="hud" id="toast"></div>
 
 <div id="joyBase"><div id="joyKnob"></div></div>
-<button class="btn" id="btnGather">Gather</button>
-<button class="btn" id="btnJump">Jump</button>
-<button class="btn" id="btnEat">Eat</button>
-<button class="btn" id="btnCraft">Craft</button>
-<button class="btn" id="btnHelp">Help</button>
+<button class="round" id="btnSwing">SWING</button>
+<button class="round glass" id="btnUse">USE</button>
+<button class="round glass" id="btnJump">JUMP</button>
 
-<div class="panel" id="craftPanel">
+<div class="hud glass" id="hotbar">
+  <button class="slot" id="slot1" data-slot="1"><span class="num">1</span><svg viewBox="0 0 24 24"><rect x="10.6" y="6" width="3" height="16" rx="1.4" transform="rotate(24 12 14)" fill="#a9743f"/><path d="M7 2 L17 4 L16 11 L8 10 Z" fill="#b9c1c9"/></svg><span class="lbl">Axe</span></button>
+  <button class="slot" id="slot2" data-slot="2"><span class="num">2</span><svg viewBox="0 0 24 24"><rect x="10.8" y="10" width="2.8" height="12" rx="1.3" transform="rotate(14 12 16)" fill="#8a5a33"/><path d="M12 1.5 C14.5 5 16.5 6.8 16.5 10 a4.5 4.5 0 1 1 -9 0 C7.5 6.8 9.5 5 12 1.5Z" fill="#e8943a"/><path d="M12 6 C13.4 8.2 14.2 9.2 14.2 11 a2.2 2.2 0 1 1 -4.4 0 C9.8 9.2 10.6 8.2 12 6Z" fill="#f4cf7d"/></svg><span class="lbl">Torch</span></button>
+  <button class="slot" id="slot3" data-slot="3"><span class="num">3</span><svg viewBox="0 0 24 24"><circle cx="9" cy="14.5" r="5.5" fill="#b8454f"/><circle cx="16" cy="16.5" r="4.5" fill="#9c3742"/><path d="M11 9.5 C12 5.5 15 3.5 18 3.5 C18 7.5 15 9.5 11 9.5Z" fill="#5d8a4e"/><circle cx="7.5" cy="12.5" r="1.4" fill="#e8a7ad"/></svg><span class="lbl">Berry</span><span class="cnt" id="cntBerry">0</span></button>
+  <button class="slot" id="slot4" data-slot="4"><span class="num">4</span><svg viewBox="0 0 24 24"><rect x="2" y="9" width="17" height="7" rx="3.5" fill="#8a5f36"/><ellipse cx="19" cy="12.5" rx="3" ry="3.5" fill="#cfa878"/><ellipse cx="19" cy="12.5" rx="1.4" ry="1.8" fill="#a97e4e"/></svg><span class="lbl">Wood</span><span class="cnt" id="cntWood">0</span></button>
+  <button class="slot" id="slot5" data-slot="5"><span class="num">5</span><svg viewBox="0 0 24 24"><polygon points="4,18 7,8 14,4 20,10 19,18" fill="#8d959d"/><polygon points="7,8 14,4 15,12 9,14" fill="#b4bcc3"/></svg><span class="lbl">Stone</span><span class="cnt" id="cntStone">0</span></button>
+  <button class="slot" id="slot6" data-slot="6"><span class="num">6</span><svg viewBox="0 0 24 24"><path d="M12 21 C12 12 8 7 3 4 C9 3 14 7 13 14 C15 8 18 5 21 4 C20 11 16 16 12 21Z" fill="#6d9a52"/></svg><span class="lbl">Fiber</span><span class="cnt" id="cntFiber">0</span></button>
+  <button class="slot" id="slot7" data-slot="7"><span class="num">7</span><svg viewBox="0 0 24 24"><path d="M12 2.5 C15 7 18 9.2 18 14 a6 6 0 1 1 -12 0 C6 9.2 9 7 12 2.5Z" fill="#e07f2e"/><path d="M12 9.5 C14 12 15 13.2 15 15.5 a3 3 0 1 1 -6 0 C9 13.2 10.5 11.8 12 9.5Z" fill="#f4cf7d"/></svg><span class="lbl">Fire</span><span class="cnt" id="cntFire">0</span></button>
+  <button class="slot" id="slot8" data-slot="8"><span class="num">8</span><svg viewBox="0 0 24 24"><path d="M8 12V6.5a1.6 1.6 0 0 1 3.2 0V5a1.6 1.6 0 0 1 3.2 0v1.2a1.6 1.6 0 0 1 3.1.7l.7 4.6c.5 4.8-2.3 8.5-6.4 8.5-3.4 0-5-1.7-6.6-4.6L3.6 13c-.5-1 .8-2 1.7-1.3L8 13.6Z" fill="#c98a5e"/></svg><span class="lbl">Hands</span></button>
+</div>
+
+<div class="panel glass" id="craftPanel">
   <h2>Craft</h2>
   <div class="sub">Tools and fire for your first days on the island.</div>
-  <button class="recipe" id="craftAxe">
-    <svg viewBox="0 0 24 24"><rect x="10.6" y="6" width="3" height="16" rx="1.4" transform="rotate(24 12 14)" fill="#8a5a33"/><path d="M7 2 L17 4 L16 11 L8 10 Z" fill="#9aa3ab"/></svg>
-    <span><b>Stone Axe</b><small>3 stone + 2 wood + 1 fiber — chop wood twice as fast</small></span>
-  </button>
-  <button class="recipe" id="craftFire">
-    <svg viewBox="0 0 24 24"><path d="M12 2 C15 7 18 9 18 14 a6 6 0 1 1 -12 0 C6 9 9 7 12 2Z" fill="#f07f1e"/><path d="M12 9 C14 12 15 13 15 15.5 a3 3 0 1 1 -6 0 C9 13 10.5 11.5 12 9Z" fill="#ffd65a"/></svg>
-    <span><b>Campfire</b><small>5 wood + 3 stone — light and warmth at night</small></span>
-  </button>
+  <button class="recipe" id="craftAxe"><svg viewBox="0 0 24 24"><rect x="10.6" y="6" width="3" height="16" rx="1.4" transform="rotate(24 12 14)" fill="#a9743f"/><path d="M7 2 L17 4 L16 11 L8 10 Z" fill="#b9c1c9"/></svg><span><b>Stone Axe</b><small>3 stone + 2 wood + 1 fiber — chop wood twice as fast</small></span></button>
+  <button class="recipe" id="craftTorch"><svg viewBox="0 0 24 24"><rect x="10.8" y="10" width="2.8" height="12" rx="1.3" transform="rotate(14 12 16)" fill="#8a5a33"/><path d="M12 1.5 C14.5 5 16.5 6.8 16.5 10 a4.5 4.5 0 1 1 -9 0 C7.5 6.8 9.5 5 12 1.5Z" fill="#e8943a"/><path d="M12 6 C13.4 8.2 14.2 9.2 14.2 11 a2.2 2.2 0 1 1 -4.4 0 C9.8 9.2 10.6 8.2 12 6Z" fill="#f4cf7d"/></svg><span><b>Torch</b><small>2 wood + 1 fiber — carry light and warmth at night</small></span></button>
+  <button class="recipe" id="craftFire"><svg viewBox="0 0 24 24"><path d="M12 2.5 C15 7 18 9.2 18 14 a6 6 0 1 1 -12 0 C6 9.2 9 7 12 2.5Z" fill="#e07f2e"/><path d="M12 9.5 C14 12 15 13.2 15 15.5 a3 3 0 1 1 -6 0 C9 13.2 10.5 11.8 12 9.5Z" fill="#f4cf7d"/></svg><span><b>Campfire</b><small>5 wood + 3 stone — light and warmth at night</small></span></button>
   <button class="closeBtn" id="craftClose">Close</button>
 </div>
 
-<div class="panel" id="helpPanel">
+<div class="panel glass" id="buildPanel">
+  <h2>Build</h2>
+  <div class="sub">Place structures in front of you. Foundations, walls and roofs are coming in the next update.</div>
+  <button class="recipe" id="buildFire"><svg viewBox="0 0 24 24"><path d="M12 2.5 C15 7 18 9.2 18 14 a6 6 0 1 1 -12 0 C6 9.2 9 7 12 2.5Z" fill="#e07f2e"/><path d="M12 9.5 C14 12 15 13.2 15 15.5 a3 3 0 1 1 -6 0 C9 13.2 10.5 11.8 12 9.5Z" fill="#f4cf7d"/></svg><span><b>Campfire</b><small>5 wood + 3 stone — placed where you are looking</small></span></button>
+  <button class="closeBtn" id="buildClose">Close</button>
+</div>
+
+<div class="panel glass" id="helpPanel">
   <h2>Island Boy</h2>
   <div class="sub">You washed up with nothing. This island is home now.</div>
-  <p><b>Move:</b> left joystick (push fully to sprint) or WASD + Shift. Drag the right side of the screen to look around.</p>
-  <p><b>Gather:</b> walk to a tree, rock, fiber plant or berry bush and tap Gather (or E). Trees give wood, rocks stone, plants fiber, bushes berries.</p>
-  <p><b>Eat:</b> berries restore hunger. Keep an eye on the hunger bar.</p>
-  <p><b>Craft:</b> a stone axe chops much faster. A campfire keeps you warm and lit at night.</p>
-  <p><b>Day and night:</b> days are long, nights short. Your island autosaves as you play.</p>
+  <p><b>Move:</b> left joystick (push fully to sprint) or WASD + Shift. Drag the right side of the screen to look around. <b>View</b> (V) switches to optional first person; third person is the main view.</p>
+  <p><b>Swing:</b> face a tree, rock, fiber plant or berry bush and tap SWING (or E).</p>
+  <p><b>Use:</b> context action — drink at the water's edge, or eat berries (F).</p>
+  <p><b>Survive:</b> watch hunger, thirst and warmth. Nights are cold; a torch or campfire keeps you warm.</p>
+  <p><b>Craft &amp; build:</b> stone axe, torch and campfire. Your island autosaves as you play.</p>
   <button class="closeBtn" id="helpClose">Close</button>
 </div>
 
+<div class="panel glass" id="pausePanel">
+  <div class="big">ISLAND <em>BOY</em></div>
+  <div class="sub" id="pauseInfo">Paused</div>
+  <button class="closeBtn" id="resumeBtn">Resume</button>
+  <button class="closeBtn" id="pauseHelpBtn">How to play</button>
+  <button class="closeBtn" id="resetBtn">Reset island</button>
+</div>
+
 <div id="title">
-  <h1>ISLAND <span class="boy">BOY</span></h1>
-  <p>Gather &middot; Craft &middot; Survive the night</p>
-  <button id="playBtn">Play</button>
+  <div class="kicker">A SURVIVAL STORY</div>
+  <h1>ISLAND<br><span class="boy">BOY</span></h1>
+  <p>Washed up with nothing but your hands. Gather, craft and build — and be somewhere warm when the light goes.</p>
+  <button id="playBtn">PLAY</button>
 </div>
 
 <script type="module">
@@ -151,15 +210,15 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 1.04;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.getElementById('game').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xbfe0ee, 85, 260);
-const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 600);
+scene.fog = new THREE.Fog(0xc3d2d2, 42, 185);
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 600);
 
-const hemi = new THREE.HemisphereLight(0xcfe8ff, 0x7a9a5e, 0.85);
+const hemi = new THREE.HemisphereLight(0xd7e4e6, 0x6f7f5e, 0.8);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff2d8, 2.6);
 sun.castShadow = true;
@@ -172,8 +231,8 @@ scene.add(sun); scene.add(sun.target);
 
 // ---------- sky ----------
 const skyUni = {
-  topColor: { value: new THREE.Color(0x2e7fd9) },
-  horizonColor: { value: new THREE.Color(0xcfeaf5) },
+  topColor: { value: new THREE.Color(0x5d8fae) },
+  horizonColor: { value: new THREE.Color(0xdfe7e2) },
   sunDir: { value: new THREE.Vector3(0, 1, 0) },
   sunColor: { value: new THREE.Color(0xfff3d0) },
   sunI: { value: 1.0 }
@@ -215,9 +274,9 @@ const stars = window.__stars;
   geo.rotateX(-Math.PI / 2);
   const p = geo.attributes.position;
   const colors = new Float32Array(p.count * 3);
-  const cSand = new THREE.Color(0xeed9a3), cSandWet = new THREE.Color(0xd9bd84),
-        cGrassA = new THREE.Color(0x58a83c), cGrassB = new THREE.Color(0x7cc24e),
-        cDry = new THREE.Color(0xb5b45e), cRock = new THREE.Color(0x8d9299),
+  const cSand = new THREE.Color(0xdcc69c), cSandWet = new THREE.Color(0xc3ab7e),
+        cGrassA = new THREE.Color(0x5d8a4c), cGrassB = new THREE.Color(0x7fa05e),
+        cDry = new THREE.Color(0xa9a26b), cRock = new THREE.Color(0x82888d),
         cDeep = new THREE.Color(0x9a8a68), tmp = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), h = terrainH(x, z);
@@ -250,12 +309,12 @@ const stars = window.__stars;
 // ---------- water ----------
 const waterUni = {
   uTime: { value: 0 },
-  uDeep: { value: new THREE.Color(0x0b5e7d) },
-  uShallow: { value: new THREE.Color(0x35b6c9) },
-  uSky: { value: new THREE.Color(0xbfe6f2) },
+  uDeep: { value: new THREE.Color(0x1d5a6e) },
+  uShallow: { value: new THREE.Color(0x5da3ad) },
+  uSky: { value: new THREE.Color(0xd5e2e0) },
   uSunDir: { value: new THREE.Vector3(0, 1, 0) },
   uSunColor: { value: new THREE.Color(0xfff3d0) },
-  uFogColor: { value: new THREE.Color(0xbfe0ee) }
+  uFogColor: { value: new THREE.Color(0xc3d2d2) }
 };
 {
   const geo = new THREE.CircleGeometry(340, 72);
@@ -292,10 +351,10 @@ const waterUni = {
         col += uSunColor * pow(max(dot(N, H), 0.0), 36.0) * 0.07;
         float foamBand = smoothstep(2.6, 0.4, abs(r - shore * 0.845 + sin(uTime * 0.9 + a * 6.0) * 0.55));
         float foamTex = noise(p * 2.6 + uTime * 0.7);
-        float foam = foamBand * smoothstep(0.42, 0.75, foamTex + foamBand * 0.35);
-        col = mix(col, vec3(0.98), clamp(foam, 0.0, 0.62));
+        float foam = foamBand * smoothstep(0.55, 0.85, foamTex + foamBand * 0.3);
+        col = mix(col, vec3(0.96), clamp(foam, 0.0, 0.4));
         float dist = length(cameraPosition - vWorld);
-        col = mix(col, uFogColor, smoothstep(85.0, 260.0, dist));
+        col = mix(col, uFogColor, smoothstep(42.0, 185.0, dist));
         float alpha = mix(0.82, 0.96, depthT);
         gl_FragColor = vec4(col, alpha);
       }`
@@ -316,12 +375,12 @@ function makeIM(geo, mat, count, shadow = true) {
 const MAT = {
   trunk: new THREE.MeshStandardMaterial({ color: 0x8a6844, roughness: 1 }),
   palmTrunk: new THREE.MeshStandardMaterial({ color: 0xa0825a, roughness: 1 }),
-  frond: new THREE.MeshStandardMaterial({ color: 0x3f9e3f, roughness: 0.9, side: THREE.DoubleSide }),
-  canopy: new THREE.MeshStandardMaterial({ color: 0x4da33e, roughness: 0.95, flatShading: true }),
+  frond: new THREE.MeshStandardMaterial({ color: 0x4d7d45, roughness: 0.9, side: THREE.DoubleSide }),
+  canopy: new THREE.MeshStandardMaterial({ color: 0x5b8a4c, roughness: 0.95, flatShading: true }),
   rock: new THREE.MeshStandardMaterial({ color: 0x9299a1, roughness: 1, flatShading: true }),
   coconut: new THREE.MeshStandardMaterial({ color: 0x6e8f3a, roughness: 0.9 }),
-  berry: new THREE.MeshStandardMaterial({ color: 0xd63a4a, roughness: 0.45 }),
-  fiber: new THREE.MeshStandardMaterial({ color: 0x7fae4a, roughness: 0.95 }),
+  berry: new THREE.MeshStandardMaterial({ color: 0xb8454f, roughness: 0.45 }),
+  fiber: new THREE.MeshStandardMaterial({ color: 0x77985a, roughness: 0.95 }),
   fiberHead: new THREE.MeshStandardMaterial({ color: 0xd8c078, roughness: 0.9 })
 };
 
@@ -487,13 +546,13 @@ for (const im of [palmTrunkIM, frondIM, coconutIM, leafyTrunkIM, canopyIM, rockI
 
 // grass tufts + flowers (decor, instanced)
 {
-  const GRASS = 1100;
+  const GRASS = 2100;
   const grassTex = (() => {
     const cv = document.createElement('canvas'); cv.width = cv.height = 128;
     const ctx = cv.getContext('2d');
     for (let i = 0; i < 26; i++) {
       const x = 14 + hash(i, 31) * 100, bend = (hash(i, 32) - 0.5) * 44, h = 74 + hash(i, 33) * 50;
-      ctx.strokeStyle = ['#5cb84a', '#74cc5c', '#479a3a', '#8fd96e'][i % 4];
+      ctx.strokeStyle = ['#7ba068', '#8cae76', '#6b905c', '#9cba84'][i % 4];
       ctx.lineWidth = 5.5; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(x, 128);
       ctx.quadraticCurveTo(x + bend * 0.3, 128 - h * 0.6, x + bend, 128 - h); ctx.stroke();
@@ -508,7 +567,7 @@ for (const im of [palmTrunkIM, frondIM, coconutIM, leafyTrunkIM, canopyIM, rockI
     const s = scatterPos(0.75, 5.0, 3, 48); if (!s) continue;
     dummy.position.set(s.x, s.h - 0.02, s.z);
     dummy.rotation.set(rr(-0.18, 0.18), rr(0, 6.3), rr(-0.18, 0.18));
-    const sc = rr(0.8, 1.7); dummy.scale.set(sc, sc * rr(0.85, 1.4), sc);
+    const sc = rr(0.65, 1.15); dummy.scale.set(sc, sc * rr(0.6, 0.95), sc);
     dummy.updateMatrix(); grassIM.setMatrixAt(placed, dummy.matrix);
     c.setRGB(0.82 + rnd() * 0.3, 0.9 + rnd() * 0.26, 0.78 + rnd() * 0.26); grassIM.setColorAt(placed, c);
     placed++;
@@ -517,7 +576,7 @@ for (const im of [palmTrunkIM, frondIM, coconutIM, leafyTrunkIM, canopyIM, rockI
   const FLOW = 170;
   const flowIM = makeIM(new THREE.SphereGeometry(0.09, 7, 5),
     new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 }), FLOW, false);
-  const palette = [0xff6b9d, 0xffd65a, 0xffffff, 0xc792ff, 0xff8a5c];
+  const palette = [0xd8a7b0, 0xe3cf8f, 0xf2efe4, 0xb9a8c9, 0xd9a37e];
   placed = 0;
   for (let i = 0; i < FLOW * 2 && placed < FLOW; i++) {
     const s = scatterPos(0.8, 4.0, 4, 46); if (!s) continue;
@@ -532,7 +591,7 @@ for (const im of [palmTrunkIM, frondIM, coconutIM, leafyTrunkIM, canopyIM, rockI
 // clouds
 const cloudGroup = new THREE.Group(); scene.add(cloudGroup);
 {
-  const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.88, flatShading: true });
+  const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.72, flatShading: true });
   for (let i = 0; i < 15; i++) {
     const cl = new THREE.Group();
     const puffs = 3 + Math.floor(rnd() * 3);
@@ -549,7 +608,8 @@ const cloudGroup = new THREE.Group(); scene.add(cloudGroup);
 }
 
 // ---------- character ----------
-const skinMat = new THREE.MeshStandardMaterial({ color: 0xc98a5e, roughness: 0.75 });
+const skinMat = new THREE.MeshStandardMaterial({ color: 0xb97f57, roughness: 0.62 });
+const skinShadeMat = new THREE.MeshStandardMaterial({ color: 0xa56f4a, roughness: 0.68 });
 const hairMat = new THREE.MeshStandardMaterial({ color: 0x2e2018, roughness: 0.95 });
 const clothMat = new THREE.MeshStandardMaterial({ color: 0x9a7b4f, roughness: 1 });
 function capsule(r, len, mat) {
@@ -590,7 +650,7 @@ for (const sx of [-1, 1]) {
   const ear = ball(0.045, skinMat, 0.45, 0.8, 0.65); ear.position.set(sx * 0.172, 0.09, 0); headG.add(ear);
 }
 const hairCap = ball(0.195, hairMat, 0.97, 1.02, 1.02); hairCap.position.set(0, 0.155, -0.028); headG.add(hairCap);
-const hairBack = capsule(0.13, 0.3, hairMat); hairBack.position.set(0, -0.08, -0.13); hairBack.scale.set(0.92, 1, 0.55); headG.add(hairBack);
+const hairBack = capsule(0.115, 0.2, hairMat); hairBack.position.set(0, -0.02, -0.125); hairBack.scale.set(0.9, 1, 0.5); headG.add(hairBack);
 const bun = ball(0.085, hairMat); bun.position.set(0, 0.34, -0.1); headG.add(bun);
 
 function makeArm(side) {
@@ -611,6 +671,61 @@ function makeLeg(side) {
   return { hip, knee };
 }
 const armL = makeArm(-1), armR = makeArm(1), legL = makeLeg(-1), legR = makeLeg(1);
+// character detail pass (third person is the main view, so he has to look good)
+{
+  for (const sx of [-1, 1]) {
+    const pec = ball(0.1, skinMat, 1.05, 0.72, 0.32); pec.position.set(sx * 0.105, 0.5, 0.14); torso.add(pec);
+    const trap = ball(0.1, skinMat, 1.25, 0.62, 0.8); trap.position.set(sx * 0.16, 0.66, -0.02); torso.add(trap);
+    const lat = ball(0.11, skinShadeMat, 0.72, 1.35, 0.5); lat.position.set(sx * 0.19, 0.34, -0.1); torso.add(lat);
+    const calf = ball(0.085, skinMat, 0.9, 1.45, 0.95);
+    calf.position.set(0, -0.16, -0.045); (sx < 0 ? legL : legR).knee.add(calf);
+    const quad = ball(0.098, skinMat, 0.92, 1.45, 0.92);
+    quad.position.set(0, -0.2, 0.045); (sx < 0 ? legL : legR).hip.add(quad);
+    const bicep = ball(0.075, skinMat, 0.9, 1.35, 0.9);
+    bicep.position.set(0, -0.15, 0.03); (sx < 0 ? armL : armR).sh.add(bicep);
+    const foreM = ball(0.064, skinMat, 0.92, 1.35, 0.92);
+    foreM.position.set(0, -0.13, 0.02); (sx < 0 ? armL : armR).el.add(foreM);
+    // fingers + thumb on each hand
+    const handG = new THREE.Group(); handG.position.y = -0.4; (sx < 0 ? armL : armR).el.add(handG);
+    for (let f = 0; f < 4; f++) {
+      const fin = capsule(0.016, 0.055, skinMat);
+      fin.position.set((f - 1.5) * 0.034, -0.045, 0.012); fin.rotation.x = 0.35; handG.add(fin);
+    }
+    const thumb = capsule(0.018, 0.05, skinMat);
+    thumb.position.set(sx * -0.055, -0.01, 0.035); thumb.rotation.z = sx * 0.7; handG.add(thumb);
+    // toes
+    for (let t = 0; t < 4; t++) {
+      const toe = ball(0.026 - t * 0.003, skinMat, 0.9, 0.7, 1.25);
+      toe.position.set((t - 1.5) * 0.04, -0.455, 0.175); (sx < 0 ? legL : legR).knee.add(toe);
+    }
+    // woven ankle wrap
+    const wrap = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.02, 7, 16), clothMat);
+    wrap.rotation.x = Math.PI / 2; wrap.position.y = -0.36; wrap.castShadow = true;
+    (sx < 0 ? legL : legR).knee.add(wrap);
+  }
+  // abdominal definition + navel shadow line
+  for (let r = 0; r < 3; r++) for (const sx of [-1, 1]) {
+    const ab = ball(0.05, skinMat, 1.0, 1.1, 0.26);
+    ab.position.set(sx * 0.062, 0.3 - r * 0.105, 0.132); torso.add(ab);
+  }
+  // mouth + light stubble jaw
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.012, 0.014),
+    new THREE.MeshStandardMaterial({ color: 0x7d4b3a, roughness: 0.8 }));
+  mouth.position.set(0, -0.045, 0.158); headG.add(mouth);
+  const stubble = ball(0.128, new THREE.MeshStandardMaterial({ color: 0x4a382a, roughness: 1, transparent: true, opacity: 0.34 }), 0.92, 0.8, 0.92);
+  stubble.position.set(0, -0.055, 0.045); headG.add(stubble);
+  // hair strands over the cap for a less helmet-like silhouette
+  for (let i = 0; i < 26; i++) {
+    const a = (i / 26) * Math.PI * 2;
+    if (Math.cos(a) > 0.55) continue; // keep face clear
+    const strand = capsule(0.02, 0.16 + hash(i, 41) * 0.12, hairMat);
+    strand.position.set(Math.sin(a) * 0.165, 0.1 - hash(i, 42) * 0.05, Math.cos(a) * 0.165 - 0.02);
+    strand.rotation.set(Math.cos(a) * 0.28, 0, -Math.sin(a) * 0.28);
+    headG.add(strand);
+  }
+  const fringe = capsule(0.045, 0.12, hairMat);
+  fringe.position.set(0.05, 0.24, 0.13); fringe.rotation.set(0.5, 0, -0.35); fringe.scale.set(1.5, 1, 0.6); headG.add(fringe);
+}
 // stone axe in right hand (hidden until crafted)
 const axeG = new THREE.Group();
 {
@@ -626,6 +741,73 @@ const axeG = new THREE.Group();
   axeG.rotation.x = Math.PI / 2.4;
   axeG.visible = false;
   armR.el.add(axeG);
+}
+
+// torch in left hand (visible in third person)
+const handTorch = new THREE.Group();
+{
+  const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.036, 0.6, 8),
+    new THREE.MeshStandardMaterial({ color: 0x6e4a2c, roughness: 1 }));
+  stick.position.y = 0.16; stick.castShadow = true; handTorch.add(stick);
+  const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.048, 0.15, 8), clothMat);
+  wrap.position.y = 0.5; handTorch.add(wrap);
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.3, 8),
+    new THREE.MeshBasicMaterial({ color: 0xf0a03d, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false }));
+  flame.position.y = 0.7; flame.name = 'handFlame'; handTorch.add(flame);
+  handTorch.position.set(0, -0.36, 0.03);
+  handTorch.rotation.x = 0.35;
+  handTorch.visible = false;
+  armL.el.add(handTorch);
+}
+
+// ---------- first-person viewmodel ----------
+scene.add(camera);
+const viewmodel = new THREE.Group();
+viewmodel.position.set(0.34, -0.36, -0.68);
+viewmodel.scale.setScalar(0.5);
+viewmodel.rotation.set(0.25, -0.18, 0.1);
+camera.add(viewmodel);
+const vmHand = capsule(0.075, 0.16, skinMat); vmHand.position.set(0, -0.12, 0.05); vmHand.rotation.x = 0.7; viewmodel.add(vmHand);
+const vmAxe = new THREE.Group();
+{
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.033, 0.78, 8),
+    new THREE.MeshStandardMaterial({ color: 0x8a5f36, roughness: 1 }));
+  handle.position.y = 0.2; vmAxe.add(handle);
+  const headM = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.15, 0.045),
+    new THREE.MeshStandardMaterial({ color: 0x9aa3ab, roughness: 0.8, flatShading: true }));
+  headM.position.set(0.11, 0.52, 0); headM.rotation.z = -0.14; vmAxe.add(headM);
+  const bind = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.017, 6, 12), clothMat);
+  bind.rotation.x = Math.PI / 2; bind.position.y = 0.52; vmAxe.add(bind);
+}
+viewmodel.add(vmAxe);
+const vmTorch = new THREE.Group();
+{
+  const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.038, 0.62, 8),
+    new THREE.MeshStandardMaterial({ color: 0x6e4a2c, roughness: 1 }));
+  stick.position.y = 0.14; vmTorch.add(stick);
+  const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.05, 0.16, 8), clothMat);
+  wrap.position.y = 0.48; vmTorch.add(wrap);
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.3, 8),
+    new THREE.MeshBasicMaterial({ color: 0xf0a03d, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false }));
+  flame.position.y = 0.68; flame.name = 'vmFlame'; vmTorch.add(flame);
+  const core = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.19, 8),
+    new THREE.MeshBasicMaterial({ color: 0xf7dd9a, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false }));
+  core.position.y = 0.65; core.name = 'vmFlame2'; vmTorch.add(core);
+}
+vmTorch.visible = false;
+viewmodel.add(vmTorch);
+const torchLight = new THREE.PointLight(0xff9a3d, 0, 15, 1.8);
+scene.add(torchLight);
+function refreshViewmodel() {
+  const fp = state.view === 'first';
+  viewmodel.visible = fp;
+  player.visible = !fp;
+  vmAxe.visible = state.slot !== 2 && state.slot !== 8;
+  vmTorch.visible = state.slot === 2;
+  handTorch.visible = state.slot === 2 && state.torch;
+  axeG.visible = state.axe && state.slot !== 2 && state.slot !== 8;
+  $('viewLabel').textContent = fp ? 'First person' : 'Third person';
+  $('crosshair').style.display = fp ? 'block' : 'none';
 }
 
 // ---------- procedural PBR textures (ultra-realistic leaning) ----------
@@ -670,13 +852,13 @@ function bumpFrom(tex, scale) { const b = tex.clone(); b.colorSpace = THREE.NoCo
   MAT.palmTrunk.map = palmTex; MAT.palmTrunk.color.set(0xffffff); MAT.palmTrunk.bumpMap = bumpFrom(palmTex); MAT.palmTrunk.bumpScale = 0.5;
   const rockTex = canvasTexture(256, grainPainter('#9299a1', ['#767e87', '#aeb6bd', '#666e76', '#c2c9cf'], 14), 1);
   MAT.rock.map = rockTex; MAT.rock.color.set(0xffffff); MAT.rock.bumpMap = bumpFrom(rockTex); MAT.rock.bumpScale = 0.8;
-  const leafTex = canvasTexture(256, grainPainter('#5cb84a', ['#479a3a', '#74cc5c', '#3a8230', '#8fd96e']), 2);
+  const leafTex = canvasTexture(256, grainPainter('#648c52', ['#557a46', '#77985e', '#4a6c3e', '#8aa86e']), 2);
   MAT.canopy.map = leafTex; MAT.canopy.color.set(0xffffff); MAT.canopy.bumpMap = bumpFrom(leafTex); MAT.canopy.bumpScale = 0.4;
   const frondTex = canvasTexture(256, (ctx, s) => {
     ctx.clearRect(0, 0, s, s);
     for (let i = 0; i < 84; i++) {
       const y = (i / 84) * s;
-      ctx.strokeStyle = i % 3 ? '#3f9e3f' : '#55b84c'; ctx.lineWidth = 16; ctx.globalAlpha = 0.96;
+      ctx.strokeStyle = i % 3 ? '#4d7d45' : '#5f8f52'; ctx.lineWidth = 16; ctx.globalAlpha = 0.96;
       ctx.beginPath(); ctx.moveTo(s / 2, y); ctx.lineTo(4, y + s * 0.13); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(s / 2, y); ctx.lineTo(s - 4, y + s * 0.13); ctx.stroke();
     }
@@ -692,6 +874,17 @@ function bumpFrom(tex, scale) { const b = tex.clone(); b.colorSpace = THREE.NoCo
       o.material.needsUpdate = true;
     }
   });
+  const skinTex = canvasTexture(256, grainPainter('#bd8660', ['#a9764f', '#c99a72', '#9a6a45']), 2);
+  skinMat.map = skinTex; skinMat.color.set(0xffffff); skinMat.bumpMap = bumpFrom(skinTex); skinMat.bumpScale = 0.12; skinMat.needsUpdate = true;
+  const clothTex = canvasTexture(256, (ctx, s) => {
+    grainPainter('#9a7b4f', ['#82663f', '#b08f5e', '#715631'], 40)(ctx, s);
+    ctx.globalAlpha = 0.28; ctx.strokeStyle = '#6e5233';
+    for (let y = 0; y < s; y += 7) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+  }, 2);
+  clothMat.map = clothTex; clothMat.color.set(0xffffff); clothMat.bumpMap = bumpFrom(clothTex); clothMat.bumpScale = 0.3; clothMat.needsUpdate = true;
+  const hairTex = canvasTexture(256, grainPainter('#33241a', ['#241811', '#453122', '#1c120c'], 150), 2);
+  hairMat.map = hairTex; hairMat.color.set(0xffffff); hairMat.bumpMap = bumpFrom(hairTex); hairMat.bumpScale = 0.2; hairMat.needsUpdate = true;
   for (const m of [MAT.trunk, MAT.palmTrunk, MAT.rock, MAT.canopy, MAT.frond]) m.needsUpdate = true;
 }
 
@@ -699,9 +892,11 @@ function bumpFrom(tex, scale) { const b = tex.clone(); b.colorSpace = THREE.NoCo
 const SAVE_KEY = 'island-boy-threejs-v1';
 const state = {
   inv: { wood: 0, stone: 0, fiber: 0, berry: 0 },
-  axe: false, health: 100, hunger: 100,
-  pos: null, yaw: Math.PI, cycle: 0.17, campfires: []
+  axe: false, torch: false, torchOn: false, health: 100, hunger: 100, thirst: 100, warmth: 36.8,
+  day: 1, view: 'third', slot: 1,
+  pos: null, yaw: Math.PI, cycle: 0.08, campfires: []
 };
+let airTemp = 21, sunElev = 0.5, paused = false;
 function spawnPoint() {
   // south beach
   for (let r = 46; r > 30; r -= 0.5) {
@@ -710,11 +905,12 @@ function spawnPoint() {
   }
   return new THREE.Vector3(0, terrainH(0, 34), 34);
 }
-let saveTimer = 0;
+let saveTimer = 0, hudTimer = 0;
 function save() {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
-      inv: state.inv, axe: state.axe, health: state.health, hunger: state.hunger,
+      inv: state.inv, axe: state.axe, torch: state.torch, health: state.health, hunger: state.hunger,
+      thirst: state.thirst, day: state.day, view: state.view,
       pos: [player.position.x, player.position.z], yaw: state.yaw, cycle: state.cycle,
       campfires: campfires.map(c => [c.group.position.x, c.group.position.z])
     }));
@@ -726,8 +922,9 @@ function load() {
     if (!raw) return false;
     const d = JSON.parse(raw);
     Object.assign(state.inv, d.inv || {});
-    state.axe = !!d.axe; state.health = d.health ?? 100; state.hunger = d.hunger ?? 100;
-    state.yaw = d.yaw ?? Math.PI; state.cycle = d.cycle ?? 0.17;
+    state.axe = !!d.axe; state.torch = !!d.torch; state.health = d.health ?? 100; state.hunger = d.hunger ?? 100;
+    state.thirst = d.thirst ?? 100; state.day = d.day ?? 1; state.view = d.view || 'third';
+    state.yaw = d.yaw ?? Math.PI; state.cycle = d.cycle ?? 0.08;
     if (d.pos) player.position.set(d.pos[0], terrainH(d.pos[0], d.pos[1]), d.pos[1]);
     (d.campfires || []).forEach(p => placeCampfire(p[0], p[1]));
     return true;
@@ -811,18 +1008,36 @@ function updateParticles(dt) {
 // ---------- HUD ----------
 const $ = id => document.getElementById(id);
 function refreshHUD(popType) {
-  $('cWood').querySelector('span').textContent = state.inv.wood;
-  $('cStone').querySelector('span').textContent = state.inv.stone;
-  $('cFiber').querySelector('span').textContent = state.inv.fiber;
-  $('cBerry').querySelector('span').textContent = state.inv.berry;
+  $('cntWood').textContent = state.inv.wood;
+  $('cntStone').textContent = state.inv.stone;
+  $('cntFiber').textContent = state.inv.fiber;
+  $('cntBerry').textContent = state.inv.berry;
+  $('cntFire').textContent = campfires.length;
   $('healthFill').style.width = clamp(state.health, 0, 100) + '%';
   $('hungerFill').style.width = clamp(state.hunger, 0, 100) + '%';
-  $('btnEat').textContent = state.inv.berry > 0 ? 'Eat ' + state.inv.berry : 'Eat';
+  $('thirstFill').style.width = clamp(state.thirst, 0, 100) + '%';
+  $('warmthFill').style.width = clamp((state.warmth - 33.5) / (38 - 33.5) * 100, 0, 100) + '%';
+  $('healthVal').textContent = Math.round(state.health);
+  $('hungerVal').textContent = Math.round(state.hunger);
+  $('thirstVal').textContent = Math.round(state.thirst);
+  $('warmthVal').innerHTML = state.warmth.toFixed(1) + '&deg;';
+  $('dayLabel').textContent = 'DAY ' + state.day;
+  $('airTemp').innerHTML = Math.round(airTemp) + '&deg;C';
   $('craftAxe').disabled = state.axe || state.inv.stone < 3 || state.inv.wood < 2 || state.inv.fiber < 1;
   $('craftAxe').querySelector('b').textContent = state.axe ? 'Stone Axe (owned)' : 'Stone Axe';
+  $('craftTorch').disabled = state.torch || state.inv.wood < 2 || state.inv.fiber < 1;
+  $('craftTorch').querySelector('b').textContent = state.torch ? 'Torch (owned)' : 'Torch';
   $('craftFire').disabled = state.inv.wood < 5 || state.inv.stone < 3;
+  $('buildFire').disabled = state.inv.wood < 5 || state.inv.stone < 3;
+  $('btnTorch').classList.toggle('on', state.torchOn);
+  for (let i = 1; i <= 8; i++) {
+    const el = $('slot' + i);
+    el.classList.toggle('sel', state.slot === i);
+    el.classList.toggle('empty',
+      (i === 1 && !state.axe) || (i === 2 && !state.torch) || (i === 3 && state.inv.berry <= 0));
+  }
   if (popType) {
-    const el = { wood: $('cWood'), stone: $('cStone'), fiber: $('cFiber'), berry: $('cBerry') }[popType];
+    const el = { wood: $('slot4'), stone: $('slot5'), fiber: $('slot6'), berry: $('slot3') }[popType];
     if (el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
   }
 }
@@ -837,12 +1052,18 @@ const keys = {};
 let joyVec = { x: 0, y: 0 }, joyId = null, lookId = null, lookLast = null, lastLookT = -10;
 const joyBase = $('joyBase'), joyKnob = $('joyKnob');
 let joyCenter = { x: 0, y: 0 };
+let fpPitch = -0.06;
 addEventListener('keydown', e => {
   keys[e.code] = true;
-  if (e.code === 'KeyE') doGather();
-  if (e.code === 'KeyF') doEat();
+  if (e.code === 'KeyE') doSwing();
+  if (e.code === 'KeyF') doUse();
   if (e.code === 'KeyC') togglePanel('craftPanel');
+  if (e.code === 'KeyB') togglePanel('buildPanel');
   if (e.code === 'KeyH') togglePanel('helpPanel');
+  if (e.code === 'KeyV') toggleView();
+  if (e.code === 'KeyT') toggleTorch();
+  if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
+  if (/^Digit[1-8]$/.test(e.code)) selectSlot(parseInt(e.code[5]));
   if (e.code === 'Space') { doJump(); e.preventDefault(); }
 });
 addEventListener('keyup', e => keys[e.code] = false);
@@ -870,7 +1091,8 @@ renderer.domElement.addEventListener('touchmove', e => {
       joyKnob.style.left = (36 + dx) + 'px'; joyKnob.style.top = (36 + dy) + 'px';
     } else if (t.identifier === lookId && lookLast) {
       camYaw -= (t.clientX - lookLast.x) * 0.0052;
-      camPitch = clamp(camPitch + (t.clientY - lookLast.y) * 0.004, 0.06, 1.05);
+      if (state.view === 'first') fpPitch = clamp(fpPitch - (t.clientY - lookLast.y) * 0.0042, -1.15, 1.15);
+      else camPitch = clamp(camPitch + (t.clientY - lookLast.y) * 0.004, 0.06, 1.05);
       lookLast = { x: t.clientX, y: t.clientY };
       lastLookT = perfNow();
     }
@@ -890,7 +1112,8 @@ renderer.domElement.addEventListener('mousedown', e => mouseDrag = { x: e.client
 addEventListener('mousemove', e => {
   if (!mouseDrag) return;
   camYaw -= (e.clientX - mouseDrag.x) * 0.005;
-  camPitch = clamp(camPitch + (e.clientY - mouseDrag.y) * 0.004, 0.06, 1.05);
+  if (state.view === 'first') fpPitch = clamp(fpPitch - (e.clientY - mouseDrag.y) * 0.0042, -1.15, 1.15);
+  else camPitch = clamp(camPitch + (e.clientY - mouseDrag.y) * 0.004, 0.06, 1.05);
   mouseDrag = { x: e.clientX, y: e.clientY };
   lastLookT = perfNow();
 });
@@ -900,13 +1123,45 @@ function bindBtn(id, fn) {
   el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); fn(); }, { passive: false });
   el.addEventListener('click', fn);
 }
-bindBtn('btnGather', () => doGather());
+bindBtn('btnSwing', () => doSwing());
 bindBtn('btnJump', () => doJump());
-bindBtn('btnEat', () => doEat());
+bindBtn('btnUse', () => doUse());
 bindBtn('btnCraft', () => togglePanel('craftPanel'));
-bindBtn('btnHelp', () => togglePanel('helpPanel'));
+bindBtn('btnBuild', () => togglePanel('buildPanel'));
+bindBtn('btnTorch', () => toggleTorch());
+bindBtn('btnView', () => toggleView());
+bindBtn('btnPause', () => togglePause());
 $('craftClose').addEventListener('click', () => togglePanel('craftPanel', false));
+$('buildClose').addEventListener('click', () => togglePanel('buildPanel', false));
 $('helpClose').addEventListener('click', () => togglePanel('helpPanel', false));
+$('resumeBtn').addEventListener('click', () => togglePause(false));
+$('pauseHelpBtn').addEventListener('click', () => { togglePause(false); togglePanel('helpPanel', true); });
+$('resetBtn').addEventListener('click', () => { localStorage.removeItem(SAVE_KEY); location.reload(); });
+for (let i = 1; i <= 8; i++) $('slot' + i).addEventListener('click', () => selectSlot(i));
+function selectSlot(n) {
+  if (n === 3) { doEat(); return; }
+  if (n === 7) { togglePanel('buildPanel', true); return; }
+  if (n === 2 && !state.torch) { togglePanel('craftPanel', true); toast('Craft a torch first'); return; }
+  state.slot = n;
+  if (n === 2 && !state.torchOn) state.torchOn = true;
+  refreshViewmodel(); refreshHUD();
+}
+function toggleView() {
+  state.view = state.view === 'first' ? 'third' : 'first';
+  refreshViewmodel(); save();
+  toast(state.view === 'first' ? 'First person' : 'Third person');
+}
+function toggleTorch() {
+  if (!state.torch) { togglePanel('craftPanel', true); toast('Craft a torch: 2 wood + 1 fiber'); return; }
+  state.torchOn = !state.torchOn;
+  if (state.torchOn) { state.slot = 2; refreshViewmodel(); }
+  refreshHUD();
+}
+function togglePause(force) {
+  paused = force !== undefined ? force : !paused;
+  $('pausePanel').style.display = paused ? 'block' : 'none';
+  if (paused) $('pauseInfo').textContent = 'Day ' + state.day + ' — your island is autosaved.';
+}
 function togglePanel(id, force) {
   const el = $(id);
   const show = force !== undefined ? force : el.style.display !== 'block';
@@ -919,20 +1174,48 @@ $('craftAxe').addEventListener('click', () => {
   state.axe = true; axeG.visible = true;
   toast('Stone axe crafted'); refreshHUD(); save();
 });
-$('craftFire').addEventListener('click', () => {
+$('craftTorch').addEventListener('click', () => {
+  if (state.torch || state.inv.wood < 2 || state.inv.fiber < 1) return;
+  state.inv.wood -= 2; state.inv.fiber -= 1;
+  state.torch = true; state.torchOn = true; state.slot = 2;
+  refreshViewmodel();
+  toast('Torch crafted'); refreshHUD(); save();
+});
+function buildCampfire() {
   if (state.inv.wood < 5 || state.inv.stone < 3) return;
   state.inv.wood -= 5; state.inv.stone -= 3;
   const fx = player.position.x + Math.sin(state.yaw) * 1.9;
   const fz = player.position.z + Math.cos(state.yaw) * 1.9;
   placeCampfire(fx, fz);
-  togglePanel('craftPanel', false);
+  togglePanel('craftPanel', false); togglePanel('buildPanel', false);
   toast('Campfire placed'); refreshHUD(); save();
-});
+}
+$('craftFire').addEventListener('click', buildCampfire);
+$('buildFire').addEventListener('click', buildCampfire);
 function doEat() {
   if (state.inv.berry <= 0) { toast('No berries — find a berry bush'); return; }
   if (state.hunger > 96) { toast('You are full'); return; }
   state.inv.berry--; state.hunger = clamp(state.hunger + 20, 0, 100);
+  state.thirst = clamp(state.thirst + 8, 0, 100);
   toast('+20 hunger'); refreshHUD('berry'); save();
+}
+function atWaterEdge() {
+  const h = terrainH(player.position.x, player.position.z);
+  return h < 0.55;
+}
+function doUse() {
+  if (atWaterEdge()) {
+    if (state.thirst > 96) { toast('You are not thirsty'); return; }
+    state.thirst = 100; gatherAnim = Math.max(gatherAnim, 0.7);
+    toast('You drink deeply'); refreshHUD(); save();
+    return;
+  }
+  doEat();
+}
+function doSwing() {
+  if (gatherCd > 0) return;
+  if (nearNode && nearNode.alive) { doGather(); return; }
+  gatherCd = 0.42; gatherAnim = 1;
 }
 
 // ---------- gameplay ----------
@@ -968,10 +1251,10 @@ function findNearNode() {
 
 // ---------- day / night ----------
 const CYCLE_LEN = 600, DAY_FRAC = 0.65;
-const skyDayTop = new THREE.Color(0x2e7fd9), skyDayHor = new THREE.Color(0xcfeaf5);
-const skyDuskTop = new THREE.Color(0x3a4a8f), skyDuskHor = new THREE.Color(0xff9e5e);
+const skyDayTop = new THREE.Color(0x5d8fae), skyDayHor = new THREE.Color(0xdfe7e2);
+const skyDuskTop = new THREE.Color(0x4a5a7d), skyDuskHor = new THREE.Color(0xe0a06a);
 const skyNightTop = new THREE.Color(0x0a1428), skyNightHor = new THREE.Color(0x24344d);
-const fogDay = new THREE.Color(0xbfe0ee), fogNight = new THREE.Color(0x16233a), fogDusk = new THREE.Color(0xf2b183);
+const fogDay = new THREE.Color(0xc3d2d2), fogNight = new THREE.Color(0x1a2733), fogDusk = new THREE.Color(0xd9b08c);
 const sunWarm = new THREE.Color(0xffb066), sunNoon = new THREE.Color(0xfff2d8);
 function updateSky() {
   const p = state.cycle;
@@ -993,33 +1276,50 @@ function updateSky() {
   waterUni.uSky.value.copy(skyUni.horizonColor.value);
   sun.position.copy(player.position).addScaledVector(sunDir, 90);
   sun.target.position.copy(player.position);
-  sun.intensity = 2.7 * sstep(-0.03, 0.22, elev);
+  sun.intensity = 2.35 * sstep(-0.03, 0.22, elev);
   sun.color.copy(sunWarm).lerp(sunNoon, clamp(elev * 1.7, 0, 1));
-  hemi.intensity = 0.22 + dayT * 0.68;
+  hemi.intensity = 0.2 + dayT * 0.58;
   hemi.color.copy(skyUni.topColor.value).lerp(new THREE.Color(0xffffff), 0.45);
   stars.material.opacity = (1 - dayT) * 0.9;
-  renderer.toneMappingExposure = 0.92 + dayT * 0.22;
-  const label = p < 0.06 ? 'Sunrise' : p < 0.3 ? 'Morning' : p < 0.46 ? 'Midday' :
-    p < DAY_FRAC - 0.07 ? 'Afternoon' : p < DAY_FRAC + 0.03 ? 'Sunset' : p < 0.92 ? 'Night' : 'Late night';
-  $('clock').textContent = label;
+  renderer.toneMappingExposure = 0.88 + dayT * 0.2;
+  sunElev = elev;
+  airTemp = 15 + dayT * 9 + Math.max(0, elev) * 3.5;
+  const label = p < 0.05 ? 'SUNRISE' : p < 0.3 ? 'MORNING' : p < 0.46 ? 'MIDDAY' :
+    p < DAY_FRAC - 0.06 ? 'AFTERNOON' : p < DAY_FRAC + 0.03 ? 'SUNSET' : p < 0.92 ? 'NIGHT' : 'LATE NIGHT';
+  $('phaseLabel').textContent = label;
+  let hours;
+  if (p < DAY_FRAC) hours = 6 + (p / DAY_FRAC) * 13;        // 06:00 -> 19:00
+  else hours = 19 + ((p - DAY_FRAC) / (1 - DAY_FRAC)) * 11; // 19:00 -> 06:00
+  hours = hours % 24;
+  const hh = Math.floor(hours), mm = Math.floor((hours - hh) * 60);
+  $('clockTime').textContent = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
   return dayT;
 }
 
 // ---------- main loop ----------
-let camYaw = 0.6, camPitch = 0.34, started = false;
+let camYaw = 0.6, camPitch = 0.27, started = false;
 function perfNow() { return performance.now() / 1000; }
 const hadSave = load();
 if (!hadSave) { const sp = spawnPoint(); player.position.copy(sp); }
 player.position.y = terrainH(player.position.x, player.position.z);
 camYaw = state.yaw + Math.PI;
 axeG.visible = state.axe;
+refreshViewmodel();
 refreshHUD();
 const params = new URLSearchParams(location.search);
 if (params.has('cycle')) state.cycle = parseFloat(params.get('cycle'));
 if (params.has('low')) { renderer.setPixelRatio(1); sun.shadow.mapSize.set(512, 512); }
-if (params.has('autoplay')) { started = true; $('title').style.display = 'none'; }
+if (params.has('autoplay')) { started = true; document.body.classList.add('started'); $('title').style.display = 'none'; }
+if (params.get('view') === 'first') { state.view = 'first'; refreshViewmodel(); }
+if (params.get('view') === 'third') { state.view = 'third'; refreshViewmodel(); }
+if (params.has('demo')) {
+  state.axe = true; axeG.visible = true; state.torch = true;
+  state.inv = { wood: 14, stone: 9, fiber: 7, berry: 5 };
+  if (params.has('torch')) { state.torchOn = true; state.slot = 2; }
+  refreshViewmodel(); refreshHUD();
+}
 $('playBtn').addEventListener('click', () => {
-  started = true;
+  started = true; document.body.classList.add('started');
   const t = $('title'); t.style.opacity = 0;
   setTimeout(() => t.style.display = 'none', 650);
   if (!hadSave) setTimeout(() => toast('Gather wood, stone and fiber'), 700);
@@ -1056,8 +1356,10 @@ function animate() {
     cl.position.x += dt * (0.55 + i * 0.03);
     if (cl.position.x > 230) cl.position.x = -230;
   });
-  if (started) {
+  if (started && !paused) {
+    const prevCycle = state.cycle;
     state.cycle = (state.cycle + dt / CYCLE_LEN) % 1;
+    if (state.cycle < prevCycle) { state.day++; toast('Day ' + state.day); }
     // movement input (camera relative)
     let ix = joyVec.x, iy = joyVec.y;
     if (keys.KeyW || keys.ArrowUp) iy -= 1;
@@ -1086,8 +1388,8 @@ function animate() {
       else if (terrainH(nx, player.position.z) > -0.85) player.position.x = nx;
       else if (terrainH(player.position.x, nz) > -0.85) player.position.z = nz;
       walkPhase += dt * speed * 1.85;
-      // camera eases behind movement when not manually looking
-      if (perfNow() - lastLookT > 2.2) {
+      // camera eases behind movement when not manually looking (third person)
+      if (state.view === 'third' && perfNow() - lastLookT > 2.2) {
         let cy = (state.yaw + Math.PI) - camYaw;
         while (cy > Math.PI) cy -= Math.PI * 2;
         while (cy < -Math.PI) cy += Math.PI * 2;
@@ -1107,8 +1409,8 @@ function animate() {
     legL.hip.rotation.x = swing; legR.hip.rotation.x = -swing;
     legL.knee.rotation.x = Math.max(0, -Math.sin(walkPhase)) * (moving ? 0.9 : 0);
     legR.knee.rotation.x = Math.max(0, Math.sin(walkPhase)) * (moving ? 0.9 : 0);
-    armL.sh.rotation.x = -swing * 0.8 + idle;
-    armL.el.rotation.x = -0.25 - Math.max(0, swing) * 0.4;
+    armL.sh.rotation.x = (state.torchOn && state.slot === 2) ? -0.85 : -swing * 0.8 + idle;
+    armL.el.rotation.x = (state.torchOn && state.slot === 2) ? -0.35 : -0.25 - Math.max(0, swing) * 0.4;
     if (gatherAnim > 0) {
       gatherAnim = Math.max(0, gatherAnim - dt * 2.4);
       const t = 1 - gatherAnim;
@@ -1122,16 +1424,25 @@ function animate() {
       torso.rotation.x = moving ? (sprint ? 0.16 : 0.07) : 0;
     }
     hips.position.y = 0.98 + (moving ? Math.abs(Math.sin(walkPhase)) * 0.055 : Math.sin(elapsed * 1.7) * 0.012);
-    hips.rotation.z = moving ? Math.sin(walkPhase) * 0.045 : 0;
-    torso.rotation.y = moving ? Math.sin(walkPhase) * 0.09 : 0;
-    headG.rotation.x = moving ? -0.05 : Math.sin(elapsed * 0.6) * 0.04;
+    hips.rotation.z = moving ? Math.sin(walkPhase) * 0.045 : Math.sin(elapsed * 0.8) * 0.008;
+    hips.rotation.y = moving ? Math.sin(walkPhase) * 0.07 : 0;
+    torso.rotation.y = moving ? -Math.sin(walkPhase) * 0.11 : Math.sin(elapsed * 0.5) * 0.015;
+    torso.rotation.z = moving ? Math.sin(walkPhase) * 0.03 : 0;
+    headG.rotation.y = moving ? Math.sin(walkPhase) * 0.05 : Math.sin(elapsed * 0.45) * 0.09;
+    headG.rotation.x = moving ? -0.04 : Math.sin(elapsed * 0.6) * 0.04;
+    armL.sh.rotation.z = 0.1 + (moving ? Math.abs(Math.sin(walkPhase)) * 0.05 : 0);
+    armR.sh.rotation.z = -0.1 - (moving ? Math.abs(Math.cos(walkPhase)) * 0.05 : 0);
+    legL.hip.rotation.z = 0.025; legR.hip.rotation.z = -0.025;
     gatherCd = Math.max(0, gatherCd - dt);
     // nodes
     nearNode = findNearNode();
     const prompt = $('prompt');
     if (nearNode) {
       const verb = nearNode.type === 'wood' ? 'Chop' : nearNode.type === 'stone' ? 'Mine' : 'Gather';
-      prompt.textContent = verb + ' ' + nearNode.name.toLowerCase() + ' — Gather';
+      prompt.innerHTML = verb + ' ' + nearNode.name.toLowerCase() + ' &mdash; <b>SWING</b>';
+      prompt.style.display = 'block';
+    } else if (atWaterEdge()) {
+      prompt.innerHTML = 'Drink &mdash; <b>USE</b>';
       prompt.style.display = 'block';
     } else prompt.style.display = 'none';
     for (const n of nodes) {
@@ -1144,17 +1455,29 @@ function animate() {
         if (n.shake === 0) setNodeVisible(n, true, 0);
       }
     }
-    // survival
+    // survival: hunger, thirst, warmth
     state.hunger = clamp(state.hunger - dt * (100 / 460), 0, 100);
+    state.thirst = clamp(state.thirst - dt * (100 / 340), 0, 100);
+    let warmthTarget = 36.8 - clamp((17 - airTemp) * 0.16, 0, 2.6);
+    for (const c of campfires) {
+      const d = Math.hypot(c.group.position.x - player.position.x, c.group.position.z - player.position.z);
+      if (d < 5) warmthTarget = Math.max(warmthTarget, 37.0 - d * 0.06);
+    }
+    if (state.torchOn) warmthTarget = Math.max(warmthTarget, 36.55);
+    state.warmth += (warmthTarget - state.warmth) * Math.min(1, dt * 0.08);
     if (state.hunger <= 0) state.health = clamp(state.health - dt * 1.1, 0, 100);
-    else if (state.hunger > 45) state.health = clamp(state.health + dt * 0.55, 0, 100);
+    if (state.thirst <= 0) state.health = clamp(state.health - dt * 1.5, 0, 100);
+    if (state.warmth < 35.2) state.health = clamp(state.health - dt * 0.8, 0, 100);
+    else if (state.hunger > 45 && state.thirst > 30) state.health = clamp(state.health + dt * 0.55, 0, 100);
     if (state.health <= 0) {
-      state.health = 70; state.hunger = 55;
+      state.health = 70; state.hunger = 55; state.thirst = 60; state.warmth = 36.6;
       const sp = spawnPoint(); player.position.copy(sp);
       toast('You washed up on the beach again');
     }
     saveTimer += dt;
-    if (saveTimer > 5) { saveTimer = 0; save(); refreshHUD(); }
+    if (saveTimer > 5) { saveTimer = 0; save(); }
+    hudTimer += dt;
+    if (hudTimer > 0.5) { hudTimer = 0; refreshHUD(); }
   }
   // campfire animation
   for (const c of campfires) {
@@ -1173,20 +1496,63 @@ function animate() {
   }
   updateParticles(dt);
   updateSky();
-  // camera
-  const camDist = 6.5;
-  const cx = player.position.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist;
-  const cz = player.position.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist;
-  let cy = player.position.y + 1.7 + Math.sin(camPitch) * camDist;
-  cy = Math.max(cy, terrainH(cx, cz) + 0.55);
-  camera.position.lerp(new THREE.Vector3(cx, cy, cz), started ? Math.min(1, dt * 7) : 1);
-  camera.lookAt(player.position.x, player.position.y + 1.55, player.position.z);
+  // torch light + flame flicker
+  const torchActive = state.torch && state.torchOn;
+  torchLight.intensity = torchActive ? 11 + Math.sin(elapsed * 11) * 1.8 + Math.sin(elapsed * 23) * 0.9 : 0;
+  torchLight.position.set(player.position.x, player.position.y + 1.8, player.position.z);
+  const vmF = vmTorch.getObjectByName('vmFlame'), vmF2 = vmTorch.getObjectByName('vmFlame2');
+  if (vmF) { const fl = 1 + Math.sin(elapsed * 13) * 0.16; vmF.scale.set(fl, 1 + Math.sin(elapsed * 17) * 0.2, fl); vmF.visible = torchActive; }
+  if (vmF2) vmF2.visible = torchActive;
+  const hF = handTorch.getObjectByName('handFlame');
+  if (hF) { hF.visible = torchActive; const fl = 1 + Math.sin(elapsed * 13 + 2) * 0.16; hF.scale.set(fl, 1 + Math.sin(elapsed * 17) * 0.2, fl); }
+  // viewmodel bob + swing
+  {
+    const bobA = (started && !paused && (Math.abs(joyVec.x) > 0.12 || Math.abs(joyVec.y) > 0.12 || keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD)) ? 1 : 0;
+    let sx = 0, sy = Math.sin(elapsed * 1.6) * 0.008 + Math.abs(Math.sin(walkPhase)) * 0.03 * bobA;
+    let rx = 0.25, rz = 0.1;
+    if (gatherAnim > 0) {
+      const t = 1 - gatherAnim;
+      const wind = Math.sin(Math.min(1, t * 1.6) * Math.PI * 0.5);
+      const strike = Math.sin(t * Math.PI);
+      rx = 0.25 - wind * 0.9 + strike * 1.15;
+      rz = 0.1 - strike * 0.55;
+      sx = -strike * 0.16; sy -= strike * 0.1;
+    }
+    viewmodel.position.set(0.34 + sx, -0.36 + sy, -0.68);
+    viewmodel.rotation.set(rx, -0.18, rz);
+  }
+  // camera: first person (default) or third person
+  if (state.view === 'first' && started) {
+    const headY = player.position.y + 1.68 + (grounded ? Math.abs(Math.sin(walkPhase)) * 0.035 : 0);
+    camera.position.set(player.position.x, headY, player.position.z);
+    const fwd = new THREE.Vector3(-Math.sin(camYaw) * Math.cos(fpPitch), Math.sin(fpPitch), -Math.cos(camYaw) * Math.cos(fpPitch));
+    camera.lookAt(camera.position.clone().add(fwd));
+    if (!keys.KeyW && !keys.KeyA && !keys.KeyS && !keys.KeyD && Math.hypot(joyVec.x, joyVec.y) <= 0.12)
+      state.yaw = Math.atan2(fwd.x, fwd.z);
+  } else {
+    const camDist = 7.6;
+    const cx = player.position.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist;
+    const cz = player.position.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist;
+    let cy = player.position.y + 1.7 + Math.sin(camPitch) * camDist;
+    cy = Math.max(cy, terrainH(cx, cz) + 0.55);
+    camera.position.lerp(new THREE.Vector3(cx, cy, cz), started ? Math.min(1, dt * 7) : 1);
+    camera.lookAt(player.position.x, player.position.y + 1.55, player.position.z);
+  }
   sky.position.copy(camera.position);
   renderer.render(scene, camera);
 }
+updateSky(); refreshHUD();
+{ // snap camera to spawn so first frames are framed correctly
+  const d = 7.6;
+  camera.position.set(
+    player.position.x + Math.sin(camYaw) * Math.cos(camPitch) * d,
+    player.position.y + 1.7 + Math.sin(camPitch) * d,
+    player.position.z + Math.cos(camYaw) * Math.cos(camPitch) * d);
+  camera.lookAt(player.position.x, player.position.y + 1.55, player.position.z);
+}
 animate();
-window.__game = { state, player, nodes, campfires, scene, renderer, terrainH, doGather, placeCampfire,
-  start: () => { started = true; $('title').style.display = 'none'; } };
+window.__game = { state, player, nodes, campfires, scene, renderer, camera, terrainH, doGather, doSwing, doUse, placeCampfire, toggleView, selectSlot,
+  start: () => { started = true; document.body.classList.add('started'); $('title').style.display = 'none'; } };
 
 </script>
 </body>
