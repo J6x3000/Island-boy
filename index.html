@@ -131,6 +131,19 @@
   #buildPlace { background:linear-gradient(160deg,rgba(87,200,180,.55),rgba(38,110,102,.7)); border-color:rgba(143,216,200,.8); padding:8px 18px; }
   #buildPlace:disabled { opacity:.38; }
   body.building #hotbar, body.building #packBar, body.building #prompt { display:none !important; }
+  #backpackPanel { width:min(560px,96vw); }
+  .invTitle { font-size:11px; font-weight:850; letter-spacing:.16em; color:#8fd8c8; margin:10px 0 7px; }
+  .invGrid { display:grid; gap:7px; }
+  #invHotGrid { grid-template-columns:repeat(8,1fr); }
+  #invBackGrid, #invOverflowGrid { grid-template-columns:repeat(5,1fr); }
+  .invSlot { position:relative; min-height:62px; border-radius:13px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.055); color:#eef3f1; font-family:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:5px 2px; }
+  .invSlot svg { width:26px; height:26px; }
+  .invSlot .lbl { font-size:9.5px; font-weight:750; line-height:1.1; text-align:center; }
+  .invSlot .cnt { position:absolute; top:-6px; right:-4px; min-width:19px; padding:1px 5px; border-radius:10px; background:#e8b45a; color:#241a0c; border:1.5px solid rgba(20,28,30,.85); font-size:10.5px; font-weight:850; }
+  .invSlot.empty { opacity:.34; }
+  .invSlot.sel { border-color:#8fd8c8; box-shadow:0 0 0 1px rgba(143,216,200,.55); }
+  .invSlot.picked { border-color:#e8b45a; background:rgba(232,180,90,.22); box-shadow:0 0 0 2px rgba(232,180,90,.55); }
+  @media (max-width:700px) { .invSlot { min-height:54px; } .invSlot svg { width:21px; height:21px; } .invSlot .lbl { font-size:8.5px; } }
   @media (max-width:1100px) { #buildBar { bottom:calc(8px + env(safe-area-inset-bottom)); } .buildBtn { padding:7px 9px; font-size:12px; } }
   #title { position:fixed; z-index:30; inset:0; display:flex; flex-direction:column; justify-content:flex-end; padding:0 0 9vh 7vw; background:linear-gradient(100deg,rgba(8,20,22,.62) 0%,rgba(8,20,22,.28) 46%,transparent 72%),linear-gradient(transparent 55%,rgba(8,20,22,.55)); transition:opacity .6s; }
   #title .kicker { font-size:12px; font-weight:800; letter-spacing:.42em; color:#8fd8c8; margin-bottom:10px; }
@@ -188,6 +201,7 @@
   <button class="pill glass" id="btnBuild">Build</button>
   <button class="pill glass" id="btnTorch">Torch</button>
   <button class="pill glass" id="btnCraft">Craft</button>
+  <button class="pill glass" id="btnBackpack">Pack</button>
   <button class="pill glass" id="btnView">View</button>
   <button class="pill glass" id="btnSound">Sound</button>
   <button class="pill glass" id="btnMusic">Music on</button>
@@ -221,16 +235,7 @@
   <button class="packItem" id="packFat" title="Animal fat" aria-label="Animal fat"><svg viewBox="0 0 24 24"><ellipse cx="11" cy="14" rx="8" ry="6" fill="#e8dcc2"/><ellipse cx="15" cy="10" rx="5" ry="4" fill="#f2ead6"/></svg><span class="cnt" id="cntFat">0</span></button>
 </div>
 
-<div class="hud glass" id="hotbar" aria-label="Usable items">
-  <button class="slot" id="slot8" data-slot="8"><span class="num">1</span><svg viewBox="0 0 24 24"><path d="M8 12V6.5a1.6 1.6 0 0 1 3.2 0V5a1.6 1.6 0 0 1 3.2 0v1.2a1.6 1.6 0 0 1 3.1.7l.7 4.6c.5 4.8-2.3 8.5-6.4 8.5-3.4 0-5-1.7-6.6-4.6L3.6 13c-.5-1 .8-2 1.7-1.3L8 13.6Z" fill="#c98a5e"/></svg><span class="lbl">Hands</span></button>
-  <button class="slot" id="slot1" data-slot="1"><span class="num">2</span><svg viewBox="0 0 24 24"><rect x="10.6" y="6" width="3" height="16" rx="1.4" transform="rotate(24 12 14)" fill="#a9743f"/><path d="M7 2 L17 4 L16 11 L8 10 Z" fill="#b9c1c9"/></svg><span class="lbl" id="slot1Lbl">Axe</span></button>
-  <button class="slot" id="slot10" data-slot="10"><span class="num">3</span><svg viewBox="0 0 24 24"><rect x="10.8" y="7" width="2.8" height="15" rx="1.3" transform="rotate(20 12 14)" fill="#a9743f"/><path d="M3 8 C7 3.5 17 3.5 21 8 C16.5 5.5 7.5 5.5 3 8Z" fill="#b9c1c9"/><path d="M3 8 L6 12 L8 7Z M21 8 L18 12 L16 7Z" fill="#8d959d"/></svg><span class="lbl" id="slot10Lbl">Pick</span></button>
-  <button class="slot" id="slot11" data-slot="11"><span class="num">4</span><svg viewBox="0 0 24 24"><path d="M5 19 L16.5 7.5 L20 4 L20.5 8.5 L9 20Z" fill="#d7dee4"/><path d="M4 15 L9 20 L7 22 L2 17Z" fill="#e8b45a"/><rect x="1.5" y="18.5" width="6" height="2.8" rx="1.4" transform="rotate(45 4.5 20)" fill="#6e4a2c"/></svg><span class="lbl">Sword</span></button>
-  <button class="slot" id="slot9" data-slot="9"><span class="num">5</span><svg viewBox="0 0 24 24"><path d="M4 21 L19 3" stroke="#a9743f" stroke-width="2.2" stroke-linecap="round"/><path d="M19 3 C21 8 20 13 17 16" stroke="#d8e2e2" stroke-width="1.2" fill="none"/><circle cx="17" cy="17.5" r="2" fill="#c23b2e"/><circle cx="7.5" cy="17.5" r="2.4" fill="none" stroke="#8d959d" stroke-width="1.6"/></svg><span class="lbl">Rod</span></button>
-  <button class="slot" id="slot2" data-slot="2"><span class="num">6</span><svg viewBox="0 0 24 24"><rect x="10.8" y="10" width="2.8" height="12" rx="1.3" transform="rotate(14 12 16)" fill="#8a5a33"/><path d="M12 1.5 C14.5 5 16.5 6.8 16.5 10 a4.5 4.5 0 1 1 -9 0 C7.5 6.8 9.5 5 12 1.5Z" fill="#e8943a"/><path d="M12 6 C13.4 8.2 14.2 9.2 14.2 11 a2.2 2.2 0 1 1 -4.4 0 C9.8 9.2 10.6 8.2 12 6Z" fill="#f4cf7d"/></svg><span class="lbl">Torch</span></button>
-  <button class="slot" id="slot12" data-slot="12" aria-label="Bandage — tap to heal"><span class="num">7</span><svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-28 12 12)" fill="#e3cf9f"/><rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1.6" transform="rotate(-28 12 12)" fill="#f4ead2"/><path d="M12 9.6 V14.4 M9.6 12 H14.4" stroke="#c23b2e" stroke-width="1.9" stroke-linecap="round"/></svg><span class="lbl">Bandage</span><span class="cnt" id="cntBandageHot">0</span></button>
-  <button class="slot" id="slot13" data-slot="13" aria-label="Waterskin — tap to drink"><span class="num">8</span><svg viewBox="0 0 24 24"><path d="M10 3 h4 l1 4 c3 1.5 5 4.5 5 8 a8 6.5 0 1 1 -16 0 c0-3.5 2-6.5 5-8Z" fill="#8a5f36"/><rect x="9.5" y="1.5" width="5" height="3" rx="1" fill="#6e4a2c"/><path d="M7 12 C9 10 15 10 17 12" stroke="#63b8cf" stroke-width="2" fill="none"/></svg><span class="lbl">Water</span><span class="cnt" id="cntWaterskinHot">—</span></button>
-</div>
+<div class="hud glass" id="hotbar" aria-label="Hotbar"></div>
 
 <div class="glass" id="buildBar">
   <span id="buildLabel">Build</span>
@@ -251,6 +256,8 @@
   <div class="sub">Tools and fire for your first days on the island.</div>
   <button class="recipe" id="craftAxe"><svg viewBox="0 0 24 24"><rect x="10.6" y="6" width="3" height="16" rx="1.4" transform="rotate(24 12 14)" fill="#a9743f"/><path d="M7 2 L17 4 L16 11 L8 10 Z" fill="#b9c1c9"/></svg><span><b>Stone Axe</b><small>3 stone + 2 wood + 1 fiber — chop wood twice as fast</small></span></button>
   <button class="recipe" id="craftPickaxe"><svg viewBox="0 0 24 24"><rect x="10.8" y="7" width="2.8" height="15" rx="1.3" transform="rotate(20 12 14)" fill="#a9743f"/><path d="M3 8 C7 3.5 17 3.5 21 8 C16.5 5.5 7.5 5.5 3 8Z" fill="#b9c1c9"/></svg><span><b>Stone Pickaxe (kirka)</b><small>3 stone + 2 wood + 1 fiber — mine stone faster and break metal ore</small></span></button>
+  <button class="recipe" id="craftSpear"><svg viewBox="0 0 24 24"><path d="M4 20 L15.5 8.5" stroke="#a9743f" stroke-width="2.4" stroke-linecap="round"/><path d="M14 3 L21 3 L21 10 L15.5 8.5Z" fill="#b9c1c9"/><path d="M13.5 10.5 L10.5 7.5" stroke="#6d9a52" stroke-width="2"/></svg><span><b>Spear</b><small>4 wood + 2 stone + 2 fiber — primitive weapon, 3 damage and longer reach than an axe</small></span></button>
+  <button class="recipe" id="craftBackpack"><svg viewBox="0 0 24 24"><path d="M7 8 a5 5 0 0 1 10 0 v11 a2 2 0 0 1 -2 2 H9 a2 2 0 0 1 -2 -2Z" fill="#7d5533"/><path d="M7 11 h10 v4 H7Z" fill="#9a6b42"/><rect x="10" y="15.5" width="4" height="4" rx="1" fill="#5d3d22"/><path d="M9 8 a3 3 0 0 1 6 0" stroke="#d8c49a" stroke-width="1.8" fill="none"/></svg><span><b>Makeshift Backpack</b><small>12 fiber + 4 leather — worn on your back, +10 storage slots (Pack button)</small></span></button>
   <button class="recipe" id="craftFuel"><svg viewBox="0 0 24 24"><path d="M12 2.5 C15 7 18 9.2 18 14 a6 6 0 1 1 -12 0 C6 9.2 9 7 12 2.5Z" fill="#c9572e"/><path d="M8 20 h8 l-1.2 2.2 H9.2Z" fill="#6e4a2c"/></svg><span><b>Low-Grade Fuel ×2</b><small>1 animal fat + 2 fiber — needed to build a furnace</small></span></button>
   <button class="recipe" id="craftFurnace"><svg viewBox="0 0 24 24"><path d="M6 21 L7.5 8 a4.5 4.5 0 0 1 9 0 L18 21Z" fill="#8d9299"/><rect x="14.5" y="2" width="3.4" height="7" fill="#6f757c"/><path d="M9.5 21 v-5 a2.5 2.5 0 0 1 5 0 v5Z" fill="#3a2c22"/><path d="M12 13.5 C13.2 15.5 13.8 16.4 13.8 17.8 a1.8 1.8 0 1 1 -3.6 0 C10.2 16.4 10.8 15.5 12 13.5Z" fill="#e07f2e"/></svg><span><b>Furnace</b><small>15 stone + 6 wood + 2 fuel — smelt 2 ore + 3 wood into 1 metal bar (20 s)</small></span></button>
   <button class="recipe" id="craftSmelt"><svg viewBox="0 0 24 24"><polygon points="5,16 8,9 16,9 19,16" fill="#b9c1c9"/><polygon points="8,9 16,9 17.5,12.5 6.5,12.5" fill="#e2e8ec"/><rect x="4" y="16" width="16" height="3" rx="1" fill="#8d959d"/></svg><span><b>Smelt Metal Bar</b><small id="smeltHint">At a furnace: 2 metal ore + 3 wood, 20 s per bar</small></span></button>
@@ -299,6 +306,21 @@
   <button class="closeBtn" id="buildClose">Close</button>
 </div>
 
+<div class="panel glass" id="backpackPanel">
+  <button class="panelX" id="backpackX" aria-label="Close backpack">&#10005;</button>
+  <h2>Backpack</h2>
+  <div class="sub" id="backpackSub">Tap an item, then tap a slot to move or swap it. Only hotbar items can be used quickly.</div>
+  <div class="invTitle">HOTBAR (8)</div>
+  <div class="invGrid" id="invHotGrid"></div>
+  <div class="invTitle" id="invBackTitle">BACKPACK (10)</div>
+  <div class="invGrid" id="invBackGrid"></div>
+  <div id="invOverflowWrap" style="display:none">
+    <div class="invTitle">MIGRATED OVERFLOW — move these into free slots</div>
+    <div class="invGrid" id="invOverflowGrid"></div>
+  </div>
+  <button class="closeBtn" id="backpackClose">Close</button>
+</div>
+
 <div class="panel glass" id="helpPanel">
   <button class="panelX" id="helpX" aria-label="Close help">&#10005;</button>
   <h2>Island Boy</h2>
@@ -306,15 +328,15 @@
   <p><b>Move:</b> left joystick (push fully to sprint) or WASD + Shift. Drag the right side of the screen to look around. <b>View</b> (V) switches to optional first person; third person is the main view.</p>
   <p><b>Swing:</b> face a tree, rock, fiber plant or berry bush and tap SWING (or E). Swing at crabs, chickens, pigs and cows to hunt them — they flee when hit. Gather their meat, leather and fat with USE.</p>
   <p><b>Use:</b> context action — gather loot, cook at a campfire, drink fresh water, or eat berries (F). Tap food in the top resource bar to eat; cooked is far better than raw.</p>
-  <p><b>Inventory:</b> the <b>top bar</b> shows all your resources with counts — wood, stone, fiber, berries, mushrooms, meat, leather, fish, fat, ore, metal bars, fuel, bandages and waterskin charges; tap food there to eat it. The <b>bottom hotbar</b> holds only usable items: hands, axe, pickaxe (kirka), sword, fishing rod, torch, plus bandage and waterskin quick-use slots (keys 1–8). Tools also switch by themselves for the job at hand.</p>
-  <p><b>Fresh water &amp; fishing:</b> the sea is salt water — you cannot drink it. Drink and fill a waterskin (2 leather + 2 fiber, 3 drinks) at the green <b>lake in the northeast</b>. Craft a fishing rod (4 wood + 3 fiber, hotbar key 5), face the sea or lake and tap SWING to cast; when the bobber dips and splashes, tap <b>USE</b> fast to reel in a fish. Cook fish at a campfire.</p>
+  <p><b>Inventory:</b> you start with <b>8 hotbar slots</b> — each stack of resources, food or tools takes one slot, and gathering a new kind of item is blocked when every slot is full. Craft a <b>makeshift backpack</b> (12 fiber + 4 leather) for <b>10 extra storage slots</b>; open it with the <b>Pack</b> button (I) and tap an item then a slot to move/swap it. Only items on the <b>bottom hotbar</b> can be equipped or used quickly (food, bandage, waterskin included); the <b>top bar</b> shows totals of everything carried. Crafting can use resources from hotbar and backpack together. A primitive <b>spear</b> (4 wood + 2 stone + 2 fiber) deals 3 damage with longer reach.</p>
+  <p><b>Fresh water &amp; fishing:</b> the sea is salt water — you cannot drink it. Drink and fill a waterskin (2 leather + 2 fiber, 3 drinks) at the green <b>lake in the northeast</b>. Craft a fishing rod (4 wood + 3 fiber, hotbar when equipped), face the sea or lake and tap SWING to cast; when the bobber dips and splashes, tap <b>USE</b> fast to reel in a fish. Cook fish at a campfire.</p>
   <p><b>Survive:</b> watch hunger, thirst and warmth. Nights are cold; a torch or campfire keeps you warm.</p>
   <p><b>Mushrooms:</b> red mushroom patches grow in the grass. Swing to gather, tap the mushroom in the top resource bar to eat. Tasty and filling &mdash; but 1 in 4 is psychedelic: colours melt, the world breathes and warps, shamanic psytrance pulses for about 50 seconds — and the animals turn hostile and hunt YOU until it wears off.</p>
   <p><b>Sound:</b> chop, footsteps and other effects toggle with the Sound button. <b>Music</b> toggles the background ambience (birds, crickets, waves, campfire, furnace); it switches off automatically during a mushroom trip so only the psytrance and deep breathing play, and the picture swells with each breath.</p>
   <p><b>Sound credits:</b> effects and ambience are clean Freesound recordings (CC0) by super8ude, birdswkaren, NoisyRedFox, ecfike, ahriik, nonamethefish, RyanKingArt, HighPeakEmma, BlondPanda, Ali_6868, Luthien22, FaKexxChaos, Benthran, OwlStorm, iwanPlays, GemstoneProductions99, Montacue, j1987, onehugeeye, Artmasterrich, MBPL, JarredGibb, TheKingOfGeeks360 and KL_Falcon, el_boss, BranndyBottle, loganzsound (anvil clangs) and myLoop (furnace fire). Full list with links in docs/sound-credits.md.</p>
-  <p><b>Metal:</b> rusty <b>metal ore</b> rocks dot the island, but an axe just bounces off — craft a <b>stone pickaxe (kirka)</b> first (3 stone + 2 wood + 1 fiber, hotbar key 3) and mine ore with it. Render <b>low-grade fuel</b> from animal fat + fiber, build a <b>furnace</b> (15 stone + 6 wood + 2 fuel) and smelt <b>2 ore + 3 wood into 1 metal bar</b> in 20 seconds — tap USE at the furnace or use the Craft menu to queue more bars. Place a <b>workbench</b> on a foundation and an <b>anvil</b> (5 bars) beside it, then forge a <b>metal axe</b>, <b>metal pickaxe</b> and <b>metal sword</b> (hotbar key 4). Tools switch by themselves: sword for animals, axe for wood, pickaxe for stone and ore.</p>
+  <p><b>Metal:</b> rusty <b>metal ore</b> rocks dot the island, but an axe just bounces off — craft a <b>stone pickaxe (kirka)</b> first (3 stone + 2 wood + 1 fiber, hotbar when equipped) and mine ore with it. Render <b>low-grade fuel</b> from animal fat + fiber, build a <b>furnace</b> (15 stone + 6 wood + 2 fuel) and smelt <b>2 ore + 3 wood into 1 metal bar</b> in 20 seconds — tap USE at the furnace or use the Craft menu to queue more bars. Place a <b>workbench</b> on a foundation and an <b>anvil</b> (5 bars) beside it, then forge a <b>metal axe</b>, <b>metal pickaxe</b> and <b>metal sword</b> (equip it from the hotbar). Tools switch by themselves: sword for animals, axe for wood, pickaxe for stone and ore.</p>
   <p><b>Armor:</b> craft a full set — <b>fiber armor</b> (20 fiber, armor 5), <b>leather armor</b> (8 leather + 6 fiber, armor 12) or <b>metal armor</b> (8 metal bars + 4 leather at a workbench + anvil, armor 20). Each armor point cuts <b>attack</b> damage by 2% (so metal armor takes 40% less from animals), and the set is worn over your clothes with its own helmet, chest plate and leg guards. It does not protect against hunger, thirst, cold or falls. Your armor stays on you when you die, like your clothes.</p>
-  <p><b>Healing:</b> food only heals a little, and you cannot eat on a full stomach. Craft <b>bandages</b> from <b>3 fiber</b> and tap the Bandage in your hotbar (key 7, or the top bar) to restore <b>+25 health</b> over a few seconds — hunger does not matter. A bandage is never wasted at full health.</p>
+  <p><b>Healing:</b> food only heals a little, and you cannot eat on a full stomach. Craft <b>bandages</b> from <b>3 fiber</b> and tap the Bandage in your hotbar (it must be on the hotbar to use) to restore <b>+25 health</b> over a few seconds — hunger does not matter. A bandage is never wasted at full health.</p>
   <p><b>Craft &amp; build:</b> stone axe, torch, campfire, fiber clothing (shirt, pants, hat — each piece keeps you warmer at night), and a sleeping bag or bed to set your respawn point. Change your look any time from the title screen or pause menu. Your island autosaves as you play.</p>
   <p><b>Building:</b> Build menu (B) — foundation, wall, window wall, door, floor, stairs and roof, up to <b>10 storeys</b> tall. A ghost preview shows where the piece goes (green = can place); press <b>Place</b> to confirm. The arrow pad nudges the ghost one grid step, Rotate turns walls/stairs, Level +/- aims at higher storeys, and you keep moving, turning and sprinting normally while building. Walls stand on foundation/floor edges, floors and roofs need walls below, and adjacent roofs join into one unified roof. Stairs climb through a <b>stair opening</b> that automatically appears in the floor or roof above them (and closes again if you demolish the stairs). Doors open/close with USE — a closed door keeps animals, even trip-hostile ones, outside. Demolish refunds half the materials but refuses to remove pieces that hold others up.</p>
   <p><b>Death &amp; respawn:</b> if your health hits zero you die — there is no auto-respawn. Choose where to wake: your bed (10 s, keep items), your sleeping bag (30 s, keep items), or the beach (20 s, but everything you carried stays on your corpse where you fell — walk back and loot it with USE). Your look, worn clothes and armor stay with you either way.</p>
@@ -1257,6 +1279,48 @@ swordG.rotation.set(Math.PI - 0.45, 0, -0.18);
 swordG.visible = false;
 armR.el.add(swordG);
 
+// primitive spear: long straight shaft, knapped stone tip lashed with fiber
+function buildSpearMesh(sc) {
+  const g = new THREE.Group();
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.022 * sc, 0.03 * sc, 1.9 * sc, 8),
+    new THREE.MeshStandardMaterial({ color: 0x8a5f36, roughness: 1 }));
+  shaft.position.y = 0.55 * sc; shaft.castShadow = true; g.add(shaft);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.075 * sc, 0.42 * sc, 6),
+    new THREE.MeshStandardMaterial({ color: 0x9aa3ab, roughness: 0.85, flatShading: true }));
+  tip.scale.x = 0.45; tip.position.y = 1.68 * sc; tip.castShadow = true; g.add(tip);
+  for (const yy of [1.38, 1.47]) {
+    const lash = new THREE.Mesh(new THREE.TorusGeometry(0.034 * sc, 0.013 * sc, 6, 12),
+      new THREE.MeshStandardMaterial({ color: 0x6d9a52, roughness: 1 }));
+    lash.rotation.x = Math.PI / 2; lash.position.y = yy * sc; g.add(lash);
+  }
+  return g;
+}
+const spearG = buildSpearMesh(1);
+spearG.position.set(0.05, -0.38, 0.04);
+spearG.rotation.set(Math.PI - 0.45, 0, -0.18);
+spearG.visible = false;
+armR.el.add(spearG);
+
+// makeshift backpack worn on the back (fiber + leather, visible model)
+const backpackG = new THREE.Group();
+{
+  const body = capsule(0.24, 0.34, new THREE.MeshStandardMaterial({ color: 0x7d5533, roughness: 1 }));
+  body.scale.set(1.05, 1, 0.62); body.position.set(0, 0.34, -0.30); body.castShadow = true; backpackG.add(body);
+  const flap = capsule(0.22, 0.16, new THREE.MeshStandardMaterial({ color: 0x9a6b42, roughness: 1 }));
+  flap.scale.set(1.05, 0.8, 0.55); flap.position.set(0, 0.58, -0.32); flap.castShadow = true; backpackG.add(flap);
+  const pocket = capsule(0.13, 0.14, new THREE.MeshStandardMaterial({ color: 0x5d3d22, roughness: 1 }));
+  pocket.scale.set(1, 1, 0.5); pocket.position.set(0, 0.22, -0.44); backpackG.add(pocket);
+  for (const sx of [-1, 1]) {
+    const strap = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.028, 6, 14),
+      new THREE.MeshStandardMaterial({ color: 0x6d9a52, roughness: 1 }));
+    strap.position.set(sx * 0.20, 0.48, -0.10); strap.rotation.y = Math.PI / 2.4; backpackG.add(strap);
+  }
+  const roll = capsule(0.09, 0.34, new THREE.MeshStandardMaterial({ color: 0x8a9a5b, roughness: 1 }));
+  roll.rotation.z = Math.PI / 2; roll.position.set(0, 0.72, -0.30); backpackG.add(roll);
+  backpackG.visible = false;
+  torso.add(backpackG);
+}
+
 // fishing rod in right hand (slot 9): long tapered pole held straight,
 // angled forward/up, with reel and line guides
 const rodG = new THREE.Group();
@@ -1356,6 +1420,10 @@ const vmSword = buildSwordMesh(0.88);
 vmSword.rotation.set(0.15, 0, 0.08);
 vmSword.visible = false;
 viewmodel.add(vmSword);
+const vmSpear = buildSpearMesh(0.72);
+vmSpear.rotation.set(0.15, 0, 0.08);
+vmSpear.visible = false;
+viewmodel.add(vmSpear);
 const torchLight = new THREE.PointLight(0xff9a3d, 0, 15, 1.8);
 scene.add(torchLight);
 function refreshViewmodel() {
@@ -1379,12 +1447,15 @@ function refreshViewmodel() {
   vmAxe.visible = state.slot === 1 && (state.axe || state.metalAxe);
   vmPick.visible = state.slot === 10 && state.pickaxe > 0;
   vmSword.visible = state.slot === 11 && state.sword;
+  vmSpear.visible = state.slot === 14 && state.spear;
   vmTorch.visible = state.slot === 2;
   vmRod.visible = state.slot === 9 && state.rod;
   handTorch.visible = state.slot === 2 && state.torch;
   axeG.visible = (state.axe || state.metalAxe) && state.slot === 1;
   pickG.visible = state.pickaxe > 0 && state.slot === 10;
   swordG.visible = state.sword && state.slot === 11;
+  spearG.visible = state.spear && state.slot === 14;
+  backpackG.visible = !!state.backpack;
   rodG.visible = state.rod && state.slot === 9;
   $('viewLabel').textContent = fp ? 'First person' : 'Third person';
   $('crosshair').style.display = fp ? 'block' : 'none';
@@ -1478,7 +1549,8 @@ function bumpFrom(tex, scale) { const b = tex.clone(); b.colorSpace = THREE.NoCo
 const SAVE_KEY = 'island-boy-threejs-v1';
 const state = {
   inv: { wood: 0, stone: 0, fiber: 0, berry: 0, mushroom: 0, rawMeat: 0, cookedMeat: 0, leather: 0, fat: 0, rawFish: 0, cookedFish: 0, ore: 0, metalBar: 0, fuel: 0, bandage: 0 },
-  axe: false, metalAxe: false, pickaxe: 0, sword: false, torch: false, torchOn: false, rod: false, waterskin: false, waterskinCharges: 0, health: 100, hunger: 100, thirst: 100, warmth: 36.8,
+  axe: false, metalAxe: false, pickaxe: 0, sword: false, spear: false, backpack: false, torch: false, torchOn: false, rod: false, waterskin: false, waterskinCharges: 0, health: 100, hunger: 100, thirst: 100, warmth: 36.8,
+  hotbar: [null, null, null, null, null, null, null, null], backpackSlots: [null, null, null, null, null, null, null, null, null, null], overflow: [], hotbarIdx: 0,
   day: 1, view: 'third', slot: 1, sound: true, music: true, tripT: 0,
   look: { skin: 2, hairStyle: 0, hairColor: 1, shirtColor: 0, pantsColor: 3, hatColor: 2 },
   clothes: { shirt: false, pants: false, hat: false }, armor: 0, // 0 none, 1 fiber, 2 leather, 3 metal
@@ -1489,6 +1561,150 @@ const state = {
 let airTemp = 21, sunElev = 0.5, paused = false;
 const BANDAGE_COST = 3, BANDAGE_HEAL = 25, BANDAGE_TIME = 4; // 3 fiber, +25 health over 4 s
 let bandageHealLeft = 0; // remaining bandage healing still to apply
+
+// ---------- slot inventory: 8 hotbar stacks + 10 backpack stacks ----------
+// state.inv stays the totals; slot arrays say WHERE each stack lives.
+// A stack exists only while its count/ownership is positive. Only hotbar
+// items can be equipped/used; crafting spends totals from both areas.
+const ITEM_DEFS = {
+  wood:{label:'Wood',icon:'<rect x="2" y="9" width="17" height="7" rx="3.5" fill="#8a5f36"/><ellipse cx="19" cy="12.5" rx="3" ry="3.5" fill="#cfa878"/>'},
+  stone:{label:'Stone',icon:'<polygon points="4,18 7,8 14,4 20,10 19,18" fill="#8d959d"/><polygon points="7,8 14,4 15,12 9,14" fill="#b4bcc3"/>'},
+  fiber:{label:'Fiber',icon:'<path d="M12 21 C12 12 8 7 3 4 C9 3 14 7 13 14 C15 8 18 5 21 4 C20 11 16 16 12 21Z" fill="#6d9a52"/>'},
+  berry:{label:'Berries',food:1,icon:'<circle cx="9" cy="14.5" r="5.5" fill="#b8454f"/><circle cx="16" cy="16.5" r="4.5" fill="#9c3742"/><path d="M11 9.5 C12 5.5 15 3.5 18 3.5 C18 7.5 15 9.5 11 9.5Z" fill="#5d8a4e"/>'},
+  mushroom:{label:'Shroom',food:1,icon:'<path d="M12 3 C6.5 3 3 7 3 11.5 L21 11.5 C21 7 17.5 3 12 3Z" fill="#c23b2e"/><circle cx="8.5" cy="7.5" r="1.5" fill="#f6ead8"/><path d="M9.5 11.5 L10 20 a2 1.6 0 0 0 4 0 L14.5 11.5Z" fill="#f0e2c8"/>'},
+  rawMeat:{label:'Raw meat',food:1,icon:'<path d="M7 15 C3 11 5 4 11 3 C17 2 21 7 19 12 C17 17 10 19 7 15Z" fill="#a83a44"/><rect x="4" y="15" width="7" height="3" rx="1.5" transform="rotate(38 7 16)" fill="#f0e6d2"/>'},
+  cookedMeat:{label:'Cooked',food:1,icon:'<path d="M7 15 C3 11 5 4 11 3 C17 2 21 7 19 12 C17 17 10 19 7 15Z" fill="#8a4a2c"/><rect x="4" y="15" width="7" height="3" rx="1.5" transform="rotate(38 7 16)" fill="#f0e6d2"/>'},
+  leather:{label:'Leather',icon:'<path d="M5 4 L19 4 L21 9 L18 12 L20 20 L4 20 L6 12 L3 9Z" fill="#9a6b42"/>'},
+  fat:{label:'Fat',icon:'<path d="M12 2.5 C15 7 18 9.2 18 14 a6 6 0 1 1 -12 0 C6 9.2 9 7 12 2.5Z" fill="#e8dcc2"/>'},
+  rawFish:{label:'Raw fish',food:1,icon:'<path d="M2 12 C6 6 13 4 19 8 L22 5 L21 12 L22 19 L19 16 C13 20 6 18 2 12Z" fill="#7fa8b8"/><circle cx="7" cy="11" r="1.3" fill="#1d2c30"/>'},
+  cookedFish:{label:'C. fish',food:1,icon:'<path d="M2 12 C6 6 13 4 19 8 L22 5 L21 12 L22 19 L19 16 C13 20 6 18 2 12Z" fill="#c98a4a"/><circle cx="7" cy="11" r="1.3" fill="#1d2c30"/>'},
+  ore:{label:'Ore',icon:'<polygon points="4,18 7,8 14,4 20,10 19,18" fill="#8a5a44"/><circle cx="11" cy="11" r="2.2" fill="#d98a5a"/><circle cx="15" cy="15" r="1.6" fill="#c96a3a"/>'},
+  metalBar:{label:'Bars',icon:'<polygon points="5,16 8,9 16,9 19,16" fill="#b9c1c9"/><polygon points="8,9 16,9 17.5,12.5 6.5,12.5" fill="#e2e8ec"/>'},
+  fuel:{label:'Fuel',icon:'<path d="M12 2.5 C15 7 18 9.2 18 14 a6 6 0 1 1 -12 0 C6 9.2 9 7 12 2.5Z" fill="#c9572e"/>'},
+  bandage:{label:'Bandage',quick:1,icon:'<rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-28 12 12)" fill="#e3cf9f"/><path d="M12 9.6 V14.4 M9.6 12 H14.4" stroke="#c23b2e" stroke-width="1.9" stroke-linecap="round"/>'},
+  axe:{label:'Axe',tool:1,code:1,icon:'<rect x="10.6" y="6" width="3" height="16" rx="1.4" transform="rotate(24 12 14)" fill="#a9743f"/><path d="M7 2 L17 4 L16 11 L8 10 Z" fill="#b9c1c9"/>'},
+  pickaxe:{label:'Pick',tool:1,code:10,icon:'<rect x="10.8" y="7" width="2.8" height="15" rx="1.3" transform="rotate(20 12 14)" fill="#a9743f"/><path d="M3 8 C7 3.5 17 3.5 21 8 C16.5 5.5 7.5 5.5 3 8Z" fill="#b9c1c9"/>'},
+  sword:{label:'Sword',tool:1,code:11,icon:'<path d="M5 19 L16.5 7.5 L20 4 L20.5 8.5 L9 20Z" fill="#d7dee4"/><path d="M4 15 L9 20 L7 22 L2 17Z" fill="#e8b45a"/>'},
+  spear:{label:'Spear',tool:1,code:14,icon:'<path d="M4 20 L15.5 8.5" stroke="#a9743f" stroke-width="2.4" stroke-linecap="round"/><path d="M14 3 L21 3 L21 10 L15.5 8.5Z" fill="#b9c1c9"/><path d="M13.5 10.5 L10.5 7.5" stroke="#6d9a52" stroke-width="2"/>'},
+  rod:{label:'Rod',tool:1,code:9,icon:'<path d="M4 21 L19 3" stroke="#a9743f" stroke-width="2.2" stroke-linecap="round"/><path d="M19 3 C21 8 20 13 17 16" stroke="#d8e2e2" stroke-width="1.2" fill="none"/><circle cx="17" cy="17.5" r="2" fill="#c23b2e"/>'},
+  torch:{label:'Torch',tool:1,code:2,icon:'<rect x="10.8" y="10" width="2.8" height="12" rx="1.3" transform="rotate(14 12 16)" fill="#8a5a33"/><path d="M12 1.5 C14.5 5 16.5 6.8 16.5 10 a4.5 4.5 0 1 1 -9 0 C7.5 6.8 9.5 5 12 1.5Z" fill="#e8943a"/>'},
+  waterskin:{label:'Water',quick:1,code:13,icon:'<path d="M10 3 h4 l1 4 c3 1.5 5 4.5 5 8 a8 6.5 0 1 1 -16 0 c0-3.5 2-6.5 5-8Z" fill="#8a5f36"/><rect x="9.5" y="1.5" width="5" height="3" rx="1" fill="#6e4a2c"/>'}
+};
+const RESOURCE_KEYS = ['wood','stone','fiber','berry','mushroom','rawMeat','cookedMeat','leather','fat','rawFish','cookedFish','ore','metalBar','fuel','bandage'];
+const TOOL_KEYS = ['axe','pickaxe','sword','spear','rod','torch','waterskin'];
+function itemOwned(item) {
+  if (RESOURCE_KEYS.includes(item)) return (state.inv[item] || 0) > 0;
+  if (item === 'axe') return !!(state.axe || state.metalAxe);
+  if (item === 'pickaxe') return state.pickaxe > 0;
+  return !!state[item];
+}
+function itemCountText(item) {
+  if (item === 'waterskin') return state.waterskinCharges + '/3';
+  if (RESOURCE_KEYS.includes(item)) return String(state.inv[item] || 0);
+  return '';
+}
+function itemLabel(item) {
+  if (item === 'axe') return state.metalAxe ? 'M.Axe' : 'Axe';
+  if (item === 'pickaxe') return state.pickaxe >= 2 ? 'M.Pick' : 'Pick';
+  return ITEM_DEFS[item] ? ITEM_DEFS[item].label : item;
+}
+function slotArrays() { return [['hotbar', state.hotbar], ['backpack', state.backpackSlots], ['overflow', state.overflow]]; }
+function findItem(item) {
+  for (const [area, arr] of slotArrays()) { const i = arr.indexOf(item); if (i >= 0) return { area, index: i }; }
+  return null;
+}
+function inHotbar(item) { return state.hotbar.includes(item); }
+function freeSlots() {
+  return state.hotbar.filter(x => !x).length +
+    (state.backpack ? state.backpackSlots.filter(x => !x).length : 0);
+}
+function canGainItem(item) { return !!findItem(item) || freeSlots() > 0; }
+// slots freed if `cost` is paid (stacks that hit zero)
+function freedByCost(cost) {
+  let n = 0;
+  for (const [k, v] of Object.entries(cost || {}))
+    if ((state.inv[k] || 0) > 0 && (state.inv[k] || 0) - v <= 0 && findItem(k)) n++;
+  return n;
+}
+function canCraftOutput(cost, item) {
+  return !!findItem(item) || freeSlots() + freedByCost(cost) > 0;
+}
+function ensureItemSlot(item, allowOverflow) {
+  if (findItem(item)) return true;
+  let i = state.hotbar.indexOf(null);
+  if (i >= 0) { state.hotbar[i] = item; return true; }
+  if (state.backpack) {
+    i = state.backpackSlots.indexOf(null);
+    if (i >= 0) { state.backpackSlots[i] = item; return true; }
+  }
+  if (allowOverflow) { state.overflow.push(item); return true; }
+  return false;
+}
+function syncInventorySlots() {
+  const seen = new Set();
+  for (const [, arr] of slotArrays())
+    for (let i = 0; i < arr.length; i++) {
+      const item = arr[i];
+      if (!item) continue;
+      if (!ITEM_DEFS[item] || !itemOwned(item) || seen.has(item)) arr[i] = null;
+      else seen.add(item);
+    }
+  state.overflow = state.overflow.filter(Boolean);
+  if (!state.backpack && state.backpackSlots.some(Boolean)) {
+    // never lose items: spill to overflow (migration safety)
+    for (let i = 0; i < state.backpackSlots.length; i++)
+      if (state.backpackSlots[i]) { state.overflow.push(state.backpackSlots[i]); state.backpackSlots[i] = null; }
+  }
+  for (const item of [...RESOURCE_KEYS, ...TOOL_KEYS])
+    if (itemOwned(item) && !findItem(item)) ensureItemSlot(item, true);
+  // equipped tool must be on the hotbar
+  const equipped = Object.keys(ITEM_DEFS).find(k => ITEM_DEFS[k].code === state.slot);
+  if (equipped && !inHotbar(equipped)) state.slot = 8;
+  if (state.hotbar[state.hotbarIdx] &&
+      ITEM_DEFS[state.hotbar[state.hotbarIdx]].code !== undefined &&
+      ITEM_DEFS[state.hotbar[state.hotbarIdx]].code === state.slot) { /* in sync */ }
+}
+function addItem(key, n) {
+  if (!canGainItem(key)) return false;
+  state.inv[key] = (state.inv[key] || 0) + n;
+  ensureItemSlot(key, false);
+  return true;
+}
+function fullToast(item) {
+  toast('No room for ' + (ITEM_DEFS[item] ? ITEM_DEFS[item].label.toLowerCase() : item) +
+    (state.backpack ? ' — every slot is full' : ' — 8 hotbar slots full, craft a backpack (12 fiber + 4 leather)'));
+}
+function requireHotbar(item) {
+  if (inHotbar(item)) return true;
+  if (findItem(item)) toast(itemLabel(item) + ' is in your backpack — move it to the hotbar (Pack) to use it');
+  return false;
+}
+function equipItem(item) {
+  const i = state.hotbar.indexOf(item);
+  if (i < 0) return false;
+  state.hotbarIdx = i;
+  state.slot = ITEM_DEFS[item].code;
+  if (item === 'torch') state.torchOn = true;
+  if (fishing.active && item !== 'rod') cancelFishing();
+  refreshViewmodel(); refreshHUD();
+  return true;
+}
+function migrateInventory(grantIfNeeded) {
+  const items = [...TOOL_KEYS, ...RESOURCE_KEYS].filter(itemOwned);
+  // usable things first so the hotbar stays practical
+  const prio = ['sword','spear','axe','pickaxe','rod','torch','bandage','waterskin','cookedMeat','cookedFish','berry','mushroom','wood','stone','fiber','leather','rawMeat','rawFish','ore','metalBar','fuel','fat'];
+  items.sort((a, b) => prio.indexOf(a) - prio.indexOf(b));
+  if (grantIfNeeded && items.length > 8 && !state.backpack) state.backpack = true;
+  state.hotbar = Array(8).fill(null);
+  state.backpackSlots = Array(10).fill(null);
+  state.overflow = [];
+  for (const item of items) ensureItemSlot(item, true);
+  const equipped = Object.keys(ITEM_DEFS).find(k => ITEM_DEFS[k].code === state.slot);
+  if (equipped && inHotbar(equipped)) state.hotbarIdx = state.hotbar.indexOf(equipped);
+  else if (equipped) state.slot = 8;
+  syncInventorySlots();
+}
+
 // ---------- character look ----------
 const SKIN_TONES = [0xf2c9a4, 0xe0aa7e, 0xbd8660, 0x9a6a45, 0x74492e, 0x4f3120];
 const HAIR_COLORS = [0x17100c, 0x33241a, 0x5a3a22, 0x8a5a33, 0xc9a15a, 0xb5522e, 0x9aa0a3, 0x3d6e8a];
@@ -1555,6 +1771,7 @@ function applyLook() {
     armorTrimMat.color.set(armorDef.trim); armorTrimMat.roughness = armorDef.roughness; armorTrimMat.metalness = armorDef.metalness;
   }
   for (const m of armorParts) m.visible = !!armorDef;
+  backpackG.visible = !!state.backpack;
   document.querySelectorAll('[data-look]').forEach(el => {
     el.classList.toggle('sel', state.look[el.dataset.look] === parseInt(el.dataset.idx));
   });
@@ -1571,7 +1788,7 @@ let saveTimer = 0, hudTimer = 0;
 function save() {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
-      inv: state.inv, axe: state.axe, metalAxe: state.metalAxe, pickaxe: state.pickaxe, sword: state.sword, torch: state.torch, rod: state.rod, waterskin: state.waterskin, waterskinCharges: state.waterskinCharges, health: state.health, hunger: state.hunger,
+      inv: state.inv, axe: state.axe, metalAxe: state.metalAxe, pickaxe: state.pickaxe, sword: state.sword, spear: state.spear, backpack: state.backpack, hotbar: state.hotbar, backpackSlots: state.backpackSlots, overflow: state.overflow, hotbarIdx: state.hotbarIdx, slot: state.slot, torch: state.torch, rod: state.rod, waterskin: state.waterskin, waterskinCharges: state.waterskinCharges, health: state.health, hunger: state.hunger,
       thirst: state.thirst, day: state.day, view: state.view, sound: state.sound, music: state.music,
       pos: [player.position.x, player.position.z, player.position.y], yaw: state.yaw, cycle: state.cycle,
       buildings: serializeBuildings(),
@@ -1591,7 +1808,19 @@ function load() {
     if (!raw) return false;
     const d = JSON.parse(raw);
     Object.assign(state.inv, d.inv || {});
-    state.axe = !!d.axe; state.metalAxe = !!d.metalAxe; state.pickaxe = clamp(d.pickaxe || 0, 0, 2); state.sword = !!d.sword; state.torch = !!d.torch; state.rod = !!d.rod; state.waterskin = !!d.waterskin; state.waterskinCharges = clamp(d.waterskinCharges || 0, 0, 3); state.health = d.health ?? 100; state.hunger = d.hunger ?? 100;
+    state.axe = !!d.axe; state.metalAxe = !!d.metalAxe; state.pickaxe = clamp(d.pickaxe || 0, 0, 2); state.sword = !!d.sword; state.spear = !!d.spear; state.backpack = !!d.backpack; state.torch = !!d.torch; state.rod = !!d.rod; state.waterskin = !!d.waterskin; state.waterskinCharges = clamp(d.waterskinCharges || 0, 0, 3); state.health = d.health ?? 100; state.hunger = d.hunger ?? 100;
+    if (Array.isArray(d.hotbar)) {
+      state.hotbar = Array.from({ length: 8 }, (_, i) => d.hotbar[i] || null);
+      state.backpackSlots = Array.from({ length: 10 }, (_, i) => (d.backpackSlots || [])[i] || null);
+      state.overflow = Array.isArray(d.overflow) ? d.overflow.filter(Boolean) : [];
+      state.hotbarIdx = clamp(d.hotbarIdx || 0, 0, 7);
+      state.slot = d.slot || 8;
+      syncInventorySlots();
+    } else {
+      // old save: keep everything — grant the backpack if it does not
+      // fit the 8 hotbar slots, overflow storage covers the rest
+      migrateInventory(true);
+    }
     state.thirst = d.thirst ?? 100; state.day = d.day ?? 1; state.view = d.view || 'third';
     state.sound = d.sound !== false; state.music = d.music !== false;
     if (d.look) Object.assign(state.look, d.look);
@@ -1731,21 +1960,40 @@ function collectCorpse() {
   const c = state.corpse;
   if (!c) return false;
   const gains = [];
+  let left = false;
   for (const [k, n] of Object.entries(c.inv || {})) {
-    if (n > 0) { state.inv[k] = (state.inv[k] || 0) + n; gains.push('+' + n + ' ' + k); }
+    if (n <= 0) continue;
+    if (canGainItem(k)) {
+      state.inv[k] = (state.inv[k] || 0) + n; ensureItemSlot(k, false);
+      gains.push('+' + n + ' ' + k); c.inv[k] = 0;
+    } else left = true;
   }
-  if (c.axe && !state.axe) { state.axe = true; gains.push('stone axe'); }
-  if (c.metalAxe && !state.metalAxe) { state.metalAxe = true; state.axe = true; gains.push('metal axe'); }
-  if ((c.pickaxe || 0) > state.pickaxe) { state.pickaxe = c.pickaxe; gains.push(c.pickaxe >= 2 ? 'metal pickaxe' : 'stone pickaxe'); }
-  if (c.sword && !state.sword) { state.sword = true; gains.push('metal sword'); }
-  if (c.torch && !state.torch) { state.torch = true; gains.push('torch'); }
-  if (c.rod && !state.rod) { state.rod = true; gains.push('fishing rod'); }
-  if (c.waterskin && !state.waterskin) { state.waterskin = true; state.waterskinCharges = clamp(c.waterskinCharges || 0, 0, 3); gains.push('waterskin'); }
-  state.corpse = null;
-  if (corpseMesh) { scene.remove(corpseMesh); corpseMesh = null; }
+  const takeTool = (key, label, apply) => {
+    if (!c[key]) return;
+    if (itemOwned(key)) { c[key] = false; return; } // duplicate tier already carried
+    if (!canGainItem(key)) { left = true; return; }
+    apply(); ensureItemSlot(key, false); gains.push(label); c[key] = false;
+  };
+  takeTool('axe', c.metalAxe ? 'metal axe' : 'stone axe', () => { state.axe = true; if (c.metalAxe) state.metalAxe = true; });
+  if (c.metalAxe && state.axe && !state.metalAxe) { state.metalAxe = true; }
+  takeTool('pickaxe', (c.pickaxe || 0) >= 2 ? 'metal pickaxe' : 'stone pickaxe', () => { state.pickaxe = Math.max(state.pickaxe, c.pickaxe || 0); });
+  if ((c.pickaxe || 0) > state.pickaxe && state.pickaxe > 0) state.pickaxe = c.pickaxe;
+  takeTool('sword', 'metal sword', () => { state.sword = true; });
+  takeTool('spear', 'spear', () => { state.spear = true; });
+  takeTool('torch', 'torch', () => { state.torch = true; });
+  takeTool('rod', 'fishing rod', () => { state.rod = true; });
+  takeTool('waterskin', 'waterskin', () => { state.waterskin = true; state.waterskinCharges = clamp(c.waterskinCharges || 0, 0, 3); });
+  syncInventorySlots();
   burst(c.x, (c.y !== undefined ? c.y : terrainH(c.x, c.z)) + 0.6, c.z, 0xe8b45a, 18, 2.0);
   SFX.rustle(player.position.x, player.position.z);
-  toast(gains.length ? 'Corpse looted: ' + gains.join('  ') : 'Your corpse — nothing left on it');
+  if (!left) {
+    state.corpse = null;
+    if (corpseMesh) { scene.remove(corpseMesh); corpseMesh = null; }
+    toast(gains.length ? 'Corpse looted: ' + gains.join('  ') : 'Your corpse — nothing left on it');
+  } else {
+    toast((gains.length ? 'Looted: ' + gains.join('  ') + ' — ' : '') +
+      'no room for the rest, it stays on your corpse');
+  }
   refreshViewmodel(); refreshHUD(); save();
   return true;
 }
@@ -1892,9 +2140,15 @@ function updateFurnaces(dt, tickQueue) {
     if (lit && tickQueue) {
       f.progress += dt;
       while (f.queue > 0 && f.progress >= SMELT_TIME) {
+        if (!canGainItem('metalBar')) {
+          f.progress = SMELT_TIME; // bar waits in the furnace, not lost
+          if (!f.fullToast) { f.fullToast = true; fullToast('metalBar'); }
+          break;
+        }
+        f.fullToast = false;
         f.progress -= SMELT_TIME;
         f.queue--;
-        state.inv.metalBar = (state.inv.metalBar || 0) + 1;
+        addItem('metalBar', 1);
         const d = Math.hypot(f.x - player.position.x, f.z - player.position.z);
         if (d < 14) SFX.clang(f.x, f.z);
         toast('Metal bar smelted (+1 bar' + (f.queue ? ', ' + f.queue + ' still in the furnace' : '') + ')');
@@ -1964,6 +2218,7 @@ function costText(cost) {
 function canAfford(cost) { return Object.entries(cost).every(([k, n]) => (state.inv[k] || 0) >= n); }
 function payCost(cost, sign) {
   for (const [k, n] of Object.entries(cost)) state.inv[k] = (state.inv[k] || 0) + sign * n;
+  syncInventorySlots(); // zeroed stacks free their slot; refunds get one
 }
 
 // ----- materials (shared) -----
@@ -2654,6 +2909,9 @@ function confirmBuild() {
   if (buildMode.demolish) {
     const p = buildMode.piece;
     if (!p || !canDemolish(p)) { toast(buildMode.reason || 'Nothing to demolish'); return; }
+    const refundNew = Object.entries(BUILD_DEFS[p.t].cost)
+      .filter(([k, n]) => Math.floor(n / 2) > 0 && !findItem(k)).length;
+    if (refundNew > freeSlots()) { toast('No room for the refunded materials — free a slot first'); return; }
     removePiece(p, true);
     SFX.craft();
     burst(p.gx * CELL, p.baseY + p.l * STOREY + 1, p.gz * CELL, 0xc9a06a, 20, 2.4);
@@ -3367,11 +3625,117 @@ function toggleSound() {
 
 // ---------- HUD ----------
 const $ = id => document.getElementById(id);
-// bottom hotbar = usable/equippable only, in display order (keys 1-8);
-// internal slot numbers kept from earlier versions so saves/auto-switch
-// logic are unchanged: 8 hands, 1 axe, 10 pickaxe, 11 sword, 9 rod,
-// 2 torch, 12 bandage (quick use), 13 waterskin (quick use)
-const HOTBAR_SLOTS = [8, 1, 10, 11, 9, 2, 12, 13];
+// bottom hotbar = the 8 carried stacks the player put there (keys 1-8);
+// backpack adds 10 storage slots. Legacy equipped codes: 8 hands, 1 axe,
+// 10 pickaxe, 11 sword, 14 spear, 9 rod, 2 torch, 13 waterskin.
+let hotbarSig = '', invGridSig = '', pickedSlot = null; // {area,index}
+function slotButton(item, area, index) {
+  const b = document.createElement('button');
+  b.className = area === 'hotbar' && index === state.hotbarIdx && item && ITEM_DEFS[item].code === state.slot ? 'slot sel' : 'invSlot';
+  if (area === 'hotbar') b.className = 'slot' + (index === state.hotbarIdx && item && ITEM_DEFS[item].code === state.slot ? ' sel' : '') + (item ? '' : ' empty');
+  else b.className = 'invSlot' + (item ? '' : ' empty') +
+    (pickedSlot && pickedSlot.area === area && pickedSlot.index === index ? ' picked' : '');
+  const num = area === 'hotbar' ? '<span class="num">' + (index + 1) + '</span>' : '';
+  if (!item) {
+    b.innerHTML = num + '<span class="lbl">Empty</span>';
+    b.setAttribute('aria-label', 'Empty slot');
+  } else {
+    const cnt = itemCountText(item);
+    b.innerHTML = num + '<svg viewBox="0 0 24 24">' + ITEM_DEFS[item].icon + '</svg>' +
+      '<span class="lbl">' + itemLabel(item) + '</span>' +
+      (cnt ? '<span class="cnt">' + cnt + '</span>' : '');
+    b.setAttribute('aria-label', itemLabel(item));
+    b.title = itemLabel(item);
+  }
+  return b;
+}
+function renderHotbar() {
+  const sig = state.hotbar.join(',') + '|' + state.hotbarIdx + '|' + state.slot + '|' +
+    RESOURCE_KEYS.map(k => state.inv[k] || 0).join(',') + '|' + state.waterskinCharges +
+    '|' + state.metalAxe + state.pickaxe;
+  if (sig === hotbarSig) return;
+  hotbarSig = sig;
+  const bar = $('hotbar'); bar.innerHTML = '';
+  state.hotbar.forEach((item, i) => {
+    const b = slotButton(item, 'hotbar', i);
+    b.addEventListener('click', () => selectHotbarIndex(i));
+    bar.appendChild(b);
+  });
+}
+function renderInvGrids() {
+  const sig = state.hotbar.join(',') + '|' + state.backpackSlots.join(',') + '|' +
+    state.overflow.join(',') + '|' + state.backpack + '|' +
+    (pickedSlot ? pickedSlot.area + pickedSlot.index : '') + '|' +
+    RESOURCE_KEYS.map(k => state.inv[k] || 0).join(',') + '|' + state.waterskinCharges;
+  if (sig === invGridSig) return;
+  invGridSig = sig;
+  const fill = (id, arr, area) => {
+    const grid = $(id); grid.innerHTML = '';
+    arr.forEach((item, i) => {
+      const b = slotButton(item, area, i);
+      b.addEventListener('click', () => tapInvSlot(area, i));
+      grid.appendChild(b);
+    });
+  };
+  fill('invHotGrid', state.hotbar, 'hotbar');
+  fill('invBackGrid', state.backpackSlots, 'backpack');
+  $('invBackTitle').textContent = state.backpack ? 'BACKPACK (10)' :
+    'BACKPACK — craft one (12 fiber + 4 leather) for 10 slots';
+  $('backpackSub').textContent = state.backpack
+    ? 'Tap an item, then tap a slot to move or swap it. Only hotbar items can be used quickly.'
+    : 'You carry only the 8 hotbar stacks. Craft a makeshift backpack (12 fiber + 4 leather) for 10 more slots.';
+  $('invOverflowWrap').style.display = state.overflow.length ? 'block' : 'none';
+  if (state.overflow.length) fill('invOverflowGrid', state.overflow, 'overflow');
+}
+function tapInvSlot(area, index) {
+  if (state.dead) return;
+  if (area === 'backpack' && !state.backpack) {
+    toast('Craft a makeshift backpack first: 12 fiber + 4 leather'); return;
+  }
+  const arr = area === 'hotbar' ? state.hotbar : area === 'backpack' ? state.backpackSlots : state.overflow;
+  if (!pickedSlot) {
+    if (!arr[index]) return;
+    pickedSlot = { area, index };
+    invGridSig = ''; renderInvGrids(); SFX.click();
+    return;
+  }
+  if (pickedSlot.area === area && pickedSlot.index === index) {
+    pickedSlot = null; invGridSig = ''; renderInvGrids(); return;
+  }
+  const fromArr = pickedSlot.area === 'hotbar' ? state.hotbar :
+    pickedSlot.area === 'backpack' ? state.backpackSlots : state.overflow;
+  const tmp = fromArr[pickedSlot.index];
+  fromArr[pickedSlot.index] = arr[index];
+  arr[index] = tmp;
+  pickedSlot = null;
+  state.overflow = state.overflow.filter(Boolean);
+  syncInventorySlots();
+  // keep the equipped tool selected if it moved within the hotbar
+  const equipped = Object.keys(ITEM_DEFS).find(k => ITEM_DEFS[k].code === state.slot);
+  if (equipped && inHotbar(equipped)) state.hotbarIdx = state.hotbar.indexOf(equipped);
+  invGridSig = ''; hotbarSig = '';
+  renderInvGrids(); renderHotbar(); refreshViewmodel(); SFX.click(); save();
+}
+function selectHotbarIndex(i) {
+  if (state.dead) return;
+  const item = state.hotbar[i];
+  if (!item) { state.hotbarIdx = i; state.slot = 8; if (fishing.active) cancelFishing(); refreshViewmodel(); refreshHUD(); return; }
+  if (item === 'bandage') { useBandage(); return; }
+  if (item === 'waterskin') { drinkWaterskin(); return; }
+  if (ITEM_DEFS[item].food) {
+    if (item === 'berry') doEat();
+    else if (item === 'mushroom') doEatMushroom();
+    else if (item === 'rawMeat') eatMeat(false);
+    else if (item === 'cookedMeat') eatMeat(true);
+    else if (item === 'rawFish') eatFish(false);
+    else if (item === 'cookedFish') eatFish(true);
+    return;
+  }
+  if (ITEM_DEFS[item].tool) { equipItem(item); return; }
+  state.hotbarIdx = i; state.slot = 8;
+  toast(itemLabel(item) + ' — crafting/building resource');
+  refreshViewmodel(); refreshHUD();
+}
 function refreshHUD(popType) {
   $('cntWood').textContent = state.inv.wood;
   $('cntStone').textContent = state.inv.stone;
@@ -3386,11 +3750,9 @@ function refreshHUD(popType) {
   $('cntMetalBar').textContent = state.inv.metalBar || 0;
   $('cntFuel').textContent = state.inv.fuel || 0;
   $('cntBandage').textContent = state.inv.bandage || 0;
-  $('cntBandageHot').textContent = state.inv.bandage || 0;
   $('cntRawFish').textContent = state.inv.rawFish || 0;
   $('cntCookedFish').textContent = state.inv.cookedFish || 0;
   $('cntWaterskin').textContent = state.waterskin ? state.waterskinCharges + '/3' : '—';
-  $('cntWaterskinHot').textContent = state.waterskin ? state.waterskinCharges + '/3' : '—';
   $('packWood').classList.toggle('empty', !(state.inv.wood > 0));
   $('packStone').classList.toggle('empty', !(state.inv.stone > 0));
   $('packFiber').classList.toggle('empty', !(state.inv.fiber > 0));
@@ -3409,9 +3771,9 @@ function refreshHUD(popType) {
   $('packWaterskin').classList.toggle('empty', !state.waterskin || state.waterskinCharges <= 0);
   $('craftCook').disabled = !(state.inv.rawMeat > 0) || nearestCampfireDist() > 3.4;
   $('craftCookFish').disabled = !(state.inv.rawFish > 0) || nearestCampfireDist() > 3.4;
-  $('craftRod').disabled = state.rod || state.inv.wood < 4 || state.inv.fiber < 3;
+  $('craftRod').disabled = state.rod || state.inv.wood < 4 || state.inv.fiber < 3 || !canCraftOutput({ wood: 4, fiber: 3 }, 'rod');
   $('craftRod').querySelector('b').textContent = state.rod ? 'Fishing Rod (owned)' : 'Fishing Rod';
-  $('craftWaterskin').disabled = state.waterskin || state.inv.leather < 2 || state.inv.fiber < 2;
+  $('craftWaterskin').disabled = state.waterskin || state.inv.leather < 2 || state.inv.fiber < 2 || !canCraftOutput({ leather: 2, fiber: 2 }, 'waterskin');
   $('craftWaterskin').querySelector('b').textContent = state.waterskin ? 'Waterskin (owned)' : 'Waterskin';
   $('healthFill').style.width = clamp(state.health, 0, 100) + '%';
   $('hungerFill').style.width = clamp(state.hunger, 0, 100) + '%';
@@ -3425,7 +3787,7 @@ function refreshHUD(popType) {
   $('armorVal').textContent = armorValue();
   $('dayLabel').textContent = 'DAY ' + state.day;
   $('airTemp').innerHTML = Math.round(airTemp) + '&deg;C';
-  $('craftAxe').disabled = state.metalAxe || state.axe || state.inv.stone < 3 || state.inv.wood < 2 || state.inv.fiber < 1;
+  $('craftAxe').disabled = state.metalAxe || state.axe || state.inv.stone < 3 || state.inv.wood < 2 || state.inv.fiber < 1 || !canCraftOutput({ stone: 3, wood: 2, fiber: 1 }, 'axe');
   $('craftAxe').querySelector('b').textContent = state.metalAxe ? 'Metal Axe (owned)' : state.axe ? 'Stone Axe (owned)' : 'Stone Axe';
   $('craftPickaxe').disabled = state.pickaxe > 0 || !canAfford(METAL_COSTS.stonePickaxe);
   $('craftPickaxe').querySelector('b').textContent = state.pickaxe >= 2 ? 'Metal Pickaxe (owned)' : state.pickaxe === 1 ? 'Stone Pickaxe (kirka, owned)' : 'Stone Pickaxe (kirka)';
@@ -3448,12 +3810,15 @@ function refreshHUD(popType) {
   $('craftMetalPickaxe').querySelector('b').textContent = state.pickaxe >= 2 ? 'Metal Pickaxe (owned)' : 'Metal Pickaxe';
   $('craftSword').disabled = state.sword || !atStation || !canAfford(METAL_COSTS.sword);
   $('craftSword').querySelector('b').textContent = state.sword ? 'Metal Sword (owned)' : 'Metal Sword';
-  $('slot1Lbl').textContent = state.metalAxe ? 'M.Axe' : 'Axe';
-  $('slot10Lbl').textContent = state.pickaxe >= 2 ? 'M.Pick' : 'Pick';
-  $('craftTorch').disabled = state.torch || state.inv.wood < 2 || state.inv.fiber < 1;
+  $('craftTorch').disabled = state.torch || state.inv.wood < 2 || state.inv.fiber < 1 || !canCraftOutput({ wood: 2, fiber: 1 }, 'torch');
   $('craftTorch').querySelector('b').textContent = state.torch ? 'Torch (owned)' : 'Torch';
   $('craftFire').disabled = state.inv.wood < 5 || state.inv.stone < 3;
-  $('craftBandage').disabled = state.inv.fiber < BANDAGE_COST;
+  $('craftBandage').disabled = state.inv.fiber < BANDAGE_COST || !canCraftOutput({ fiber: BANDAGE_COST }, 'bandage');
+  $('craftSpear').disabled = state.spear || !canAfford({ wood: 4, stone: 2, fiber: 2 }) || !canCraftOutput({ wood: 4, stone: 2, fiber: 2 }, 'spear');
+  $('craftSpear').querySelector('b').textContent = state.spear ? 'Spear (owned)' : 'Spear';
+  $('craftBackpack').disabled = state.backpack || !canAfford({ fiber: 12, leather: 4 });
+  $('craftBackpack').querySelector('b').textContent = state.backpack ? 'Makeshift Backpack (worn)' : 'Makeshift Backpack';
+  $('btnBackpack').classList.toggle('on', !!state.backpack);
   $('craftShirt').disabled = state.clothes.shirt || state.inv.fiber < 6;
   $('craftShirt').querySelector('b').textContent = state.clothes.shirt ? 'Fiber Shirt (worn)' : 'Fiber Shirt';
   $('craftPants').disabled = state.clothes.pants || state.inv.fiber < 7;
@@ -3477,12 +3842,8 @@ function refreshHUD(popType) {
   $('craftBed').querySelector('b').textContent = $('buildBed').querySelector('b').textContent =
     state.bed ? 'Bed (move respawn point)' : 'Bed';
   $('btnTorch').classList.toggle('on', state.torchOn);
-  for (const i of HOTBAR_SLOTS) {
-    const el = $('slot' + i);
-    el.classList.toggle('sel', state.slot === i);
-    el.classList.toggle('empty',
-      (i === 1 && !state.axe && !state.metalAxe) || (i === 2 && !state.torch) || (i === 9 && !state.rod) || (i === 10 && !state.pickaxe) || (i === 11 && !state.sword) || (i === 12 && !(state.inv.bandage > 0)) || (i === 13 && (!state.waterskin || state.waterskinCharges <= 0)));
-  }
+  renderHotbar();
+  if ($('backpackPanel').style.display === 'block') renderInvGrids();
   if (popType) {
     const el = { wood: $('packWood'), stone: $('packStone'), fiber: $('packFiber'), berry: $('packBerry'), mushroom: $('packMushroom'), rawMeat: $('packRaw'), cookedMeat: $('packCooked'), leather: $('packLeather'), fat: $('packFat'), rawFish: $('packRawFish'), cookedFish: $('packCookedFish'), ore: $('packOre'), metalBar: $('packMetalBar'), fuel: $('packFuel'), bandage: $('packBandage') }[popType];
     if (el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
@@ -3525,12 +3886,13 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyN') toggleMusic();
   if (e.code === 'Escape') {
     if ($('lookPanel').style.display === 'block') { closeLook(); return; }
-    for (const id of ['craftPanel', 'buildPanel', 'helpPanel'])
+    for (const id of ['craftPanel', 'buildPanel', 'helpPanel', 'backpackPanel'])
       if ($(id).style.display === 'block') { togglePanel(id, false); return; }
     togglePause(); return;
   }
   if (e.code === 'KeyP') togglePause();
-  if (/^Digit[1-8]$/.test(e.code)) selectSlot(HOTBAR_SLOTS[parseInt(e.code[5]) - 1]);
+  if (/^Digit[1-8]$/.test(e.code)) selectHotbarIndex(parseInt(e.code[5]) - 1);
+  if (e.code === 'KeyI') togglePanel('backpackPanel');
   if (e.code === 'KeyQ') selectSlot(10);
   if (e.code === 'KeyR') selectSlot(11);
   if (e.code === 'Space') { doJump(); e.preventDefault(); }
@@ -3596,6 +3958,7 @@ bindBtn('btnSwing', () => doSwing());
 bindBtn('btnJump', () => doJump());
 bindBtn('btnUse', () => doUse());
 bindBtn('btnCraft', () => togglePanel('craftPanel'));
+bindBtn('btnBackpack', () => togglePanel('backpackPanel'));
 bindBtn('btnBuild', () => togglePanel('buildPanel'));
 bindBtn('btnTorch', () => toggleTorch());
 bindBtn('btnView', () => toggleView());
@@ -3604,6 +3967,8 @@ bindBtn('btnMusic', () => toggleMusic());
 bindBtn('btnPause', () => togglePause());
 $('craftClose').addEventListener('click', () => togglePanel('craftPanel', false));
 $('craftX').addEventListener('click', () => togglePanel('craftPanel', false));
+$('backpackX').addEventListener('click', () => togglePanel('backpackPanel', false));
+$('backpackClose').addEventListener('click', () => togglePanel('backpackPanel', false));
 $('buildX').addEventListener('click', () => togglePanel('buildPanel', false));
 $('helpX').addEventListener('click', () => togglePanel('helpPanel', false));
 $('pauseX').addEventListener('click', () => togglePause(false));
@@ -3615,21 +3980,23 @@ $('pauseHelpBtn').addEventListener('click', () => { togglePause(false); togglePa
 $('pauseSoundBtn').addEventListener('click', () => toggleSound());
 $('pauseMusicBtn').addEventListener('click', () => toggleMusic());
 $('resetBtn').addEventListener('click', () => { localStorage.removeItem(SAVE_KEY); location.reload(); });
-for (const i of HOTBAR_SLOTS) $('slot' + i).addEventListener('click', () => selectSlot(i));
 document.addEventListener('click', e => { if (e.target.closest('button') && e.target.id !== 'btnSound' && e.target.id !== 'btnMusic') SFX.click(); });
 function selectSlot(n) {
   if (state.dead) return;
-  if (n === 12) { useBandage(); return; } // quick-use: heal, keep equipped tool
-  if (n === 13) { drinkWaterskin(); return; } // quick-use: drink, keep equipped tool
-  if (n === 2 && !state.torch) { togglePanel('craftPanel', true); toast('Craft a torch first'); return; }
-  if (n === 9 && !state.rod) { togglePanel('craftPanel', true); toast('Craft a fishing rod: 4 wood + 3 fiber'); return; }
-  if (n === 1 && !state.axe && !state.metalAxe) { togglePanel('craftPanel', true); toast('Craft a stone axe first'); return; }
-  if (n === 10 && !state.pickaxe) { togglePanel('craftPanel', true); toast('Craft a stone pickaxe (kirka): 3 stone + 2 wood + 1 fiber'); return; }
-  if (n === 11 && !state.sword) { togglePanel('craftPanel', true); toast('Forge a metal sword at a workbench + anvil'); return; }
-  if (fishing.active && n !== 9) cancelFishing();
-  state.slot = n;
-  if (n === 2 && !state.torchOn) state.torchOn = true;
-  refreshViewmodel(); refreshHUD();
+  if (n === 12) { useBandage(); return; }
+  if (n === 8) { state.slot = 8; if (fishing.active) cancelFishing(); refreshViewmodel(); refreshHUD(); return; }
+  const item = Object.keys(ITEM_DEFS).find(k => ITEM_DEFS[k].code === n);
+  if (!item) return;
+  if (item === 'waterskin') { drinkWaterskin(); return; }
+  if (!itemOwned(item)) {
+    togglePanel('craftPanel', true);
+    toast({ axe:'Craft a stone axe first', pickaxe:'Craft a stone pickaxe (kirka): 3 stone + 2 wood + 1 fiber',
+      sword:'Forge a metal sword at a workbench + anvil', spear:'Craft a spear: 4 wood + 2 stone + 2 fiber',
+      rod:'Craft a fishing rod: 4 wood + 3 fiber', torch:'Craft a torch: 2 wood + 1 fiber' }[item] || 'Craft it first');
+    return;
+  }
+  if (!inHotbar(item)) { requireHotbar(item); togglePanel('backpackPanel', true); return; }
+  equipItem(item);
 }
 function toggleView() {
   if (state.dead) return;
@@ -3640,8 +4007,9 @@ function toggleView() {
 function toggleTorch() {
   if (state.dead) return;
   if (!state.torch) { togglePanel('craftPanel', true); toast('Craft a torch: 2 wood + 1 fiber'); return; }
+  if (!inHotbar('torch')) { requireHotbar('torch'); togglePanel('backpackPanel', true); return; }
   state.torchOn = !state.torchOn;
-  if (state.torchOn) { state.slot = 2; refreshViewmodel(); }
+  if (state.torchOn) { equipItem('torch'); }
   refreshHUD();
 }
 function togglePause(force) {
@@ -3655,24 +4023,50 @@ function togglePanel(id, force) {
   const el = $(id);
   const show = force !== undefined ? force : el.style.display !== 'block';
   el.style.display = show ? 'block' : 'none';
-  if (show) refreshHUD();
+  if (show) { refreshHUD(); if (id === 'backpackPanel') { invGridSig = ''; renderInvGrids(); } }
 }
 $('craftAxe').addEventListener('click', () => {
   if (state.dead || state.axe || state.inv.stone < 3 || state.inv.wood < 2 || state.inv.fiber < 1) return;
-  state.inv.stone -= 3; state.inv.wood -= 2; state.inv.fiber -= 1;
-  state.axe = true; state.slot = 1; refreshViewmodel(); SFX.craft();
+  if (!canCraftOutput({ stone: 3, wood: 2, fiber: 1 }, 'axe')) { fullToast('axe'); return; }
+  payCost({ stone: 3, wood: 2, fiber: 1 }, -1);
+  state.axe = true; ensureItemSlot('axe', false); equipItem('axe'); SFX.craft();
   toast('Stone axe crafted'); refreshHUD(); save();
 });
 $('craftTorch').addEventListener('click', () => {
   if (state.dead || state.torch || state.inv.wood < 2 || state.inv.fiber < 1) return;
-  state.inv.wood -= 2; state.inv.fiber -= 1;
-  state.torch = true; state.torchOn = true; state.slot = 2;
+  if (!canCraftOutput({ wood: 2, fiber: 1 }, 'torch')) { fullToast('torch'); return; }
+  payCost({ wood: 2, fiber: 1 }, -1);
+  state.torch = true; state.torchOn = true; ensureItemSlot('torch', false); equipItem('torch');
   refreshViewmodel(); SFX.craft();
   toast('Torch crafted'); refreshHUD(); save();
 });
+function craftSpear() {
+  const cost = { wood: 4, stone: 2, fiber: 2 };
+  if (state.dead || state.spear || !canAfford(cost)) return false;
+  if (!canCraftOutput(cost, 'spear')) { fullToast('spear'); return false; }
+  payCost(cost, -1);
+  state.spear = true; ensureItemSlot('spear', false); equipItem('spear');
+  SFX.craft(); toast('Spear crafted — 3 damage, longer reach');
+  refreshHUD(); save(); return true;
+}
+$('craftSpear').addEventListener('click', craftSpear);
+function craftBackpack() {
+  const cost = { fiber: 12, leather: 4 };
+  if (state.dead || state.backpack || !canAfford(cost)) return false;
+  payCost(cost, -1);
+  state.backpack = true;
+  // pull migrated overflow into the new backpack slots first
+  syncInventorySlots();
+  for (let i = 0; i < state.backpackSlots.length && state.overflow.length; i++)
+    if (!state.backpackSlots[i]) state.backpackSlots[i] = state.overflow.shift();
+  applyLook(); refreshViewmodel(); SFX.craft();
+  toast('Makeshift backpack worn — +10 slots (Pack button)');
+  refreshHUD(); save(); return true;
+}
+$('craftBackpack').addEventListener('click', craftBackpack);
 function buildCampfire() {
   if (state.dead || state.inv.wood < 5 || state.inv.stone < 3) return;
-  state.inv.wood -= 5; state.inv.stone -= 3;
+  payCost({ wood: 5, stone: 3 }, -1);
   const fx = player.position.x + Math.sin(state.yaw) * 1.9;
   const fz = player.position.z + Math.cos(state.yaw) * 1.9;
   placeCampfire(fx, fz); SFX.firePlace();
@@ -3683,7 +4077,7 @@ $('craftFire').addEventListener('click', buildCampfire);
 $('buildFire').addEventListener('click', buildCampfire);
 function craftClothing(kind, cost, label) {
   if (state.dead || state.clothes[kind] || state.inv.fiber < cost) return;
-  state.inv.fiber -= cost; state.clothes[kind] = true;
+  payCost({ fiber: cost }, -1); state.clothes[kind] = true;
   applyLook(); SFX.craft(); toast(label + ' crafted and worn'); refreshHUD(); save();
 }
 $('craftShirt').addEventListener('click', () => craftClothing('shirt', 6, 'Fiber shirt'));
@@ -3707,10 +4101,11 @@ $('craftArmorLeather').addEventListener('click', () => craftArmor(2));
 $('craftArmorMetal').addEventListener('click', () => craftArmor(3));
 function craftBandage() {
   if (state.dead || state.inv.fiber < BANDAGE_COST) return false;
-  state.inv.fiber -= BANDAGE_COST;
-  state.inv.bandage = (state.inv.bandage || 0) + 1;
+  if (!canCraftOutput({ fiber: BANDAGE_COST }, 'bandage')) { fullToast('bandage'); return false; }
+  payCost({ fiber: BANDAGE_COST }, -1);
+  addItem('bandage', 1);
   SFX.craft();
-  toast('Bandage crafted — tap it in your hotbar to heal +' + BANDAGE_HEAL);
+  toast(inHotbar('bandage') ? 'Bandage crafted — tap it in your hotbar to heal +' + BANDAGE_HEAL : 'Bandage crafted — move it to the hotbar (Pack) to use it');
   refreshHUD('bandage'); save();
   return true;
 }
@@ -3718,9 +4113,10 @@ $('craftBandage').addEventListener('click', craftBandage);
 function useBandage() {
   if (state.dead) return false;
   if ((state.inv.bandage || 0) <= 0) { toast('No bandages — craft one from 3 fiber'); return false; }
+  if (!requireHotbar('bandage')) return false;
   if (state.health >= 100) { toast('Health is full — save the bandage'); return false; }
   if (bandageHealLeft > 0) { toast('Already bandaged — still healing'); return false; }
-  state.inv.bandage--;
+  state.inv.bandage--; syncInventorySlots();
   bandageHealLeft = BANDAGE_HEAL;
   gatherAnim = Math.max(gatherAnim, 0.7);
   SFX.bandage();
@@ -3732,19 +4128,21 @@ $('craftCook').addEventListener('click', () => { if (cookMeat()) togglePanel('cr
 $('craftCookFish').addEventListener('click', () => { if (cookFish()) togglePanel('craftPanel', false); });
 $('craftRod').addEventListener('click', () => {
   if (state.dead || state.rod || state.inv.wood < 4 || state.inv.fiber < 3) return;
-  state.inv.wood -= 4; state.inv.fiber -= 3; state.rod = true; state.slot = 9;
+  if (!canCraftOutput({ wood: 4, fiber: 3 }, 'rod')) { fullToast('rod'); return; }
+  payCost({ wood: 4, fiber: 3 }, -1); state.rod = true; ensureItemSlot('rod', false); equipItem('rod');
   refreshViewmodel(); SFX.craft(); toast('Fishing rod crafted — face water and SWING to cast');
   refreshHUD(); save();
 });
 $('craftWaterskin').addEventListener('click', () => {
   if (state.dead || state.waterskin || state.inv.leather < 2 || state.inv.fiber < 2) return;
-  state.inv.leather -= 2; state.inv.fiber -= 2; state.waterskin = true; state.waterskinCharges = 0;
+  if (!canCraftOutput({ leather: 2, fiber: 2 }, 'waterskin')) { fullToast('waterskin'); return; }
+  payCost({ leather: 2, fiber: 2 }, -1); state.waterskin = true; state.waterskinCharges = 0; ensureItemSlot('waterskin', false);
   SFX.craft(); toast('Waterskin crafted — fill it at the lake in the northeast');
   refreshHUD(); save();
 });
 function buildSleepingBag() {
   if (state.dead || state.inv.fiber < 10) return;
-  state.inv.fiber -= 10;
+  payCost({ fiber: 10 }, -1);
   const fx = player.position.x + Math.sin(state.yaw) * 2.1;
   const fz = player.position.z + Math.cos(state.yaw) * 2.1;
   const moved = !!state.sleepingBag;
@@ -3755,7 +4153,7 @@ function buildSleepingBag() {
 }
 function buildBed() {
   if (state.dead || state.inv.wood < 12 || state.inv.fiber < 8) return;
-  state.inv.wood -= 12; state.inv.fiber -= 8;
+  payCost({ wood: 12, fiber: 8 }, -1);
   const fx = player.position.x + Math.sin(state.yaw) * 2.3;
   const fz = player.position.z + Math.cos(state.yaw) * 2.3;
   const moved = !!state.bed;
@@ -3785,8 +4183,9 @@ bindBtn('buildLvlDown', () => levelBuild(-1));
 // ----- metal chain crafting / placement -----
 function craftStonePickaxe() {
   if (state.dead || state.pickaxe > 0 || !canAfford(METAL_COSTS.stonePickaxe)) return;
+  if (!canCraftOutput(METAL_COSTS.stonePickaxe, 'pickaxe')) { fullToast('pickaxe'); return; }
   payCost(METAL_COSTS.stonePickaxe, -1);
-  state.pickaxe = 1; state.slot = 10;
+  state.pickaxe = 1; ensureItemSlot('pickaxe', false); equipItem('pickaxe');
   refreshViewmodel(); SFX.craft();
   toast('Stone pickaxe (kirka) crafted — mine stone and metal ore');
   refreshHUD(); save();
@@ -3794,8 +4193,9 @@ function craftStonePickaxe() {
 $('craftPickaxe').addEventListener('click', craftStonePickaxe);
 function craftFuel() {
   if (state.dead || !canAfford(METAL_COSTS.fuel)) return;
+  if (!canCraftOutput(METAL_COSTS.fuel, 'fuel')) { fullToast('fuel'); return; }
   payCost(METAL_COSTS.fuel, -1);
-  state.inv.fuel = (state.inv.fuel || 0) + 2;
+  addItem('fuel', 2);
   SFX.craft(); toast('Low-grade fuel rendered (+2 fuel)');
   refreshHUD('fuel'); save();
 }
@@ -3853,10 +4253,13 @@ function craftMetalTool(kind) {
   if (owned) return;
   if (!atMetalStation()) { toast('Metal tools need a workbench and an anvil nearby'); return; }
   if (!canAfford(METAL_COSTS[kind])) return;
+  const outItem = kind === 'metalAxe' ? 'axe' : kind === 'metalPickaxe' ? 'pickaxe' : 'sword';
+  if (!canCraftOutput(METAL_COSTS[kind], outItem)) { fullToast(outItem); return; }
   payCost(METAL_COSTS[kind], -1);
-  if (kind === 'metalAxe') { state.metalAxe = true; state.axe = true; state.slot = 1; }
-  if (kind === 'metalPickaxe') { state.pickaxe = 2; state.slot = 10; }
-  if (kind === 'sword') { state.sword = true; state.slot = 11; }
+  if (kind === 'metalAxe') { state.metalAxe = true; state.axe = true; }
+  if (kind === 'metalPickaxe') { state.pickaxe = 2; }
+  if (kind === 'sword') { state.sword = true; }
+  ensureItemSlot(outItem, false); equipItem(outItem);
   refreshViewmodel();
   SFX.clang(player.position.x, player.position.z);
   setTimeout(() => SFX.clang(player.position.x, player.position.z), 220);
@@ -3940,8 +4343,9 @@ function fullStomachToast() {
 function doEat() {
   if (state.dead) return;
   if (state.inv.berry <= 0) { toast('No berries — find a berry bush'); return; }
+  if (!requireHotbar('berry')) return;
   if (state.hunger > 96) { fullStomachToast(); return; }
-  state.inv.berry--; SFX.eat(); state.hunger = clamp(state.hunger + 20, 0, 100);
+  state.inv.berry--; syncInventorySlots(); SFX.eat(); state.hunger = clamp(state.hunger + 20, 0, 100);
   state.thirst = clamp(state.thirst + 8, 0, 100);
   toast('+20 hunger'); refreshHUD('berry'); save();
 }
@@ -3954,7 +4358,7 @@ function atSeaEdge() {
 }
 function atWaterEdge() { return nearFreshwater() || atSeaEdge(); }
 function drinkFreshwater() {
-  const canFill = state.waterskin && state.waterskinCharges < 3;
+  const canFill = state.waterskin && inHotbar('waterskin') && state.waterskinCharges < 3;
   if (state.thirst > 96 && !canFill) {
     toast(state.waterskin ? 'Not thirsty, waterskin already full' : 'You are not thirsty');
     return;
@@ -3971,6 +4375,7 @@ function drinkFreshwater() {
 function drinkWaterskin() {
   if (state.dead) return;
   if (!state.waterskin) { toast('No waterskin — craft one: 2 leather + 2 fiber'); return; }
+  if (!requireHotbar('waterskin')) return;
   if (state.waterskinCharges <= 0) { toast('Waterskin empty — fill it at the lake in the northeast'); return; }
   if (state.thirst > 96) { toast('You are not thirsty'); return; }
   state.waterskinCharges--;
@@ -3982,7 +4387,8 @@ function drinkWaterskin() {
 function doEatMushroom() {
   if (state.dead) return;
   if (state.inv.mushroom <= 0) { toast('No mushrooms — find a red mushroom patch'); return; }
-  state.inv.mushroom--;
+  if (!requireHotbar('mushroom')) return;
+  state.inv.mushroom--; syncInventorySlots();
   state.hunger = clamp(state.hunger + 30, 0, 100);
   state.thirst = clamp(state.thirst + 5, 0, 100);
   state.health = clamp(state.health + 5, 0, 100);
@@ -4022,7 +4428,7 @@ function doSwing() {
   const target = animalTarget();
   if (target && (!nearNode || !nearNode.alive ||
       target.dist < Math.hypot(nearNode.x - player.position.x, nearNode.z - player.position.z) + 0.9)) {
-    gatherCd = state.slot === 11 && state.sword ? 0.34 : 0.42; gatherAnim = 1; SFX.swing();
+    gatherCd = state.slot === 11 && state.sword ? 0.34 : state.slot === 14 && state.spear ? 0.38 : 0.42; gatherAnim = 1; SFX.swing();
     hitAnimal(target.animal);
     return;
   }
@@ -4045,14 +4451,15 @@ function doGather() {
     toast('Metal ore needs a pickaxe — craft a stone pickaxe (kirka) in Craft');
     return;
   }
-  // context tool: pickaxe for stone/ore, best axe for wood
-  if ((node.type === 'stone' || node.type === 'ore') && state.pickaxe && state.slot !== 10) {
-    state.slot = 10; refreshViewmodel(); refreshHUD();
-  } else if (node.type === 'wood' && (state.axe || state.metalAxe) && state.slot !== 1 && state.slot !== 2) {
-    state.slot = 1; refreshViewmodel(); refreshHUD();
+  if (!canGainItem(node.type)) { gatherCd = 0.5; fullToast(node.type); return; }
+  // context tool: pickaxe for stone/ore, best axe for wood (hotbar only)
+  if ((node.type === 'stone' || node.type === 'ore') && state.pickaxe && inHotbar('pickaxe') && state.slot !== 10) {
+    equipItem('pickaxe');
+  } else if (node.type === 'wood' && (state.axe || state.metalAxe) && inHotbar('axe') && state.slot !== 1 && state.slot !== 2) {
+    equipItem('axe');
   }
-  const metalTool = (node.type === 'wood' && state.metalAxe) ||
-    ((node.type === 'stone' || node.type === 'ore') && state.pickaxe >= 2);
+  const metalTool = (node.type === 'wood' && state.metalAxe && state.slot === 1) ||
+    ((node.type === 'stone' || node.type === 'ore') && state.pickaxe >= 2 && state.slot === 10);
   gatherCd = metalTool ? 0.3 : 0.42;
   if (node.type === 'wood') SFX.chop(node.x, node.z);
   else if (node.type === 'stone' || node.type === 'ore') {
@@ -4062,18 +4469,20 @@ function doGather() {
   else SFX.rustle(node.x, node.z);
   let dmg = 1, gain = 1;
   if (node.type === 'wood') {
-    if (state.metalAxe) { dmg = 3; gain = 3; }
-    else if (state.axe) { dmg = 2; gain = 2; }
+    if (state.metalAxe && state.slot === 1) { dmg = 3; gain = 3; }
+    else if (state.axe && state.slot === 1) { dmg = 2; gain = 2; }
   } else if (node.type === 'stone') {
-    if (state.pickaxe >= 2) { dmg = 3; gain = 2; }
-    else if (state.pickaxe === 1) { dmg = 2; gain = 2; }
+    if (state.pickaxe >= 2 && state.slot === 10) { dmg = 3; gain = 2; }
+    else if (state.pickaxe === 1 && state.slot === 10) { dmg = 2; gain = 2; }
   } else if (node.type === 'ore') {
-    if (state.pickaxe >= 2) { dmg = 3; gain = 2; }
-    else { dmg = 2; gain = 1; }
+    if (state.pickaxe >= 2 && state.slot === 10) { dmg = 3; gain = 2; }
+    else if (state.slot === 10) { dmg = 2; gain = 1; }
+    else { gatherCd = 0.5; node.shake = 0.6; SFX.clang(node.x, node.z);
+      toast('Equip the pickaxe from your hotbar to mine ore'); return; }
   } else if (node.type === 'berry') gain = 2;
   else if (node.type === 'mushroom') gain = 3;
   node.hp -= dmg; node.shake = 1;
-  state.inv[node.type] = (state.inv[node.type] || 0) + gain;
+  addItem(node.type, gain);
   burst(node.x, node.y + 1.1, node.z, YIELD[node.type][1], 13, 2.0);
   toast('+' + gain + ' ' + (node.type === 'ore' ? 'metal ore' : node.type));
   if (node.hp <= 0) {
@@ -4150,13 +4559,17 @@ function cancelFishing() {
 }
 function reelFishing() {
   if (!fishing.active) return;
+  if (fishing.phase === 'bite' && !canGainItem('rawFish')) {
+    fishing.phase = 'wait'; fishing.t = 0; fishing.biteAt = 3 + Math.random() * 4;
+    fullToast('rawFish'); return;
+  }
   const wasBite = fishing.phase === 'bite', wasCast = fishing.phase === 'cast';
   const bx = fishing.x, bz = fishing.z;
   cancelFishing();
   gatherAnim = 1; gatherCd = 0.45;
   SFX.fishReel(player.position.x, player.position.z);
   if (wasBite) {
-    state.inv.rawFish = (state.inv.rawFish || 0) + 1;
+    addItem('rawFish', 1);
     SFX.fishSplash(bx, bz);
     burst(bx, waterYAt(bx, bz) + 0.25, bz, 0x9fd4de, 18, 2.2);
     toast('+1 raw fish — cook it at a campfire');
@@ -4210,7 +4623,8 @@ function cookFish() {
   if (state.dead) return false;
   if ((state.inv.rawFish || 0) <= 0) { toast('No raw fish — cast your rod at the water'); return false; }
   if (nearestCampfireDist() > 3.4) { toast('Cook at a campfire'); return false; }
-  state.inv.rawFish--; state.inv.cookedFish = (state.inv.cookedFish || 0) + 1;
+  if (!canCraftOutput({ rawFish: 1 }, 'cookedFish')) { fullToast('cookedFish'); return false; }
+  state.inv.rawFish--; syncInventorySlots(); addItem('cookedFish', 1);
   gatherAnim = Math.max(gatherAnim, 0.7); SFX.cook();
   toast('Cooked fish ready — tap it in your pack to eat');
   refreshHUD('cookedFish'); save();
@@ -4220,8 +4634,9 @@ function eatFish(cooked) {
   if (state.dead) return;
   const key = cooked ? 'cookedFish' : 'rawFish';
   if ((state.inv[key] || 0) <= 0) { toast(cooked ? 'No cooked fish' : 'No raw fish'); return; }
+  if (!requireHotbar(key)) return;
   if (state.hunger > 96) { fullStomachToast(); return; }
-  state.inv[key]--; SFX.eat();
+  state.inv[key]--; syncInventorySlots(); SFX.eat();
   if (cooked) {
     state.hunger = clamp(state.hunger + 35, 0, 100);
     state.health = clamp(state.health + 8, 0, 100);
@@ -4274,7 +4689,8 @@ function die(cause) {
   for (const k in keys) keys[k] = false;
   gatherAnim = 0; vy = 0; grounded = true; paused = false;
   $('pausePanel').style.display = 'none';
-  for (const id of ['craftPanel', 'buildPanel', 'helpPanel', 'lookPanel']) $(id).style.display = 'none';
+  for (const id of ['craftPanel', 'buildPanel', 'helpPanel', 'lookPanel', 'backpackPanel']) $(id).style.display = 'none';
+  pickedSlot = null;
   cancelBuild();
   lookPreview = false; document.body.classList.remove('preview');
   $('prompt').style.display = 'none';
@@ -4325,20 +4741,25 @@ function doRespawn() {
     // everything carried stays on the corpse where you fell (merged with
     // any older unlooted corpse so nothing is ever lost)
     const inv = { ...state.inv };
-    let axe = state.axe, metalAxe = state.metalAxe, pickaxe = state.pickaxe, sword = state.sword, torch = state.torch, rod = state.rod;
+    let axe = state.axe, metalAxe = state.metalAxe, pickaxe = state.pickaxe, sword = state.sword, spear = state.spear, torch = state.torch, rod = state.rod;
     let waterskin = state.waterskin, waterskinCharges = state.waterskinCharges;
     if (state.corpse) {
       for (const [k, n] of Object.entries(state.corpse.inv || {})) inv[k] = (inv[k] || 0) + n;
       axe = axe || state.corpse.axe; metalAxe = metalAxe || state.corpse.metalAxe;
       pickaxe = Math.max(pickaxe, state.corpse.pickaxe || 0); sword = sword || state.corpse.sword;
+      spear = spear || state.corpse.spear;
       torch = torch || state.corpse.torch;
       rod = rod || state.corpse.rod;
       if (!waterskin && state.corpse.waterskin) { waterskin = true; waterskinCharges = state.corpse.waterskinCharges || 0; }
     }
-    state.corpse = { x: player.position.x, z: player.position.z, y: player.position.y, yaw: state.yaw, inv, axe, metalAxe, pickaxe, sword, torch, rod, waterskin, waterskinCharges };
+    // worn backpack itself stays on you (like clothes/armor); its
+    // contents drop with everything else
+    state.corpse = { x: player.position.x, z: player.position.z, y: player.position.y, yaw: state.yaw, inv, axe, metalAxe, pickaxe, sword, spear, torch, rod, waterskin, waterskinCharges };
     spawnCorpseMesh();
     for (const k in state.inv) state.inv[k] = 0;
-    state.axe = false; state.metalAxe = false; state.pickaxe = 0; state.sword = false; state.torch = false; state.torchOn = false; state.rod = false; state.waterskin = false; state.waterskinCharges = 0; state.slot = 8; cancelFishing();
+    state.axe = false; state.metalAxe = false; state.pickaxe = 0; state.sword = false; state.spear = false; state.torch = false; state.torchOn = false; state.rod = false; state.waterskin = false; state.waterskinCharges = 0; state.slot = 8; state.hotbarIdx = 0;
+    state.hotbar = Array(8).fill(null); state.backpackSlots = Array(10).fill(null); state.overflow = [];
+    cancelFishing();
     const sp = spawnPoint(); player.position.copy(sp);
     toast('You washed up on the beach — loot your corpse to get your things back');
   } else {
@@ -4585,23 +5006,28 @@ function collectLoot() {
   const near = lootDrops.filter(l => Math.hypot(l.x - player.position.x, l.z - player.position.z) < 2.8);
   if (!near.length) return false;
   const gains = {};
+  let leftBehind = null;
   for (const l of near) {
-    state.inv[l.type] = (state.inv[l.type] || 0) + 1;
+    if (!addItem(l.type, 1)) { leftBehind = l.type; continue; }
     gains[l.type] = (gains[l.type] || 0) + 1;
-    scene.remove(l.mesh);
+    scene.remove(l.mesh); l.collected = true;
     burst(l.x, terrainH(l.x, l.z) + 0.5, l.z, LOOT_DEFS[l.type].color, 10, 1.6);
   }
   for (let i = lootDrops.length - 1; i >= 0; i--)
-    if (near.includes(lootDrops[i])) lootDrops.splice(i, 1);
+    if (lootDrops[i].collected) lootDrops.splice(i, 1);
   SFX.rustle(player.position.x, player.position.z);
-  toast(Object.entries(gains).map(([t, n]) => '+' + n + ' ' + LOOT_DEFS[t].label.toLowerCase()).join('  '));
+  const gainText = Object.entries(gains).map(([t, n]) => '+' + n + ' ' + LOOT_DEFS[t].label.toLowerCase()).join('  ');
+  if (leftBehind) fullToast(leftBehind);
+  else toast(gainText);
   refreshHUD(); save();
   return true;
 }
+const SPEAR_REACH = 3.8, SPEAR_DAMAGE = 3;
 function animalTarget() {
-  // nearest living animal in swing range and in front of the player
+  // nearest living animal in swing range and in front of the player;
+  // the spear reaches further than axe/sword
   const fx = Math.sin(state.yaw), fz = Math.cos(state.yaw);
-  let best = null, bestD = 2.9;
+  let best = null, bestD = (state.slot === 14 && state.spear) ? SPEAR_REACH : 2.9;
   for (const a of animals) {
     if (!a.alive) continue;
     const dx = a.group.position.x - player.position.x, dz = a.group.position.z - player.position.z;
@@ -4623,7 +5049,10 @@ function killAnimal(a) {
 }
 function hitAnimal(a) {
   const dmg = (state.slot === 11 && state.sword) ? 4
-    : state.metalAxe ? 3 : state.axe ? 2 : state.pickaxe ? 2 : 1;
+    : (state.slot === 14 && state.spear) ? SPEAR_DAMAGE
+    : (state.slot === 1 && state.metalAxe) ? 3
+    : (state.slot === 1 && state.axe) ? 2
+    : (state.slot === 10 && state.pickaxe) ? 2 : 1;
   a.hp -= dmg; a.hitFlash = 1;
   const dx = a.group.position.x - player.position.x, dz = a.group.position.z - player.position.z;
   const d = Math.max(Math.hypot(dx, dz), 0.001);
@@ -4651,7 +5080,8 @@ function cookMeat() {
   if (state.dead) return false;
   if ((state.inv.rawMeat || 0) <= 0) { toast('No raw meat — hunt an animal first'); return false; }
   if (nearestCampfireDist() > 3.4) { toast('Cook at a campfire'); return false; }
-  state.inv.rawMeat--; state.inv.cookedMeat = (state.inv.cookedMeat || 0) + 1;
+  if (!canCraftOutput({ rawMeat: 1 }, 'cookedMeat')) { fullToast('cookedMeat'); return false; }
+  state.inv.rawMeat--; syncInventorySlots(); addItem('cookedMeat', 1);
   gatherAnim = Math.max(gatherAnim, 0.7);
   SFX.cook();
   toast('Cooked meat ready — tap it in your pack to eat');
@@ -4662,8 +5092,9 @@ function eatMeat(cooked) {
   if (state.dead) return;
   const key = cooked ? 'cookedMeat' : 'rawMeat';
   if ((state.inv[key] || 0) <= 0) { toast(cooked ? 'No cooked meat' : 'No raw meat'); return; }
+  if (!requireHotbar(key)) return;
   if (state.hunger > 96) { fullStomachToast(); return; }
-  state.inv[key]--; SFX.eat();
+  state.inv[key]--; syncInventorySlots(); SFX.eat();
   if (cooked) {
     state.hunger = clamp(state.hunger + 45, 0, 100);
     state.health = clamp(state.health + 10, 0, 100);
@@ -4971,6 +5402,9 @@ if (params.has('demo')) {
   if (params.has('armor')) { state.armor = clamp(parseInt(params.get('armor')) || 3, 1, 3); applyLook(); }
   if (params.has('torch')) { state.torchOn = true; state.slot = 2; }
   if (params.has('trip')) state.tripT = 50;
+  if (params.has('spear')) state.spear = true;
+  migrateInventory(true);
+  if (params.has('spear') && inHotbar('spear')) equipItem('spear');
   refreshViewmodel(); refreshHUD();
 }
 if (params.has('focus')) { // screenshot staging: stand facing a node type
@@ -5152,17 +5586,20 @@ function animate() {
     // context auto-switch: rod at water, sword for animals, axe for
     // wood, pickaxe for stone/ore. Never overrides the torch slot.
     const animalForSwitch = animalTarget();
-    const toolSlot = [1, 8, 9, 10, 11].includes(state.slot);
+    const toolSlot = [1, 8, 9, 10, 11, 14].includes(state.slot);
     if (!fishing.active && toolSlot) {
-      let want = null;
-      if (animalForSwitch && animalForSwitch.dist < 2.9 && state.sword) want = 11;
-      else if (nearNode && nearNode.type === 'wood' && (state.axe || state.metalAxe)) want = 1;
-      else if (nearNode && (nearNode.type === 'stone' || nearNode.type === 'ore') && state.pickaxe) want = 10;
-      else if (state.slot === 8 && state.rod && atWaterEdge()) want = 9;
+      let wantItem = null;
+      if (animalForSwitch && state.sword && inHotbar('sword')) wantItem = 'sword';
+      else if (animalForSwitch && state.spear && inHotbar('spear')) wantItem = 'spear';
+      else if (nearNode && nearNode.type === 'wood' && (state.axe || state.metalAxe) && inHotbar('axe')) wantItem = 'axe';
+      else if (nearNode && (nearNode.type === 'stone' || nearNode.type === 'ore') && state.pickaxe && inHotbar('pickaxe')) wantItem = 'pickaxe';
+      else if (state.slot === 8 && state.rod && inHotbar('rod') && atWaterEdge()) wantItem = 'rod';
       else if (state.slot === 9 && (nearNode || animalForSwitch))
-        want = state.sword && animalForSwitch ? 11 : (state.axe || state.metalAxe) ? 1 : state.pickaxe ? 10 : 8;
-      if (want !== null && want !== state.slot) {
-        state.slot = want; refreshViewmodel(); refreshHUD();
+        wantItem = (state.axe || state.metalAxe) && inHotbar('axe') ? 'axe'
+          : state.pickaxe && inHotbar('pickaxe') ? 'pickaxe' : null;
+      if (wantItem && ITEM_DEFS[wantItem].code !== state.slot) equipItem(wantItem);
+      else if (state.slot === 9 && (nearNode || animalForSwitch) && !wantItem) {
+        state.slot = 8; refreshViewmodel(); refreshHUD();
       }
     }
     const prompt = $('prompt');
@@ -5445,7 +5882,8 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   validatePlacement, addPiece, removePiece, canDemolish, groundHeightAt, playerStorey,
   nearestDoor, toggleDoor, lineBlockedByBuilding, resolveBuildingCollisions, openingBelow,
   inOpening, serializeBuildings, BUILD_DEFS, CELL, STOREY, MAX_STOREY,
-  get buildMode() { return buildMode; }, get grounded() { return grounded; }, updateAnimals, hitAnimal, animalTarget, collectLoot, cookMeat, eatMeat, nearestLoot, nearestCampfireDist, spawnLoot, resolveCollisions, cameraBoomLimit, collidersNear, die, damagePlayer, chooseRespawn, doRespawn, placeBed, placeSleepingBag, collectCorpse, nearestCorpse, showDeathOverlay, buildBed, buildSleepingBag, PLAYER_R, scene, renderer, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, clothingWarmth, craftClothing, ARMOR_DEFS, armorValue, reducedAttackDamage, craftArmor, armorParts, craftBandage, useBandage, BANDAGE_COST, BANDAGE_HEAL, BANDAGE_TIME, get bandageHealLeft() { return bandageHealLeft; }, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
+  get buildMode() { return buildMode; }, get grounded() { return grounded; }, updateAnimals, hitAnimal, animalTarget, collectLoot, cookMeat, eatMeat, nearestLoot, nearestCampfireDist, spawnLoot, resolveCollisions, cameraBoomLimit, collidersNear, die, damagePlayer, chooseRespawn, doRespawn, placeBed, placeSleepingBag, collectCorpse, nearestCorpse, showDeathOverlay, buildBed, buildSleepingBag, PLAYER_R, scene, renderer,
+  ITEM_DEFS, addItem, canGainItem, canCraftOutput, findItem, inHotbar, freeSlots, ensureItemSlot, syncInventorySlots, migrateInventory, equipItem, selectHotbarIndex, selectSlot, tapInvSlot, renderHotbar, renderInvGrids, craftSpear, craftBackpack, SPEAR_REACH, SPEAR_DAMAGE, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, clothingWarmth, craftClothing, ARMOR_DEFS, armorValue, reducedAttackDamage, craftArmor, armorParts, craftBandage, useBandage, BANDAGE_COST, BANDAGE_HEAL, BANDAGE_TIME, get bandageHealLeft() { return bandageHealLeft; }, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
   start: () => { started = true; document.body.classList.add('started'); $('title').style.display = 'none'; } };
 
 </script>

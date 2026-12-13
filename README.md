@@ -530,3 +530,33 @@ climb further with authored GLTF models later.
   numbers were kept, only display order and key mapping changed.
 - Context prompt stays visible above the hotbar; building still hides
   both bars for the bottom build strip.
+
+## Update: backpack inventory + spear
+
+- **Slot inventory**: you start carrying only what fits the **8 hotbar
+  slots** — each stack (resource, food, tool, bandage, waterskin) takes
+  one slot, stacks grow without limit, and gathering/crafting/looting a
+  *new* kind of item is blocked with a message when every slot is full
+  (loot and smelted bars wait where they are instead of being lost).
+- **Makeshift backpack**: craft from **12 fiber + 4 leather**, worn
+  visibly on the back, adds **10 storage slots**. The **Pack** button
+  (or I) opens a grid showing the 8 hotbar slots and 10 backpack slots;
+  tap an item, then tap a slot to move/swap. Corner X closes it.
+- **Usable only from the hotbar**: tools equip, and food/bandage/
+  waterskin quick-use, only while on the bottom hotbar; the top bar
+  still shows totals of everything carried. Crafting/building spend
+  resources from hotbar + backpack combined, and new stacks land on the
+  hotbar first, then the backpack. Context auto-switch only picks tools
+  that are on the hotbar.
+- **Spear**: primitive weapon from **4 wood + 2 stone + 2 fiber** —
+  long shaft, knapped stone tip lashed with fiber, held straight in
+  hand (third person + first-person viewmodel), **3 damage** (between
+  stone axe 2 and metal sword 4) with **longer reach** (3.8 m vs 2.9 m).
+  Auto-switch prefers sword > spear > axe for animals.
+- **Death**: beach respawn drops hotbar + backpack contents (spear
+  included) on the corpse; the worn backpack itself stays on you like
+  clothes/armor. Corpse looting takes what fits and leaves the rest.
+- **Migration**: old saves keep everything — if the carried stacks do
+  not fit 8 slots the backpack is granted, and anything beyond 18
+  stacks sits in a migrated-overflow section of the Pack grid until
+  moved into free slots. Slot layout autosaves.
