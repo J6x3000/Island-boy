@@ -129,3 +129,11 @@ climb further with authored GLTF models later.
   crunch (never the same twice in a row) with pitch/volume variation;
   grass steps stay procedural, and the procedural sand step remains
   the fallback until samples decode. Sound toggle mutes them.
+- Grass footsteps likewise: Maa generated them in the Gemini app; four
+  clean isolated rustles (5.10 s, 11.07 s, 14.05 s, 17.03 s) were cut
+  from his ~62 s file, trimmed to 0.32 s, normalized and embedded
+  base64 mono 64 kbps MP3 (~3 KB each). Walking on grass plays a random
+  rustle (never the same twice in a row) with pitch/volume variation;
+  sand steps keep their sampled crunches, and the procedural grass
+  step remains the fallback until samples decode. Sound toggle mutes
+  them.
