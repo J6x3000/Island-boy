@@ -122,3 +122,10 @@ climb further with authored GLTF models later.
   crossfade-looped to 15 s, embedded base64 stereo Opus (~87 KB). It
   loops with shoreline gain (louder near the water); procedural shore
   waves remain the fallback. Sound toggle mutes all ambience loops.
+- Sand footsteps likewise: Maa generated them in the Gemini app; four
+  clean isolated crunches (11.0 s, 19.8 s, 46.15 s, 54.9 s) were cut
+  from his ~61 s file, trimmed to 0.32 s, normalized and embedded
+  base64 mono 64 kbps MP3 (~3 KB each). Walking on sand plays a random
+  crunch (never the same twice in a row) with pitch/volume variation;
+  grass steps stay procedural, and the procedural sand step remains
+  the fallback until samples decode. Sound toggle mutes them.
