@@ -794,3 +794,34 @@ climb further with authored GLTF models later.
   parameters verified against bundled Three r160. Headless Chrome
   remains policy-blocked here, so Maa's Pixel playtest (cache-bust
   link) is the visual/performance check.
+
+## Update: painted face texture (protruding features removed)
+
+- Maa's verdict on the sculpted face: not a realistic human face at
+  all -- puffy cheeks, cartoon eyes/nose/lips, hard hair-cap edge.
+- New approach: the face is painted into a detailed 1024 canvas texture
+  (`paintFace`) mapped onto one smooth head profile. Head UVs are
+  remapped with the face centre at u=0.5, the seam at the back, and
+  v = 0.5 + y/0.60 so texture scale is isotropic (landmarks: hairline
+  canvas y 265, brow 365, eyes 396 at x 447/577, nose base 474, lips
+  515, chin 604).
+- Painted detail: skin mottling/pores/freckles, forehead lines, eye
+  sockets, almond eyes with iris fibres/pupil/highlight/lids/lashes,
+  brows as individual hairs, nose side-plane shading and nostrils,
+  cheekbone/hollow shading, nasolabial folds, lips with mouth line,
+  jaw stubble, painted ears at the sides, under-jaw shadow.
+- All protruding cheek/eye/brow/lip/ear meshes deleted; geometry keeps
+  only a subtle nose bridge/tip for the side profile. Head profile
+  narrowed at cheeks/jaw so the silhouette is no longer puffy.
+- The texture repaints per skin tone / hair colour / hairstyle (cached),
+  so eye whites and lips are not tinted by a skin multiplier and the
+  bald style has no painted root stubble.
+- Hair cap ball replaced by a profile-following shell with a natural
+  hairline (front 0.148, sides 0.066, back -0.016, temple recession)
+  and a feathered alpha strand edge; crop/Spikes lift only the shell's
+  lower edge for faded sides.
+- Validation: module syntax check; UV landmark assertions (front
+  u=0.5, sides 0.25/0.75, landmark order); paintFace run against a mock
+  canvas (draw calls, repaint cache, tone/style repaint); removed-mesh
+  assertions. No in-game screenshot (headless Chrome policy-blocked in
+  this environment) -- Maa's Pixel playtest is the visual check.

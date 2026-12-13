@@ -1040,6 +1040,285 @@ const skinShadeMat = new THREE.MeshPhysicalMaterial({ color: 0xa56f4a, roughness
   clearcoat: 0.05, clearcoatRoughness: 0.7, specularIntensity: 0.5, envMapIntensity: 0.5 });
 const hairMat = new THREE.MeshPhysicalMaterial({ color: 0x2e2018, roughness: 0.58,
   sheen: 0.9, sheenRoughness: 0.42, sheenColor: 0x8a6844, envMapIntensity: 0.75 });
+// Painted face texture (1024) on a smooth head: the features live in the
+// texture, not in protruding cheek/eye/nose/lip meshes (those read as a
+// puffy cartoon face). Head UVs are remapped below so the face centre is
+// u=0.5 (+Z front), the seam is at the back, and v = 0.5 + y/0.60 --
+// the same metres-per-pixel around and up the head, so painted features
+// are not stretched. Landmarks (local y -> canvas y): hairline 0.145 ->
+// 265, brow 0.086 -> 365, eyes 0.068 -> 396, nose base 0.022 -> 474,
+// lips -0.002 -> 515, chin -0.054 -> 604. Eye centres sit at +/-23 deg
+// (canvas x 447/577). Repainted per skin tone / hair colour / style so
+// eye whites and lips are not tinted by the skin multiplier.
+const faceCanvas = document.createElement('canvas');
+faceCanvas.width = faceCanvas.height = 1024;
+const faceTex = new THREE.CanvasTexture(faceCanvas);
+faceTex.wrapS = THREE.RepeatWrapping; faceTex.wrapT = THREE.ClampToEdgeWrapping;
+faceTex.colorSpace = THREE.SRGBColorSpace;
+faceTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+const headMat = new THREE.MeshPhysicalMaterial({ map: faceTex, roughness: 0.5,
+  sheen: 0.55, sheenRoughness: 0.55, sheenColor: 0xd88a5e,
+  clearcoat: 0.07, clearcoatRoughness: 0.65, specularIntensity: 0.55, envMapIntensity: 0.55 });
+let facePaintKey = '';
+function paintFace(skinHex, hairHex, hairStyle) {
+  const key = skinHex + '/' + hairHex + '/' + hairStyle;
+  if (key === facePaintKey) return;
+  facePaintKey = key;
+  const ctx = faceCanvas.getContext('2d'), S = 1024;
+  const rgb = h => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
+  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const css = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  const skin = rgb(skinHex), hair = rgb(hairHex);
+  const dark = mix(skin, [40, 20, 12], 0.45), deep = mix(skin, [25, 12, 8], 0.68);
+  const light = mix(skin, [255, 238, 220], 0.30), pale = mix(skin, [255, 244, 230], 0.52);
+  const warm = mix(skin, [190, 90, 60], 0.28);
+  const X = deg => 512 + deg / 360 * S;          // azimuth -> canvas x
+  const Y = y => 512 - y / 0.60 * S;             // local head y -> canvas y
+  const ell = (x, y, rx, ry, fill, rot = 0) => {
+    ctx.fillStyle = fill; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, 7); ctx.fill();
+  };
+  const soft = (x, y, rx, ry, c, a, rot = 0) => { // radial-gradient blob
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(1, ry / rx);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+    g.addColorStop(0, css(c, a)); g.addColorStop(1, css(c, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, 7); ctx.fill(); ctx.restore();
+  };
+  // base skin: lighter face plane, darker sides/back, warm scalp
+  ctx.fillStyle = css(skin); ctx.fillRect(0, 0, S, S);
+  let g = ctx.createLinearGradient(0, 0, S, 0);
+  g.addColorStop(0, css(dark, 0.55)); g.addColorStop(0.25, css(skin, 0));
+  g.addColorStop(0.5, css(light, 0.35)); g.addColorStop(0.75, css(skin, 0));
+  g.addColorStop(1, css(dark, 0.55));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+  g = ctx.createLinearGradient(0, 120, 0, 700);
+  g.addColorStop(0, css(warm, 0.30)); g.addColorStop(0.35, css(skin, 0));
+  g.addColorStop(0.85, css(dark, 0.18)); g.addColorStop(1, css(deep, 0.42));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+  // mottling, pores, freckles (wrapped at the back seam)
+  for (let i = 0; i < 260; i++) {
+    const x = hash(i, 201) * S, y = 90 + hash(i, 202) * 640;
+    for (const dx of [-S, 0, S])
+      soft(x + dx, y, 16 + hash(i, 203) * 54, 10 + hash(i, 204) * 34,
+        i % 3 ? dark : warm, 0.03 + hash(i, 205) * 0.05, hash(i, 206) * 3);
+  }
+  for (let i = 0; i < 9000; i++) {
+    const x = hash(i, 211) * S, y = 80 + hash(i, 212) * 680;
+    ctx.fillStyle = css(i % 3 ? dark : pale, 0.05 + hash(i, 213) * 0.10);
+    ctx.fillRect(x, y, 1.3, 1.3); if (x < 4) ctx.fillRect(x + S, y, 1.3, 1.3); if (x > S - 4) ctx.fillRect(x - S, y, 1.3, 1.3);
+  }
+  for (let c = 0; c < 20; c++) { // freckle clusters, mostly nose/cheeks
+    const cx = 512 + (hash(c, 221) - 0.5) * 330, cy = 430 + hash(c, 222) * 90;
+    for (let i = 0; i < 26; i++) {
+      ctx.fillStyle = css(deep, 0.10 + hash(c * 31 + i, 223) * 0.16);
+      ctx.beginPath();
+      ctx.arc(cx + (hash(c * 31 + i, 224) - 0.5) * 62, cy + (hash(c * 31 + i, 225) - 0.5) * 34,
+        0.8 + hash(c * 31 + i, 226) * 1.3, 0, 7);
+      ctx.fill();
+    }
+  }
+  // forehead: soft centre light, faint horizontal lines, temple shade
+  soft(512, 320, 150, 78, pale, 0.20);
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i++) {
+    ctx.strokeStyle = css(dark, 0.10 - i * 0.02); ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(438, 302 + i * 17);
+    ctx.quadraticCurveTo(512, 294 + i * 17, 586, 302 + i * 17); ctx.stroke();
+  }
+  for (const sx of [-1, 1]) soft(512 + sx * 148, 345, 46, 88, dark, 0.20);
+  // scalp shadow / root stubble under the hairline (not when bald)
+  if (hairStyle !== 5) {
+    for (let i = 0; i < 2600; i++) {
+      const deg = (hash(i, 231) - 0.5) * 300;              // around, not face
+      const front = Math.abs(deg) < 52;
+      const yTop = front ? Y(0.150) : Y(0.10 - Math.abs(deg) / 300 * 0.16);
+      const x = X(deg), y = yTop - hash(i, 232) * 130;
+      if (y < 60) continue;
+      ctx.strokeStyle = css(hair, 0.16 + hash(i, 233) * 0.30); ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (hash(i, 234) - 0.5) * 5, y + 5 + hash(i, 235) * 6); ctx.stroke();
+    }
+  }
+  // ears painted at the sides (azimuth +/-90 deg), brow-to-nose height
+  for (const sx of [-1, 1]) {
+    const ex = X(sx * 90), ey = (Y(0.082) + Y(0.022)) / 2;
+    ell(ex, ey, 30, 52, css(mix(skin, dark, 0.25), 0.9), sx * 0.08);
+    ell(ex - sx * 3, ey - 4, 19, 38, css(dark, 0.35), sx * 0.08);
+    ell(ex + sx * 4, ey + 2, 11, 24, css(deep, 0.38), sx * 0.1);
+    ctx.strokeStyle = css(pale, 0.35); ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(ex + sx * 10, ey - 8, 15, 34, sx * 0.08, -1.2, 1.5); ctx.stroke();
+    soft(ex, ey + 56, 26, 18, dark, 0.30); // shadow under the lobe
+  }
+  // cheekbones, cheek hollow, jaw shading
+  for (const sx of [-1, 1]) {
+    soft(512 + sx * 108, 448, 62, 30, pale, 0.20, sx * -0.35);
+    soft(512 + sx * 96, 492, 58, 40, dark, 0.16, sx * 0.3);
+    soft(512 + sx * 118, 548, 54, 62, dark, 0.22, sx * 0.25); // jaw angle
+    // nasolabial fold from nose wing to mouth corner
+    ctx.strokeStyle = css(dark, 0.28); ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(512 + sx * 34, 482);
+    ctx.quadraticCurveTo(512 + sx * 56, 505, 512 + sx * 52, 528); ctx.stroke();
+    ctx.strokeStyle = css(pale, 0.16); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(512 + sx * 40, 484);
+    ctx.quadraticCurveTo(512 + sx * 62, 506, 512 + sx * 58, 528); ctx.stroke();
+  }
+  // eye sockets + brow ridge shading
+  for (const sx of [-1, 1]) {
+    const ex = X(sx * 23), ey = Y(0.068);
+    soft(ex, ey - 6, 52, 30, dark, 0.34);
+    soft(ex, ey + 20, 44, 16, warm, 0.16);
+    soft(ex, ey - 34, 50, 15, pale, 0.22); // brow ridge light
+  }
+  // nose shading (geometry keeps only a subtle bridge): side planes,
+  // centre highlight, tip, nostril wings and dark nostrils
+  for (const sx of [-1, 1]) {
+    soft(512 + sx * 21, 438, 15, 52, dark, 0.30, sx * 0.06);
+    soft(512 + sx * 30, 472, 17, 13, warm, 0.30);
+    ctx.strokeStyle = css(dark, 0.42); ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(512 + sx * 22, 474, 15, 10, sx * 0.5, sx > 0 ? 2.6 : -0.6, sx > 0 ? 5.4 : 2.2); ctx.stroke();
+    ell(512 + sx * 17, 481, 8.5, 5.5, css(deep, 0.92), sx * 0.35); // nostril
+  }
+  soft(512, 432, 11, 56, pale, 0.34);          // bridge highlight
+  soft(512, 466, 17, 13, pale, 0.30);          // tip light
+  soft(512, 490, 20, 9, dark, 0.34);           // shadow under the nose
+  ctx.strokeStyle = css(dark, 0.20); ctx.lineWidth = 2.4; // philtrum
+  for (const sx of [-1, 1]) {
+    ctx.beginPath(); ctx.moveTo(512 + sx * 7, 492); ctx.lineTo(512 + sx * 8, 506); ctx.stroke();
+  }
+  // eyes: almond, inset -- sclera, iris, pupil, highlight, lids, lashes
+  for (const sx of [-1, 1]) {
+    const ex = X(sx * 23), ey = Y(0.068);
+    ctx.save();
+    ctx.beginPath(); // almond clip: pointed inner/outer corners
+    ctx.moveTo(ex - 30, ey + 1);
+    ctx.quadraticCurveTo(ex - 8, ey - 15, ex + 16, ey - 11);
+    ctx.quadraticCurveTo(ex + 30, ey - 5, ex + 30, ey + 1);
+    ctx.quadraticCurveTo(ex + 10, ey + 12, ex - 14, ey + 10);
+    ctx.quadraticCurveTo(ex - 27, ey + 7, ex - 30, ey + 1);
+    ctx.clip();
+    const sg = ctx.createLinearGradient(ex, ey - 14, ex, ey + 12);
+    sg.addColorStop(0, '#cfc4b2'); sg.addColorStop(0.45, '#f2ecdf'); sg.addColorStop(1, '#ddd2bf');
+    ctx.fillStyle = sg; ctx.fillRect(ex - 32, ey - 16, 64, 30);
+    soft(ex - sx * 24, ey + 2, 10, 7, [190, 110, 95], 0.55); // inner corner
+    const ig = ctx.createRadialGradient(ex - 2, ey - 3, 1, ex, ey, 12);
+    ig.addColorStop(0, '#7a5230'); ig.addColorStop(0.55, '#4a2e18'); ig.addColorStop(1, '#201207');
+    ctx.fillStyle = ig; ctx.beginPath(); ctx.arc(ex, ey, 11.5, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(20,10,4,0.85)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(ex, ey, 11.5, 0, 7); ctx.stroke();
+    for (let i = 0; i < 26; i++) { // iris fibres
+      const a = i / 26 * Math.PI * 2;
+      ctx.strokeStyle = i % 2 ? 'rgba(150,105,60,0.5)' : 'rgba(35,18,6,0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(ex + Math.cos(a) * 4.5, ey + Math.sin(a) * 4.5);
+      ctx.lineTo(ex + Math.cos(a) * 11, ey + Math.sin(a) * 11); ctx.stroke();
+    }
+    ctx.fillStyle = '#0a0603'; ctx.beginPath(); ctx.arc(ex, ey, 5, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.95)';
+    ctx.beginPath(); ctx.arc(ex - 3.5, ey - 4, 2.6, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.beginPath(); ctx.arc(ex + 4, ey + 4.5, 1.5, 0, 7); ctx.fill();
+    soft(ex, ey - 13, 30, 8, deep, 0.45); // upper lid shadow over the eye
+    ctx.restore();
+    // lid lines + lashes
+    ctx.strokeStyle = css(deep, 0.88); ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.moveTo(ex - 30, ey + 1);
+    ctx.quadraticCurveTo(ex - 6, ey - 16, ex + 18, ey - 11);
+    ctx.quadraticCurveTo(ex + 28, ey - 6, ex + 30, ey + 1); ctx.stroke();
+    ctx.strokeStyle = css(dark, 0.45); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(ex - 26, ey + 5);
+    ctx.quadraticCurveTo(ex, ey + 13, ex + 26, ey + 4); ctx.stroke();
+    ctx.strokeStyle = css(dark, 0.30); ctx.lineWidth = 2.2; // crease
+    ctx.beginPath(); ctx.moveTo(ex - 24, ey - 19);
+    ctx.quadraticCurveTo(ex + 2, ey - 27, ex + 25, ey - 17); ctx.stroke();
+    for (let i = 0; i < 9; i++) {
+      const t = i / 8, lx = ex - 24 + t * 50, ly = ey - 8 - Math.sin(t * Math.PI) * 6;
+      ctx.strokeStyle = css(deep, 0.65); ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + (t - 0.5) * 5, ly - 4.5); ctx.stroke();
+    }
+    soft(ex, ey + 24, 34, 10, dark, 0.16); // under-eye shade
+  }
+  // brows: individual hairs along a natural arc, thicker inside
+  for (const sx of [-1, 1]) {
+    const bx0 = 512 + sx * 26, bx1 = 512 + sx * 112, by = Y(0.088);
+    for (let i = 0; i < 190; i++) {
+      const t = hash(i, 241 + sx), x = bx0 + (bx1 - bx0) * t;
+      const arc = Math.sin(Math.min(1, t * 1.15) * Math.PI * 0.62);
+      const y = by + 7 - arc * 13 + (hash(i, 243) - 0.5) * (7 - t * 3.5);
+      const len = 7 + hash(i, 244) * 7;
+      ctx.strokeStyle = css(mix(hair, [0, 0, 0], 0.25), 0.35 + hash(i, 245) * 0.5);
+      ctx.lineWidth = 1.15;
+      ctx.beginPath(); ctx.moveTo(x, y);
+      ctx.lineTo(x + sx * len * (0.55 + t * 0.4), y - len * (0.55 - t * 0.75)); ctx.stroke();
+    }
+  }
+  // lips: muted colour, mouth line, lower-lip highlight, corner shadows
+  {
+    const my = Y(-0.002), lipC = mix(skin, [150, 70, 58], 0.52);
+    const lipD = mix(lipC, deep, 0.45), lipL = mix(lipC, pale, 0.42);
+    ctx.beginPath(); // upper lip with cupid's bow
+    ctx.moveTo(512 - 50, my);
+    ctx.quadraticCurveTo(512 - 26, my - 13, 512 - 9, my - 8);
+    ctx.quadraticCurveTo(512, my - 12, 512 + 9, my - 8);
+    ctx.quadraticCurveTo(512 + 26, my - 13, 512 + 50, my);
+    ctx.quadraticCurveTo(512 + 24, my + 5, 512, my + 4);
+    ctx.quadraticCurveTo(512 - 24, my + 5, 512 - 50, my);
+    ctx.fillStyle = css(lipD, 0.92); ctx.fill();
+    ctx.beginPath(); // lower lip
+    ctx.moveTo(512 - 46, my + 3);
+    ctx.quadraticCurveTo(512, my + 10, 512 + 46, my + 3);
+    ctx.quadraticCurveTo(512 + 30, my + 24, 512, my + 25);
+    ctx.quadraticCurveTo(512 - 30, my + 24, 512 - 46, my + 3);
+    ctx.fillStyle = css(lipC, 0.95); ctx.fill();
+    soft(512, my + 15, 30, 8, lipL, 0.55);
+    ctx.strokeStyle = css(deep, 0.9); ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(512 - 51, my + 1);
+    ctx.quadraticCurveTo(512, my + 7, 512 + 51, my + 1); ctx.stroke();
+    for (const sx of [-1, 1]) soft(512 + sx * 54, my + 4, 10, 7, dark, 0.4);
+    soft(512, my + 36, 34, 10, dark, 0.28); // shadow below lower lip
+    for (let i = 0; i < 130; i++) { // lip texture lines
+      const x = 512 + (hash(i, 251) - 0.5) * 88, y = my - 6 + hash(i, 252) * 28;
+      ctx.strokeStyle = css(i % 2 ? lipD : lipL, 0.20); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (hash(i, 253) - 0.5) * 4, y + 4); ctx.stroke();
+    }
+  }
+  // stubble over jaw/chin/upper lip, denser low, feathered at the edges
+  for (let i = 0; i < 5200; i++) {
+    const deg = (hash(i, 261) - 0.5) * 150;
+    const edge = 1 - Math.abs(deg) / 75;
+    const yTop = 500 + Math.abs(deg) * 0.55;
+    const y = yTop + Math.pow(hash(i, 262), 0.75) * (612 - yTop);
+    if (Math.abs(deg) < 30 && y > 500 && y < 548) continue; // keep lips clear
+    const dens = edge * (0.35 + (y - yTop) / Math.max(1, 612 - yTop) * 0.65);
+    if (hash(i, 263) > dens) continue;
+    const x = X(deg);
+    ctx.strokeStyle = css(mix(hair, deep, 0.35), 0.22 + hash(i, 264) * 0.42);
+    ctx.lineWidth = 1.05;
+    ctx.beginPath(); ctx.moveTo(x, y);
+    ctx.lineTo(x + (hash(i, 265) - 0.5) * 3, y + 3.5 + hash(i, 266) * 3); ctx.stroke();
+  }
+  soft(512, 622, 120, 26, deep, 0.34); // under-jaw / neck shadow
+  faceTex.needsUpdate = true;
+}
+paintFace(0xbd8660, 0x33241a, 0);
+// Hair shell: follows the head profile with a natural hairline (high at
+// the front, lower at sides/back) and a feathered alpha edge of strands,
+// instead of a ball cap whose hard intersection edge showed on the brow.
+const hairAlphaCanvas = document.createElement('canvas');
+hairAlphaCanvas.width = hairAlphaCanvas.height = 256;
+{
+  const ctx = hairAlphaCanvas.getContext('2d');
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 256, 256);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 256, 205); // solid above the edge
+  for (let i = 0; i < 900; i++) { // strand teeth along the bottom edge
+    const x = hash(i, 271) * 256, len = 18 + hash(i, 272) * 42;
+    ctx.strokeStyle = `rgba(255,255,255,${0.35 + hash(i, 273) * 0.65})`;
+    ctx.lineWidth = 1 + hash(i, 274) * 1.6;
+    ctx.beginPath(); ctx.moveTo(x, 196); ctx.lineTo(x + (hash(i, 275) - 0.5) * 7, 196 + len); ctx.stroke();
+  }
+}
+const hairAlphaTex = new THREE.CanvasTexture(hairAlphaCanvas);
+hairAlphaTex.wrapS = THREE.RepeatWrapping; hairAlphaTex.repeat.set(3, 1);
+const hairShellMat = new THREE.MeshPhysicalMaterial({ color: 0x2e2018, roughness: 0.58,
+  sheen: 0.9, sheenRoughness: 0.42, sheenColor: 0x8a6844, envMapIntensity: 0.75,
+  alphaMap: hairAlphaTex, transparent: true, alphaTest: 0.06, side: THREE.DoubleSide });
 const clothPhysical = () => new THREE.MeshPhysicalMaterial({ color: 0x9a7b4f, roughness: 0.92,
   sheen: 0.55, sheenRoughness: 0.7, sheenColor: 0xc9a878, envMapIntensity: 0.35 });
 const clothMat = clothPhysical();
@@ -1178,125 +1457,102 @@ const neck = profileMesh(
 neck.scale.set(1, 1, 0.88);
 torso.add(neck);
 const headG = new THREE.Group(); headG.position.y = 0.64; torso.add(headG);
-// Head: sculpted profile surface (not a sphere with features stuck on).
-// Proportions follow a realistic male head sculpt: broad cranium, brow
-// ridge over deep-set eyes, defined cheekbones, strong jaw/chin.
-// Local landmarks: crown 0.190, hairline ~0.145, brow 0.082, eyes
-// 0.068, nose base 0.022, lips -0.002, chin -0.054 (head 0.244 m).
+// Head: ONE smooth profile surface; the face itself is painted into the
+// 1024 face texture (see paintFace). Geometry keeps only human head
+// proportions -- broad cranium, narrower jaw -- with no cheek/eye/lip
+// blobs. Local landmarks: crown 0.192, hairline ~0.145, brow 0.086,
+// eyes 0.068, nose base 0.022, lips -0.002, chin -0.054 (head 0.246 m).
+// [y, halfWidth, halfDepth, centreZ]
+const HEAD_PROF = [
+  [-0.056, 0.020, 0.032, -0.004], [-0.050, 0.050, 0.056, 0.002],
+  [-0.038, 0.065, 0.066, 0.004], [-0.020, 0.076, 0.075, 0.002],
+  [ 0.000, 0.082, 0.081, 0.002], [ 0.022, 0.086, 0.085, -0.002],
+  [ 0.040, 0.090, 0.089, -0.004], [ 0.068, 0.088, 0.088, -0.005],
+  [ 0.084, 0.090, 0.091, -0.004], [ 0.108, 0.092, 0.096, -0.006],
+  [ 0.135, 0.096, 0.104, -0.010], [ 0.165, 0.088, 0.098, -0.012],
+  [ 0.186, 0.058, 0.066, -0.012], [ 0.192, 0.014, 0.020, -0.010],
+];
+function headProfAt(y, k) {
+  let i = 0;
+  while (i < HEAD_PROF.length - 2 && y > HEAD_PROF[i + 1][0]) i++;
+  const a = HEAD_PROF[i], b = HEAD_PROF[i + 1];
+  let u = b[0] > a[0] ? (y - a[0]) / (b[0] - a[0]) : 0;
+  u = Math.max(0, Math.min(1, u)); u = u * u * (3 - 2 * u);
+  return a[k] + (b[k] - a[k]) * u;
+}
 const head = (() => {
-  // [y, halfWidth, halfDepth, centreZ] -- face plane stays forward at
-  // the lips/chin instead of receding like a sphere's lower pole.
-  const prof = [
-    [-0.056, 0.018, 0.030, -0.004], [-0.050, 0.052, 0.058, 0.002],
-    [-0.038, 0.068, 0.068, 0.004], [-0.020, 0.080, 0.078, 0.002],
-    [ 0.000, 0.086, 0.084, 0.002], [ 0.022, 0.089, 0.088, -0.002],
-    [ 0.040, 0.095, 0.092, -0.004], [ 0.068, 0.090, 0.090, -0.005],
-    [ 0.084, 0.092, 0.094, -0.004], [ 0.108, 0.093, 0.098, -0.006],
-    [ 0.135, 0.097, 0.106, -0.010], [ 0.165, 0.088, 0.098, -0.012],
-    [ 0.186, 0.058, 0.066, -0.012], [ 0.192, 0.014, 0.020, -0.010],
-  ];
-  const at = (y, k) => {
-    let i = 0;
-    while (i < prof.length - 2 && y > prof[i + 1][0]) i++;
-    const a = prof[i], b = prof[i + 1];
-    let u = b[0] > a[0] ? (y - a[0]) / (b[0] - a[0]) : 0;
-    u = Math.max(0, Math.min(1, u)); u = u * u * (3 - 2 * u);
-    return a[k] + (b[k] - a[k]) * u;
-  };
-  const m = profileMesh(prof.map(([y, w]) => [y, w]), skinMat, 40);
-  const pos = m.geometry.attributes.position;
+  const m = profileMesh(HEAD_PROF.map(([y, w]) => [y, w]), headMat, 48);
+  m.geometry.rotateY(Math.PI); // lathe seam to the back, face centre clean
+  const pos = m.geometry.attributes.position, uv = m.geometry.attributes.uv;
   const gauss = (x, y, cx, cy, sx, sy) =>
     Math.exp(-(((x - cx) / sx) ** 2 + ((y - cy) / sy) ** 2));
   for (let i = 0; i < pos.count; i++) {
-    let x = pos.getX(i); const y = pos.getY(i); let z = pos.getZ(i);
-    const w = at(y, 1), d = at(y, 2), cz = at(y, 3);
+    const x = pos.getX(i), y = pos.getY(i); let z = pos.getZ(i);
+    const w = headProfAt(y, 1), d = headProfAt(y, 2), cz = headProfAt(y, 3);
     z = z * (d / Math.max(w, 0.001)) + cz;      // elliptical sections
-    if (z > cz) {                                // sculpt the face front
-      const ax = Math.abs(x);
-      z += 0.0055 * gauss(ax, y, 0.038, 0.086, 0.034, 0.013); // brow ridge
-      z -= 0.0060 * gauss(ax, y, 0.037, 0.068, 0.027, 0.016); // eye sockets
-      z += 0.0040 * gauss(ax, y, 0.066, 0.040, 0.026, 0.020); // cheekbones
-      z -= 0.0025 * gauss(ax, y, 0.052, 0.006, 0.020, 0.024); // cheek hollow
-      z += 0.0030 * gauss(x, y, 0, -0.046, 0.030, 0.014);     // chin pad
-      x *= 1 + 0.05 * gauss(ax, y, 0.078, -0.018, 0.020, 0.026); // jaw angle
+    if (z > cz) { // only a whisper of brow/socket/chin relief; the
+      const ax = Math.abs(x);                    // painted texture does
+      z += 0.0022 * gauss(ax, y, 0.038, 0.086, 0.034, 0.013); // brow
+      z -= 0.0022 * gauss(ax, y, 0.037, 0.068, 0.027, 0.016); // sockets
+      z += 0.0016 * gauss(x, y, 0, -0.046, 0.030, 0.014);     // chin
     }
     pos.setXYZ(i, x, y, z);
+    // face UV: front (+Z) at u=0.5, seam at back, v isotropic with u
+    uv.setXY(i, 0.5 + Math.atan2(x, z) / (Math.PI * 2), 0.5 + y / 0.60);
   }
   m.geometry.computeVertexNormals();
   m.castShadow = true;
   return m;
 })();
 headG.add(head);
-// Face features inset flush into the sculpt: almond eyes under the brow
-// ridge (no protruding spheres), integrated nose, lips with a mouth line.
-const eyeMat = new THREE.MeshPhysicalMaterial({ color: 0x3a2412, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.5 });
-const pupilMat = new THREE.MeshPhysicalMaterial({ color: 0x0d0906, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.5 });
-const eyeWhiteMat = new THREE.MeshPhysicalMaterial({ color: 0xe9e2d2, roughness: 0.14, clearcoat: 0.85, clearcoatRoughness: 0.12, envMapIntensity: 1.25 });
-const lipMat = new THREE.MeshPhysicalMaterial({ color: 0x8a5546, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4, sheen: 0.4, sheenColor: 0xb96a55, envMapIntensity: 0.6 });
-const mouthMat = new THREE.MeshStandardMaterial({ color: 0x4a2c22, roughness: 0.7 });
-for (const sx of [-1, 1]) {
-  // socket shadow: flattened almond, front ~1 mm proud of the socket
-  const socket = ball(0.017, skinShadeMat, 1.45, 0.62, 0.16);
-  socket.position.set(sx * 0.037, 0.068, 0.0795); socket.rotation.y = sx * 0.18;
-  socket.castShadow = false; headG.add(socket);
-  // eye white: almond, inset -- front at z 0.0835, behind brow plane 0.095
-  const white = ball(0.0135, eyeWhiteMat, 1.42, 0.58, 0.16);
-  white.position.set(sx * 0.037, 0.067, 0.0813); white.rotation.y = sx * 0.18;
-  white.castShadow = false; headG.add(white);
-  const iris = ball(0.0062, eyeMat, 1, 1, 0.18);
-  iris.position.set(sx * 0.037, 0.067, 0.0832); iris.castShadow = false; headG.add(iris);
-  const pupil = ball(0.0029, pupilMat, 1, 1, 0.18);
-  pupil.position.set(sx * 0.037, 0.067, 0.0842); pupil.castShadow = false; headG.add(pupil);
-  // catchlight: tiny bright specular dot sells a wet, living eye
-  const glint = ball(0.0017, new THREE.MeshBasicMaterial({ color: 0xffffff }), 1, 1, 0.4);
-  glint.position.set(sx * 0.0345, 0.0705, 0.0852); glint.castShadow = false; headG.add(glint);
-  // upper eyelid line + lower lid, thin and flush
-  const lid = capsule(0.0021, 0.030, skinShadeMat);
-  lid.position.set(sx * 0.037, 0.0755, 0.0825);
-  lid.rotation.z = Math.PI / 2 + sx * 0.10; lid.rotation.y = sx * 0.18;
-  lid.castShadow = false; headG.add(lid);
-  const lidLow = capsule(0.0016, 0.026, skinShadeMat);
-  lidLow.position.set(sx * 0.037, 0.0585, 0.0815);
-  lidLow.rotation.z = Math.PI / 2 - sx * 0.06; lidLow.rotation.y = sx * 0.18;
-  lidLow.castShadow = false; headG.add(lidLow);
-  // brow: flattened, natural, above the ridge line
-  const brow = capsule(0.0042, 0.034, hairMat);
-  brow.position.set(sx * 0.038, 0.089, 0.0905); brow.scale.set(1, 1, 0.55);
-  brow.rotation.z = Math.PI / 2 + sx * 0.14; brow.rotation.y = sx * -0.22; headG.add(brow);
-  // ear: top at brow height, lobe at nose-base height
-  const ear = ball(0.030, skinMat, 0.34, 0.92, 0.58);
-  ear.position.set(sx * 0.091, 0.052, -0.006); headG.add(ear);
-  const earIn = ball(0.018, skinShadeMat, 0.22, 0.72, 0.42);
-  earIn.position.set(sx * 0.098, 0.054, -0.004); earIn.castShadow = false; headG.add(earIn);
-  // cheekbone highlight mass, flush (front within 2 mm of the surface)
-  const cheek = ball(0.030, skinMat, 1.05, 0.72, 0.42);
-  cheek.position.set(sx * 0.064, 0.038, 0.062); cheek.rotation.y = sx * 0.5; headG.add(cheek);
-}
-// Nose: straight bridge flowing into tip and wide nostril wings,
-// integrated with the face (bridge base buried, tip ~2 cm proud).
-const noseBridge = tapered(0.0075, 0.0095, 0.013, 0.015, 0.058, skinMat);
-noseBridge.position.set(0, 0.052, 0.089); noseBridge.rotation.x = 0.30; headG.add(noseBridge);
-const noseTip = ball(0.0145, skinMat, 1.05, 0.78, 0.85);
-noseTip.position.set(0, 0.028, 0.101); headG.add(noseTip);
-for (const sx of [-1, 1]) {
-  const wing = ball(0.0105, skinMat, 0.95, 0.72, 0.8);
-  wing.position.set(sx * 0.0145, 0.021, 0.094); headG.add(wing);
-  const nostril = ball(0.0048, mouthMat, 1.15, 0.62, 0.5);
-  nostril.position.set(sx * 0.0095, 0.0155, 0.0985);
-  nostril.castShadow = false; headG.add(nostril);
-}
-const noseBase = ball(0.013, skinMat, 1.35, 0.55, 0.7);
-noseBase.position.set(0, 0.016, 0.091); headG.add(noseBase);
-// Lips flush with the mouth plane, separated by a dark mouth line.
-const lipTop = ball(0.0165, lipMat, 1.55, 0.40, 0.38);
-lipTop.position.set(0, 0.0035, 0.0815); headG.add(lipTop);
-const lipBot = ball(0.0155, lipMat, 1.42, 0.46, 0.40);
-lipBot.position.set(0, -0.0095, 0.0805); headG.add(lipBot);
-const mouthLine = capsule(0.0018, 0.040, mouthMat);
-mouthLine.position.set(0, -0.0028, 0.0865);
-mouthLine.rotation.z = Math.PI / 2; mouthLine.castShadow = false; headG.add(mouthLine);
+// No protruding eye/cheek/lip/ear meshes: those are painted into the
+// face texture. Only a subtle nose bridge/tip stays in geometry so the
+// profile still reads from the side.
+const noseBridge = tapered(0.006, 0.008, 0.0105, 0.012, 0.052, skinMat);
+noseBridge.position.set(0, 0.050, 0.084); noseBridge.rotation.x = 0.28;
+noseBridge.scale.set(0.78, 1, 0.55); headG.add(noseBridge);
+const noseTip = ball(0.013, skinMat, 1.0, 0.72, 0.55);
+noseTip.position.set(0, 0.027, 0.092); headG.add(noseTip);
 // hair cap sits back/up: hairline above the brows (~0.145), forehead clear
-const hairCap = ball(0.115, hairMat, 0.88, 0.92, 0.94); hairCap.position.set(0, 0.122, -0.030); headG.add(hairCap);
+const hairCap = (() => {
+  // grid shell over the head profile; bottom edge = natural hairline
+  const SEG = 72, ROWS = 22, posA = [], uvA = [], idx = [], baseY = [], rowV = [];
+  for (let j = 0; j <= SEG; j++) {
+    const phi = -Math.PI + j / SEG * Math.PI * 2; // 0 = front, seam at back
+    const c = Math.cos(phi), sn = Math.sin(phi);
+    let bottom = 0.066 + 0.082 * c;               // front .148, side .066, back -.016
+    bottom -= 0.014 * Math.exp(-(((Math.abs(phi) - 0.62) / 0.30) ** 2)); // temple recession
+    for (let r = 0; r <= ROWS; r++) {
+      const v = r / ROWS, y = bottom + (0.198 - bottom) * Math.pow(v, 0.9);
+      const w = headProfAt(Math.min(y, 0.192), 1) + 0.0065;
+      const d = headProfAt(Math.min(y, 0.192), 2) + 0.0065;
+      posA.push(sn * w, y, c * d + headProfAt(Math.min(y, 0.192), 3));
+      uvA.push(j / SEG, v); baseY.push(y); rowV.push(v);
+    }
+  }
+  for (let j = 0; j < SEG; j++) for (let r = 0; r < ROWS; r++) {
+    const a = j * (ROWS + 1) + r, b = a + ROWS + 1;
+    idx.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(posA, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvA, 2));
+  geo.setIndex(idx); geo.computeVertexNormals();
+  geo.userData.baseY = baseY; geo.userData.rowV = rowV;
+  const m = new THREE.Mesh(geo, hairShellMat);
+  m.castShadow = true;
+  return m;
+})();
+// crop/spikes raise only the shell's lower edge (faded sides), crown stays
+function updateHairShell(lift) {
+  const pos = hairCap.geometry.attributes.position;
+  const { baseY, rowV } = hairCap.geometry.userData;
+  for (let i = 0; i < pos.count; i++)
+    pos.setY(i, baseY[i] + lift * Math.pow(1 - rowV[i], 1.6));
+  pos.needsUpdate = true;
+  hairCap.geometry.computeVertexNormals();
+}
+headG.add(hairCap);
 const hairBack = capsule(0.086, 0.16, hairMat); hairBack.position.set(0, -0.030, -0.094); hairBack.scale.set(0.95, 1, 0.5); headG.add(hairBack);
 const bun = ball(0.062, hairMat); bun.position.set(0, 0.205, -0.082); headG.add(bun);
 const mohawk = capsule(0.032, 0.17, hairMat);
@@ -1481,7 +1737,7 @@ for (const leg of [legL, legR]) { // thigh + shin guards over pants/skin
     headG.add(strand); hairStrands.push(strand);
   }
   const fringe = limb(0.018, 0.026, 0.09, hairMat, 0.05);
-  fringe.position.set(0.028, 0.158, 0.058); fringe.rotation.set(0.35, 0, -0.4); fringe.scale.set(1.5, 0.8, 0.55); headG.add(fringe); fringeMesh = fringe;
+  fringe.position.set(0.052, 0.166, 0.042); fringe.rotation.set(0.3, 0.5, -0.7); fringe.scale.set(1.1, 0.55, 0.4); headG.add(fringe); fringeMesh = fringe;
 }
 // stone axe in right hand (hidden until crafted); head material turns
 // bright forged metal when the metal axe is crafted
@@ -1984,6 +2240,11 @@ function roughnessTexture(size, painter, repeat = 1) {
   hairMat.map = hairTex; hairMat.color.set(0xffffff);
   hairMat.bumpMap = bumpFrom(hairTex); hairMat.bumpScale = 0.16;
   hairMat.roughnessMap = hairRough; hairMat.roughness = 1; hairMat.needsUpdate = true;
+  hairShellMat.map = hairTex; hairShellMat.color.set(0xffffff);
+  hairShellMat.bumpMap = bumpFrom(hairTex); hairShellMat.bumpScale = 0.16;
+  hairShellMat.roughnessMap = hairRough; hairShellMat.roughness = 1; hairShellMat.needsUpdate = true;
+  headMat.roughnessMap = skinRough; headMat.roughness = 1;
+  headMat.bumpMap = bumpFrom(skinTex); headMat.bumpScale = 0.012; headMat.needsUpdate = true;
   // armor surface: near-neutral grain/scratches so tier colour still reads;
   // roughness map makes metal reflections break up like worn steel
   const armorTex = canvasTexture(256, (ctx, s) => {
@@ -2208,16 +2469,16 @@ function applyLook() {
   tintMat(skinMat, SKIN_TONES[L.skin] ?? SKIN_TONES[2], 0xbd8660);
   tintMat(skinShadeMat, new THREE.Color(SKIN_TONES[L.skin] ?? SKIN_TONES[2]).multiplyScalar(0.82).getHex(), 0xbd8660);
   tintMat(hairMat, HAIR_COLORS[L.hairColor] ?? HAIR_COLORS[1], 0x33241a);
+  tintMat(hairShellMat, HAIR_COLORS[L.hairColor] ?? HAIR_COLORS[1], 0x33241a);
+  paintFace(SKIN_TONES[L.skin] ?? SKIN_TONES[2], HAIR_COLORS[L.hairColor] ?? HAIR_COLORS[1], L.hairStyle);
   spikeBaseMat.color.set(HAIR_COLORS[L.hairColor] ?? HAIR_COLORS[4]);
   tintMat(shirtMat, CLOTH_COLORS[L.shirtColor] ?? CLOTH_COLORS[0], 0x9a7b4f);
   tintMat(pantsMat, CLOTH_COLORS[L.pantsColor] ?? CLOTH_COLORS[0], 0x9a7b4f);
   tintMat(hatMat, CLOTH_COLORS[L.hatColor] ?? CLOTH_COLORS[0], 0x9a7b4f);
   const st = L.hairStyle, hat = state.clothes.hat && !state.armor; // helmet replaces the hat
   hairCap.visible = st !== 3 && st !== 5;
-  hairCap.material = st === 6 ? spikeBaseMat : hairMat;
-  // Spikes: cap shrinks to a faded/shaved-sides crop under the spikes
-  hairCap.scale.set(st === 6 ? 0.78 : 0.88, st === 6 ? 0.52 : st === 2 ? 0.72 : 0.92, st === 6 ? 0.86 : 0.94);
-  hairCap.position.y = st === 6 ? 0.140 : st === 2 ? 0.132 : 0.122;
+  // Spikes/crop: shell edge lifts to a faded/shaved-sides crop
+  updateHairShell(st === 6 ? 0.070 : st === 2 ? 0.034 : 0);
   hairBack.visible = st === 0 || st === 1;
   hairBack.scale.set(0.9, st === 1 ? 1.7 : 1, 0.5);
   hairBack.position.y = st === 1 ? -0.130 : -0.030;
