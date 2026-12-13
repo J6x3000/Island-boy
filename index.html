@@ -29,6 +29,7 @@
   #hungerFill { background:linear-gradient(90deg,#d9903a,#e8b45a); width:100%; }
   #thirstFill { background:linear-gradient(90deg,#3d8fb5,#63b8cf); width:100%; }
   #warmthFill { background:linear-gradient(90deg,#5b7fa6,#d9903a); width:80%; }
+  #armorFill { background:linear-gradient(90deg,#8d959d,#d7dee4); width:0%; }
   #actions { top:calc(12px + env(safe-area-inset-top)); right:14px; display:flex; gap:8px; }
   .pill { border-radius:24px; padding:11px 18px; font-family:inherit; font-size:14px; font-weight:700; color:#eef3f1; cursor:pointer; }
   .pill:active { transform:scale(.95); background:rgba(87,200,180,.35); }
@@ -179,6 +180,7 @@
   <div class="stat"><span>HUNGER</span><div class="track"><div class="fill" id="hungerFill"></div></div><span class="val" id="hungerVal">100</span></div>
   <div class="stat"><span>THIRST</span><div class="track"><div class="fill" id="thirstFill"></div></div><span class="val" id="thirstVal">100</span></div>
   <div class="stat"><span>WARMTH</span><div class="track"><div class="fill" id="warmthFill"></div></div><span class="val" id="warmthVal">36.8&deg;</span></div>
+  <div class="stat"><span>ARMOR</span><div class="track"><div class="fill" id="armorFill"></div></div><span class="val" id="armorVal">0</span></div>
 </div>
 
 <div class="hud" id="actions">
@@ -264,6 +266,9 @@
   <button class="recipe" id="craftShirt"><svg viewBox="0 0 24 24"><path d="M8 3 L3 7 L6 11 L6 21 L18 21 L18 11 L21 7 L16 3 C15 5.5 9 5.5 8 3Z" fill="#2e6e6a"/></svg><span><b>Fiber Shirt</b><small>6 fiber — woven shirt, keeps you warmer at night</small></span></button>
   <button class="recipe" id="craftPants"><svg viewBox="0 0 24 24"><path d="M6 3 L18 3 L19 21 L14.5 21 L12 10 L9.5 21 L5 21 Z" fill="#46545e"/></svg><span><b>Fiber Pants</b><small>7 fiber — woven pants, keeps you warmer at night</small></span></button>
   <button class="recipe" id="craftHat"><svg viewBox="0 0 24 24"><path d="M7 15 C7 8 9.5 4.5 12 4.5 C14.5 4.5 17 8 17 15Z" fill="#d9903a"/><ellipse cx="12" cy="16.5" rx="10" ry="2.6" fill="#b5762a"/></svg><span><b>Fiber Hat</b><small>4 fiber — shade by day, warmth by night</small></span></button>
+  <button class="recipe" id="craftArmorFiber"><svg viewBox="0 0 24 24"><path d="M12 2 L20 5 V12 C20 17 16.5 20.5 12 22 C7.5 20.5 4 17 4 12 V5Z" fill="#8a9a5b"/><path d="M12 4.5 L17.5 6.6 V12 C17.5 15.8 15 18.6 12 19.8 C9 18.6 6.5 15.8 6.5 12 V6.6Z" fill="#a8b878"/></svg><span><b>Fiber Armor</b><small>20 fiber — woven set, armor 5 (attack damage -10%), worn over clothes</small></span></button>
+  <button class="recipe" id="craftArmorLeather"><svg viewBox="0 0 24 24"><path d="M12 2 L20 5 V12 C20 17 16.5 20.5 12 22 C7.5 20.5 4 17 4 12 V5Z" fill="#7d5533"/><path d="M12 4.5 L17.5 6.6 V12 C17.5 15.8 15 18.6 12 19.8 C9 18.6 6.5 15.8 6.5 12 V6.6Z" fill="#9a6b42"/><circle cx="12" cy="11" r="2.2" fill="#e8b45a"/></svg><span><b>Leather Armor</b><small>8 leather + 6 fiber — armor 12 (attack damage -24%), replaces fiber armor</small></span></button>
+  <button class="recipe" id="craftArmorMetal"><svg viewBox="0 0 24 24"><path d="M12 2 L20 5 V12 C20 17 16.5 20.5 12 22 C7.5 20.5 4 17 4 12 V5Z" fill="#8d959d"/><path d="M12 4.5 L17.5 6.6 V12 C17.5 15.8 15 18.6 12 19.8 C9 18.6 6.5 15.8 6.5 12 V6.6Z" fill="#d7dee4"/><path d="M12 6 V18" stroke="#8d959d" stroke-width="1.8"/></svg><span><b>Metal Armor</b><small>8 metal bars + 4 leather at workbench + anvil — armor 20 (attack damage -40%)</small></span></button>
   <button class="recipe" id="craftBag"><svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="8" rx="4" fill="#2e6e6a"/><rect x="3" y="10" width="7" height="8" rx="3.5" fill="#d8c49a"/><path d="M12 10 V18 M16 10 V18" stroke="#1d4a47" stroke-width="1.6"/></svg><span><b>Sleeping Bag</b><small>10 fiber — place it to respawn there (30 s, keep items)</small></span></button>
   <button class="recipe" id="craftBed"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="3" height="11" rx="1" fill="#8a5a33"/><rect x="2" y="13" width="20" height="4" rx="1.5" fill="#a9743f"/><rect x="5" y="11" width="6" height="3.4" rx="1.6" fill="#eef3f1"/><path d="M11 13 L22 13 L22 17 L11 17Z" fill="#d9903a"/><rect x="19" y="17" width="2.6" height="4" fill="#8a5a33"/></svg><span><b>Bed</b><small>12 wood + 8 fiber — place it to respawn there (10 s, keep items)</small></span></button>
   <button class="closeBtn" id="craftClose">Close</button>
@@ -303,9 +308,10 @@
   <p><b>Sound:</b> chop, footsteps and other effects toggle with the Sound button. <b>Music</b> toggles the background ambience (birds, crickets, waves, campfire, furnace); it switches off automatically during a mushroom trip so only the psytrance and deep breathing play, and the picture swells with each breath.</p>
   <p><b>Sound credits:</b> effects and ambience are clean Freesound recordings (CC0) by super8ude, birdswkaren, NoisyRedFox, ecfike, ahriik, nonamethefish, RyanKingArt, HighPeakEmma, BlondPanda, Ali_6868, Luthien22, FaKexxChaos, Benthran, OwlStorm, iwanPlays, GemstoneProductions99, Montacue, j1987, onehugeeye, Artmasterrich, MBPL, JarredGibb, TheKingOfGeeks360 and KL_Falcon, el_boss, BranndyBottle, loganzsound (anvil clangs) and myLoop (furnace fire). Full list with links in docs/sound-credits.md.</p>
   <p><b>Metal:</b> rusty <b>metal ore</b> rocks dot the island, but an axe just bounces off — craft a <b>stone pickaxe (kirka)</b> first (3 stone + 2 wood + 1 fiber, slot Q) and mine ore with it. Render <b>low-grade fuel</b> from animal fat + fiber, build a <b>furnace</b> (15 stone + 6 wood + 2 fuel) and smelt <b>2 ore + 3 wood into 1 metal bar</b> in 20 seconds — tap USE at the furnace or use the Craft menu to queue more bars. Place a <b>workbench</b> on a foundation and an <b>anvil</b> (5 bars) beside it, then forge a <b>metal axe</b>, <b>metal pickaxe</b> and <b>metal sword</b> (slot R). Tools switch by themselves: sword for animals, axe for wood, pickaxe for stone and ore.</p>
+  <p><b>Armor:</b> craft a full set — <b>fiber armor</b> (20 fiber, armor 5), <b>leather armor</b> (8 leather + 6 fiber, armor 12) or <b>metal armor</b> (8 metal bars + 4 leather at a workbench + anvil, armor 20). Each armor point cuts <b>attack</b> damage by 2% (so metal armor takes 40% less from animals), and the set is worn over your clothes with its own helmet, chest plate and leg guards. It does not protect against hunger, thirst, cold or falls. Your armor stays on you when you die, like your clothes.</p>
   <p><b>Craft &amp; build:</b> stone axe, torch, campfire, fiber clothing (shirt, pants, hat — each piece keeps you warmer at night), and a sleeping bag or bed to set your respawn point. Change your look any time from the title screen or pause menu. Your island autosaves as you play.</p>
   <p><b>Building:</b> Build menu (B) — foundation, wall, window wall, door, floor, stairs and roof, up to <b>10 storeys</b> tall. A ghost preview shows where the piece goes (green = can place); press <b>Place</b> to confirm. The arrow pad nudges the ghost one grid step, Rotate turns walls/stairs, Level +/- aims at higher storeys, and you keep moving, turning and sprinting normally while building. Walls stand on foundation/floor edges, floors and roofs need walls below, and adjacent roofs join into one unified roof. Stairs climb through a <b>stair opening</b> that automatically appears in the floor or roof above them (and closes again if you demolish the stairs). Doors open/close with USE — a closed door keeps animals, even trip-hostile ones, outside. Demolish refunds half the materials but refuses to remove pieces that hold others up.</p>
-  <p><b>Death &amp; respawn:</b> if your health hits zero you die — there is no auto-respawn. Choose where to wake: your bed (10 s, keep items), your sleeping bag (30 s, keep items), or the beach (20 s, but everything you carried stays on your corpse where you fell — walk back and loot it with USE). Your look and worn clothes stay with you either way.</p>
+  <p><b>Death &amp; respawn:</b> if your health hits zero you die — there is no auto-respawn. Choose where to wake: your bed (10 s, keep items), your sleeping bag (30 s, keep items), or the beach (20 s, but everything you carried stays on your corpse where you fell — walk back and loot it with USE). Your look, worn clothes and armor stay with you either way.</p>
   <button class="closeBtn" id="helpClose">Close</button>
 </div>
 
@@ -1069,6 +1075,47 @@ const hatG = new THREE.Group(); hatG.visible = false; headG.add(hatG);
   band.rotation.x = Math.PI / 2; band.position.y = 0.27; hatG.add(band);
   hatG.rotation.x = -0.06;
 }
+// armor set (helmet, chest plate, shoulder/forearm/leg guards) worn over
+// clothing; one mesh set, material recoloured per tier in applyLook:
+// 1 fiber (woven green-tan), 2 leather (brown), 3 metal (bright steel).
+const armorMat = new THREE.MeshStandardMaterial({ color: 0x8a9a5b, roughness: 0.95 });
+const armorTrimMat = new THREE.MeshStandardMaterial({ color: 0x6e7a45, roughness: 0.95 });
+const armorParts = [];
+function armorMesh(mesh, parent) { mesh.visible = false; mesh.castShadow = true; parent.add(mesh); armorParts.push(mesh); return mesh; }
+{ // helmet: dome + brow band + cheek guards + crest ridge, face stays open
+  const dome = ball(0.212, armorMat, 0.98, 0.92, 1.02); dome.position.set(0, 0.185, -0.015); armorMesh(dome, headG);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.026, 7, 20), armorTrimMat);
+  band.rotation.x = Math.PI / 2 - 0.1; band.position.y = 0.17; armorMesh(band, headG);
+  const crest = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.09, 0.34), armorTrimMat);
+  crest.position.set(0, 0.38, -0.02); armorMesh(crest, headG);
+  for (const sx of [-1, 1]) {
+    const cheek = ball(0.085, armorMat, 0.4, 1.15, 0.95);
+    cheek.position.set(sx * 0.175, 0.02, 0.045); armorMesh(cheek, headG);
+  }
+  const nape = ball(0.13, armorMat, 1.05, 1.0, 0.45); nape.position.set(0, 0.03, -0.155); armorMesh(nape, headG);
+}
+{ // chest plate over shirt/skin, with pectoral plates, trim and fauld skirt
+  const cuirass = capsule(0.272, 0.34, armorMat); cuirass.position.y = 0.36; cuirass.scale.set(1.2, 1, 0.92); armorMesh(cuirass, torso);
+  for (const sx of [-1, 1]) {
+    const pec = ball(0.115, armorTrimMat, 1.1, 0.78, 0.38);
+    pec.position.set(sx * 0.12, 0.52, 0.185); armorMesh(pec, torso);
+    const pauldron = ball(0.135, armorMat, 1.05, 0.82, 1.05);
+    pauldron.position.set(0, 0.045, 0); armorMesh(pauldron, (sx < 0 ? armL : armR).sh);
+    const vambrace = capsule(0.088, 0.16, armorMat); vambrace.position.y = -0.16;
+    armorMesh(vambrace, (sx < 0 ? armL : armR).el);
+  }
+  const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.42, 0.045), armorTrimMat);
+  ridge.position.set(0, 0.38, 0.245); armorMesh(ridge, torso);
+  const fauld = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.315, 0.2, 14, 1, true), armorMat);
+  fauld.position.y = 0.02; fauld.scale.z = 0.88; armorMesh(fauld, torso);
+  const fauldTrim = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.022, 7, 18), armorTrimMat);
+  fauldTrim.rotation.x = Math.PI / 2; fauldTrim.position.y = -0.075; fauldTrim.scale.set(1, 0.88, 1); armorMesh(fauldTrim, torso);
+}
+for (const leg of [legL, legR]) { // thigh + shin guards over pants/skin
+  const cuisse = capsule(0.152, 0.26, armorMat); cuisse.position.y = -0.24; armorMesh(cuisse, leg.hip);
+  const greave = capsule(0.118, 0.22, armorMat); greave.position.y = -0.2; armorMesh(greave, leg.knee);
+  const kneeCop = ball(0.085, armorTrimMat, 0.95, 0.9, 0.6); kneeCop.position.set(0, -0.02, 0.085); armorMesh(kneeCop, leg.knee);
+}
 // character detail pass (third person is the main view, so he has to look good)
 {
   for (const sx of [-1, 1]) {
@@ -1428,7 +1475,7 @@ const state = {
   axe: false, metalAxe: false, pickaxe: 0, sword: false, torch: false, torchOn: false, rod: false, waterskin: false, waterskinCharges: 0, health: 100, hunger: 100, thirst: 100, warmth: 36.8,
   day: 1, view: 'third', slot: 1, sound: true, music: true, tripT: 0,
   look: { skin: 2, hairStyle: 0, hairColor: 1, shirtColor: 0, pantsColor: 3, hatColor: 2 },
-  clothes: { shirt: false, pants: false, hat: false },
+  clothes: { shirt: false, pants: false, hat: false }, armor: 0, // 0 none, 1 fiber, 2 leather, 3 metal
   pos: null, yaw: Math.PI, cycle: 0.08, campfires: [],
   dead: false, deathCause: '', respawnChoice: null, respawnT: 0,
   sleepingBag: null, bed: null, corpse: null
@@ -1447,8 +1494,21 @@ function tintMat(mat, hex, baseHex) {
     clamp(c.g / Math.max(b.g, 0.01), 0.12, 1.9),
     clamp(c.b / Math.max(b.b, 0.01), 0.12, 1.9));
 }
+const ARMOR_DEFS = [
+  null,
+  { name: 'Fiber Armor', value: 5,  cost: { fiber: 20 }, warmth: 0.3,
+    color: 0x8a9a5b, trim: 0x6e7a45, roughness: 0.95, metalness: 0 },
+  { name: 'Leather Armor', value: 12, cost: { leather: 8, fiber: 6 }, warmth: 0.45,
+    color: 0x8a5f36, trim: 0x6e4a2c, roughness: 0.82, metalness: 0 },
+  { name: 'Metal Armor', value: 20, cost: { metalBar: 8, leather: 4 }, warmth: 0.25, station: true,
+    color: 0xc3ccd4, trim: 0xe8b45a, roughness: 0.32, metalness: 0.88 }
+];
+function armorValue() { return state.armor > 0 ? ARMOR_DEFS[state.armor].value : 0; }
+// each armor point cuts attack damage by 2% (fiber -10%, leather -24%, metal -40%)
+function reducedAttackDamage(amount) { return amount * (1 - armorValue() * 0.02); }
 function clothingWarmth() {
-  return (state.clothes.shirt ? 0.45 : 0) + (state.clothes.pants ? 0.45 : 0) + (state.clothes.hat ? 0.25 : 0);
+  return (state.clothes.shirt ? 0.45 : 0) + (state.clothes.pants ? 0.45 : 0) + (state.clothes.hat ? 0.25 : 0)
+    + (state.armor > 0 ? ARMOR_DEFS[state.armor].warmth : 0); // armor stacks over clothes, warmth cap still applies
 }
 function applyLook() {
   const L = state.look;
@@ -1459,7 +1519,7 @@ function applyLook() {
   tintMat(shirtMat, CLOTH_COLORS[L.shirtColor] ?? CLOTH_COLORS[0], 0x9a7b4f);
   tintMat(pantsMat, CLOTH_COLORS[L.pantsColor] ?? CLOTH_COLORS[0], 0x9a7b4f);
   tintMat(hatMat, CLOTH_COLORS[L.hatColor] ?? CLOTH_COLORS[0], 0x9a7b4f);
-  const st = L.hairStyle, hat = state.clothes.hat;
+  const st = L.hairStyle, hat = state.clothes.hat && !state.armor; // helmet replaces the hat
   hairCap.visible = st !== 3 && st !== 5;
   hairCap.material = st === 6 ? spikeBaseMat : hairMat;
   // Spikes: cap shrinks to a faded/shaved-sides crop under the spikes
@@ -1468,10 +1528,10 @@ function applyLook() {
   hairBack.visible = st === 0 || st === 1;
   hairBack.scale.set(0.9, st === 1 ? 1.7 : 1, 0.5);
   hairBack.position.y = st === 1 ? -0.14 : -0.02;
-  bun.visible = st === 0 && !hat;
-  mohawk.visible = st === 3 && !hat;
+  bun.visible = st === 0 && !hat && !state.armor;
+  mohawk.visible = st === 3 && !hat && !state.armor;
   ponytail.visible = st === 4;
-  spikesG.visible = st === 6 && !hat;
+  spikesG.visible = st === 6 && !hat && !state.armor;
   for (const s of hairStrands) s.visible = st === 0 || st === 1 || st === 4;
   if (fringeMesh) fringeMesh.visible = st === 0 || st === 1 || st === 4;
   shirtG.visible = state.clothes.shirt;
@@ -1481,6 +1541,12 @@ function applyLook() {
   for (const k of ['L', 'R']) if (pantsG.userData[k]) for (const m of pantsG.userData[k]) m.visible = state.clothes.pants;
   loin.visible = flap.visible = flapB.visible = !state.clothes.pants;
   hatG.visible = hat;
+  const armorDef = state.armor > 0 ? ARMOR_DEFS[state.armor] : null;
+  if (armorDef) {
+    armorMat.color.set(armorDef.color); armorMat.roughness = armorDef.roughness; armorMat.metalness = armorDef.metalness;
+    armorTrimMat.color.set(armorDef.trim); armorTrimMat.roughness = armorDef.roughness; armorTrimMat.metalness = armorDef.metalness;
+  }
+  for (const m of armorParts) m.visible = !!armorDef;
   document.querySelectorAll('[data-look]').forEach(el => {
     el.classList.toggle('sel', state.look[el.dataset.look] === parseInt(el.dataset.idx));
   });
@@ -1504,7 +1570,7 @@ function save() {
       campfires: campfires.map(c => [c.group.position.x, c.group.position.z, c.group.position.y]),
       furnaces: furnaces.map(f => [f.x, f.z, f.yaw, f.y, f.queue, Math.round(f.progress * 10) / 10]),
       anvils: anvils.map(a => [a.x, a.z, a.yaw, a.y]),
-      workbenches: workbenches.map(w => [w.x, w.z, w.yaw, w.y]), look: state.look, clothes: state.clothes,
+      workbenches: workbenches.map(w => [w.x, w.z, w.yaw, w.y]), look: state.look, clothes: state.clothes, armor: state.armor,
       sleepingBag: state.sleepingBag, bed: state.bed, corpse: state.corpse,
       dead: state.dead, deathCause: state.deathCause,
       respawnChoice: state.respawnChoice, respawnT: state.respawnT
@@ -1522,6 +1588,7 @@ function load() {
     state.sound = d.sound !== false; state.music = d.music !== false;
     if (d.look) Object.assign(state.look, d.look);
     if (d.clothes) Object.assign(state.clothes, d.clothes);
+    state.armor = clamp(Math.round(d.armor || 0), 0, 3);
     state.yaw = d.yaw ?? Math.PI; state.cycle = d.cycle ?? 0.08;
     loadBuildings(d.buildings || []);
     if (d.pos) player.position.set(d.pos[0],
@@ -3325,6 +3392,8 @@ function refreshHUD(popType) {
   $('hungerVal').textContent = Math.round(state.hunger);
   $('thirstVal').textContent = Math.round(state.thirst);
   $('warmthVal').innerHTML = state.warmth.toFixed(1) + '&deg;';
+  $('armorFill').style.width = clamp(armorValue() / 20 * 100, 0, 100) + '%';
+  $('armorVal').textContent = armorValue();
   $('dayLabel').textContent = 'DAY ' + state.day;
   $('airTemp').innerHTML = Math.round(airTemp) + '&deg;C';
   $('craftAxe').disabled = state.metalAxe || state.axe || state.inv.stone < 3 || state.inv.wood < 2 || state.inv.fiber < 1;
@@ -3343,7 +3412,7 @@ function refreshHUD(popType) {
   const atStation = atMetalStation();
   $('metalStationHint').textContent = atStation
     ? 'Workbench + anvil in reach — forge away.'
-    : 'Metal tools need a workbench (on a foundation) and an anvil nearby.';
+    : 'Metal tools and metal armor need a workbench (on a foundation) and an anvil nearby.';
   $('craftMetalAxe').disabled = state.metalAxe || !atStation || !canAfford(METAL_COSTS.metalAxe);
   $('craftMetalAxe').querySelector('b').textContent = state.metalAxe ? 'Metal Axe (owned)' : 'Metal Axe';
   $('craftMetalPickaxe').disabled = state.pickaxe >= 2 || !atStation || !canAfford(METAL_COSTS.metalPickaxe);
@@ -3361,6 +3430,12 @@ function refreshHUD(popType) {
   $('craftPants').querySelector('b').textContent = state.clothes.pants ? 'Fiber Pants (worn)' : 'Fiber Pants';
   $('craftHat').disabled = state.clothes.hat || state.inv.fiber < 4;
   $('craftHat').querySelector('b').textContent = state.clothes.hat ? 'Fiber Hat (worn)' : 'Fiber Hat';
+  for (const [id, tier] of [['craftArmorFiber', 1], ['craftArmorLeather', 2], ['craftArmorMetal', 3]]) {
+    const def = ARMOR_DEFS[tier];
+    $(id).disabled = state.armor >= tier || !canAfford(def.cost) || (def.station && !atStation);
+    $(id).querySelector('b').textContent = state.armor === tier ? def.name + ' (worn)'
+      : state.armor > tier ? def.name + ' (replaced)' : def.name;
+  }
   $('buildFire').disabled = state.inv.wood < 5 || state.inv.stone < 3;
   for (const [id, type] of [['buildFoundation','foundation'],['buildWall','wall'],['buildWindow','window'],
       ['buildDoor','door'],['buildFloor','floor'],['buildStairs','stairs'],['buildRoof','roof']])
@@ -3585,6 +3660,22 @@ function craftClothing(kind, cost, label) {
 $('craftShirt').addEventListener('click', () => craftClothing('shirt', 6, 'Fiber shirt'));
 $('craftPants').addEventListener('click', () => craftClothing('pants', 7, 'Fiber pants'));
 $('craftHat').addEventListener('click', () => craftClothing('hat', 4, 'Fiber hat'));
+function craftArmor(tier) {
+  const def = ARMOR_DEFS[tier];
+  if (state.dead || !def || state.armor >= tier) return;
+  if (def.station && !atMetalStation()) { toast('Metal armor needs a workbench and an anvil nearby'); return; }
+  if (!canAfford(def.cost)) return;
+  payCost(def.cost, -1);
+  state.armor = tier;
+  applyLook();
+  if (tier === 3) { SFX.clang(player.position.x, player.position.z); setTimeout(() => SFX.clang(player.position.x, player.position.z), 220); }
+  else SFX.craft();
+  toast(def.name + ' crafted and worn — armor ' + def.value + ', attack damage -' + def.value * 2 + '%');
+  refreshHUD(); save();
+}
+$('craftArmorFiber').addEventListener('click', () => craftArmor(1));
+$('craftArmorLeather').addEventListener('click', () => craftArmor(2));
+$('craftArmorMetal').addEventListener('click', () => craftArmor(3));
 $('craftCook').addEventListener('click', () => { if (cookMeat()) togglePanel('craftPanel', false); });
 $('craftCookFish').addEventListener('click', () => { if (cookFish()) togglePanel('craftPanel', false); });
 $('craftRod').addEventListener('click', () => {
@@ -4092,8 +4183,11 @@ const RESPAWN_DEFS = {
   beach: { wait: 20, btn: 'respawnBeach', hint: null }
 };
 let deathAnim = 0, deathUiT = 0;
-function damagePlayer(amount, cause) {
+function damagePlayer(amount, cause, isAttack) {
   if (state.dead || amount <= 0) return;
+  // armor only blunts attacks (animals, future night stalkers); hunger,
+  // thirst, cold and falls bypass it
+  if (isAttack) amount = reducedAttackDamage(amount);
   state.health = clamp(state.health - amount, 0, 100);
   refreshHUD();
   if (state.health <= 0) die(cause);
@@ -4560,7 +4654,7 @@ function updateAnimals(dt) {
       if (distP > reach || blocked) { speed = a.def.chase; moving = true; }
       else if (a.attackCd <= 0) {
         a.attackCd = 1.15;
-        damagePlayer(a.def.dmg, 'The ' + a.def.name.toLowerCase() + ' got you during the trip.');
+        damagePlayer(a.def.dmg, 'The ' + a.def.name.toLowerCase() + ' got you during the trip.', true);
         SFX.animalHit(a.type, g.position.x, g.position.z);
         burst(player.position.x, player.position.y + 1.1, player.position.z, 0xc94f4f, 14, 2.2);
         if (elapsed > hurtToastT) { hurtToastT = elapsed + 3.5; toast('The ' + a.def.name.toLowerCase() + ' attacks you!'); }
@@ -4809,6 +4903,7 @@ if (params.has('demo')) {
   state.axe = true; axeG.visible = true; state.torch = true;
   state.inv = { wood: 14, stone: 9, fiber: 7, berry: 5, mushroom: 3, rawMeat: 2, cookedMeat: 1, leather: 2, fat: 1, rawFish: 0, cookedFish: 0, ore: 4, metalBar: 2, fuel: 2 };
   if (params.has('metal')) { state.pickaxe = 2; state.metalAxe = true; state.sword = true; state.slot = 11; }
+  if (params.has('armor')) { state.armor = clamp(parseInt(params.get('armor')) || 3, 1, 3); applyLook(); }
   if (params.has('torch')) { state.torchOn = true; state.slot = 2; }
   if (params.has('trip')) state.tripT = 50;
   refreshViewmodel(); refreshHUD();
@@ -5279,7 +5374,7 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   validatePlacement, addPiece, removePiece, canDemolish, groundHeightAt, playerStorey,
   nearestDoor, toggleDoor, lineBlockedByBuilding, resolveBuildingCollisions, openingBelow,
   inOpening, serializeBuildings, BUILD_DEFS, CELL, STOREY, MAX_STOREY,
-  get buildMode() { return buildMode; }, get grounded() { return grounded; }, updateAnimals, hitAnimal, animalTarget, collectLoot, cookMeat, eatMeat, nearestLoot, nearestCampfireDist, spawnLoot, resolveCollisions, cameraBoomLimit, collidersNear, die, damagePlayer, chooseRespawn, doRespawn, placeBed, placeSleepingBag, collectCorpse, nearestCorpse, showDeathOverlay, buildBed, buildSleepingBag, PLAYER_R, scene, renderer, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, clothingWarmth, craftClothing, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
+  get buildMode() { return buildMode; }, get grounded() { return grounded; }, updateAnimals, hitAnimal, animalTarget, collectLoot, cookMeat, eatMeat, nearestLoot, nearestCampfireDist, spawnLoot, resolveCollisions, cameraBoomLimit, collidersNear, die, damagePlayer, chooseRespawn, doRespawn, placeBed, placeSleepingBag, collectCorpse, nearestCorpse, showDeathOverlay, buildBed, buildSleepingBag, PLAYER_R, scene, renderer, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, clothingWarmth, craftClothing, ARMOR_DEFS, armorValue, reducedAttackDamage, craftArmor, armorParts, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
   start: () => { started = true; document.body.classList.add('started'); $('title').style.display = 'none'; } };
 
 </script>

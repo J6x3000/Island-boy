@@ -469,3 +469,26 @@ climb further with authored GLTF models later.
   130-200 s (was 65-100 s); mushroom patches in 200 s (was 100 s).
 - Depletion behaviour unchanged (node hides, collision off, full HP
   on respawn). Animal respawn (45-80 s) unchanged.
+
+## Update: armor tiers
+
+- Three craftable armor sets, worn over clothing, matching the Godot
+  version: **fiber armor** (20 fiber, armor 5), **leather armor**
+  (8 leather + 6 fiber, armor 12) and **metal armor** (8 metal bars
+  + 4 leather at a workbench + anvil, armor 20). Crafting a higher
+  tier replaces the current set; lower tiers then show "(replaced)".
+- Each armor point reduces **attack** damage by 2% (fiber -10%,
+  leather -24%, metal -40%): animal attacks during a mushroom trip
+  (and future night stalkers, via `damagePlayer(amount, cause, true)`)
+  are blunted, while hunger, thirst, cold and fall damage bypass armor.
+- Visuals: helmet (dome, brow band, crest, cheek guards — replaces
+  the fiber hat and hides bun/mohawk/spikes like the hat), chest plate
+  with pectoral plates and fauld skirt, pauldrons, forearm guards,
+  thigh/shin guards and knee cops. Fiber is woven green-tan, leather
+  brown, metal bright steel with amber trim. Shirt/pants stay visible
+  underneath at the edges.
+- Armor stacks a small warmth bonus over clothing (fiber +0.3,
+  leather +0.45, metal +0.25; the 37.1 warmth cap still applies).
+- The status panel shows an ARMOR bar/value. Armor autosaves (old
+  saves load with none) and stays worn on death/beach respawn like
+  clothes — it is not dropped on the corpse.
