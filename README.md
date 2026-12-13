@@ -445,3 +445,19 @@ climb further with authored GLTF models later.
   while smelting, both embedded base64 with procedural fallbacks;
   see docs/sound-credits.md. The furnace loop follows the Music
   (ambience) toggle like the campfire.
+
+## Update: pack bar moved to the top edge
+
+- The pack bar (meat, cooked, leather, fish, waterskin, ore, bars,
+  fuel, fat) no longer sits above the hotbar covering the context
+  prompt ("Chop tree - SWING"). It now lives at the very top edge as
+  a compact single row, centred under the top-right action buttons
+  and shifted right so it clears the ISLAND BOY logo and the left
+  status panel.
+- Labels shortened (Meat, Fish, C.Fish, Water) with full names kept
+  as aria-labels; on narrow landscape screens (<=820 px) the bar
+  switches to icon + count only so the row still fits between the
+  status panel and the right edge.
+- The context prompt is pinned just above the hotbar (fixed offset
+  instead of a percentage), so it stays fully visible at any screen
+  height. Hotbar unchanged.
