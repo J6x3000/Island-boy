@@ -43,3 +43,21 @@ Serve this folder over HTTP and open `index.html`. Three.js r160 is vendored loc
 Realistic-leaning procedural presentation, not photorealism: PBR-style procedural textures,
 shader water/sky, soft shadows, tone mapping, fog. Models are built in code; realism can
 climb further with authored GLTF models later.
+
+## Update: axe grip, palm droop, sounds, mushrooms
+- Axe grip fixed: blade extends forward, handle in line with the forearm,
+  carried straight at his side (third person) and edge-forward in the
+  first-person viewmodel; torch grip straightened too
+- Palm fronds arc out and droop DOWN (bend sign fixed), fuller two-tier
+  crown (13 fronds/palm), 4 coconuts per palm
+- Procedural WebAudio sounds, no files: chop, tree fall, mine, gather
+  rustle, eat, drink, craft, campfire place + crackle loop near fire,
+  footsteps (sand/grass), jump/land, swing whoosh, UI click, day birds,
+  night crickets, shore waves near water. Starts on Play tap; Sound pill /
+  pause toggle / M key mutes; preference autosaves
+- Mushrooms are back: 18 red patches (tall cream stems, red caps, white
+  spots), SWING gathers +3 (100 s respawn), Shroom hotbar slot 7 eats
+  (+30 hunger, +5 thirst/health), 25% psychedelic trip for ~50 s
+  (hue-cycling saturated world, sparkles, camera sway — visual only for
+  now, animals are not in this build yet). Count autosaves; ground
+  pickups win the prompt over a trunk behind them
