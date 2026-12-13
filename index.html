@@ -113,6 +113,13 @@
     #respawnBtn { padding:11px; }
   }
   #pausePanel .big em { font-style:normal; color:#e8b45a; }
+  #buildBar { position:fixed; z-index:25; left:50%; transform:translateX(-50%); bottom:calc(150px + env(safe-area-inset-bottom)); display:none; align-items:center; gap:6px; padding:8px 10px; border-radius:18px; max-width:96vw; flex-wrap:wrap; justify-content:center; }
+  #buildLabel { font-size:12.5px; font-weight:750; color:#f0c67c; white-space:nowrap; }
+  .buildBtn { border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.09); color:#eef3f1; font-family:inherit; font-size:13px; font-weight:800; border-radius:12px; padding:9px 11px; cursor:pointer; }
+  .buildBtn:active { transform:scale(.94); background:rgba(87,200,180,.35); }
+  #buildPlace { background:linear-gradient(160deg,rgba(87,200,180,.55),rgba(38,110,102,.7)); border-color:rgba(143,216,200,.8); padding:9px 20px; }
+  #buildPlace:disabled { opacity:.38; }
+  @media (max-width:1100px) { #buildBar { bottom:calc(142px + env(safe-area-inset-bottom)); } #buildLabel { width:100%; text-align:center; white-space:normal; } }
   #title { position:fixed; z-index:30; inset:0; display:flex; flex-direction:column; justify-content:flex-end; padding:0 0 9vh 7vw; background:linear-gradient(100deg,rgba(8,20,22,.62) 0%,rgba(8,20,22,.28) 46%,transparent 72%),linear-gradient(transparent 55%,rgba(8,20,22,.55)); transition:opacity .6s; }
   #title .kicker { font-size:12px; font-weight:800; letter-spacing:.42em; color:#8fd8c8; margin-bottom:10px; }
   #title h1 { font-size:min(84px,15vw); line-height:.96; letter-spacing:.015em; font-weight:850; text-shadow:0 6px 34px rgba(0,0,0,.55); }
@@ -189,6 +196,19 @@
   <button class="slot" id="slot8" data-slot="8"><span class="num">8</span><svg viewBox="0 0 24 24"><path d="M8 12V6.5a1.6 1.6 0 0 1 3.2 0V5a1.6 1.6 0 0 1 3.2 0v1.2a1.6 1.6 0 0 1 3.1.7l.7 4.6c.5 4.8-2.3 8.5-6.4 8.5-3.4 0-5-1.7-6.6-4.6L3.6 13c-.5-1 .8-2 1.7-1.3L8 13.6Z" fill="#c98a5e"/></svg><span class="lbl">Hands</span></button>
 </div>
 
+<div class="glass" id="buildBar">
+  <span id="buildLabel">Build</span>
+  <button class="buildBtn" id="buildLeft" aria-label="Nudge left">&#8592;</button>
+  <button class="buildBtn" id="buildUp" aria-label="Nudge forward">&#8593;</button>
+  <button class="buildBtn" id="buildDown" aria-label="Nudge back">&#8595;</button>
+  <button class="buildBtn" id="buildRight" aria-label="Nudge right">&#8594;</button>
+  <button class="buildBtn" id="buildRotate">Rotate</button>
+  <button class="buildBtn" id="buildLvlDown">Level -</button>
+  <button class="buildBtn" id="buildLvlUp">Level +</button>
+  <button class="buildBtn" id="buildPlace">Place</button>
+  <button class="buildBtn" id="buildCancel">Cancel</button>
+</div>
+
 <div class="panel glass" id="craftPanel">
   <h2>Craft</h2>
   <div class="sub">Tools and fire for your first days on the island.</div>
@@ -206,7 +226,15 @@
 
 <div class="panel glass" id="buildPanel">
   <h2>Build</h2>
-  <div class="sub">Place structures in front of you. A sleeping bag or bed sets your respawn point. Foundations, walls and roofs are coming in the next update.</div>
+  <div class="sub">Pick a piece, then aim with the ghost preview and press Place. Arrow pad nudges one grid step; movement stays normal while building. Bases can rise 10 storeys: foundation, walls with doors and windows, stairs, floors, roof. A floor or roof above stairs automatically gets a stair opening. A sleeping bag or bed sets your respawn point.</div>
+  <button class="recipe" id="buildFoundation"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="4" rx="1" fill="#8a653c"/><rect x="5" y="13" width="14" height="7" fill="#8d9299"/></svg><span><b>Foundation</b><small>6 wood + 4 stone — level base for your house</small></span></button>
+  <button class="recipe" id="buildWall"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" fill="#9a7448"/><path d="M4 9 H20 M4 14 H20" stroke="#6e4a2c" stroke-width="1.6"/></svg><span><b>Wall</b><small>6 wood — on a foundation/floor edge, stack up to 10 storeys</small></span></button>
+  <button class="recipe" id="buildWindow"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" fill="#9a7448"/><rect x="8.5" y="8" width="7" height="7" fill="#bfe0e8"/><path d="M12 8 V15 M8.5 11.5 H15.5" stroke="#6e4a2c" stroke-width="1.4"/></svg><span><b>Window Wall</b><small>5 wood + 2 stone — see-through, light comes in, blocks movement</small></span></button>
+  <button class="recipe" id="buildDoor"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" fill="#9a7448"/><rect x="9" y="7" width="6" height="14" fill="#7d5533"/><circle cx="13.8" cy="14" r="1" fill="#e8b45a"/></svg><span><b>Door</b><small>6 wood + 2 fiber — open/close with USE; closed door keeps animals out</small></span></button>
+  <button class="recipe" id="buildFloor"><svg viewBox="0 0 24 24"><polygon points="12,4 21,9 12,14 3,9" fill="#8a653c"/><polygon points="3,9 12,14 12,18 3,13" fill="#75522f"/><polygon points="21,9 12,14 12,18 21,13" fill="#6e4a2c"/></svg><span><b>Floor</b><small>8 wood — ceiling of one storey, floor of the next; auto stair opening</small></span></button>
+  <button class="recipe" id="buildStairs"><svg viewBox="0 0 24 24"><path d="M3 21 H8 V16 H13 V11 H18 V6 H21" stroke="#a9743f" stroke-width="3" fill="none"/></svg><span><b>Stairs</b><small>8 wood — climb to the next storey, through the opening above</small></span></button>
+  <button class="recipe" id="buildRoof"><svg viewBox="0 0 24 24"><polygon points="2,13 12,4 22,13 19,13 12,7 5,13" fill="#b08d4f"/><rect x="6" y="13" width="12" height="7" fill="#9a7448"/></svg><span><b>Roof</b><small>6 wood + 4 fiber — adjacent roofs join into one; auto stair opening</small></span></button>
+  <button class="recipe" id="buildDemolish"><svg viewBox="0 0 24 24"><path d="M5 5 L19 19 M19 5 L5 19" stroke="#e07a63" stroke-width="3.4" stroke-linecap="round"/></svg><span><b>Demolish</b><small>Remove a piece, half the materials back. Load-bearing pieces are protected</small></span></button>
   <button class="recipe" id="buildFire"><svg viewBox="0 0 24 24"><path d="M12 2.5 C15 7 18 9.2 18 14 a6 6 0 1 1 -12 0 C6 9.2 9 7 12 2.5Z" fill="#e07f2e"/><path d="M12 9.5 C14 12 15 13.2 15 15.5 a3 3 0 1 1 -6 0 C9 13.2 10.5 11.8 12 9.5Z" fill="#f4cf7d"/></svg><span><b>Campfire</b><small>5 wood + 3 stone — placed where you are looking</small></span></button>
   <button class="recipe" id="buildBag"><svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="8" rx="4" fill="#2e6e6a"/><rect x="3" y="10" width="7" height="8" rx="3.5" fill="#d8c49a"/><path d="M12 10 V18 M16 10 V18" stroke="#1d4a47" stroke-width="1.6"/></svg><span><b>Sleeping Bag</b><small>10 fiber — respawn point (30 s, keep items)</small></span></button>
   <button class="recipe" id="buildBed"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="3" height="11" rx="1" fill="#8a5a33"/><rect x="2" y="13" width="20" height="4" rx="1.5" fill="#a9743f"/><rect x="5" y="11" width="6" height="3.4" rx="1.6" fill="#eef3f1"/><path d="M11 13 L22 13 L22 17 L11 17Z" fill="#d9903a"/><rect x="19" y="17" width="2.6" height="4" fill="#8a5a33"/></svg><span><b>Bed</b><small>12 wood + 8 fiber — respawn point (10 s, keep items)</small></span></button>
@@ -224,6 +252,7 @@
   <p><b>Sound:</b> chop, footsteps and other effects toggle with the Sound button. <b>Music</b> toggles the background ambience (birds, crickets, waves, campfire); it switches off automatically during a mushroom trip so only the psytrance and deep breathing play, and the picture swells with each breath.</p>
   <p><b>Sound credits:</b> effects and ambience are clean Freesound recordings (CC0) by super8ude, birdswkaren, NoisyRedFox, ecfike, ahriik, nonamethefish, RyanKingArt, HighPeakEmma, BlondPanda, Ali_6868, Luthien22, FaKexxChaos, Benthran, OwlStorm, iwanPlays, GemstoneProductions99, Montacue, j1987, onehugeeye, Artmasterrich, MBPL, JarredGibb, TheKingOfGeeks360 and KL_Falcon. Full list with links in docs/sound-credits.md.</p>
   <p><b>Craft &amp; build:</b> stone axe, torch, campfire, fiber clothing (shirt, pants, hat — each piece keeps you warmer at night), and a sleeping bag or bed to set your respawn point. Change your look any time from the title screen or pause menu. Your island autosaves as you play.</p>
+  <p><b>Building:</b> Build menu (B) — foundation, wall, window wall, door, floor, stairs and roof, up to <b>10 storeys</b> tall. A ghost preview shows where the piece goes (green = can place); press <b>Place</b> to confirm. The arrow pad nudges the ghost one grid step, Rotate turns walls/stairs, Level +/- aims at higher storeys, and you keep moving, turning and sprinting normally while building. Walls stand on foundation/floor edges, floors and roofs need walls below, and adjacent roofs join into one unified roof. Stairs climb through a <b>stair opening</b> that automatically appears in the floor or roof above them (and closes again if you demolish the stairs). Doors open/close with USE — a closed door keeps animals, even trip-hostile ones, outside. Demolish refunds half the materials but refuses to remove pieces that hold others up.</p>
   <p><b>Death &amp; respawn:</b> if your health hits zero you die — there is no auto-respawn. Choose where to wake: your bed (10 s, keep items), your sleeping bag (30 s, keep items), or the beach (20 s, but everything you carried stays on your corpse where you fell — walk back and loot it with USE). Your look and worn clothes stay with you either way.</p>
   <button class="closeBtn" id="helpClose">Close</button>
 </div>
@@ -1233,8 +1262,9 @@ function save() {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       inv: state.inv, axe: state.axe, torch: state.torch, health: state.health, hunger: state.hunger,
       thirst: state.thirst, day: state.day, view: state.view, sound: state.sound, music: state.music,
-      pos: [player.position.x, player.position.z], yaw: state.yaw, cycle: state.cycle,
-      campfires: campfires.map(c => [c.group.position.x, c.group.position.z]), look: state.look, clothes: state.clothes,
+      pos: [player.position.x, player.position.z, player.position.y], yaw: state.yaw, cycle: state.cycle,
+      buildings: serializeBuildings(),
+      campfires: campfires.map(c => [c.group.position.x, c.group.position.z, c.group.position.y]), look: state.look, clothes: state.clothes,
       sleepingBag: state.sleepingBag, bed: state.bed, corpse: state.corpse,
       dead: state.dead, deathCause: state.deathCause,
       respawnChoice: state.respawnChoice, respawnT: state.respawnT
@@ -1253,10 +1283,12 @@ function load() {
     if (d.look) Object.assign(state.look, d.look);
     if (d.clothes) Object.assign(state.clothes, d.clothes);
     state.yaw = d.yaw ?? Math.PI; state.cycle = d.cycle ?? 0.08;
-    if (d.pos) player.position.set(d.pos[0], terrainH(d.pos[0], d.pos[1]), d.pos[1]);
-    (d.campfires || []).forEach(p => placeCampfire(p[0], p[1]));
-    if (d.sleepingBag) placeSleepingBag(d.sleepingBag[0], d.sleepingBag[1], d.sleepingBag[2] || 0);
-    if (d.bed) placeBed(d.bed[0], d.bed[1], d.bed[2] || 0);
+    loadBuildings(d.buildings || []);
+    if (d.pos) player.position.set(d.pos[0],
+      d.pos[2] !== undefined ? d.pos[2] : terrainH(d.pos[0], d.pos[1]), d.pos[1]);
+    (d.campfires || []).forEach(p => placeCampfire(p[0], p[1], p[2]));
+    if (d.sleepingBag) placeSleepingBag(d.sleepingBag[0], d.sleepingBag[1], d.sleepingBag[2] || 0, d.sleepingBag[3]);
+    if (d.bed) placeBed(d.bed[0], d.bed[1], d.bed[2] || 0, d.bed[3]);
     if (d.corpse) { state.corpse = d.corpse; spawnCorpseMesh(); }
     // death persists across reloads: health 0 in an old save means dead too
     state.dead = !!d.dead || state.health <= 0;
@@ -1273,8 +1305,8 @@ function load() {
 
 // ---------- campfires ----------
 const campfires = [];
-function placeCampfire(x, z) {
-  const y = terrainH(x, z);
+function placeCampfire(x, z, y) {
+  if (y === undefined) y = groundHeightAt(x, z, player.position.y + 0.6);
   const g = new THREE.Group(); g.position.set(x, y, z);
   const logMat = new THREE.MeshStandardMaterial({ color: 0x6e4a2c, roughness: 1 });
   for (let i = 0; i < 6; i++) {
@@ -1314,10 +1346,11 @@ function bBox(mat, w, h, d) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 
 function bBall(mat, r, sx = 1, sy = 1, sz = 1) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 11), mat); m.scale.set(sx, sy, sz); m.castShadow = true; return m; }
 function bCapsule(mat, r, len) { const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 4, 9), mat); m.castShadow = true; return m; }
 let sleepingBagMesh = null, bedMesh = null, corpseMesh = null;
-function placeSleepingBag(x, z, yaw) {
+function placeSleepingBag(x, z, yaw, y) {
   if (sleepingBagMesh) scene.remove(sleepingBagMesh);
   const g = new THREE.Group();
-  g.position.set(x, terrainH(x, z), z); g.rotation.y = yaw;
+  if (y === undefined) y = groundHeightAt(x, z, player.position.y + 0.6);
+  g.position.set(x, y, z); g.rotation.y = yaw;
   const pad = bCapsule(bMat(0x2e6e6a, 1), 0.42, 1.15);
   pad.rotation.x = Math.PI / 2; pad.scale.set(1, 1, 0.32); pad.position.y = 0.13; g.add(pad);
   const flap = bCapsule(bMat(0x3d8a84, 1), 0.4, 0.62);
@@ -1329,12 +1362,13 @@ function placeSleepingBag(x, z, yaw) {
     strap.position.set(0, 0.24, zz); g.add(strap);
   }
   scene.add(g); sleepingBagMesh = g;
-  state.sleepingBag = [x, z, yaw];
+  state.sleepingBag = [x, z, yaw, y];
 }
-function placeBed(x, z, yaw) {
+function placeBed(x, z, yaw, y) {
   if (bedMesh) scene.remove(bedMesh);
   const g = new THREE.Group();
-  g.position.set(x, terrainH(x, z), z); g.rotation.y = yaw;
+  if (y === undefined) y = groundHeightAt(x, z, player.position.y + 0.6);
+  g.position.set(x, y, z); g.rotation.y = yaw;
   const wood = bMat(0x8a5a33, 1), woodDark = bMat(0x6e4a2c, 1);
   const frame = bBox(wood, 1.15, 0.16, 2.25); frame.position.y = 0.34; g.add(frame);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
@@ -1348,14 +1382,14 @@ function placeBed(x, z, yaw) {
   const pillow = bBox(bMat(0xeef3f1, 1), 0.62, 0.15, 0.4);
   pillow.position.set(0, 0.64, -0.8); pillow.rotation.x = -0.14; g.add(pillow);
   scene.add(g); bedMesh = g;
-  state.bed = [x, z, yaw];
+  state.bed = [x, z, yaw, y];
 }
 function spawnCorpseMesh() {
   if (corpseMesh) { scene.remove(corpseMesh); corpseMesh = null; }
   if (!state.corpse) return;
   const c = state.corpse;
   const g = new THREE.Group();
-  g.position.set(c.x, terrainH(c.x, c.z), c.z);
+  g.position.set(c.x, c.y !== undefined ? c.y : terrainH(c.x, c.z), c.z);
   g.rotation.y = c.yaw || 0;
   // a still figure under a fiber blanket, pack beside it, crossed marker sticks
   const body = bCapsule(bMat(0x9a7b4f, 1), 0.3, 1.05);
@@ -1386,11 +1420,795 @@ function collectCorpse() {
   if (c.torch && !state.torch) { state.torch = true; gains.push('torch'); }
   state.corpse = null;
   if (corpseMesh) { scene.remove(corpseMesh); corpseMesh = null; }
-  burst(c.x, terrainH(c.x, c.z) + 0.6, c.z, 0xe8b45a, 18, 2.0);
+  burst(c.x, (c.y !== undefined ? c.y : terrainH(c.x, c.z)) + 0.6, c.z, 0xe8b45a, 18, 2.0);
   SFX.rustle(player.position.x, player.position.z);
   toast(gains.length ? 'Corpse looted: ' + gains.join('  ') : 'Your corpse — nothing left on it');
   refreshViewmodel(); refreshHUD(); save();
   return true;
+}
+
+
+// ---------- building: foundations, walls, doors, windows, floors,
+// stairs (up to 10 storeys), unified roofs, demolish ----------
+// Grid cells are 3 m; one storey is 3 m. Wall levels 0..9 (10 storeys),
+// floor slabs at levels 1..9, roofs at levels 1..10. A floor/roof piece
+// above a stair cell automatically becomes an opening variant: a framed
+// hatch hole the player climbs through, with walkable side edges. The
+// opening is derived from the stairs below, so removing the stairs
+// restores the normal solid piece.
+const CELL = 3, STOREY = 3, MAX_STOREY = 10, MAX_PIECES = 600;
+const BUILD_DEFS = {
+  foundation: { label: 'Foundation', cost: { wood: 6, stone: 4 } },
+  wall:       { label: 'Wall',       cost: { wood: 6 } },
+  window:     { label: 'Window Wall', cost: { wood: 5, stone: 2 } },
+  door:       { label: 'Door',       cost: { wood: 6, fiber: 2 } },
+  floor:      { label: 'Floor',      cost: { wood: 8 } },
+  stairs:     { label: 'Stairs',     cost: { wood: 8 } },
+  roof:       { label: 'Roof',       cost: { wood: 6, fiber: 4 } }
+};
+const buildings = [];            // {t,gx,gz,l,d,baseY,open,group,doorPivot}
+const buildMap = new Map();      // occupancy key -> piece
+let buildMode = null;            // {type,dir,level,offX,offZ,demolish,cellX,cellZ,valid,reason,piece}
+let ghostGroup = null, ghostKey = '', demolishHi = null;
+
+function buildKey(t, gx, gz, l, d) {
+  if (t === 'wall' || t === 'window' || t === 'door') {
+    // canonical edge: 0=north,1=east,2=south,3=west -> keep east/south only
+    if (d === 0) { gz -= 1; d = 2; }
+    if (d === 3) { gx -= 1; d = 1; }
+    return 'edge:' + gx + ',' + gz + ',' + l + ',' + d;
+  }
+  if (t === 'stairs') return 'stairs:' + gx + ',' + gz + ',' + l;
+  return t + ':' + gx + ',' + gz + ',' + l;
+}
+function pieceAt(t, gx, gz, l, d) { return buildMap.get(buildKey(t, gx, gz, l, d || 0)) || null; }
+function edgePiece(gx, gz, l, d) { return buildMap.get(buildKey('wall', gx, gz, l, d)) || null; }
+function surfacePiece(gx, gz, l) {
+  // walkable slab whose top is storey l (foundation at 0, floor above)
+  if (l === 0) return pieceAt('foundation', gx, gz, 0);
+  return pieceAt('floor', gx, gz, l);
+}
+function costText(cost) {
+  return Object.entries(cost).map(([k, n]) => n + ' ' + k).join(' + ');
+}
+function canAfford(cost) { return Object.entries(cost).every(([k, n]) => (state.inv[k] || 0) >= n); }
+function payCost(cost, sign) {
+  for (const [k, n] of Object.entries(cost)) state.inv[k] = (state.inv[k] || 0) + sign * n;
+}
+
+// ----- materials (shared) -----
+function plankTexture(base, dark, light) {
+  return canvasTexture(256, (ctx, s) => {
+    ctx.fillStyle = base; ctx.fillRect(0, 0, s, s);
+    const rows = 5;
+    for (let i = 0; i < rows; i++) {
+      const y = i * s / rows;
+      ctx.fillStyle = i % 2 ? dark : light;
+      ctx.globalAlpha = 0.35; ctx.fillRect(0, y, s, s / rows); ctx.globalAlpha = 1;
+      ctx.fillStyle = 'rgba(40,26,14,.85)'; ctx.fillRect(0, y, s, 3);
+      for (let g = 0; g < 26; g++) {
+        ctx.strokeStyle = 'rgba(60,40,20,' + (0.08 + Math.random() * 0.16) + ')';
+        ctx.beginPath();
+        const gy = y + 4 + Math.random() * (s / rows - 8);
+        ctx.moveTo(0, gy); ctx.bezierCurveTo(s * 0.3, gy + 3, s * 0.7, gy - 3, s, gy + 2); ctx.stroke();
+      }
+    }
+  }, 1);
+}
+const BMAT = {};
+function initBuildMats() {
+  if (BMAT.wall) return;
+  const wallTex = plankTexture('#b0824f', '#9a6f3f', '#c2945f');
+  const floorTex = plankTexture('#8a653c', '#75522f', '#9c7647');
+  BMAT.wall = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.95 });
+  BMAT.floor = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.95 });
+  BMAT.beam = new THREE.MeshStandardMaterial({ color: 0x6e4a2c, roughness: 1 });
+  BMAT.door = new THREE.MeshStandardMaterial({ color: 0x7d5533, roughness: 0.95 });
+  BMAT.stone = new THREE.MeshStandardMaterial({ color: 0x8d9299, roughness: 1 });
+  BMAT.stoneDark = new THREE.MeshStandardMaterial({ color: 0x6f757c, roughness: 1 });
+  BMAT.thatch = new THREE.MeshStandardMaterial({ color: 0xb08d4f, roughness: 1, side: THREE.DoubleSide });
+  BMAT.thatchDark = new THREE.MeshStandardMaterial({ color: 0x8f713c, roughness: 1, side: THREE.DoubleSide });
+  BMAT.glass = new THREE.MeshStandardMaterial({
+    color: 0xbfe0e8, roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.22,
+    side: THREE.DoubleSide, depthWrite: false });
+  BMAT.ghostOk = new THREE.MeshBasicMaterial({ color: 0x5fe8b0, transparent: true, opacity: 0.42, depthWrite: false });
+  BMAT.ghostBad = new THREE.MeshBasicMaterial({ color: 0xe85f5f, transparent: true, opacity: 0.42, depthWrite: false });
+}
+function bMesh(geo, mat, x, y, z, ry) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x || 0, y || 0, z || 0);
+  if (ry) m.rotation.y = ry;
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+const BOX = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+
+// Stair opening above a cell: derived from stairs at level-1 in that cell.
+function openingBelow(gx, gz, l) {
+  if (l < 1) return null;
+  return pieceAt('stairs', gx, gz, l - 1);
+}
+// Opening rectangle in cell-local coords: full length along ascent,
+// 2.0 m wide, leaving 0.5 m walkable strips on both sides.
+function inOpening(piece, x, z) {
+  const st = openingBelow(piece.gx, piece.gz, piece.l);
+  if (!st) return false;
+  const lx = x - piece.gx * CELL, lz = z - piece.gz * CELL;
+  const along = (st.d === 1 || st.d === 3) ? lx : lz;
+  const across = (st.d === 1 || st.d === 3) ? lz : lx;
+  return Math.abs(across) < 1.0 && Math.abs(along) < CELL / 2;
+}
+
+// ----- piece meshes (local origin: cell centre, y = surface of level l
+// for slabs/stairs; walls stand on surface l; roof sits on top of walls
+// l-1, i.e. its base is surface l) -----
+function makePieceMesh(p, ghostMat) {
+  initBuildMats();
+  const g = new THREE.Group();
+  const M = ghostMat ? new Proxy({}, { get: () => ghostMat }) : BMAT;
+  const cx = p.gx * CELL, cz = p.gz * CELL;
+  const surfY = p.baseY + p.l * STOREY;
+  g.position.set(cx, surfY, cz);
+  const opening = (p.t === 'floor' || p.t === 'roof') ? openingBelow(p.gx, p.gz, p.l) : null;
+  if (p.t === 'foundation') {
+    const top = bMesh(BOX(CELL, 0.28, CELL), M.floor, 0, -0.14, 0); g.add(top);
+    const skirt = bMesh(BOX(CELL - 0.12, 2.6, CELL - 0.12), M.stone, 0, -1.55, 0); g.add(skirt);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const post = bMesh(BOX(0.3, 2.4, 0.3), M.stoneDark, sx * (CELL / 2 - 0.18), -1.4, sz * (CELL / 2 - 0.18));
+      g.add(post);
+    }
+    const rim = bMesh(BOX(CELL + 0.08, 0.16, CELL + 0.08), M.beam, 0, -0.32, 0); g.add(rim);
+  } else if (p.t === 'floor') {
+    if (!opening) {
+      g.add(bMesh(BOX(CELL, 0.24, CELL), M.floor, 0, -0.12, 0));
+      g.add(bMesh(BOX(CELL, 0.18, 0.22), M.beam, 0, -0.3, CELL / 2 - 0.11));
+      g.add(bMesh(BOX(CELL, 0.18, 0.22), M.beam, 0, -0.3, -CELL / 2 + 0.11));
+    } else {
+      // hatch variant: side strips + framed opening over the stairs
+      const rot = (opening.d === 1 || opening.d === 3) ? Math.PI / 2 : 0;
+      const sub = new THREE.Group(); sub.rotation.y = rot; g.add(sub);
+      for (const s of [-1, 1]) {
+        sub.add(bMesh(BOX(0.5, 0.24, CELL), M.floor, s * 1.25, -0.12, 0));
+        sub.add(bMesh(BOX(0.14, 0.3, CELL), M.beam, s * 1.0, -0.1, 0));   // hatch frame
+        sub.add(bMesh(BOX(0.22, 0.18, CELL), M.beam, s * 1.39, -0.3, 0));
+      }
+      for (const s of [-1, 1])
+        sub.add(bMesh(BOX(2.14, 0.3, 0.14), M.beam, 0, -0.1, s * (CELL / 2 - 0.07)));
+    }
+  } else if (p.t === 'wall' || p.t === 'window' || p.t === 'door') {
+    // canonical edge: d=1 east (plane x=+1.5), d=2 south (plane z=+1.5)
+    const horiz = p.d === 2;
+    const sub = new THREE.Group();
+    sub.position.set(horiz ? 0 : CELL / 2, 0, horiz ? CELL / 2 : 0);
+    sub.rotation.y = horiz ? 0 : Math.PI / 2;
+    g.add(sub);
+    const W = CELL, H = STOREY, T = 0.18;
+    if (p.t === 'wall') {
+      sub.add(bMesh(BOX(W, H, T), M.wall, 0, H / 2, 0));
+    } else if (p.t === 'window') {
+      const ow = 1.15, oh = 1.15, oy = 1.62;   // opening centre height
+      const sideW = (W - ow) / 2;
+      sub.add(bMesh(BOX(sideW, H, T), M.wall, -(ow / 2 + sideW / 2), H / 2, 0));
+      sub.add(bMesh(BOX(sideW, H, T), M.wall, (ow / 2 + sideW / 2), H / 2, 0));
+      sub.add(bMesh(BOX(ow, oy - oh / 2, T), M.wall, 0, (oy - oh / 2) / 2, 0));
+      sub.add(bMesh(BOX(ow, H - (oy + oh / 2), T), M.wall, 0, (H + oy + oh / 2) / 2, 0));
+      // frame, cross bars, sill and slight glass
+      const ft = 0.09;
+      sub.add(bMesh(BOX(ow + ft * 2, ft, T + 0.08), M.beam, 0, oy + oh / 2 + ft / 2, 0));
+      sub.add(bMesh(BOX(ow + ft * 2, ft, T + 0.1), M.beam, 0, oy - oh / 2 - ft / 2, 0));
+      sub.add(bMesh(BOX(ft, oh, T + 0.08), M.beam, -ow / 2 - ft / 2, oy, 0));
+      sub.add(bMesh(BOX(ft, oh, T + 0.08), M.beam, ow / 2 + ft / 2, oy, 0));
+      sub.add(bMesh(BOX(0.055, oh, 0.06), M.beam, 0, oy, 0));
+      sub.add(bMesh(BOX(ow, 0.055, 0.06), M.beam, 0, oy, 0));
+      if (!ghostMat) {
+        const glass = new THREE.Mesh(new THREE.PlaneGeometry(ow, oh), BMAT.glass);
+        glass.position.set(0, oy, 0); sub.add(glass);
+      }
+    } else { // door
+      const ow = 1.1, oh = 2.25, sideW = (W - ow) / 2;
+      sub.add(bMesh(BOX(sideW, H, T), M.wall, -(ow / 2 + sideW / 2), H / 2, 0));
+      sub.add(bMesh(BOX(sideW, H, T), M.wall, (ow / 2 + sideW / 2), H / 2, 0));
+      sub.add(bMesh(BOX(ow, H - oh, T), M.wall, 0, (H + oh) / 2, 0));
+      sub.add(bMesh(BOX(ow + 0.18, 0.12, T + 0.1), M.beam, 0, oh + 0.06, 0));
+      const pivot = new THREE.Group();
+      pivot.position.set(-ow / 2, 0, 0);
+      const panel = bMesh(BOX(ow - 0.04, oh - 0.04, 0.09), M.door, ow / 2, oh / 2, 0);
+      pivot.add(panel);
+      for (const yy of [0.45, 1.15, 1.85])
+        pivot.add(bMesh(BOX(ow - 0.1, 0.14, 0.12), M.beam, ow / 2, yy, 0));
+      const knob = bMesh(new THREE.SphereGeometry(0.055, 10, 8), M.beam, ow - 0.16, 1.05, 0.1);
+      pivot.add(knob);
+      pivot.rotation.y = p.open ? -1.85 : 0;
+      sub.add(pivot);
+      p.doorPivot = pivot;
+    }
+    for (const s of [-1, 1])
+      sub.add(bMesh(BOX(0.24, H, 0.26), M.beam, s * (W / 2 - 0.12), H / 2, 0));
+    sub.add(bMesh(BOX(W, 0.22, 0.26), M.beam, 0, H - 0.11, 0));
+    sub.add(bMesh(BOX(W, 0.18, 0.24), M.beam, 0, 0.09, 0));
+  } else if (p.t === 'stairs') {
+    // ascends toward dir d (0=north,-z 1=east,+x 2=south,+z 3=west,-x)
+    const sub = new THREE.Group();
+    sub.rotation.y = [Math.PI, Math.PI / 2, 0, -Math.PI / 2][p.d];
+    g.add(sub);
+    const steps = 10;
+    for (let i = 0; i < steps; i++) {
+      const t = (i + 0.5) / steps;
+      const step = bMesh(BOX(2.2, 0.16, CELL / steps + 0.06), M.floor,
+        0, t * STOREY - 0.08, -CELL / 2 + t * CELL);
+      sub.add(step);
+    }
+    for (const s of [-1, 1]) {
+      const stringer = bMesh(BOX(0.14, 0.3, Math.hypot(CELL, STOREY)), M.beam, s * 1.12, STOREY / 2 - 0.25, 0);
+      stringer.rotation.x = -Math.atan2(STOREY, CELL);
+      sub.add(stringer);
+      // railing posts + handrail on both sides
+      for (let i = 0; i <= 3; i++) {
+        const t = i / 3;
+        const post = bMesh(BOX(0.09, 0.95, 0.09), M.beam, s * 1.12, t * STOREY + 0.45, -CELL / 2 + t * CELL);
+        sub.add(post);
+      }
+      const rail = bMesh(BOX(0.09, 0.09, Math.hypot(CELL, STOREY)), M.beam, s * 1.12, STOREY / 2 + 0.95, 0);
+      rail.rotation.x = -Math.atan2(STOREY, CELL);
+      sub.add(rail);
+    }
+  } else if (p.t === 'roof') {
+    // unified gable: ridge runs toward roof neighbours; fascia/end caps
+    // only on exposed edges, so adjacent pieces read as one roof.
+    const nE = !!pieceAt('roof', p.gx + 1, p.gz, p.l), nW = !!pieceAt('roof', p.gx - 1, p.gz, p.l);
+    const nN = !!pieceAt('roof', p.gx, p.gz - 1, p.l), nS = !!pieceAt('roof', p.gx, p.gz + 1, p.l);
+    const ridgeX = (nE || nW) ? true : (nN || nS) ? false : true;
+    const sub = new THREE.Group();
+    sub.rotation.y = ridgeX ? 0 : Math.PI / 2;
+    g.add(sub);
+    const rise = 1.15, half = CELL / 2 + 0.28;
+    const slopeLen = Math.hypot(half, rise), ang = Math.atan2(rise, half);
+    if (!opening) {
+      for (const s of [-1, 1]) {
+        const panel = bMesh(BOX(CELL + 0.1, 0.12, slopeLen), s < 0 ? M.thatch : M.thatchDark,
+          0, rise / 2, s * half / 2);
+        panel.rotation.x = s * ang;
+        sub.add(panel);
+      }
+      sub.add(bMesh(BOX(CELL + 0.16, 0.16, 0.3), M.beam, 0, rise + 0.04, 0)); // ridge beam
+      // gable end triangles only where no roof continues the ridge
+      const endShape = new THREE.Shape();
+      endShape.moveTo(-CELL / 2, 0); endShape.lineTo(CELL / 2, 0); endShape.lineTo(0, rise); endShape.closePath();
+      const endGeo = new THREE.ShapeGeometry(endShape);
+      const ends = ridgeX ? [[nW, -1], [nE, 1]] : [[nN, -1], [nS, 1]];
+      for (const [has, s] of ends) {
+        if (has) continue;
+        const tri = new THREE.Mesh(endGeo, ghostMat || BMAT.wall);
+        tri.rotation.y = s > 0 ? Math.PI / 2 : -Math.PI / 2;
+        tri.position.x = s * CELL / 2;
+        tri.castShadow = true;
+        sub.add(tri);
+      }
+    } else {
+      // hatch variant: slope panels leave a framed hole over the stairs
+      for (const s of [-1, 1]) {
+        const panel = bMesh(BOX(0.62, 0.12, slopeLen), M.thatch, s * 1.19, rise / 2, half / 2);
+        panel.rotation.x = ang; sub.add(panel);
+        const panel2 = bMesh(BOX(0.62, 0.12, slopeLen), M.thatchDark, s * 1.19, rise / 2, -half / 2);
+        panel2.rotation.x = -ang; sub.add(panel2);
+        sub.add(bMesh(BOX(0.14, 0.34, CELL), M.beam, s * 1.0, 0.1, 0));
+      }
+      for (const s of [-1, 1])
+        sub.add(bMesh(BOX(2.14, 0.34, 0.14), M.beam, 0, 0.1, s * (CELL / 2 - 0.07)));
+    }
+    // eave fascia only on exposed eaves
+    const eaves = ridgeX ? [[nN, -1], [nS, 1]] : [[nW, -1], [nE, 1]];
+    for (const [has, s] of eaves) {
+      if (has) continue;
+      const f = bMesh(BOX(CELL + 0.1, 0.2, 0.1), M.beam, 0, -0.02, s * (CELL / 2 + 0.24));
+      if (!ridgeX) { f.rotation.y = Math.PI / 2; f.position.set(s * (CELL / 2 + 0.24), -0.02, 0); }
+      g.add(f);
+    }
+  }
+  return g;
+}
+function rebuildPieceMesh(p) {
+  if (p.group) scene.remove(p.group);
+  p.group = makePieceMesh(p);
+  scene.add(p.group);
+}
+function rebuildRoofsAround(gx, gz, l) {
+  for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const r = pieceAt('roof', gx + dx, gz + dz, l);
+    if (r) rebuildPieceMesh(r);
+  }
+}
+function refreshOpeningAbove(gx, gz, stairLevel) {
+  for (const t of ['floor', 'roof']) {
+    const p = pieceAt(t, gx, gz, stairLevel + 1);
+    if (p) rebuildPieceMesh(p);
+  }
+}
+
+// ----- support / validity -----
+function supportBaseY(t, gx, gz, l, d) {
+  // returns baseY inherited from support, or null if unsupported
+  if (t === 'foundation') {
+    // inherit neighbour foundation height so a base stays level
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const n = pieceAt('foundation', gx + dx, gz + dz, 0);
+      if (n) return n.baseY;
+    }
+    const cx = gx * CELL, cz = gz * CELL;
+    let hi = -99;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1])
+      hi = Math.max(hi, terrainH(cx + sx * 1.4, cz + sz * 1.4));
+    return Math.round((hi + 0.22) * 4) / 4;
+  }
+  if (t === 'wall' || t === 'window' || t === 'door') {
+    const below = edgePiece(gx, gz, l - 1, d);
+    if (l > 0 && below) return below.baseY;
+    // slab on either side of the edge at this level
+    const cells = d === 1 ? [[gx, gz], [gx + 1, gz]] : [[gx, gz], [gx, gz + 1]];
+    for (const [ax, az] of cells) {
+      const s = surfacePiece(ax, az, l);
+      if (s) return s.baseY;
+    }
+    return null;
+  }
+  if (t === 'floor') {
+    let walls = 0, baseY = null;
+    for (let dir = 0; dir < 4; dir++) {
+      const w = edgePiece(gx, gz, l - 1, dir);
+      if (w) { walls++; baseY = w.baseY; }
+    }
+    if (walls >= 2) return baseY;
+    // one wall + adjacent floor to lean on
+    if (walls >= 1) {
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const f = pieceAt('floor', gx + dx, gz + dz, l);
+        if (f) return f.baseY;
+      }
+    }
+    return null;
+  }
+  if (t === 'stairs') {
+    const s = surfacePiece(gx, gz, l);
+    return s ? s.baseY : null;
+  }
+  if (t === 'roof') {
+    let walls = 0, baseY = null;
+    for (let dir = 0; dir < 4; dir++) {
+      const w = edgePiece(gx, gz, l - 1, dir);
+      if (w) { walls++; baseY = w.baseY; }
+    }
+    if (walls >= 2) return baseY;
+    if (walls >= 1) {
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const r = pieceAt('roof', gx + dx, gz + dz, l);
+        if (r) return r.baseY;
+      }
+    }
+    return null;
+  }
+  return null;
+}
+function validatePlacement(t, gx, gz, l, d, ignoreCost) {
+  const fail = reason => ({ ok: false, reason });
+  if (buildings.length >= MAX_PIECES) return fail('Building limit reached (' + MAX_PIECES + ' pieces)');
+  if (t === 'foundation' && l !== 0) return fail('Foundation goes on the ground');
+  if ((t === 'wall' || t === 'window' || t === 'door') && (l < 0 || l >= MAX_STOREY))
+    return fail('Max ' + MAX_STOREY + ' storeys');
+  if (t === 'floor' && (l < 1 || l >= MAX_STOREY)) return fail('Floor level 1-' + (MAX_STOREY - 1));
+  if (t === 'stairs' && (l < 0 || l >= MAX_STOREY)) return fail('Stairs level 0-' + (MAX_STOREY - 1));
+  if (t === 'roof' && (l < 1 || l > MAX_STOREY)) return fail('Roof level 1-' + MAX_STOREY);
+  if (buildMap.has(buildKey(t, gx, gz, l, d))) return fail('That spot is already built');
+  if (t === 'floor' && pieceAt('roof', gx, gz, l)) return fail('A roof is already there');
+  if (t === 'roof' && pieceAt('floor', gx, gz, l)) return fail('A floor is already there');
+  const cx = gx * CELL, cz = gz * CELL;
+  if (t === 'foundation') {
+    let lo = 99, hi = -99;
+    for (const sx of [-1, 0, 1]) for (const sz of [-1, 0, 1]) {
+      const h = terrainH(cx + sx * 1.4, cz + sz * 1.4);
+      lo = Math.min(lo, h); hi = Math.max(hi, h);
+    }
+    if (hi < 0.05) return fail('Too close to the water');
+    if (hi - lo > 1.9) return fail('Ground too steep here');
+    for (const n of nodes) {
+      if (n.alive && n.collR && Math.abs(n.x - cx) < CELL / 2 + n.collR * 0.5 &&
+          Math.abs(n.z - cz) < CELL / 2 + n.collR * 0.5)
+        return fail('Clear the ' + n.name.toLowerCase() + ' first');
+    }
+    for (const c of campfires)
+      if (Math.abs(c.group.position.x - cx) < 1.7 && Math.abs(c.group.position.z - cz) < 1.7)
+        return fail('Campfire in the way');
+    for (const pt of [state.sleepingBag, state.bed])
+      if (pt && Math.abs(pt[0] - cx) < 1.7 && Math.abs(pt[1] - cz) < 1.7)
+        return fail('Respawn point in the way');
+  }
+  const baseY = supportBaseY(t, gx, gz, l, d);
+  if (baseY === null) {
+    return fail(t === 'wall' || t === 'window' || t === 'door' ? 'Needs a foundation/floor edge or wall below' :
+      t === 'floor' ? 'Needs walls below (at least 2 sides)' :
+      t === 'stairs' ? 'Needs a foundation/floor under the stairs' :
+      t === 'roof' ? 'Needs walls below (at least 2 sides)' : 'No support');
+  }
+  // do not build through the player
+  const surfY = baseY + l * STOREY;
+  const px = player.position.x, pz = player.position.z, py = player.position.y;
+  if (t === 'wall' || t === 'window' || t === 'door') {
+    const ex = d === 1 ? cx + CELL / 2 : cx, ez = d === 2 ? cz + CELL / 2 : cz;
+    const along = d === 1 ? Math.abs(pz - cz) : Math.abs(px - cx);
+    const across = d === 1 ? Math.abs(px - ex) : Math.abs(pz - ez);
+    if (across < 0.55 && along < CELL / 2 && py > surfY - 0.4 && py < surfY + STOREY)
+      return fail('You are standing in the way');
+  } else if (t === 'stairs' || t === 'floor' || t === 'roof') {
+    if (Math.abs(px - cx) < CELL / 2 && Math.abs(pz - cz) < CELL / 2 &&
+        py > surfY - 2.2 && py < surfY + (t === 'stairs' ? STOREY : 0.4))
+      return fail('You are standing in the way');
+  }
+  if (!ignoreCost && !canAfford(BUILD_DEFS[t].cost))
+    return fail('Need ' + costText(BUILD_DEFS[t].cost));
+  return { ok: true, baseY, reason: '' };
+}
+function addPiece(t, gx, gz, l, d, baseY, open, free) {
+  if (t === 'wall' || t === 'window' || t === 'door') {
+    if (d === 0) { gz -= 1; d = 2; }
+    if (d === 3) { gx -= 1; d = 1; }
+  }
+  const p = { t, gx, gz, l, d: d || 0, baseY, open: !!open, group: null, doorPivot: null, doorAnim: open ? 1 : 0 };
+  buildings.push(p);
+  buildMap.set(buildKey(t, gx, gz, l, p.d), p);
+  rebuildPieceMesh(p);
+  if (t === 'roof') rebuildRoofsAround(gx, gz, l);
+  if (t === 'stairs') refreshOpeningAbove(gx, gz, l);   // floor/roof above becomes a hatch
+  return p;
+}
+function removePiece(p, refund) {
+  const i = buildings.indexOf(p);
+  if (i < 0) return;
+  buildings.splice(i, 1);
+  buildMap.delete(buildKey(p.t, p.gx, p.gz, p.l, p.d));
+  if (p.group) scene.remove(p.group);
+  if (refund) {
+    const back = {};
+    for (const [k, n] of Object.entries(BUILD_DEFS[p.t].cost)) back[k] = Math.floor(n / 2);
+    payCost(back, 1);
+  }
+  if (p.t === 'roof') rebuildRoofsAround(p.gx, p.gz, p.l);
+  if (p.t === 'stairs') refreshOpeningAbove(p.gx, p.gz, p.l);  // hatch closes back to solid
+}
+function canDemolish(p) {
+  // block if anything else would lose its support
+  const key = buildKey(p.t, p.gx, p.gz, p.l, p.d);
+  buildMap.delete(key);
+  let ok = true;
+  for (const q of buildings) {
+    if (q === p || q.t === 'foundation') continue;
+    if (supportBaseY(q.t, q.gx, q.gz, q.l, q.d) === null) { ok = false; break; }
+  }
+  buildMap.set(key, p);
+  return ok;
+}
+
+// ----- ground height incl. structures -----
+function stairRampY(p, x, z) {
+  const lx = x - p.gx * CELL, lz = z - p.gz * CELL;
+  const along = p.d === 0 ? -lz : p.d === 2 ? lz : p.d === 1 ? lx : -lx;
+  const across = (p.d === 1 || p.d === 3) ? lz : lx;
+  if (Math.abs(across) > 1.25 || Math.abs(along) > CELL / 2) return null;
+  const t = clamp((along + CELL / 2) / CELL, 0, 1);
+  return p.baseY + p.l * STOREY + t * STOREY;
+}
+function groundHeightAt(x, z, maxY) {
+  // highest walkable surface at (x,z) not above maxY (step-up allowance
+  // is applied by the caller through maxY)
+  let best = terrainH(x, z);
+  const gx = Math.round(x / CELL), gz = Math.round(z / CELL);
+  for (let l = 0; l <= MAX_STOREY; l++) {
+    const slab = l === 0 ? pieceAt('foundation', gx, gz, 0)
+      : (pieceAt('floor', gx, gz, l) || pieceAt('roof', gx, gz, l));
+    if (slab && Math.abs(x - gx * CELL) <= CELL / 2 && Math.abs(z - gz * CELL) <= CELL / 2) {
+      const top = slab.baseY + l * STOREY + (slab.t === 'roof' ? 0.55 : 0);
+      if (top <= maxY && top > best && !inOpening(slab, x, z)) best = top;
+    }
+    const st = pieceAt('stairs', gx, gz, l);
+    if (st) {
+      const ry = stairRampY(st, x, z);
+      if (ry !== null && ry <= maxY && ry > best) best = ry;
+    }
+  }
+  return best;
+}
+function playerStorey() {
+  // storey the player is standing on, for default build level
+  const gx = Math.round(player.position.x / CELL), gz = Math.round(player.position.z / CELL);
+  let best = 0, bestD = 1e9;
+  for (let l = 0; l <= MAX_STOREY; l++) {
+    const slab = surfacePiece(gx, gz, l) || pieceAt('roof', gx, gz, l);
+    if (slab) {
+      const top = slab.baseY + l * STOREY;
+      const dd = Math.abs(player.position.y - top);
+      if (dd < bestD) { bestD = dd; best = l; }
+    }
+    const st = pieceAt('stairs', gx, gz, l);
+    if (st) {
+      const ry = stairRampY(st, player.position.x, player.position.z);
+      if (ry !== null && Math.abs(player.position.y - ry) < bestD) { bestD = Math.abs(player.position.y - ry); best = l; }
+    }
+  }
+  return bestD < 1.6 ? best : 0;
+}
+
+// ----- wall collision (player + animals) -----
+function wallSegment(p) {
+  const cx = p.gx * CELL, cz = p.gz * CELL;
+  if (p.d === 1) return { x1: cx + CELL / 2, z1: cz - CELL / 2, x2: cx + CELL / 2, z2: cz + CELL / 2 };
+  return { x1: cx - CELL / 2, z1: cz + CELL / 2, x2: cx + CELL / 2, z2: cz + CELL / 2 };
+}
+function resolveBuildingCollisions(pos, radius, feetY) {
+  const gx = Math.round(pos.x / CELL), gz = Math.round(pos.z / CELL);
+  for (let ax = gx - 1; ax <= gx + 1; ax++) for (let az = gz - 1; az <= gz + 1; az++) {
+    for (let l = 0; l < MAX_STOREY; l++) {
+      for (const d of [1, 2]) {
+        const p = edgePiece(ax, az, l, d);
+        if (!p) continue;
+        if (p.t === 'door' && p.open) continue;
+        const y0 = p.baseY + l * STOREY;
+        if (feetY > y0 + STOREY - 0.35 || feetY < y0 - 1.75) continue;
+        const s = wallSegment(p);
+        const dx = s.x2 - s.x1, dz = s.z2 - s.z1;
+        const len2 = dx * dx + dz * dz;
+        const t = clamp(((pos.x - s.x1) * dx + (pos.z - s.z1) * dz) / len2, 0, 1);
+        const qx = s.x1 + dx * t, qz = s.z1 + dz * t;
+        let ox = pos.x - qx, oz = pos.z - qz;
+        const minD = radius + 0.13, d2 = ox * ox + oz * oz;
+        if (d2 < minD * minD) {
+          let dd = Math.sqrt(d2);
+          if (dd < 0.0001) { ox = d === 1 ? 1 : 0; oz = d === 1 ? 0 : 1; dd = 1; }
+          pos.x = qx + ox / dd * minD;
+          pos.z = qz + oz / dd * minD;
+        }
+      }
+    }
+    // foundation / floor slab sides: only push when approaching from
+    // outside the cell below the slab top (never trap someone inside)
+    for (let l = 0; l < MAX_STOREY; l++) {
+      const slab = surfacePiece(ax, az, l);
+      if (!slab) continue;
+      const top = slab.baseY + l * STOREY;
+      if (feetY > top - 0.55 || feetY < top - STOREY - 0.4) continue;
+      const cx = ax * CELL, cz = az * CELL;
+      const lx = pos.x - cx, lz = pos.z - cz;
+      if (Math.abs(lx) < CELL / 2 && Math.abs(lz) < CELL / 2) continue; // inside/under
+      const qx = clamp(pos.x, cx - CELL / 2, cx + CELL / 2);
+      const qz = clamp(pos.z, cz - CELL / 2, cz + CELL / 2);
+      let ox = pos.x - qx, oz = pos.z - qz;
+      const d2 = ox * ox + oz * oz;
+      if (d2 < radius * radius && d2 > 0.000001) {
+        const dd = Math.sqrt(d2);
+        pos.x = qx + ox / dd * radius;
+        pos.z = qz + oz / dd * radius;
+      }
+    }
+  }
+}
+function lineBlockedByBuilding(x1, z1, x2, z2, feetY) {
+  // does a wall / closed door / window cross the segment at this height?
+  const mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
+  const reach = Math.hypot(x2 - x1, z2 - z1) / 2 + CELL;
+  for (const p of buildings) {
+    if (p.t !== 'wall' && p.t !== 'window' && p.t !== 'door') continue;
+    if (p.t === 'door' && p.open) continue;
+    const y0 = p.baseY + p.l * STOREY;
+    if (feetY > y0 + STOREY - 0.35 || feetY < y0 - 1.75) continue;
+    const s = wallSegment(p);
+    if (Math.hypot((s.x1 + s.x2) / 2 - mx, (s.z1 + s.z2) / 2 - mz) > reach) continue;
+    const d1x = x2 - x1, d1z = z2 - z1, d2x = s.x2 - s.x1, d2z = s.z2 - s.z1;
+    const denom = d1x * d2z - d1z * d2x;
+    if (Math.abs(denom) < 1e-9) continue;
+    const tt = ((s.x1 - x1) * d2z - (s.z1 - z1) * d2x) / denom;
+    const uu = ((s.x1 - x1) * d1z - (s.z1 - z1) * d1x) / denom;
+    if (tt > 0.02 && tt < 0.98 && uu >= 0 && uu <= 1) return true;
+  }
+  return false;
+}
+function nearestDoor(maxD = 2.7) {
+  let best = null, bestD = maxD;
+  for (const p of buildings) {
+    if (p.t !== 'door') continue;
+    const s = wallSegment(p);
+    const mx = (s.x1 + s.x2) / 2, mz = (s.z1 + s.z2) / 2;
+    const y0 = p.baseY + p.l * STOREY;
+    if (Math.abs(player.position.y - y0) > 2.2) continue;
+    const d = Math.hypot(mx - player.position.x, mz - player.position.z);
+    if (d < bestD) { bestD = d; best = p; }
+  }
+  return best;
+}
+function toggleDoor(p) {
+  p.open = !p.open;
+  SFX.click();
+  toast(p.open ? 'Door opened' : 'Door closed');
+  save();
+}
+
+// ----- build mode / ghost -----
+function startBuild(type) {
+  if (state.dead) return;
+  const storey = playerStorey();
+  buildMode = {
+    type, demolish: type === 'demolish',
+    dir: type === 'stairs' ? ((Math.round(state.yaw / (Math.PI / 2)) % 4) + 4) % 4 : 2,
+    level: type === 'foundation' ? 0 : type === 'roof' ? Math.min(storey + 1, MAX_STOREY) :
+      type === 'floor' ? Math.max(1, storey + 1) : storey,
+    offX: 0, offZ: 0, cellX: null, cellZ: null, valid: false, reason: '', piece: null, baseY: 0
+  };
+  for (const id of ['craftPanel', 'buildPanel', 'helpPanel']) {
+    const el = document.getElementById(id); if (el) el.style.display = 'none';
+  }
+  document.getElementById('buildBar').style.display = 'flex';
+  updateBuildGhost(true);
+}
+function cancelBuild() {
+  buildMode = null;
+  if (ghostGroup) { scene.remove(ghostGroup); ghostGroup = null; }
+  ghostKey = '';
+  if (demolishHi) { demolishHi.visible = false; }
+  document.getElementById('buildBar').style.display = 'none';
+}
+function buildTargetCell() {
+  // cell in front of the player, grid snapped with hysteresis so the
+  // ghost stays stable at boundaries; nudge offset shifts by whole cells
+  const fx = player.position.x + Math.sin(state.yaw) * 4.3;
+  const fz = player.position.z + Math.cos(state.yaw) * 4.3;
+  const snap = (v, cur) => {
+    let c = Math.round(v / CELL);
+    if (cur !== null && c !== cur && Math.abs(v - cur * CELL) < CELL / 2 + 0.38) c = cur;
+    return c;
+  };
+  const rawX = snap(fx, buildMode.cellX === null ? null : buildMode.cellX - buildMode.offX);
+  const rawZ = snap(fz, buildMode.cellZ === null ? null : buildMode.cellZ - buildMode.offZ);
+  buildMode.cellX = rawX + buildMode.offX;
+  buildMode.cellZ = rawZ + buildMode.offZ;
+  return [buildMode.cellX, buildMode.cellZ];
+}
+function nearestPieceToDemolish() {
+  const fx = player.position.x + Math.sin(state.yaw) * 3.2;
+  const fz = player.position.z + Math.cos(state.yaw) * 3.2;
+  let best = null, bestD = 4.6;
+  for (const p of buildings) {
+    let px = p.gx * CELL, pz = p.gz * CELL;
+    if (p.t === 'wall' || p.t === 'window' || p.t === 'door') {
+      const s = wallSegment(p); px = (s.x1 + s.x2) / 2; pz = (s.z1 + s.z2) / 2;
+    }
+    const py = p.baseY + p.l * STOREY + (p.t === 'foundation' || p.t === 'floor' ? 0 : 1.4);
+    const d = Math.hypot(px - fx, pz - fz) + Math.abs(py - (player.position.y + 1.2)) * 0.55;
+    if (d < bestD) { bestD = d; best = p; }
+  }
+  return best;
+}
+function updateBuildGhost(force) {
+  if (!buildMode) return;
+  initBuildMats();
+  const bar = document.getElementById('buildBar');
+  const label = document.getElementById('buildLabel');
+  const placeBtn = document.getElementById('buildPlace');
+  if (buildMode.demolish) {
+    if (ghostGroup) { scene.remove(ghostGroup); ghostGroup = null; ghostKey = ''; }
+    const p = nearestPieceToDemolish();
+    buildMode.piece = p;
+    buildMode.valid = !!p && canDemolish(p);
+    buildMode.reason = !p ? 'Face a piece to demolish' :
+      !buildMode.valid ? 'It is holding other pieces up' : '';
+    if (!demolishHi) {
+      demolishHi = new THREE.Mesh(BOX(1, 1, 1),
+        new THREE.MeshBasicMaterial({ color: 0xe85f5f, transparent: true, opacity: 0.3, depthWrite: false }));
+      scene.add(demolishHi);
+    }
+    if (p) {
+      demolishHi.visible = true;
+      const isEdge = p.t === 'wall' || p.t === 'window' || p.t === 'door';
+      const s = isEdge ? wallSegment(p) : null;
+      demolishHi.position.set(
+        isEdge ? (s.x1 + s.x2) / 2 : p.gx * CELL,
+        p.baseY + p.l * STOREY + (p.t === 'foundation' || p.t === 'floor' ? 0.1 : 1.5),
+        isEdge ? (s.z1 + s.z2) / 2 : p.gz * CELL);
+      demolishHi.scale.set(isEdge && p.d === 1 ? 0.5 : CELL + 0.15,
+        p.t === 'foundation' || p.t === 'floor' ? 0.7 : STOREY,
+        isEdge && p.d === 2 ? 0.5 : CELL + 0.15);
+    } else demolishHi.visible = false;
+    label.textContent = p ? 'Demolish ' + BUILD_DEFS[p.t].label +
+      ' (refund ' + costText(Object.fromEntries(Object.entries(BUILD_DEFS[p.t].cost).map(([k, n]) => [k, Math.floor(n / 2)]))) + ')' +
+      (buildMode.reason ? ' — ' + buildMode.reason : '') : 'Demolish — ' + buildMode.reason;
+    placeBtn.textContent = 'Demolish';
+    placeBtn.disabled = !buildMode.valid;
+    return;
+  }
+  if (demolishHi) demolishHi.visible = false;
+  const [gx, gz] = buildTargetCell();
+  const t = buildMode.type, l = buildMode.level;
+  let d = buildMode.dir;
+  if (t === 'wall' || t === 'window' || t === 'door') {
+    // canonicalize for validation/mesh
+    let cgx = gx, cgz = gz;
+    if (d === 0) { cgz -= 1; d = 2; }
+    if (d === 3) { cgx -= 1; d = 1; }
+    var v = validatePlacement(t, cgx, cgz, l, d);
+    buildMode.gx = cgx; buildMode.gz = cgz; buildMode.canonDir = d;
+  } else {
+    var v = validatePlacement(t, gx, gz, l, d);
+    buildMode.gx = gx; buildMode.gz = gz; buildMode.canonDir = d;
+  }
+  buildMode.valid = v.ok;
+  buildMode.reason = v.reason || '';
+  buildMode.baseY = v.baseY !== undefined ? v.baseY :
+    (supportBaseY(t, buildMode.gx, buildMode.gz, l, buildMode.canonDir) ??
+     (surfacePiece(gx, gz, Math.min(l, MAX_STOREY - 1)) || {}).baseY ?? terrainH(gx * CELL, gz * CELL));
+  const key = [t, buildMode.gx, buildMode.gz, l, buildMode.canonDir, v.ok].join(':');
+  if (force || key !== ghostKey) {
+    ghostKey = key;
+    if (ghostGroup) scene.remove(ghostGroup);
+    const fake = { t, gx: buildMode.gx, gz: buildMode.gz, l, d: buildMode.canonDir,
+      baseY: buildMode.baseY, open: false, doorPivot: null };
+    ghostGroup = makePieceMesh(fake, v.ok ? BMAT.ghostOk : BMAT.ghostBad);
+    ghostGroup.traverse(o => { o.castShadow = false; o.receiveShadow = false; });
+    scene.add(ghostGroup);
+  }
+  const def = BUILD_DEFS[t];
+  label.textContent = def.label + ' · level ' + l + ' · ' + costText(def.cost) +
+    (buildMode.reason ? ' — ' + buildMode.reason : '');
+  placeBtn.textContent = 'Place';
+  placeBtn.disabled = !v.ok;
+}
+function confirmBuild() {
+  if (!buildMode || state.dead) return;
+  if (buildMode.demolish) {
+    const p = buildMode.piece;
+    if (!p || !canDemolish(p)) { toast(buildMode.reason || 'Nothing to demolish'); return; }
+    removePiece(p, true);
+    SFX.craft();
+    burst(p.gx * CELL, p.baseY + p.l * STOREY + 1, p.gz * CELL, 0xc9a06a, 20, 2.4);
+    toast(BUILD_DEFS[p.t].label + ' demolished — half materials back');
+    refreshHUD(); save(); updateBuildGhost(true);
+    return;
+  }
+  const t = buildMode.type;
+  const v = validatePlacement(t, buildMode.gx, buildMode.gz, buildMode.level, buildMode.canonDir);
+  if (!v.ok) { toast(v.reason); return; }
+  payCost(BUILD_DEFS[t].cost, -1);
+  const p = addPiece(t, buildMode.gx, buildMode.gz, buildMode.level, buildMode.canonDir, v.baseY, false);
+  SFX.firePlace();
+  burst(p.gx * CELL, p.baseY + p.l * STOREY + 0.8, p.gz * CELL, 0xe8b45a, 16, 2.0);
+  toast(BUILD_DEFS[t].label + ' placed' +
+    (t === 'stairs' && (pieceAt('floor', p.gx, p.gz, p.l + 1) || pieceAt('roof', p.gx, p.gz, p.l + 1))
+      ? ' — opening cut above the stairs' : ''));
+  refreshHUD(); save(); updateBuildGhost(true);
+}
+function nudgeBuild(dx, dz) {
+  if (!buildMode || buildMode.demolish) return;
+  buildMode.offX = clamp(buildMode.offX + dx, -6, 6);
+  buildMode.offZ = clamp(buildMode.offZ + dz, -6, 6);
+  updateBuildGhost(true);
+}
+function rotateBuild() {
+  if (!buildMode || buildMode.demolish) return;
+  buildMode.dir = (buildMode.dir + 1) % 4;
+  updateBuildGhost(true);
+}
+function levelBuild(delta) {
+  if (!buildMode || buildMode.demolish) return;
+  const max = buildMode.type === 'roof' ? MAX_STOREY : MAX_STOREY - 1;
+  buildMode.level = clamp(buildMode.level + delta, buildMode.type === 'floor' || buildMode.type === 'roof' ? 1 : 0, max);
+  updateBuildGhost(true);
+}
+function serializeBuildings() {
+  return buildings.map(p => [p.t, p.gx, p.gz, p.l, p.d, Math.round(p.baseY * 100) / 100, p.open ? 1 : 0]);
+}
+function loadBuildings(list) {
+  for (const row of list || []) {
+    const [t, gx, gz, l, d, baseY, open] = row;
+    if (!BUILD_DEFS[t]) continue;
+    if (buildMap.has(buildKey(t, gx, gz, l, d))) continue;
+    addPiece(t, gx, gz, l, d, baseY, !!open, true);
+  }
+  // roofs/openings depend on neighbours: rebuild once all are in
+  for (const p of buildings) if (p.t === 'roof' || p.t === 'floor') rebuildPieceMesh(p);
 }
 
 // ---------- particles ----------
@@ -2020,6 +2838,9 @@ function refreshHUD(popType) {
   $('craftHat').disabled = state.clothes.hat || state.inv.fiber < 4;
   $('craftHat').querySelector('b').textContent = state.clothes.hat ? 'Fiber Hat (worn)' : 'Fiber Hat';
   $('buildFire').disabled = state.inv.wood < 5 || state.inv.stone < 3;
+  for (const [id, type] of [['buildFoundation','foundation'],['buildWall','wall'],['buildWindow','window'],
+      ['buildDoor','door'],['buildFloor','floor'],['buildStairs','stairs'],['buildRoof','roof']])
+    $(id).disabled = !canAfford(BUILD_DEFS[type].cost);
   $('craftBag').disabled = $('buildBag').disabled = state.inv.fiber < 10;
   $('craftBag').querySelector('b').textContent = $('buildBag').querySelector('b').textContent =
     state.sleepingBag ? 'Sleeping Bag (move respawn point)' : 'Sleeping Bag';
@@ -2053,6 +2874,17 @@ let fpPitch = -0.06;
 addEventListener('keydown', e => {
   if (state.dead) return;
   keys[e.code] = true;
+  if (buildMode) {
+    if (e.code === 'ArrowLeft') { nudgeBuild(-1, 0); return; }
+    if (e.code === 'ArrowRight') { nudgeBuild(1, 0); return; }
+    if (e.code === 'ArrowUp') { nudgeBuild(0, -1); return; }
+    if (e.code === 'ArrowDown') { nudgeBuild(0, 1); return; }
+    if (e.code === 'KeyR') { rotateBuild(); return; }
+    if (e.code === 'Enter') { confirmBuild(); return; }
+    if (e.code === 'PageUp') { levelBuild(1); return; }
+    if (e.code === 'PageDown') { levelBuild(-1); return; }
+    if (e.code === 'Escape') { cancelBuild(); return; }
+  }
   if (e.code === 'KeyE') doSwing();
   if (e.code === 'KeyF') doUse();
   if (e.code === 'KeyC') togglePanel('craftPanel');
@@ -2239,6 +3071,19 @@ $('craftBag').addEventListener('click', buildSleepingBag);
 $('buildBag').addEventListener('click', buildSleepingBag);
 $('craftBed').addEventListener('click', buildBed);
 $('buildBed').addEventListener('click', buildBed);
+for (const [id, type] of [['buildFoundation','foundation'],['buildWall','wall'],['buildWindow','window'],
+    ['buildDoor','door'],['buildFloor','floor'],['buildStairs','stairs'],['buildRoof','roof'],
+    ['buildDemolish','demolish']])
+  $(id).addEventListener('click', () => startBuild(type));
+bindBtn('buildPlace', () => confirmBuild());
+bindBtn('buildCancel', () => cancelBuild());
+bindBtn('buildRotate', () => rotateBuild());
+bindBtn('buildLeft', () => nudgeBuild(-1, 0));
+bindBtn('buildRight', () => nudgeBuild(1, 0));
+bindBtn('buildUp', () => nudgeBuild(0, -1));
+bindBtn('buildDown', () => nudgeBuild(0, 1));
+bindBtn('buildLvlUp', () => levelBuild(1));
+bindBtn('buildLvlDown', () => levelBuild(-1));
 $('packRaw').addEventListener('click', () => eatMeat(false));
 $('packCooked').addEventListener('click', () => eatMeat(true));
 $('packLeather').addEventListener('click', () => toast('Leather — for armor, coming soon'));
@@ -2318,6 +3163,8 @@ function doEatMushroom() {
 }
 function doUse() {
   if (state.dead) return;
+  const doorNear = nearestDoor();
+  if (doorNear) { toggleDoor(doorNear); return; }
   if (nearestCorpse()) { collectCorpse(); return; }
   if (nearestLoot()) { collectLoot(); return; }
   if ((state.inv.rawMeat || 0) > 0 && nearestCampfireDist() <= 3.4) { cookMeat(); return; }
@@ -2414,6 +3261,7 @@ function die(cause) {
   gatherAnim = 0; vy = 0; grounded = true; paused = false;
   $('pausePanel').style.display = 'none';
   for (const id of ['craftPanel', 'buildPanel', 'helpPanel', 'lookPanel']) $(id).style.display = 'none';
+  cancelBuild();
   lookPreview = false; document.body.classList.remove('preview');
   $('prompt').style.display = 'none';
   SFX.land(true);
@@ -2468,7 +3316,7 @@ function doRespawn() {
       for (const [k, n] of Object.entries(state.corpse.inv || {})) inv[k] = (inv[k] || 0) + n;
       axe = axe || state.corpse.axe; torch = torch || state.corpse.torch;
     }
-    state.corpse = { x: player.position.x, z: player.position.z, yaw: state.yaw, inv, axe, torch };
+    state.corpse = { x: player.position.x, z: player.position.z, y: player.position.y, yaw: state.yaw, inv, axe, torch };
     spawnCorpseMesh();
     for (const k in state.inv) state.inv[k] = 0;
     state.axe = false; state.torch = false; state.torchOn = false; state.slot = 8;
@@ -2478,14 +3326,14 @@ function doRespawn() {
     const pt = choice === 'bed' ? state.bed : state.sleepingBag;
     // wake beside the bed/bag, clear of its collider
     const ox = pt[0] + Math.cos(pt[2] || 0) * 1.35, oz = pt[1] - Math.sin(pt[2] || 0) * 1.35;
-    player.position.set(ox, terrainH(ox, oz), oz);
+    player.position.set(ox, groundHeightAt(ox, oz, (pt[3] !== undefined ? pt[3] : terrainH(ox, oz)) + 0.6), oz);
     state.yaw = Math.atan2(pt[0] - ox, pt[1] - oz);
     toast(choice === 'bed' ? 'You wake up in your bed' : 'You wake up in your sleeping bag');
   }
   state.health = 70; state.hunger = 55; state.thirst = 60; state.warmth = 36.6;
   state.dead = false; state.respawnChoice = null; state.respawnT = 0; deathAnim = 0;
   player.rotation.x = 0; player.rotation.y = state.yaw;
-  player.position.y = terrainH(player.position.x, player.position.z);
+  player.position.y = groundHeightAt(player.position.x, player.position.z, player.position.y + 0.6);
   camYaw = state.yaw + Math.PI;
   document.body.classList.remove('dead');
   $('deathPanel').style.display = 'none';
@@ -2844,7 +3692,10 @@ function updateAnimals(dt) {
       a.mode = 'hostile';
       a.yaw = Math.atan2(dxp, dzp);
       const reach = a.def.r + 0.95;
-      if (distP > reach) { speed = a.def.chase; moving = true; }
+      const elevated = player.position.y - g.position.y > 1.35;
+      const blocked = elevated || lineBlockedByBuilding(g.position.x, g.position.z,
+        player.position.x, player.position.z, g.position.y);
+      if (distP > reach || blocked) { speed = a.def.chase; moving = true; }
       else if (a.attackCd <= 0) {
         a.attackCd = 1.15;
         damagePlayer(a.def.dmg, 'The ' + a.def.name.toLowerCase() + ' got you during the trip.');
@@ -2898,7 +3749,9 @@ function updateAnimals(dt) {
         g.position.z = c.z + dz / d * minD;
       }
     }
-    if (distP < a.def.r + PLAYER_R && distP > 0.001) {
+    resolveBuildingCollisions(g.position, a.def.r, g.position.y);
+    if (distP < a.def.r + PLAYER_R && distP > 0.001 &&
+        Math.abs(player.position.y - g.position.y) < 1.6) {
       g.position.x = player.position.x - dxp / distP * (a.def.r + PLAYER_R);
       g.position.z = player.position.z - dzp / distP * (a.def.r + PLAYER_R);
     }
@@ -2974,7 +3827,8 @@ function collidersNear(x, z, range) {
 // Push a circle out of all colliders (iterated so corners resolve); the
 // tangential component of movement survives, so the player slides along
 // trunks and rocks instead of sticking.
-function resolveCollisions(pos) {
+function resolveCollisions(pos, feetY) {
+  resolveBuildingCollisions(pos, PLAYER_R, feetY !== undefined ? feetY : pos.y);
   for (let iter = 0; iter < 3; iter++) {
     let pushed = false;
     for (const c of collidersNear(pos.x, pos.z, 3)) {
@@ -3003,6 +3857,16 @@ function cameraBoomLimit(fromX, fromZ, toX, toZ) {
     const t = clamp(((c.x - fromX) * dx + (c.z - fromZ) * dz) / len2, 0, 1);
     const px = fromX + dx * t - c.x, pz = fromZ + dz * t - c.z;
     if (px * px + pz * pz < r * r && t > 0.04) tMin = Math.min(tMin, Math.max(0.16, t - r / Math.sqrt(len2)));
+  }
+  // walls / closed doors / windows between player and camera shorten it too
+  const len = Math.sqrt(len2), steps = Math.max(4, Math.ceil(len / 0.35));
+  for (let i = 1; i <= steps; i++) {
+    const tt = i / steps;
+    const sx = fromX + dx * tt, sz = fromZ + dz * tt;
+    if (lineBlockedByBuilding(fromX, fromZ, sx, sz, player.position.y)) {
+      tMin = Math.min(tMin, Math.max(0.14, tt - 0.5 / len));
+      break;
+    }
   }
   return tMin;
 }
@@ -3059,7 +3923,7 @@ let camYaw = 0.6, camPitch = 0.27, started = false;
 function perfNow() { return performance.now() / 1000; }
 const hadSave = load();
 if (!hadSave) { const sp = spawnPoint(); player.position.copy(sp); }
-player.position.y = terrainH(player.position.x, player.position.z);
+player.position.y = groundHeightAt(player.position.x, player.position.z, player.position.y + 0.65);
 camYaw = state.yaw + Math.PI;
 axeG.visible = state.axe;
 player.rotation.y = state.yaw;
@@ -3159,10 +4023,10 @@ function animate() {
     if (state.cycle < prevCycle) { state.day++; toast('Day ' + state.day); }
     // movement input (camera relative)
     let ix = joyVec.x, iy = joyVec.y;
-    if (keys.KeyW || keys.ArrowUp) iy -= 1;
-    if (keys.KeyS || keys.ArrowDown) iy += 1;
-    if (keys.KeyA || keys.ArrowLeft) ix -= 1;
-    if (keys.KeyD || keys.ArrowRight) ix += 1;
+    if (keys.KeyW || (keys.ArrowUp && !buildMode)) iy -= 1;
+    if (keys.KeyS || (keys.ArrowDown && !buildMode)) iy += 1;
+    if (keys.KeyA || (keys.ArrowLeft && !buildMode)) ix -= 1;
+    if (keys.KeyD || (keys.ArrowRight && !buildMode)) ix += 1;
     const mag = Math.min(1, Math.hypot(ix, iy));
     const sprint = mag > 0.92 || keys.ShiftLeft || keys.ShiftRight;
     const speed = (sprint ? 7.6 : 4.9) * mag;
@@ -3184,14 +4048,16 @@ function animate() {
       for (let st = 0; st < steps; st++) {
         const nx = player.position.x + dir.x * speed * dt / steps;
         const nz = player.position.z + dir.z * speed * dt / steps;
-        if (terrainH(nx, nz) > -0.85) { player.position.x = nx; player.position.z = nz; }
-        else if (terrainH(nx, player.position.z) > -0.85) player.position.x = nx;
-        else if (terrainH(player.position.x, nz) > -0.85) player.position.z = nz;
+        const okXZ = (x, z) => terrainH(x, z) > -0.85 ||
+          groundHeightAt(x, z, player.position.y + 0.65) > terrainH(x, z) + 0.3;
+        if (okXZ(nx, nz)) { player.position.x = nx; player.position.z = nz; }
+        else if (okXZ(nx, player.position.z)) player.position.x = nx;
+        else if (okXZ(player.position.x, nz)) player.position.z = nz;
         resolveCollisions(player.position);
       }
       walkPhase += dt * speed * 1.85;
       const stepNow = Math.sign(Math.sin(walkPhase)) || 1;
-      if (grounded && stepNow !== stepSide) { stepSide = stepNow; SFX.step(terrainH(player.position.x, player.position.z) < 0.75); }
+      if (grounded && stepNow !== stepSide) { stepSide = stepNow; SFX.step(player.position.y <= terrainH(player.position.x, player.position.z) + 0.05 && terrainH(player.position.x, player.position.z) < 0.75); }
       // camera eases behind movement when not manually looking (third person)
       if (state.view === 'third' && perfNow() - lastLookT > 2.2) {
         let cy = (state.yaw + Math.PI) - camYaw;
@@ -3200,11 +4066,20 @@ function animate() {
         camYaw += cy * Math.min(1, dt * 1.6);
       }
     }
-    const groundY = terrainH(player.position.x, player.position.z);
+    const groundY = groundHeightAt(player.position.x, player.position.z,
+      player.position.y + (grounded ? 0.65 : 0.05));
     if (!grounded) {
       vy -= 15 * dt;
       player.position.y += vy * dt;
-      if (player.position.y <= groundY) { if (vy < -2.5) SFX.land(terrainH(player.position.x, player.position.z) < 0.75); player.position.y = groundY; vy = 0; grounded = true; }
+      const landY = groundHeightAt(player.position.x, player.position.z, player.position.y + 0.05);
+      if (player.position.y <= landY) {
+        if (vy < -2.5) SFX.land(landY <= terrainH(player.position.x, player.position.z) + 0.05 &&
+          terrainH(player.position.x, player.position.z) < 0.75);
+        if (vy < -10.5) damagePlayer(Math.round((-vy - 10.5) * 2.2), 'The fall broke you.');
+        player.position.y = landY; vy = 0; grounded = true;
+      }
+    } else if (groundY < player.position.y - 0.62) {
+      grounded = false; vy = 0;   // walked off an edge / through a hatch
     } else player.position.y = groundY;
     player.rotation.y = state.yaw;
     // animation
@@ -3243,7 +4118,11 @@ function animate() {
     const prompt = $('prompt');
     const lootNear = nearestLoot();
     const animalNear = animalTarget();
-    if (nearestCorpse()) {
+    const doorNear = nearestDoor();
+    if (doorNear) {
+      prompt.innerHTML = (doorNear.open ? 'Close door' : 'Open door') + ' &mdash; <b>USE</b>';
+      prompt.style.display = 'block';
+    } else if (nearestCorpse()) {
       prompt.innerHTML = 'Loot your corpse &mdash; <b>USE</b>';
       prompt.style.display = 'block';
     } else if (lootNear) {
@@ -3306,13 +4185,19 @@ function animate() {
     deathAnim = Math.min(1, deathAnim + dt / 0.8);
     const topple = deathAnim * deathAnim * (3 - 2 * deathAnim);
     player.rotation.x = -topple * Math.PI / 2 * 0.92;
-    player.position.y = terrainH(player.position.x, player.position.z) + topple * 0.12;
+    player.position.y = groundHeightAt(player.position.x, player.position.z, player.position.y + 0.65) + topple * 0.12;
     if (state.respawnChoice && state.respawnT > 0) {
       state.respawnT = Math.max(0, state.respawnT - dt);
       if (state.respawnT === 0) save();
     }
     deathUiT -= dt;
     if (deathUiT <= 0) { deathUiT = 0.15; refreshDeathUi(); }
+  }
+  updateBuildGhost();
+  for (const p of buildings) {
+    if (p.t !== 'door' || !p.doorPivot) continue;
+    p.doorAnim += ((p.open ? 1 : 0) - p.doorAnim) * Math.min(1, dt * 7);
+    p.doorPivot.rotation.y = -1.85 * p.doorAnim;
   }
   // campfire animation
   for (const c of campfires) {
@@ -3467,7 +4352,12 @@ updateSky(); refreshHUD();
   camera.lookAt(player.position.x, player.position.y + 1.55, player.position.z);
 }
 animate();
-window.__game = { state, player, nodes, campfires, animals, lootDrops, updateAnimals, hitAnimal, animalTarget, collectLoot, cookMeat, eatMeat, nearestLoot, nearestCampfireDist, spawnLoot, resolveCollisions, cameraBoomLimit, collidersNear, die, damagePlayer, chooseRespawn, doRespawn, placeBed, placeSleepingBag, collectCorpse, nearestCorpse, showDeathOverlay, buildBed, buildSleepingBag, PLAYER_R, scene, renderer, camera, terrainH, doGather, doSwing, doUse, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, clothingWarmth, craftClothing, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; },
+window.__game = { state, player, nodes, campfires, animals, lootDrops, buildings, buildMap,
+  startBuild, cancelBuild, confirmBuild, nudgeBuild, rotateBuild, levelBuild, updateBuildGhost,
+  validatePlacement, addPiece, removePiece, canDemolish, groundHeightAt, playerStorey,
+  nearestDoor, toggleDoor, lineBlockedByBuilding, resolveBuildingCollisions, openingBelow,
+  inOpening, serializeBuildings, BUILD_DEFS, CELL, STOREY, MAX_STOREY,
+  get buildMode() { return buildMode; }, get grounded() { return grounded; }, updateAnimals, hitAnimal, animalTarget, collectLoot, cookMeat, eatMeat, nearestLoot, nearestCampfireDist, spawnLoot, resolveCollisions, cameraBoomLimit, collidersNear, die, damagePlayer, chooseRespawn, doRespawn, placeBed, placeSleepingBag, collectCorpse, nearestCorpse, showDeathOverlay, buildBed, buildSleepingBag, PLAYER_R, scene, renderer, camera, terrainH, doGather, doSwing, doUse, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, clothingWarmth, craftClothing, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; },
   start: () => { started = true; document.body.classList.add('started'); $('title').style.display = 'none'; } };
 
 </script>

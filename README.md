@@ -310,3 +310,45 @@ climb further with authored GLTF models later.
 - Beds, corpse and even the dead state (choice + countdown) persist in
   the autosave across reloads; old saves load unchanged, and a saved
   health of 0 is treated as dead.
+
+## Update: building — stairs, windows, stair openings, 10 storeys
+
+- Build menu (B): foundation (6 wood + 4 stone), wall (6 wood),
+  window wall (5 wood + 2 stone, framed opening with cross bars and
+  slight glass — see-through, blocks movement), door (6 wood + 2 fiber,
+  USE to open/close; a closed door keeps animals and trip-hostile
+  animals out), floor (8 wood), stairs (8 wood), roof (6 wood + 4
+  fiber) and demolish. Campfire / sleeping bag / bed placement is
+  unchanged and works on foundations and floors too.
+- Ghost preview placement with explicit Place confirmation: green =
+  valid, red = blocked with the reason on the build bar. Grid snap
+  (3 m cells) with boundary hysteresis, arrow-pad nudges one grid
+  step, Rotate turns walls/stairs, Level +/- aims at higher storeys.
+  Character movement, joystick, turning and sprint stay fully normal
+  while building; the guide lives in Help.
+- Support rules: foundations level themselves to neighbours; walls
+  stand on foundation/floor edges or the wall below; floors and roofs
+  need walls on at least two sides (or one wall plus a neighbouring
+  floor/roof); stairs need a foundation/floor beneath. Occupancy,
+  terrain steepness/water, trees/rocks and standing-in-the-way are
+  all checked. Piece cap 600.
+- Up to 10 storeys: wall levels 0-9, floor slabs 1-9, roofs 1-10,
+  one storey = 3 m. Stairs are walkable ramps with steps, stringers
+  and railings; floors and roofs are walkable, walking off an edge
+  falls (with fall damage from big drops), and the camera boom
+  shortens against walls.
+- Stair openings: a floor or roof piece above a stair cell
+  automatically becomes an opening variant — a framed hatch hole
+  (2 m wide, full cell length) with walkable side strips — whether
+  the stairs were placed first or slid under an existing floor/roof.
+  The player climbs up and down through it. Demolishing the stairs
+  closes the hatch back to a solid piece. The opening is derived
+  from the stairs below, so it survives save/reload at every level.
+- Adjacent roofs join into one unified gable roof: ridge direction
+  follows neighbours, fascia and gable ends only on exposed edges.
+- Demolish refunds half the materials and refuses to remove a piece
+  that other pieces depend on ("It is holding other pieces up").
+- Walls/windows/closed doors collide for player and animals
+  (sliding), hostile animals cannot attack through them or reach a
+  player on an upper floor. All pieces, door open state and player
+  height autosave; old saves load unchanged.
