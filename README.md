@@ -492,3 +492,19 @@ climb further with authored GLTF models later.
 - The status panel shows an ARMOR bar/value. Armor autosaves (old
   saves load with none) and stays worn on death/beach respawn like
   clothes — it is not dropped on the corpse.
+
+## Update: bandages
+
+- Healing no longer depends on eating: food cannot be eaten on a
+  full stomach, so **bandages** cover that case. Craft one from
+  **3 fiber** in the Craft menu; the count shows in the top pack bar
+  (drawn SVG icon, tap to use).
+- Using a bandage restores **+25 health over 4 seconds** regardless
+  of hunger. It is blocked with a message at full health, while a
+  previous bandage is still healing, or when you carry none — never
+  wasted. Healing caps at 100 and stops on death.
+- Trying to eat at full hunger now hints at the bandage (or crafting
+  one from 3 fiber) when health is below full.
+- Soft procedural cloth-wrap sound. Bandages autosave with the rest
+  of the inventory (old saves load with zero) and drop on the corpse
+  on beach respawn like other carried items; looting restores them.

@@ -209,6 +209,7 @@
   <button class="packItem" id="packRawFish" aria-label="Raw fish"><svg viewBox="0 0 24 24"><path d="M2 12 C6 6 13 4 19 8 L22 5 L21 12 L22 19 L19 16 C13 20 6 18 2 12Z" fill="#7fa8b8"/><circle cx="7" cy="11" r="1.3" fill="#1d2c30"/><path d="M11 7 C13 10 13 14 11 17" stroke="#4d7d8c" stroke-width="1.6" fill="none"/></svg>Fish<span class="cnt" id="cntRawFish">0</span></button>
   <button class="packItem" id="packCookedFish" aria-label="Cooked fish"><svg viewBox="0 0 24 24"><path d="M2 12 C6 6 13 4 19 8 L22 5 L21 12 L22 19 L19 16 C13 20 6 18 2 12Z" fill="#c98a4a"/><circle cx="7" cy="11" r="1.3" fill="#1d2c30"/><path d="M11 7 C13 10 13 14 11 17" stroke="#9a6530" stroke-width="1.6" fill="none"/></svg>C.Fish<span class="cnt" id="cntCookedFish">0</span></button>
   <button class="packItem" id="packWaterskin" aria-label="Waterskin"><svg viewBox="0 0 24 24"><path d="M10 3 h4 l1 4 c3 1.5 5 4.5 5 8 a8 6.5 0 1 1 -16 0 c0-3.5 2-6.5 5-8Z" fill="#8a5f36"/><rect x="9.5" y="1.5" width="5" height="3" rx="1" fill="#6e4a2c"/><path d="M7 12 C9 10 15 10 17 12" stroke="#63b8cf" stroke-width="2" fill="none"/></svg>Water<span class="cnt" id="cntWaterskin">—</span></button>
+  <button class="packItem" id="packBandage" aria-label="Bandage — tap to heal"><svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-28 12 12)" fill="#e3cf9f"/><rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1.6" transform="rotate(-28 12 12)" fill="#f4ead2"/><path d="M12 9.6 V14.4 M9.6 12 H14.4" stroke="#c23b2e" stroke-width="1.9" stroke-linecap="round"/><circle cx="5.6" cy="15.6" r=".9" fill="#b89a5e"/><circle cx="18.4" cy="8.4" r=".9" fill="#b89a5e"/></svg>Bandage<span class="cnt" id="cntBandage">0</span></button>
   <button class="packItem" id="packOre" aria-label="Metal ore"><svg viewBox="0 0 24 24"><polygon points="4,18 7,8 14,4 20,10 19,18" fill="#7a4a38"/><polygon points="9,9 13,6 15,11 11,13" fill="#c96a3a"/><circle cx="15" cy="14" r="1.8" fill="#e08a4a"/><circle cx="9" cy="15" r="1.3" fill="#a85a34"/></svg>Ore<span class="cnt" id="cntOre">0</span></button>
   <button class="packItem" id="packMetalBar" aria-label="Metal bars"><svg viewBox="0 0 24 24"><polygon points="5,16 8,9 16,9 19,16" fill="#b9c1c9"/><polygon points="8,9 16,9 17.5,12.5 6.5,12.5" fill="#e2e8ec"/><rect x="4" y="16" width="16" height="3" rx="1" fill="#8d959d"/></svg>Bars<span class="cnt" id="cntMetalBar">0</span></button>
   <button class="packItem" id="packFuel" aria-label="Low-grade fuel"><svg viewBox="0 0 24 24"><path d="M12 2.5 C15 7 18 9.2 18 14 a6 6 0 1 1 -12 0 C6 9.2 9 7 12 2.5Z" fill="#c9572e"/><path d="M8 20 h8 l-1.2 2.2 H9.2Z" fill="#6e4a2c"/></svg>Fuel<span class="cnt" id="cntFuel">0</span></button>
@@ -263,6 +264,7 @@
   <button class="recipe" id="craftRod"><svg viewBox="0 0 24 24"><path d="M4 21 L19 3" stroke="#a9743f" stroke-width="2.2" stroke-linecap="round"/><path d="M19 3 C21 8 20 13 17 16" stroke="#d8e2e2" stroke-width="1.2" fill="none"/><circle cx="17" cy="17.5" r="2" fill="#c23b2e"/></svg><span><b>Fishing Rod</b><small>4 wood + 3 fiber — cast at the sea or the lake, tap USE when it bites</small></span></button>
   <button class="recipe" id="craftWaterskin"><svg viewBox="0 0 24 24"><path d="M10 3 h4 l1 4 c3 1.5 5 4.5 5 8 a8 6.5 0 1 1 -16 0 c0-3.5 2-6.5 5-8Z" fill="#8a5f36"/><rect x="9.5" y="1.5" width="5" height="3" rx="1" fill="#6e4a2c"/></svg><span><b>Waterskin</b><small>2 leather + 2 fiber — fill at the lake, 3 drinks anywhere</small></span></button>
   <button class="recipe" id="craftCookFish"><svg viewBox="0 0 24 24"><path d="M2 12 C6 6 13 4 19 8 L22 5 L21 12 L22 19 L19 16 C13 20 6 18 2 12Z" fill="#c98a4a"/><circle cx="7" cy="11" r="1.3" fill="#1d2c30"/></svg><span><b>Cook Fish</b><small>1 raw fish at a campfire — +35 hunger, restores health</small></span></button>
+  <button class="recipe" id="craftBandage"><svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-28 12 12)" fill="#e3cf9f"/><rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1.6" transform="rotate(-28 12 12)" fill="#f4ead2"/><path d="M12 9.6 V14.4 M9.6 12 H14.4" stroke="#c23b2e" stroke-width="1.9" stroke-linecap="round"/><circle cx="5.6" cy="15.6" r=".9" fill="#b89a5e"/><circle cx="18.4" cy="8.4" r=".9" fill="#b89a5e"/></svg><span><b>Bandage</b><small>3 fiber — tap it in your pack (top bar) to heal +25 health over a few seconds, even on a full stomach</small></span></button>
   <button class="recipe" id="craftShirt"><svg viewBox="0 0 24 24"><path d="M8 3 L3 7 L6 11 L6 21 L18 21 L18 11 L21 7 L16 3 C15 5.5 9 5.5 8 3Z" fill="#2e6e6a"/></svg><span><b>Fiber Shirt</b><small>6 fiber — woven shirt, keeps you warmer at night</small></span></button>
   <button class="recipe" id="craftPants"><svg viewBox="0 0 24 24"><path d="M6 3 L18 3 L19 21 L14.5 21 L12 10 L9.5 21 L5 21 Z" fill="#46545e"/></svg><span><b>Fiber Pants</b><small>7 fiber — woven pants, keeps you warmer at night</small></span></button>
   <button class="recipe" id="craftHat"><svg viewBox="0 0 24 24"><path d="M7 15 C7 8 9.5 4.5 12 4.5 C14.5 4.5 17 8 17 15Z" fill="#d9903a"/><ellipse cx="12" cy="16.5" rx="10" ry="2.6" fill="#b5762a"/></svg><span><b>Fiber Hat</b><small>4 fiber — shade by day, warmth by night</small></span></button>
@@ -309,6 +311,7 @@
   <p><b>Sound credits:</b> effects and ambience are clean Freesound recordings (CC0) by super8ude, birdswkaren, NoisyRedFox, ecfike, ahriik, nonamethefish, RyanKingArt, HighPeakEmma, BlondPanda, Ali_6868, Luthien22, FaKexxChaos, Benthran, OwlStorm, iwanPlays, GemstoneProductions99, Montacue, j1987, onehugeeye, Artmasterrich, MBPL, JarredGibb, TheKingOfGeeks360 and KL_Falcon, el_boss, BranndyBottle, loganzsound (anvil clangs) and myLoop (furnace fire). Full list with links in docs/sound-credits.md.</p>
   <p><b>Metal:</b> rusty <b>metal ore</b> rocks dot the island, but an axe just bounces off — craft a <b>stone pickaxe (kirka)</b> first (3 stone + 2 wood + 1 fiber, slot Q) and mine ore with it. Render <b>low-grade fuel</b> from animal fat + fiber, build a <b>furnace</b> (15 stone + 6 wood + 2 fuel) and smelt <b>2 ore + 3 wood into 1 metal bar</b> in 20 seconds — tap USE at the furnace or use the Craft menu to queue more bars. Place a <b>workbench</b> on a foundation and an <b>anvil</b> (5 bars) beside it, then forge a <b>metal axe</b>, <b>metal pickaxe</b> and <b>metal sword</b> (slot R). Tools switch by themselves: sword for animals, axe for wood, pickaxe for stone and ore.</p>
   <p><b>Armor:</b> craft a full set — <b>fiber armor</b> (20 fiber, armor 5), <b>leather armor</b> (8 leather + 6 fiber, armor 12) or <b>metal armor</b> (8 metal bars + 4 leather at a workbench + anvil, armor 20). Each armor point cuts <b>attack</b> damage by 2% (so metal armor takes 40% less from animals), and the set is worn over your clothes with its own helmet, chest plate and leg guards. It does not protect against hunger, thirst, cold or falls. Your armor stays on you when you die, like your clothes.</p>
+  <p><b>Healing:</b> food only heals a little, and you cannot eat on a full stomach. Craft <b>bandages</b> from <b>3 fiber</b> and tap the Bandage in your pack (top bar) to restore <b>+25 health</b> over a few seconds — hunger does not matter. A bandage is never wasted at full health.</p>
   <p><b>Craft &amp; build:</b> stone axe, torch, campfire, fiber clothing (shirt, pants, hat — each piece keeps you warmer at night), and a sleeping bag or bed to set your respawn point. Change your look any time from the title screen or pause menu. Your island autosaves as you play.</p>
   <p><b>Building:</b> Build menu (B) — foundation, wall, window wall, door, floor, stairs and roof, up to <b>10 storeys</b> tall. A ghost preview shows where the piece goes (green = can place); press <b>Place</b> to confirm. The arrow pad nudges the ghost one grid step, Rotate turns walls/stairs, Level +/- aims at higher storeys, and you keep moving, turning and sprinting normally while building. Walls stand on foundation/floor edges, floors and roofs need walls below, and adjacent roofs join into one unified roof. Stairs climb through a <b>stair opening</b> that automatically appears in the floor or roof above them (and closes again if you demolish the stairs). Doors open/close with USE — a closed door keeps animals, even trip-hostile ones, outside. Demolish refunds half the materials but refuses to remove pieces that hold others up.</p>
   <p><b>Death &amp; respawn:</b> if your health hits zero you die — there is no auto-respawn. Choose where to wake: your bed (10 s, keep items), your sleeping bag (30 s, keep items), or the beach (20 s, but everything you carried stays on your corpse where you fell — walk back and loot it with USE). Your look, worn clothes and armor stay with you either way.</p>
@@ -1471,7 +1474,7 @@ function bumpFrom(tex, scale) { const b = tex.clone(); b.colorSpace = THREE.NoCo
 // ---------- game state ----------
 const SAVE_KEY = 'island-boy-threejs-v1';
 const state = {
-  inv: { wood: 0, stone: 0, fiber: 0, berry: 0, mushroom: 0, rawMeat: 0, cookedMeat: 0, leather: 0, fat: 0, rawFish: 0, cookedFish: 0, ore: 0, metalBar: 0, fuel: 0 },
+  inv: { wood: 0, stone: 0, fiber: 0, berry: 0, mushroom: 0, rawMeat: 0, cookedMeat: 0, leather: 0, fat: 0, rawFish: 0, cookedFish: 0, ore: 0, metalBar: 0, fuel: 0, bandage: 0 },
   axe: false, metalAxe: false, pickaxe: 0, sword: false, torch: false, torchOn: false, rod: false, waterskin: false, waterskinCharges: 0, health: 100, hunger: 100, thirst: 100, warmth: 36.8,
   day: 1, view: 'third', slot: 1, sound: true, music: true, tripT: 0,
   look: { skin: 2, hairStyle: 0, hairColor: 1, shirtColor: 0, pantsColor: 3, hatColor: 2 },
@@ -1481,6 +1484,8 @@ const state = {
   sleepingBag: null, bed: null, corpse: null
 };
 let airTemp = 21, sunElev = 0.5, paused = false;
+const BANDAGE_COST = 3, BANDAGE_HEAL = 25, BANDAGE_TIME = 4; // 3 fiber, +25 health over 4 s
+let bandageHealLeft = 0; // remaining bandage healing still to apply
 // ---------- character look ----------
 const SKIN_TONES = [0xf2c9a4, 0xe0aa7e, 0xbd8660, 0x9a6a45, 0x74492e, 0x4f3120];
 const HAIR_COLORS = [0x17100c, 0x33241a, 0x5a3a22, 0x8a5a33, 0xc9a15a, 0xb5522e, 0x9aa0a3, 0x3d6e8a];
@@ -3114,6 +3119,13 @@ const SFX = {
     }
     oscLayer({ f0: 340, f1: 190, dur: 0.18, vol: 0.09, delay: 0.78, attack: 0.03 });
   },
+  bandage() { // soft cloth wrap: layered fabric swishes, procedural
+    for (let i = 0; i < 3; i++) {
+      noiseLayer({ dur: 0.22, ff: ar(900, 1300), ff1: 500, vol: 0.11, filter: 'bandpass', q: 0.7, white: true, delay: i * 0.24, attack: 0.05 });
+      noiseLayer({ dur: 0.16, ff: 320, vol: 0.05, delay: i * 0.24 + 0.04, attack: 0.04 });
+    }
+    oscLayer({ f0: 520, f1: 780, dur: 0.35, type: 'sine', vol: 0.035, delay: 0.72, attack: 0.08 });
+  },
   drink() { // Freesound CC0 drinking sample (3 takes, random + pitch)
     if (AC && state.sound && playSampleHit(drinkBufs, lastDrinkRef, undefined, undefined, 0.9)) return;
     // fallback glugs: resonant sine bubbles + water noise
@@ -3365,6 +3377,7 @@ function refreshHUD(popType) {
   $('cntOre').textContent = state.inv.ore || 0;
   $('cntMetalBar').textContent = state.inv.metalBar || 0;
   $('cntFuel').textContent = state.inv.fuel || 0;
+  $('cntBandage').textContent = state.inv.bandage || 0;
   $('cntRawFish').textContent = state.inv.rawFish || 0;
   $('cntCookedFish').textContent = state.inv.cookedFish || 0;
   $('cntWaterskin').textContent = state.waterskin ? state.waterskinCharges + '/3' : '—';
@@ -3375,6 +3388,7 @@ function refreshHUD(popType) {
   $('packOre').classList.toggle('empty', !(state.inv.ore > 0));
   $('packMetalBar').classList.toggle('empty', !(state.inv.metalBar > 0));
   $('packFuel').classList.toggle('empty', !(state.inv.fuel > 0));
+  $('packBandage').classList.toggle('empty', !(state.inv.bandage > 0));
   $('packRawFish').classList.toggle('empty', !(state.inv.rawFish > 0));
   $('packCookedFish').classList.toggle('empty', !(state.inv.cookedFish > 0));
   $('packWaterskin').classList.toggle('empty', !state.waterskin || state.waterskinCharges <= 0);
@@ -3424,6 +3438,7 @@ function refreshHUD(popType) {
   $('craftTorch').disabled = state.torch || state.inv.wood < 2 || state.inv.fiber < 1;
   $('craftTorch').querySelector('b').textContent = state.torch ? 'Torch (owned)' : 'Torch';
   $('craftFire').disabled = state.inv.wood < 5 || state.inv.stone < 3;
+  $('craftBandage').disabled = state.inv.fiber < BANDAGE_COST;
   $('craftShirt').disabled = state.clothes.shirt || state.inv.fiber < 6;
   $('craftShirt').querySelector('b').textContent = state.clothes.shirt ? 'Fiber Shirt (worn)' : 'Fiber Shirt';
   $('craftPants').disabled = state.clothes.pants || state.inv.fiber < 7;
@@ -3454,7 +3469,7 @@ function refreshHUD(popType) {
       (i === 1 && !state.axe && !state.metalAxe) || (i === 2 && !state.torch) || (i === 3 && state.inv.berry <= 0) || (i === 7 && state.inv.mushroom <= 0) || (i === 9 && !state.rod) || (i === 10 && !state.pickaxe) || (i === 11 && !state.sword));
   }
   if (popType) {
-    const el = { wood: $('slot4'), stone: $('slot5'), fiber: $('slot6'), berry: $('slot3'), mushroom: $('slot7'), rawMeat: $('packRaw'), cookedMeat: $('packCooked'), leather: $('packLeather'), fat: $('packFat'), rawFish: $('packRawFish'), cookedFish: $('packCookedFish'), ore: $('packOre'), metalBar: $('packMetalBar'), fuel: $('packFuel') }[popType];
+    const el = { wood: $('slot4'), stone: $('slot5'), fiber: $('slot6'), berry: $('slot3'), mushroom: $('slot7'), rawMeat: $('packRaw'), cookedMeat: $('packCooked'), leather: $('packLeather'), fat: $('packFat'), rawFish: $('packRawFish'), cookedFish: $('packCookedFish'), ore: $('packOre'), metalBar: $('packMetalBar'), fuel: $('packFuel'), bandage: $('packBandage') }[popType];
     if (el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
   }
 }
@@ -3676,6 +3691,29 @@ function craftArmor(tier) {
 $('craftArmorFiber').addEventListener('click', () => craftArmor(1));
 $('craftArmorLeather').addEventListener('click', () => craftArmor(2));
 $('craftArmorMetal').addEventListener('click', () => craftArmor(3));
+function craftBandage() {
+  if (state.dead || state.inv.fiber < BANDAGE_COST) return false;
+  state.inv.fiber -= BANDAGE_COST;
+  state.inv.bandage = (state.inv.bandage || 0) + 1;
+  SFX.craft();
+  toast('Bandage crafted — tap it in your pack to heal +' + BANDAGE_HEAL);
+  refreshHUD('bandage'); save();
+  return true;
+}
+$('craftBandage').addEventListener('click', craftBandage);
+function useBandage() {
+  if (state.dead) return false;
+  if ((state.inv.bandage || 0) <= 0) { toast('No bandages — craft one from 3 fiber'); return false; }
+  if (state.health >= 100) { toast('Health is full — save the bandage'); return false; }
+  if (bandageHealLeft > 0) { toast('Already bandaged — still healing'); return false; }
+  state.inv.bandage--;
+  bandageHealLeft = BANDAGE_HEAL;
+  gatherAnim = Math.max(gatherAnim, 0.7);
+  SFX.bandage();
+  toast('Bandage applied — healing +' + BANDAGE_HEAL + ' health');
+  refreshHUD('bandage'); save();
+  return true;
+}
 $('craftCook').addEventListener('click', () => { if (cookMeat()) togglePanel('craftPanel', false); });
 $('craftCookFish').addEventListener('click', () => { if (cookFish()) togglePanel('craftPanel', false); });
 $('craftRod').addEventListener('click', () => {
@@ -3821,6 +3859,7 @@ $('packCooked').addEventListener('click', () => eatMeat(true));
 $('packRawFish').addEventListener('click', () => eatFish(false));
 $('packCookedFish').addEventListener('click', () => eatFish(true));
 $('packWaterskin').addEventListener('click', () => drinkWaterskin());
+$('packBandage').addEventListener('click', () => useBandage());
 $('packLeather').addEventListener('click', () => toast('Leather — for waterskins and armor'));
 $('packFat').addEventListener('click', () => toast('Animal fat — render low-grade fuel in Craft (1 fat + 2 fiber)'));
 $('packOre').addEventListener('click', () => toast('Metal ore — smelt 2 ore + 3 wood at a furnace'));
@@ -3872,10 +3911,17 @@ $('lookRandom').addEventListener('click', () => {
     pantsColor: pick(CLOTH_COLORS.length), hatColor: pick(CLOTH_COLORS.length) };
   applyLook(); save();
 });
+function fullStomachToast() {
+  if (state.health < 100 && (state.inv.bandage || 0) > 0)
+    toast('You are full — tap a bandage in your pack to heal');
+  else if (state.health < 100 && state.inv.fiber >= BANDAGE_COST)
+    toast('You are full — craft a bandage (3 fiber) to heal');
+  else toast('You are full');
+}
 function doEat() {
   if (state.dead) return;
   if (state.inv.berry <= 0) { toast('No berries — find a berry bush'); return; }
-  if (state.hunger > 96) { toast('You are full'); return; }
+  if (state.hunger > 96) { fullStomachToast(); return; }
   state.inv.berry--; SFX.eat(); state.hunger = clamp(state.hunger + 20, 0, 100);
   state.thirst = clamp(state.thirst + 8, 0, 100);
   toast('+20 hunger'); refreshHUD('berry'); save();
@@ -4155,7 +4201,7 @@ function eatFish(cooked) {
   if (state.dead) return;
   const key = cooked ? 'cookedFish' : 'rawFish';
   if ((state.inv[key] || 0) <= 0) { toast(cooked ? 'No cooked fish' : 'No raw fish'); return; }
-  if (state.hunger > 96) { toast('You are full'); return; }
+  if (state.hunger > 96) { fullStomachToast(); return; }
   state.inv[key]--; SFX.eat();
   if (cooked) {
     state.hunger = clamp(state.hunger + 35, 0, 100);
@@ -4195,7 +4241,7 @@ function damagePlayer(amount, cause, isAttack) {
 function die(cause) {
   cancelFishing();
   if (state.dead) return;
-  state.dead = true; state.health = 0;
+  state.dead = true; state.health = 0; bandageHealLeft = 0;
   state.deathCause = cause || 'The island got the better of you.';
   state.respawnChoice = null; state.respawnT = 0; deathAnim = 0;
   // trip ends with you: music, breathing and visuals stop, animals calm
@@ -4597,7 +4643,7 @@ function eatMeat(cooked) {
   if (state.dead) return;
   const key = cooked ? 'cookedMeat' : 'rawMeat';
   if ((state.inv[key] || 0) <= 0) { toast(cooked ? 'No cooked meat' : 'No raw meat'); return; }
-  if (state.hunger > 96) { toast('You are full'); return; }
+  if (state.hunger > 96) { fullStomachToast(); return; }
   state.inv[key]--; SFX.eat();
   if (cooked) {
     state.hunger = clamp(state.hunger + 45, 0, 100);
@@ -4901,7 +4947,7 @@ if (params.get('view') === 'first') { state.view = 'first'; refreshViewmodel(); 
 if (params.get('view') === 'third') { state.view = 'third'; refreshViewmodel(); }
 if (params.has('demo')) {
   state.axe = true; axeG.visible = true; state.torch = true;
-  state.inv = { wood: 14, stone: 9, fiber: 7, berry: 5, mushroom: 3, rawMeat: 2, cookedMeat: 1, leather: 2, fat: 1, rawFish: 0, cookedFish: 0, ore: 4, metalBar: 2, fuel: 2 };
+  state.inv = { wood: 14, stone: 9, fiber: 7, berry: 5, mushroom: 3, rawMeat: 2, cookedMeat: 1, leather: 2, fat: 1, rawFish: 0, cookedFish: 0, ore: 4, metalBar: 2, fuel: 2, bandage: 2 };
   if (params.has('metal')) { state.pickaxe = 2; state.metalAxe = true; state.sword = true; state.slot = 11; }
   if (params.has('armor')) { state.armor = clamp(parseInt(params.get('armor')) || 3, 1, 3); applyLook(); }
   if (params.has('torch')) { state.torchOn = true; state.slot = 2; }
@@ -5181,6 +5227,12 @@ function animate() {
     }
     if (state.torchOn) warmthTarget = Math.max(warmthTarget, 36.55);
     state.warmth += (warmthTarget - state.warmth) * Math.min(1, dt * 0.08);
+    if (bandageHealLeft > 0 && state.health > 0) {
+      const healStep = Math.min(bandageHealLeft, dt * BANDAGE_HEAL / BANDAGE_TIME, 100 - state.health);
+      state.health = clamp(state.health + healStep, 0, 100);
+      bandageHealLeft -= healStep;
+      if (state.health >= 100) bandageHealLeft = 0;
+    }
     if (state.hunger <= 0) state.health = clamp(state.health - dt * 1.1, 0, 100);
     if (state.thirst <= 0) state.health = clamp(state.health - dt * 1.5, 0, 100);
     if (state.warmth < 35.2) state.health = clamp(state.health - dt * 0.8, 0, 100);
@@ -5374,7 +5426,7 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   validatePlacement, addPiece, removePiece, canDemolish, groundHeightAt, playerStorey,
   nearestDoor, toggleDoor, lineBlockedByBuilding, resolveBuildingCollisions, openingBelow,
   inOpening, serializeBuildings, BUILD_DEFS, CELL, STOREY, MAX_STOREY,
-  get buildMode() { return buildMode; }, get grounded() { return grounded; }, updateAnimals, hitAnimal, animalTarget, collectLoot, cookMeat, eatMeat, nearestLoot, nearestCampfireDist, spawnLoot, resolveCollisions, cameraBoomLimit, collidersNear, die, damagePlayer, chooseRespawn, doRespawn, placeBed, placeSleepingBag, collectCorpse, nearestCorpse, showDeathOverlay, buildBed, buildSleepingBag, PLAYER_R, scene, renderer, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, clothingWarmth, craftClothing, ARMOR_DEFS, armorValue, reducedAttackDamage, craftArmor, armorParts, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
+  get buildMode() { return buildMode; }, get grounded() { return grounded; }, updateAnimals, hitAnimal, animalTarget, collectLoot, cookMeat, eatMeat, nearestLoot, nearestCampfireDist, spawnLoot, resolveCollisions, cameraBoomLimit, collidersNear, die, damagePlayer, chooseRespawn, doRespawn, placeBed, placeSleepingBag, collectCorpse, nearestCorpse, showDeathOverlay, buildBed, buildSleepingBag, PLAYER_R, scene, renderer, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, clothingWarmth, craftClothing, ARMOR_DEFS, armorValue, reducedAttackDamage, craftArmor, armorParts, craftBandage, useBandage, BANDAGE_COST, BANDAGE_HEAL, BANDAGE_TIME, get bandageHealLeft() { return bandageHealLeft; }, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
   start: () => { started = true; document.body.classList.add('started'); $('title').style.display = 'none'; } };
 
 </script>
