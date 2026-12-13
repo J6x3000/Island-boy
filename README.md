@@ -137,3 +137,10 @@ climb further with authored GLTF models later.
   sand steps keep their sampled crunches, and the procedural grass
   step remains the fallback until samples decode. Sound toggle mutes
   them.
+- Eating likewise: Maa generated it in the Gemini app; three isolated
+  chew takes (25.45 s, 40.75 s, 52.35 s) were cut from his ~62 s file
+  (music/voice sections avoided), high-passed, compressed, normalized
+  and embedded base64 mono 64 kbps MP3 (~12 KB each). Eating berries
+  or mushrooms plays a random take (never the same twice in a row)
+  with pitch variation; the procedural chews remain the fallback until
+  samples decode. Sound toggle mutes them.
