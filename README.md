@@ -375,3 +375,35 @@ climb further with authored GLTF models later.
   screens; icons 23/20 px) with labels and the amber count badges
   kept clear and touch targets still usable; the pack bar scaled
   down to match and sits closer above the hotbar.
+
+## Update: fishing and freshwater
+
+- Freshwater lake in the low northeast of the island (away from the
+  south-beach spawn and the central home plateau, so existing bases
+  are not flooded): a basin carved into the heightfield with a low
+  berm separating it from the sea, a greener/calmer water surface
+  than the sea, muddy shores and a reed fringe. Resource nodes and
+  animals keep out of the lake; foundations cannot be built in it.
+- Seawater is no longer drinkable: the prompt/toast explains it is
+  salt water and points to the lake. Drink fresh water at the lake
+  shore with USE (thirst to full).
+- Waterskin (craft: 2 leather + 2 fiber): fill at the lake (3
+  charges), tap it in the pack bar to drink anywhere (+45 thirst per
+  charge). Charges shown in the pack bar; autosaves, drops to your
+  corpse on a beach respawn like other gear.
+- Fishing rod (craft: 4 wood + 3 fiber, hotbar slot 9 / key 9):
+  visible straight in hand (third person and first-person
+  viewmodel). Face the sea or the lake and tap SWING to cast — the
+  bobber arcs out on a line, splashes, and waits 2.5-7 s; when it
+  dips with a splash, tap USE (or SWING) within ~1.15 s to reel in
+  a raw fish. Reel early for nothing, miss the window and it gets
+  away but the line stays out; walking away snaps the line. Gentle
+  auto-switch: rod comes out at the water from Hands, and the axe
+  comes back near nodes/animals.
+- Fish: raw fish in the pack (tap to eat: +14 hunger, 25% stomach
+  ache -6 health), cook at a campfire (USE or Craft menu) for cooked
+  fish (+35 hunger, +8 health, +5 thirst). Counts in the pack bar;
+  autosaves and corpse-loot like meat.
+- Fishing sounds are clean CC0 Freesound recordings (cast, lure
+  plop, reeling) embedded as base64; see docs/sound-credits.md.
+  Procedural fallbacks remain.

@@ -76,3 +76,9 @@ fallbacks if a sample fails to decode. See docs/gemini-sound-specs.md.
 - "Pig - Grunt and Squeal 4 - 96kHz.wav" by JarredGibb — CC0 1.0 — https://freesound.org/people/JarredGibb/sounds/233177/
 - "Bovines - Cattle; Cow Mooing, Take 3" by TheKingOfGeeks360 — CC0 1.0 — https://freesound.org/people/TheKingOfGeeks360/sounds/847404/
 - "Spider_Scuttle.wav" by KL_Falcon — CC0 1.0 — https://freesound.org/people/KL_Falcon/sounds/580511/
+
+## Fishing
+
+- "Casting Fishing Rod for Game Fishing SFX" by el_boss — CC0 1.0 — https://freesound.org/people/el_boss/sounds/853287/
+- "Fishing Lure Plop Water - Game SFX (2 or 2)" by el_boss — CC0 1.0 — https://freesound.org/people/el_boss/sounds/853279/
+- "reeling.wav" by BranndyBottle — CC0 1.0 — https://freesound.org/people/BranndyBottle/sounds/464701/
