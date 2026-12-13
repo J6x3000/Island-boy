@@ -738,3 +738,28 @@ climb further with authored GLTF models later.
   proportion. Headless Chrome remains policy-blocked here, so no
   in-game screenshot -- Maa's Pixel playtest (cache-bust link) is the
   visual check, especially face readability from the front.
+
+## Update: realistic face sculpt (reference proportions)
+
+- Maa supplied a realistic male head sculpt as proportion guide (body
+  already much better; face was googly: protruding eye balls, odd nose,
+  floating lips, fringe over the forehead). Adapted procedurally, not
+  a copy of the person.
+- Head rebuilt as a sculpted profile surface instead of a deformed
+  sphere: broad cranium (0.194 m), brow ridge over deep-set sockets,
+  defined cheekbones, strong jaw angle and chin; the face plane stays
+  forward at lips/chin. Landmarks: crown 0.190, hairline ~0.145, brow
+  0.082, eyes 0.068, nose base 0.022, lips -0.002, chin -0.054.
+- Eyes inset flush almonds: socket shadow, white/iris/pupil flattened
+  (front z 0.083-0.085, ~11 mm behind the brow plane), upper/lower
+  eyelid lines, flattened natural brows above the ridge.
+- Nose integrated: straight bridge buried at the base, tip ~2 cm
+  proud, wide nostril wings with dark nostrils. Lips flush with the
+  mouth plane (front within ~2 mm), separated by a dark mouth line.
+  Ears span brow-to-nose-base height with inner-ear shading.
+- Hair cap moved back/up and fringe raised so the hairline sits above
+  the brows on all hairstyles; front hair strands thinned.
+- Validation: `node --check` passes, no duplicate IDs, protrusion
+  depths verified numerically above. Headless Chrome remains
+  policy-blocked here, so no in-game screenshot -- Maa's Pixel
+  playtest (cache-bust link) is the visual check.

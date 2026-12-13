@@ -1095,47 +1095,122 @@ const neck = profileMesh(
 neck.scale.set(1, 1, 0.88);
 torso.add(neck);
 const headG = new THREE.Group(); headG.position.y = 0.64; torso.add(headG);
-// Head: one deformed sphere -- oval cranium tapering to a subtle jaw,
-// face slightly flattened. No cheek/jaw/chin balls stacked on it.
+// Head: sculpted profile surface (not a sphere with features stuck on).
+// Proportions follow a realistic male head sculpt: broad cranium, brow
+// ridge over deep-set eyes, defined cheekbones, strong jaw/chin.
+// Local landmarks: crown 0.190, hairline ~0.145, brow 0.082, eyes
+// 0.068, nose base 0.022, lips -0.002, chin -0.054 (head 0.244 m).
 const head = (() => {
-  const geo = new THREE.SphereGeometry(1, 30, 22);
-  const pos = geo.attributes.position;
+  // [y, halfWidth, halfDepth, centreZ] -- face plane stays forward at
+  // the lips/chin instead of receding like a sphere's lower pole.
+  const prof = [
+    [-0.056, 0.018, 0.030, -0.004], [-0.050, 0.052, 0.058, 0.002],
+    [-0.038, 0.068, 0.068, 0.004], [-0.020, 0.080, 0.078, 0.002],
+    [ 0.000, 0.086, 0.084, 0.002], [ 0.022, 0.089, 0.088, -0.002],
+    [ 0.040, 0.095, 0.092, -0.004], [ 0.068, 0.090, 0.090, -0.005],
+    [ 0.084, 0.092, 0.094, -0.004], [ 0.108, 0.093, 0.098, -0.006],
+    [ 0.135, 0.097, 0.106, -0.010], [ 0.165, 0.088, 0.098, -0.012],
+    [ 0.186, 0.058, 0.066, -0.012], [ 0.192, 0.014, 0.020, -0.010],
+  ];
+  const at = (y, k) => {
+    let i = 0;
+    while (i < prof.length - 2 && y > prof[i + 1][0]) i++;
+    const a = prof[i], b = prof[i + 1];
+    let u = b[0] > a[0] ? (y - a[0]) / (b[0] - a[0]) : 0;
+    u = Math.max(0, Math.min(1, u)); u = u * u * (3 - 2 * u);
+    return a[k] + (b[k] - a[k]) * u;
+  };
+  const m = profileMesh(prof.map(([y, w]) => [y, w]), skinMat, 40);
+  const pos = m.geometry.attributes.position;
+  const gauss = (x, y, cx, cy, sx, sy) =>
+    Math.exp(-(((x - cx) / sx) ** 2 + ((y - cy) / sy) ** 2));
   for (let i = 0; i < pos.count; i++) {
-    let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-    const jawT = y < -0.05 ? Math.pow(Math.min(1, (-y - 0.05) / 0.95), 1.35) : 0;
-    x *= 0.094 * (1 - 0.28 * jawT);              // taper toward the jaw
-    z *= 0.104 * (z > 0 ? 0.94 : 1.0) * (1 - 0.15 * jawT);
-    if (y < -0.72 && z > 0) z += 0.012 * (-y - 0.72) / 0.28; // slight chin
-    pos.setXYZ(i, x, y * 0.122, z); // head 0.244 m = height / 7.5
+    let x = pos.getX(i); const y = pos.getY(i); let z = pos.getZ(i);
+    const w = at(y, 1), d = at(y, 2), cz = at(y, 3);
+    z = z * (d / Math.max(w, 0.001)) + cz;      // elliptical sections
+    if (z > cz) {                                // sculpt the face front
+      const ax = Math.abs(x);
+      z += 0.0055 * gauss(ax, y, 0.038, 0.086, 0.034, 0.013); // brow ridge
+      z -= 0.0060 * gauss(ax, y, 0.037, 0.068, 0.027, 0.016); // eye sockets
+      z += 0.0040 * gauss(ax, y, 0.066, 0.040, 0.026, 0.020); // cheekbones
+      z -= 0.0025 * gauss(ax, y, 0.052, 0.006, 0.020, 0.024); // cheek hollow
+      z += 0.0030 * gauss(x, y, 0, -0.046, 0.030, 0.014);     // chin pad
+      x *= 1 + 0.05 * gauss(ax, y, 0.078, -0.018, 0.020, 0.026); // jaw angle
+    }
+    pos.setXYZ(i, x, y, z);
   }
-  geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, skinMat);
-  m.position.set(0, 0.068, -0.004); m.castShadow = true; // centre 1.71 m, chin 1.59, crown 1.83
+  m.geometry.computeVertexNormals();
+  m.castShadow = true;
   return m;
 })();
 headG.add(head);
-// Face features sit small and flush on that one surface.
-const eyeMat = new THREE.MeshStandardMaterial({ color: 0x241a12, roughness: 0.3 });
-const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf2ead9, roughness: 0.35 });
+// Face features inset flush into the sculpt: almond eyes under the brow
+// ridge (no protruding spheres), integrated nose, lips with a mouth line.
+const eyeMat = new THREE.MeshStandardMaterial({ color: 0x2a1c10, roughness: 0.35 });
+const pupilMat = new THREE.MeshStandardMaterial({ color: 0x0d0906, roughness: 0.3 });
+const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xe9e2d2, roughness: 0.4 });
 const lipMat = new THREE.MeshStandardMaterial({ color: 0x8a5546, roughness: 0.65 });
+const mouthMat = new THREE.MeshStandardMaterial({ color: 0x4a2c22, roughness: 0.7 });
 for (const sx of [-1, 1]) {
-  const white = ball(0.0165, eyeWhiteMat, 1.3, 0.78, 0.5);
-  white.position.set(sx * 0.036, 0.056, 0.086); white.castShadow = false; headG.add(white);
-  const iris = ball(0.0085, eyeMat, 1, 1, 0.5);
-  iris.position.set(sx * 0.036, 0.056, 0.098); iris.castShadow = false; headG.add(iris);
-  const brow = capsule(0.0075, 0.038, hairMat);
-  brow.position.set(sx * 0.037, 0.088, 0.088);
-  brow.rotation.z = Math.PI / 2 + sx * 0.12; brow.rotation.y = sx * -0.3; headG.add(brow);
-  const ear = ball(0.030, skinMat, 0.38, 0.85, 0.60);
-  ear.position.set(sx * 0.092, 0.048, -0.004); headG.add(ear);
+  // socket shadow: flattened almond, front ~1 mm proud of the socket
+  const socket = ball(0.017, skinShadeMat, 1.45, 0.62, 0.16);
+  socket.position.set(sx * 0.037, 0.068, 0.0795); socket.rotation.y = sx * 0.18;
+  socket.castShadow = false; headG.add(socket);
+  // eye white: almond, inset -- front at z 0.0835, behind brow plane 0.095
+  const white = ball(0.0135, eyeWhiteMat, 1.42, 0.58, 0.16);
+  white.position.set(sx * 0.037, 0.067, 0.0813); white.rotation.y = sx * 0.18;
+  white.castShadow = false; headG.add(white);
+  const iris = ball(0.0062, eyeMat, 1, 1, 0.18);
+  iris.position.set(sx * 0.037, 0.067, 0.0832); iris.castShadow = false; headG.add(iris);
+  const pupil = ball(0.0029, pupilMat, 1, 1, 0.18);
+  pupil.position.set(sx * 0.037, 0.067, 0.0842); pupil.castShadow = false; headG.add(pupil);
+  // upper eyelid line + lower lid, thin and flush
+  const lid = capsule(0.0021, 0.030, skinShadeMat);
+  lid.position.set(sx * 0.037, 0.0755, 0.0825);
+  lid.rotation.z = Math.PI / 2 + sx * 0.10; lid.rotation.y = sx * 0.18;
+  lid.castShadow = false; headG.add(lid);
+  const lidLow = capsule(0.0016, 0.026, skinShadeMat);
+  lidLow.position.set(sx * 0.037, 0.0585, 0.0815);
+  lidLow.rotation.z = Math.PI / 2 - sx * 0.06; lidLow.rotation.y = sx * 0.18;
+  lidLow.castShadow = false; headG.add(lidLow);
+  // brow: flattened, natural, above the ridge line
+  const brow = capsule(0.0042, 0.034, hairMat);
+  brow.position.set(sx * 0.038, 0.089, 0.0905); brow.scale.set(1, 1, 0.55);
+  brow.rotation.z = Math.PI / 2 + sx * 0.14; brow.rotation.y = sx * -0.22; headG.add(brow);
+  // ear: top at brow height, lobe at nose-base height
+  const ear = ball(0.030, skinMat, 0.34, 0.92, 0.58);
+  ear.position.set(sx * 0.091, 0.052, -0.006); headG.add(ear);
+  const earIn = ball(0.018, skinShadeMat, 0.22, 0.72, 0.42);
+  earIn.position.set(sx * 0.098, 0.054, -0.004); earIn.castShadow = false; headG.add(earIn);
+  // cheekbone highlight mass, flush (front within 2 mm of the surface)
+  const cheek = ball(0.030, skinMat, 1.05, 0.72, 0.42);
+  cheek.position.set(sx * 0.064, 0.038, 0.062); cheek.rotation.y = sx * 0.5; headG.add(cheek);
 }
-const nose = tapered(0.008, 0.013, 0.017, 0.011, 0.062, skinMat);
-nose.position.set(0, 0.018, 0.096); nose.rotation.x = 0.42; headG.add(nose);
-const noseTip = ball(0.014, skinMat, 1.15, 0.8, 0.9);
-noseTip.position.set(0, -0.006, 0.108); headG.add(noseTip);
-const lips = ball(0.023, lipMat, 1.4, 0.42, 0.5);
-lips.position.set(0, -0.032, 0.084); headG.add(lips);
-const hairCap = ball(0.115, hairMat, 0.88, 0.98, 0.96); hairCap.position.set(0, 0.100, -0.018); headG.add(hairCap);
+// Nose: straight bridge flowing into tip and wide nostril wings,
+// integrated with the face (bridge base buried, tip ~2 cm proud).
+const noseBridge = tapered(0.0075, 0.0095, 0.013, 0.015, 0.058, skinMat);
+noseBridge.position.set(0, 0.052, 0.089); noseBridge.rotation.x = 0.30; headG.add(noseBridge);
+const noseTip = ball(0.0145, skinMat, 1.05, 0.78, 0.85);
+noseTip.position.set(0, 0.028, 0.101); headG.add(noseTip);
+for (const sx of [-1, 1]) {
+  const wing = ball(0.0105, skinMat, 0.95, 0.72, 0.8);
+  wing.position.set(sx * 0.0145, 0.021, 0.094); headG.add(wing);
+  const nostril = ball(0.0048, mouthMat, 1.15, 0.62, 0.5);
+  nostril.position.set(sx * 0.0095, 0.0155, 0.0985);
+  nostril.castShadow = false; headG.add(nostril);
+}
+const noseBase = ball(0.013, skinMat, 1.35, 0.55, 0.7);
+noseBase.position.set(0, 0.016, 0.091); headG.add(noseBase);
+// Lips flush with the mouth plane, separated by a dark mouth line.
+const lipTop = ball(0.0165, lipMat, 1.55, 0.40, 0.38);
+lipTop.position.set(0, 0.0035, 0.0815); headG.add(lipTop);
+const lipBot = ball(0.0155, lipMat, 1.42, 0.46, 0.40);
+lipBot.position.set(0, -0.0095, 0.0805); headG.add(lipBot);
+const mouthLine = capsule(0.0018, 0.040, mouthMat);
+mouthLine.position.set(0, -0.0028, 0.0865);
+mouthLine.rotation.z = Math.PI / 2; mouthLine.castShadow = false; headG.add(mouthLine);
+// hair cap sits back/up: hairline above the brows (~0.145), forehead clear
+const hairCap = ball(0.115, hairMat, 0.88, 0.92, 0.94); hairCap.position.set(0, 0.122, -0.030); headG.add(hairCap);
 const hairBack = capsule(0.086, 0.16, hairMat); hairBack.position.set(0, -0.030, -0.094); hairBack.scale.set(0.95, 1, 0.5); headG.add(hairBack);
 const bun = ball(0.062, hairMat); bun.position.set(0, 0.205, -0.082); headG.add(bun);
 const mohawk = capsule(0.032, 0.17, hairMat);
@@ -1313,14 +1388,14 @@ for (const leg of [legL, legR]) { // thigh + shin guards over pants/skin
   // hair strands over the cap for a less helmet-like silhouette
   for (let i = 0; i < 22; i++) {
     const a = (i / 22) * Math.PI * 2;
-    if (Math.cos(a) > 0.55) continue; // keep face clear
+    if (Math.cos(a) > 0.30) continue; // keep face/forehead clear
     const strand = limb(0.007, 0.011, 0.1 + hash(i, 41) * 0.08, hairMat, 0.05);
     strand.position.set(Math.sin(a) * 0.092, 0.052 - hash(i, 42) * 0.035, Math.cos(a) * 0.096 - 0.012);
     strand.rotation.set(Math.cos(a) * 0.24, 0, -Math.sin(a) * 0.24);
     headG.add(strand); hairStrands.push(strand);
   }
   const fringe = limb(0.018, 0.026, 0.09, hairMat, 0.05);
-  fringe.position.set(0.030, 0.132, 0.082); fringe.rotation.set(0.55, 0, -0.4); fringe.scale.set(1.6, 1, 0.6); headG.add(fringe); fringeMesh = fringe;
+  fringe.position.set(0.028, 0.158, 0.058); fringe.rotation.set(0.35, 0, -0.4); fringe.scale.set(1.5, 0.8, 0.55); headG.add(fringe); fringeMesh = fringe;
 }
 // stone axe in right hand (hidden until crafted); head material turns
 // bright forged metal when the metal axe is crafted
@@ -1914,8 +1989,8 @@ function applyLook() {
   hairCap.visible = st !== 3 && st !== 5;
   hairCap.material = st === 6 ? spikeBaseMat : hairMat;
   // Spikes: cap shrinks to a faded/shaved-sides crop under the spikes
-  hairCap.scale.set(st === 6 ? 0.78 : 0.88, st === 6 ? 0.52 : st === 2 ? 0.76 : 0.98, st === 6 ? 0.86 : 0.96);
-  hairCap.position.y = st === 6 ? 0.132 : st === 2 ? 0.114 : 0.100;
+  hairCap.scale.set(st === 6 ? 0.78 : 0.88, st === 6 ? 0.52 : st === 2 ? 0.72 : 0.92, st === 6 ? 0.86 : 0.94);
+  hairCap.position.y = st === 6 ? 0.140 : st === 2 ? 0.132 : 0.122;
   hairBack.visible = st === 0 || st === 1;
   hairBack.scale.set(0.9, st === 1 ? 1.7 : 1, 0.5);
   hairBack.position.y = st === 1 ? -0.130 : -0.030;
