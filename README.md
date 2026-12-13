@@ -560,3 +560,32 @@ climb further with authored GLTF models later.
   not fit 8 slots the backpack is granted, and anything beyond 18
   stacks sits in a migrated-overflow section of the Pack grid until
   moved into free slots. Slot layout autosaves.
+
+## Update: torch only burns while held + grip fix
+
+- Maa's playtest: the torch glowed and lit the surroundings even with
+  the axe in hand, and the held torch pointed the wrong way. Root
+  cause: the light/flame/warmth checked only `torch && torchOn`, never
+  the equipped slot; and the raised-arm carrying pose rotated the
+  torch axis back through the forearm (flame behind the hand).
+- New `torchHeldLit()` gate — owned + lit + on the hotbar + equipped
+  slot + alive — now drives the point light, both flame meshes
+  (third person + first-person viewmodel), the warmth bonus and the
+  Torch pill's lit state. Switching to axe/hands/etc. turns the glow
+  off immediately; the lit state is remembered, so re-equipping (or
+  pressing Torch, which now equips it if it isn't held) relights it.
+  A torch in the backpack never glows.
+- Grip: the hand-torch group origin is the grip point inside the left
+  fist, handle along +Y with the flame above the hand, and the render
+  loop counter-rotates it against the shoulder/elbow pose every frame
+  so it stays upright (slight forward tilt) instead of following the
+  forearm. The carrying pose now applies whenever the torch is held,
+  lit or not. First-person viewmodel torch straightened through the
+  fist, flame above the hand, tilted slightly away from the camera.
+- Validation: `node --check` on the extracted module passes; a logic
+  harness verified the `torchHeldLit` truth table (axe/hands/backpack/
+  unlit/dead all dark, held+lit bright) and the grip geometry (torch
+  axis up-vector y=0.99, slight forward tilt, vs y=0.54/z=-0.84
+  pointing backward before). Headless Chrome is still policy-blocked
+  in this environment, so no screenshot — Maa's Pixel playtest is the
+  visual check.

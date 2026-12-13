@@ -1344,19 +1344,26 @@ const rodG = new THREE.Group();
   armR.el.add(rodG);
 }
 
-// torch in left hand (visible in third person)
+// Torch in the left fist (visible in third person). The group origin is
+// the grip point inside the fist and the handle runs along +Y from the
+// lower third, so the flame sits above the hand. The render loop
+// counter-rotates this group against the raised-arm pose every frame,
+// keeping the torch upright instead of pointing back through the forearm.
 const handTorch = new THREE.Group();
 {
   const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.036, 0.6, 8),
     new THREE.MeshStandardMaterial({ color: 0x6e4a2c, roughness: 1 }));
-  stick.position.y = 0.16; stick.castShadow = true; handTorch.add(stick);
+  stick.position.y = 0.2; stick.castShadow = true; handTorch.add(stick);
   const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.048, 0.15, 8), clothMat);
-  wrap.position.y = 0.5; handTorch.add(wrap);
+  wrap.position.y = 0.52; handTorch.add(wrap);
   const flame = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.3, 8),
     new THREE.MeshBasicMaterial({ color: 0xf0a03d, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false }));
-  flame.position.y = 0.7; flame.name = 'handFlame'; handTorch.add(flame);
-  handTorch.position.set(0, -0.36, 0.03);
-  handTorch.rotation.set(0.2, 0, 0.06);
+  flame.position.y = 0.72; flame.name = 'handFlame'; handTorch.add(flame);
+  const core = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.19, 8),
+    new THREE.MeshBasicMaterial({ color: 0xf7dd9a, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false }));
+  core.position.y = 0.69; core.name = 'handFlame2'; handTorch.add(core);
+  handTorch.position.set(-0.01, -0.35, 0.05);
+  handTorch.rotation.set(0.39, 0, -0.05);
   handTorch.visible = false;
   armL.el.add(handTorch);
 }
@@ -1396,6 +1403,10 @@ const vmTorch = new THREE.Group();
   const core = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.19, 8),
     new THREE.MeshBasicMaterial({ color: 0xf7dd9a, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false }));
   core.position.y = 0.65; core.name = 'vmFlame2'; vmTorch.add(core);
+  // Grip through the viewmodel fist, handle straight up with the flame
+  // above the hand and tilted slightly away from the camera.
+  vmTorch.position.set(0, 0.02, 0.02);
+  vmTorch.rotation.set(-0.14, 0, -0.04);
 }
 vmTorch.visible = false;
 viewmodel.add(vmTorch);
@@ -1426,6 +1437,14 @@ vmSpear.visible = false;
 viewmodel.add(vmSpear);
 const torchLight = new THREE.PointLight(0xff9a3d, 0, 15, 1.8);
 scene.add(torchLight);
+// The torch only burns while it is actually held: owned, lit, on the
+// hotbar and the equipped slot. Switching to axe/hands/etc. (or the
+// torch sitting in the backpack) turns light, flame and warmth off at
+// once, even though the lit state is remembered for re-equipping.
+function torchHeldLit() {
+  return !!(state.torch && state.torchOn && state.slot === 2 &&
+    inHotbar('torch') && !state.dead);
+}
 function refreshViewmodel() {
   const fp = state.view === 'first';
   viewmodel.visible = fp;
@@ -1448,7 +1467,7 @@ function refreshViewmodel() {
   vmPick.visible = state.slot === 10 && state.pickaxe > 0;
   vmSword.visible = state.slot === 11 && state.sword;
   vmSpear.visible = state.slot === 14 && state.spear;
-  vmTorch.visible = state.slot === 2;
+  vmTorch.visible = state.slot === 2 && state.torch;
   vmRod.visible = state.slot === 9 && state.rod;
   handTorch.visible = state.slot === 2 && state.torch;
   axeG.visible = (state.axe || state.metalAxe) && state.slot === 1;
@@ -3841,7 +3860,7 @@ function refreshHUD(popType) {
   $('craftBed').disabled = $('buildBed').disabled = state.inv.wood < 12 || state.inv.fiber < 8;
   $('craftBed').querySelector('b').textContent = $('buildBed').querySelector('b').textContent =
     state.bed ? 'Bed (move respawn point)' : 'Bed';
-  $('btnTorch').classList.toggle('on', state.torchOn);
+  $('btnTorch').classList.toggle('on', torchHeldLit());
   renderHotbar();
   if ($('backpackPanel').style.display === 'block') renderInvGrids();
   if (popType) {
@@ -4008,8 +4027,9 @@ function toggleTorch() {
   if (state.dead) return;
   if (!state.torch) { togglePanel('craftPanel', true); toast('Craft a torch: 2 wood + 1 fiber'); return; }
   if (!inHotbar('torch')) { requireHotbar('torch'); togglePanel('backpackPanel', true); return; }
-  state.torchOn = !state.torchOn;
-  if (state.torchOn) { equipItem('torch'); }
+  // Not held: take it in hand and light it. Held and lit: put it out.
+  if (state.slot !== 2) { state.torchOn = true; equipItem('torch'); }
+  else { state.torchOn = !state.torchOn; refreshViewmodel(); }
   refreshHUD();
 }
 function togglePause(force) {
@@ -5552,8 +5572,10 @@ function animate() {
     legL.hip.rotation.x = swing; legR.hip.rotation.x = -swing;
     legL.knee.rotation.x = Math.max(0, -Math.sin(walkPhase)) * (moving ? 0.9 : 0);
     legR.knee.rotation.x = Math.max(0, Math.sin(walkPhase)) * (moving ? 0.9 : 0);
-    armL.sh.rotation.x = (state.torchOn && state.slot === 2) ? -0.85 : -swing * 0.8 + idle;
-    armL.el.rotation.x = (state.torchOn && state.slot === 2) ? -0.35 : -0.25 - Math.max(0, swing) * 0.4;
+    // Held torch (lit or not): left arm raised in a carrying pose.
+    const torchHeld = state.torch && state.slot === 2;
+    armL.sh.rotation.x = torchHeld ? -0.85 : -swing * 0.8 + idle;
+    armL.el.rotation.x = torchHeld ? -0.35 : -0.25 - Math.max(0, swing) * 0.4;
     if (gatherAnim > 0) {
       gatherAnim = Math.max(0, gatherAnim - dt * 2.4);
       const t = 1 - gatherAnim;
@@ -5681,7 +5703,7 @@ function animate() {
       const d = Math.hypot(f.x - player.position.x, f.z - player.position.z);
       if (d < 5) warmthTarget = Math.max(warmthTarget, 37.0 - d * 0.06);
     }
-    if (state.torchOn) warmthTarget = Math.max(warmthTarget, 36.55);
+    if (torchHeldLit()) warmthTarget = Math.max(warmthTarget, 36.55);
     state.warmth += (warmthTarget - state.warmth) * Math.min(1, dt * 0.08);
     if (bandageHealLeft > 0 && state.health > 0) {
       const healStep = Math.min(bandageHealLeft, dt * BANDAGE_HEAL / BANDAGE_TIME, 100 - state.health);
@@ -5790,15 +5812,21 @@ function animate() {
     } else { scene.fog.near = 42; scene.fog.far = 185; }
   }
   updateTripMusic(dt);
-  // torch light + flame flicker
-  const torchActive = state.torch && state.torchOn;
+  // Torch light + flame: only while the torch is held (equipped slot).
+  // Counter-rotate the hand torch against the arm pose so the handle
+  // stays upright in the fist with the flame above the hand, instead of
+  // following the forearm and pointing back through the arm.
+  handTorch.rotation.x = -(armL.sh.rotation.x + armL.el.rotation.x) + 0.14;
+  handTorch.rotation.z = -armL.sh.rotation.z + 0.05;
+  const torchActive = torchHeldLit();
   torchLight.intensity = torchActive ? 11 + Math.sin(elapsed * 11) * 1.8 + Math.sin(elapsed * 23) * 0.9 : 0;
   torchLight.position.set(player.position.x, player.position.y + 1.8, player.position.z);
   const vmF = vmTorch.getObjectByName('vmFlame'), vmF2 = vmTorch.getObjectByName('vmFlame2');
   if (vmF) { const fl = 1 + Math.sin(elapsed * 13) * 0.16; vmF.scale.set(fl, 1 + Math.sin(elapsed * 17) * 0.2, fl); vmF.visible = torchActive; }
   if (vmF2) vmF2.visible = torchActive;
-  const hF = handTorch.getObjectByName('handFlame');
+  const hF = handTorch.getObjectByName('handFlame'), hF2 = handTorch.getObjectByName('handFlame2');
   if (hF) { hF.visible = torchActive; const fl = 1 + Math.sin(elapsed * 13 + 2) * 0.16; hF.scale.set(fl, 1 + Math.sin(elapsed * 17) * 0.2, fl); }
+  if (hF2) hF2.visible = torchActive;
   // viewmodel bob + swing
   {
     const bobA = (started && !paused && (Math.abs(joyVec.x) > 0.12 || Math.abs(joyVec.y) > 0.12 || keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD)) ? 1 : 0;
