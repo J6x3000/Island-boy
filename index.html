@@ -66,6 +66,20 @@
   .closeBtn { width:100%; padding:13px; border-radius:14px; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.09); color:#eef3f1; font-size:15px; font-weight:750; font-family:inherit; cursor:pointer; margin-top:4px; }
   #helpPanel p { font-size:14.5px; line-height:1.55; margin-bottom:9px; color:rgba(238,243,241,.92); }
   #pausePanel { text-align:center; }
+  #lookPanel { left:auto; right:14px; transform:translateY(-50%); width:min(372px,94vw); z-index:40; }
+  .lookRow { margin-bottom:10px; }
+  .lookRow h3 { font-size:11px; letter-spacing:.18em; color:#8fd8c8; margin-bottom:7px; }
+  .swatches { display:flex; flex-wrap:wrap; gap:8px; }
+  .swatch { width:34px; height:34px; border-radius:50%; border:2px solid rgba(255,255,255,.28); cursor:pointer; padding:0; }
+  .swatch.sel { border-color:#e8b45a; box-shadow:0 0 0 2px rgba(232,180,90,.55); transform:scale(1.1); }
+  .styleBtn { padding:9px 13px; border-radius:20px; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.07); color:#eef3f1; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+  .styleBtn.sel { border-color:#e8b45a; color:#f0c67c; background:rgba(232,180,90,.16); }
+  .lookBtns { display:flex; gap:9px; margin-top:4px; }
+  .lookBtns .closeBtn { flex:1; }
+  #customizeBtn { align-self:flex-start; margin-top:12px; font-size:14px; font-weight:750; letter-spacing:.08em; padding:12px 30px; border-radius:32px; border:1px solid rgba(232,180,90,.75); background:rgba(16,28,30,.55); backdrop-filter:blur(10px); color:#f0c67c; font-family:inherit; cursor:pointer; }
+  @media (max-width:700px) {
+    #lookPanel { left:50%; right:auto; top:auto; bottom:calc(10px + env(safe-area-inset-bottom)); transform:translateX(-50%); max-height:64vh; }
+  }
   #pausePanel .big { font-size:13px; letter-spacing:.34em; font-weight:800; margin-bottom:6px; }
   #pausePanel .big em { font-style:normal; color:#e8b45a; }
   #title { position:fixed; z-index:30; inset:0; display:flex; flex-direction:column; justify-content:flex-end; padding:0 0 9vh 7vw; background:linear-gradient(100deg,rgba(8,20,22,.62) 0%,rgba(8,20,22,.28) 46%,transparent 72%),linear-gradient(transparent 55%,rgba(8,20,22,.55)); transition:opacity .6s; }
@@ -140,6 +154,9 @@
   <button class="recipe" id="craftAxe"><svg viewBox="0 0 24 24"><rect x="10.6" y="6" width="3" height="16" rx="1.4" transform="rotate(24 12 14)" fill="#a9743f"/><path d="M7 2 L17 4 L16 11 L8 10 Z" fill="#b9c1c9"/></svg><span><b>Stone Axe</b><small>3 stone + 2 wood + 1 fiber — chop wood twice as fast</small></span></button>
   <button class="recipe" id="craftTorch"><svg viewBox="0 0 24 24"><rect x="10.8" y="10" width="2.8" height="12" rx="1.3" transform="rotate(14 12 16)" fill="#8a5a33"/><path d="M12 1.5 C14.5 5 16.5 6.8 16.5 10 a4.5 4.5 0 1 1 -9 0 C7.5 6.8 9.5 5 12 1.5Z" fill="#e8943a"/><path d="M12 6 C13.4 8.2 14.2 9.2 14.2 11 a2.2 2.2 0 1 1 -4.4 0 C9.8 9.2 10.6 8.2 12 6Z" fill="#f4cf7d"/></svg><span><b>Torch</b><small>2 wood + 1 fiber — carry light and warmth at night</small></span></button>
   <button class="recipe" id="craftFire"><svg viewBox="0 0 24 24"><path d="M12 2.5 C15 7 18 9.2 18 14 a6 6 0 1 1 -12 0 C6 9.2 9 7 12 2.5Z" fill="#e07f2e"/><path d="M12 9.5 C14 12 15 13.2 15 15.5 a3 3 0 1 1 -6 0 C9 13.2 10.5 11.8 12 9.5Z" fill="#f4cf7d"/></svg><span><b>Campfire</b><small>5 wood + 3 stone — light and warmth at night</small></span></button>
+  <button class="recipe" id="craftShirt"><svg viewBox="0 0 24 24"><path d="M8 3 L3 7 L6 11 L6 21 L18 21 L18 11 L21 7 L16 3 C15 5.5 9 5.5 8 3Z" fill="#2e6e6a"/></svg><span><b>Fiber Shirt</b><small>6 fiber — woven shirt, keeps you warmer at night</small></span></button>
+  <button class="recipe" id="craftPants"><svg viewBox="0 0 24 24"><path d="M6 3 L18 3 L19 21 L14.5 21 L12 10 L9.5 21 L5 21 Z" fill="#46545e"/></svg><span><b>Fiber Pants</b><small>7 fiber — woven pants, keeps you warmer at night</small></span></button>
+  <button class="recipe" id="craftHat"><svg viewBox="0 0 24 24"><path d="M7 15 C7 8 9.5 4.5 12 4.5 C14.5 4.5 17 8 17 15Z" fill="#d9903a"/><ellipse cx="12" cy="16.5" rx="10" ry="2.6" fill="#b5762a"/></svg><span><b>Fiber Hat</b><small>4 fiber — shade by day, warmth by night</small></span></button>
   <button class="closeBtn" id="craftClose">Close</button>
 </div>
 
@@ -160,7 +177,7 @@
   <p><b>Mushrooms:</b> red mushroom patches grow in the grass. Swing to gather, tap the Shroom slot (7) to eat. Tasty and filling &mdash; but 1 in 4 is psychedelic: colours melt, the world breathes and warps, and shamanic psytrance pulses for about 50 seconds — gradual onset, peak, then comedown.</p>
   <p><b>Sound:</b> chop, footsteps and other effects toggle with the Sound button. <b>Music</b> toggles the background ambience (birds, crickets, waves, campfire); it switches off automatically during a mushroom trip so only the psytrance and deep breathing play, and the picture swells with each breath.</p>
   <p><b>Sound credits:</b> effects and ambience are clean Freesound recordings (CC0) by super8ude, birdswkaren, NoisyRedFox, ecfike, ahriik, nonamethefish, RyanKingArt, HighPeakEmma, BlondPanda, Ali_6868, Luthien22, FaKexxChaos, Benthran, OwlStorm, iwanPlays, GemstoneProductions99, Montacue, j1987, onehugeeye and Artmasterrich. Full list with links in docs/sound-credits.md.</p>
-  <p><b>Craft &amp; build:</b> stone axe, torch and campfire. Your island autosaves as you play.</p>
+  <p><b>Craft &amp; build:</b> stone axe, torch, campfire and fiber clothing (shirt, pants, hat — each piece keeps you warmer at night). Change your look any time from the title screen or pause menu. Your island autosaves as you play.</p>
   <button class="closeBtn" id="helpClose">Close</button>
 </div>
 
@@ -168,10 +185,23 @@
   <div class="big">ISLAND <em>BOY</em></div>
   <div class="sub" id="pauseInfo">Paused</div>
   <button class="closeBtn" id="resumeBtn">Resume</button>
+  <button class="closeBtn" id="pauseLookBtn">Character</button>
   <button class="closeBtn" id="pauseHelpBtn">How to play</button>
   <button class="closeBtn" id="pauseSoundBtn">Sound: on</button>
   <button class="closeBtn" id="pauseMusicBtn">Music: on</button>
   <button class="closeBtn" id="resetBtn">Reset island</button>
+</div>
+
+<div class="panel glass" id="lookPanel">
+  <h2>Character</h2>
+  <div class="sub">Make him yours. Changes apply live and autosave.</div>
+  <div class="lookRow"><h3>SKIN TONE</h3><div class="swatches" id="lookSkin"></div></div>
+  <div class="lookRow"><h3>HAIRSTYLE</h3><div class="swatches" id="lookHairStyle"></div></div>
+  <div class="lookRow"><h3>HAIR COLOUR</h3><div class="swatches" id="lookHairColor"></div></div>
+  <div class="lookRow"><h3>SHIRT COLOUR</h3><div class="swatches" id="lookShirt"></div></div>
+  <div class="lookRow"><h3>PANTS COLOUR</h3><div class="swatches" id="lookPants"></div></div>
+  <div class="lookRow"><h3>HAT COLOUR</h3><div class="swatches" id="lookHat"></div></div>
+  <div class="lookBtns"><button class="closeBtn" id="lookRandom">Random look</button><button class="closeBtn" id="lookClose">Done</button></div>
 </div>
 
 <div id="title">
@@ -179,6 +209,7 @@
   <h1>ISLAND<br><span class="boy">BOY</span></h1>
   <p>Washed up with nothing but your hands. Gather, craft and build — and be somewhere warm when the light goes.</p>
   <button id="playBtn">PLAY</button>
+  <button id="customizeBtn">CUSTOMIZE</button>
 </div>
 
 <script type="module">
@@ -689,6 +720,9 @@ const skinMat = new THREE.MeshStandardMaterial({ color: 0xb97f57, roughness: 0.6
 const skinShadeMat = new THREE.MeshStandardMaterial({ color: 0xa56f4a, roughness: 0.68 });
 const hairMat = new THREE.MeshStandardMaterial({ color: 0x2e2018, roughness: 0.95 });
 const clothMat = new THREE.MeshStandardMaterial({ color: 0x9a7b4f, roughness: 1 });
+const shirtMat = new THREE.MeshStandardMaterial({ color: 0x9a7b4f, roughness: 1 });
+const pantsMat = new THREE.MeshStandardMaterial({ color: 0x9a7b4f, roughness: 1 });
+const hatMat = new THREE.MeshStandardMaterial({ color: 0x9a7b4f, roughness: 1 });
 function capsule(r, len, mat) {
   const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 4, 10), mat);
   m.castShadow = true;
@@ -729,6 +763,11 @@ for (const sx of [-1, 1]) {
 const hairCap = ball(0.195, hairMat, 0.97, 1.02, 1.02); hairCap.position.set(0, 0.155, -0.028); headG.add(hairCap);
 const hairBack = capsule(0.115, 0.2, hairMat); hairBack.position.set(0, -0.02, -0.125); hairBack.scale.set(0.9, 1, 0.5); headG.add(hairBack);
 const bun = ball(0.085, hairMat); bun.position.set(0, 0.34, -0.1); headG.add(bun);
+const mohawk = capsule(0.045, 0.24, hairMat);
+mohawk.position.set(0, 0.32, -0.01); mohawk.rotation.x = Math.PI / 2 - 0.18; mohawk.scale.set(0.55, 1, 1.5); mohawk.visible = false; headG.add(mohawk);
+const ponytail = capsule(0.055, 0.3, hairMat);
+ponytail.position.set(0, 0.02, -0.24); ponytail.rotation.x = 0.38; ponytail.visible = false; headG.add(ponytail);
+const hairStrands = []; let fringeMesh = null;
 
 function makeArm(side) {
   const sh = new THREE.Group(); sh.position.set(side * 0.29, 0.58, 0); torso.add(sh);
@@ -748,6 +787,37 @@ function makeLeg(side) {
   return { hip, knee };
 }
 const armL = makeArm(-1), armR = makeArm(1), legL = makeLeg(-1), legR = makeLeg(1);
+// craftable fiber clothing (hidden until crafted, colours from customization)
+const shirtG = new THREE.Group(); shirtG.visible = false; torso.add(shirtG);
+{
+  const body = capsule(0.256, 0.36, shirtMat); body.position.y = 0.34; body.scale.set(1.18, 1, 0.9); shirtG.add(body);
+  const hem = new THREE.Mesh(new THREE.CylinderGeometry(0.255, 0.27, 0.1, 14, 1, true), shirtMat);
+  hem.position.y = 0.02; hem.scale.z = 0.86; hem.castShadow = true; shirtG.add(hem);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.028, 7, 16), shirtMat);
+  collar.rotation.x = Math.PI / 2 - 0.25; collar.position.y = 0.68; shirtG.add(collar);
+  for (const arm of [armL, armR]) {
+    const sleeve = capsule(0.108, 0.15, shirtMat); sleeve.position.y = -0.13; arm.sh.add(sleeve); sleeve.visible = false; shirtG.userData['sleeve' + (arm === armL ? 'L' : 'R')] = sleeve;
+  }
+}
+const pantsG = new THREE.Group(); pantsG.visible = false; hips.add(pantsG);
+{
+  const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.248, 0.26, 0.34, 14, 1, true), pantsMat);
+  seat.position.y = -0.05; seat.scale.z = 0.88; seat.castShadow = true; pantsG.add(seat);
+  for (const leg of [legL, legR]) {
+    const thighP = capsule(0.142, 0.3, pantsMat); thighP.position.y = -0.25; leg.hip.add(thighP); thighP.visible = false;
+    const shinP = capsule(0.112, 0.24, pantsMat); shinP.position.y = -0.2; leg.knee.add(shinP); shinP.visible = false;
+    pantsG.userData[leg === legL ? 'L' : 'R'] = [thighP, shinP];
+  }
+}
+const hatG = new THREE.Group(); hatG.visible = false; headG.add(hatG);
+{
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.31, 0.028, 18), hatMat);
+  brim.position.y = 0.255; brim.castShadow = true; hatG.add(brim);
+  const crown = ball(0.195, hatMat, 0.98, 0.82, 1.0); crown.position.y = 0.3; hatG.add(crown);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.192, 0.024, 7, 18), clothMat);
+  band.rotation.x = Math.PI / 2; band.position.y = 0.27; hatG.add(band);
+  hatG.rotation.x = -0.06;
+}
 // character detail pass (third person is the main view, so he has to look good)
 {
   for (const sx of [-1, 1]) {
@@ -798,10 +868,10 @@ const armL = makeArm(-1), armR = makeArm(1), legL = makeLeg(-1), legR = makeLeg(
     const strand = capsule(0.02, 0.16 + hash(i, 41) * 0.12, hairMat);
     strand.position.set(Math.sin(a) * 0.165, 0.1 - hash(i, 42) * 0.05, Math.cos(a) * 0.165 - 0.02);
     strand.rotation.set(Math.cos(a) * 0.28, 0, -Math.sin(a) * 0.28);
-    headG.add(strand);
+    headG.add(strand); hairStrands.push(strand);
   }
   const fringe = capsule(0.045, 0.12, hairMat);
-  fringe.position.set(0.05, 0.24, 0.13); fringe.rotation.set(0.5, 0, -0.35); fringe.scale.set(1.5, 1, 0.6); headG.add(fringe);
+  fringe.position.set(0.05, 0.24, 0.13); fringe.rotation.set(0.5, 0, -0.35); fringe.scale.set(1.5, 1, 0.6); headG.add(fringe); fringeMesh = fringe;
 }
 // stone axe in right hand (hidden until crafted)
 const axeG = new THREE.Group();
@@ -971,7 +1041,9 @@ function bumpFrom(tex, scale) { const b = tex.clone(); b.colorSpace = THREE.NoCo
     for (let y = 0; y < s; y += 7) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y); ctx.stroke(); }
     ctx.globalAlpha = 1;
   }, 2);
-  clothMat.map = clothTex; clothMat.color.set(0xffffff); clothMat.bumpMap = bumpFrom(clothTex); clothMat.bumpScale = 0.3; clothMat.needsUpdate = true;
+  for (const m of [clothMat, shirtMat, pantsMat, hatMat]) {
+    m.map = clothTex; m.color.set(0xffffff); m.bumpMap = bumpFrom(clothTex); m.bumpScale = 0.3; m.needsUpdate = true;
+  }
   const hairTex = canvasTexture(256, grainPainter('#33241a', ['#241811', '#453122', '#1c120c'], 150), 2);
   hairMat.map = hairTex; hairMat.color.set(0xffffff); hairMat.bumpMap = bumpFrom(hairTex); hairMat.bumpScale = 0.2; hairMat.needsUpdate = true;
   for (const m of [MAT.trunk, MAT.palmTrunk, MAT.rock, MAT.canopy, MAT.frond]) m.needsUpdate = true;
@@ -983,9 +1055,58 @@ const state = {
   inv: { wood: 0, stone: 0, fiber: 0, berry: 0, mushroom: 0 },
   axe: false, torch: false, torchOn: false, health: 100, hunger: 100, thirst: 100, warmth: 36.8,
   day: 1, view: 'third', slot: 1, sound: true, music: true, tripT: 0,
+  look: { skin: 2, hairStyle: 0, hairColor: 1, shirtColor: 0, pantsColor: 3, hatColor: 2 },
+  clothes: { shirt: false, pants: false, hat: false },
   pos: null, yaw: Math.PI, cycle: 0.08, campfires: []
 };
 let airTemp = 21, sunElev = 0.5, paused = false;
+// ---------- character look ----------
+const SKIN_TONES = [0xf2c9a4, 0xe0aa7e, 0xbd8660, 0x9a6a45, 0x74492e, 0x4f3120];
+const HAIR_COLORS = [0x17100c, 0x33241a, 0x5a3a22, 0x8a5a33, 0xc9a15a, 0xb5522e, 0x9aa0a3, 0x3d6e8a];
+const HAIR_STYLES = ['Bun', 'Long', 'Crop', 'Mohawk', 'Ponytail', 'Bald'];
+const CLOTH_COLORS = [0x9a7b4f, 0x2e6e6a, 0xd9903a, 0xa84a32, 0x5d7a45, 0x46545e, 0xd8c49a, 0x6e4460];
+let lookPreview = false;
+function tintMat(mat, hex, baseHex) {
+  const c = new THREE.Color(hex), b = new THREE.Color(baseHex);
+  mat.color.setRGB(
+    clamp(c.r / Math.max(b.r, 0.01), 0.12, 1.9),
+    clamp(c.g / Math.max(b.g, 0.01), 0.12, 1.9),
+    clamp(c.b / Math.max(b.b, 0.01), 0.12, 1.9));
+}
+function clothingWarmth() {
+  return (state.clothes.shirt ? 0.45 : 0) + (state.clothes.pants ? 0.45 : 0) + (state.clothes.hat ? 0.25 : 0);
+}
+function applyLook() {
+  const L = state.look;
+  tintMat(skinMat, SKIN_TONES[L.skin] ?? SKIN_TONES[2], 0xbd8660);
+  tintMat(skinShadeMat, new THREE.Color(SKIN_TONES[L.skin] ?? SKIN_TONES[2]).multiplyScalar(0.82).getHex(), 0xbd8660);
+  tintMat(hairMat, HAIR_COLORS[L.hairColor] ?? HAIR_COLORS[1], 0x33241a);
+  tintMat(shirtMat, CLOTH_COLORS[L.shirtColor] ?? CLOTH_COLORS[0], 0x9a7b4f);
+  tintMat(pantsMat, CLOTH_COLORS[L.pantsColor] ?? CLOTH_COLORS[0], 0x9a7b4f);
+  tintMat(hatMat, CLOTH_COLORS[L.hatColor] ?? CLOTH_COLORS[0], 0x9a7b4f);
+  const st = L.hairStyle, hat = state.clothes.hat;
+  hairCap.visible = st !== 3 && st !== 5;
+  hairCap.scale.set(0.97, st === 2 ? 0.78 : 1.02, 1.02);
+  hairCap.position.y = st === 2 ? 0.19 : 0.155;
+  hairBack.visible = st === 0 || st === 1;
+  hairBack.scale.set(0.9, st === 1 ? 1.7 : 1, 0.5);
+  hairBack.position.y = st === 1 ? -0.14 : -0.02;
+  bun.visible = st === 0 && !hat;
+  mohawk.visible = st === 3 && !hat;
+  ponytail.visible = st === 4;
+  for (const s of hairStrands) s.visible = st === 0 || st === 1 || st === 4;
+  if (fringeMesh) fringeMesh.visible = st === 0 || st === 1 || st === 4;
+  shirtG.visible = state.clothes.shirt;
+  if (shirtG.userData.sleeveL) shirtG.userData.sleeveL.visible = state.clothes.shirt;
+  if (shirtG.userData.sleeveR) shirtG.userData.sleeveR.visible = state.clothes.shirt;
+  pantsG.visible = state.clothes.pants;
+  for (const k of ['L', 'R']) if (pantsG.userData[k]) for (const m of pantsG.userData[k]) m.visible = state.clothes.pants;
+  loin.visible = flap.visible = flapB.visible = !state.clothes.pants;
+  hatG.visible = hat;
+  document.querySelectorAll('[data-look]').forEach(el => {
+    el.classList.toggle('sel', state.look[el.dataset.look] === parseInt(el.dataset.idx));
+  });
+}
 function spawnPoint() {
   // south beach
   for (let r = 46; r > 30; r -= 0.5) {
@@ -1001,7 +1122,7 @@ function save() {
       inv: state.inv, axe: state.axe, torch: state.torch, health: state.health, hunger: state.hunger,
       thirst: state.thirst, day: state.day, view: state.view, sound: state.sound, music: state.music,
       pos: [player.position.x, player.position.z], yaw: state.yaw, cycle: state.cycle,
-      campfires: campfires.map(c => [c.group.position.x, c.group.position.z])
+      campfires: campfires.map(c => [c.group.position.x, c.group.position.z]), look: state.look, clothes: state.clothes
     }));
   } catch (e) { /* private mode */ }
 }
@@ -1014,6 +1135,8 @@ function load() {
     state.axe = !!d.axe; state.torch = !!d.torch; state.health = d.health ?? 100; state.hunger = d.hunger ?? 100;
     state.thirst = d.thirst ?? 100; state.day = d.day ?? 1; state.view = d.view || 'third';
     state.sound = d.sound !== false; state.music = d.music !== false;
+    if (d.look) Object.assign(state.look, d.look);
+    if (d.clothes) Object.assign(state.clothes, d.clothes);
     state.yaw = d.yaw ?? Math.PI; state.cycle = d.cycle ?? 0.08;
     if (d.pos) player.position.set(d.pos[0], terrainH(d.pos[0], d.pos[1]), d.pos[1]);
     (d.campfires || []).forEach(p => placeCampfire(p[0], p[1]));
@@ -1444,14 +1567,14 @@ const SFX = {
   },
   step(sand) {
     if (AC && state.sound && (sand
-        ? playSampleHit(sandStepBufs, lastSandStepRef, player.position.x, player.position.z, ar(0.3, 0.42))
-        : playSampleHit(grassStepBufs, lastGrassStepRef, player.position.x, player.position.z, ar(0.26, 0.38)))) return;
+        ? playSampleHit(sandStepBufs, lastSandStepRef, player.position.x, player.position.z, ar(0.18, 0.25))
+        : playSampleHit(grassStepBufs, lastGrassStepRef, player.position.x, player.position.z, ar(0.16, 0.23)))) return;
     if (sand) { // fallback granular crunch: two noise grains + soft body
-      noiseLayer({ dur: 0.09, ff: ar(900, 1300), ff1: 420, vol: ar(0.07, 0.11), filter: 'bandpass', q: 0.6, white: true, attack: 0.008 });
-      noiseLayer({ dur: 0.06, ff: 380, vol: 0.06, delay: 0.015 });
+      noiseLayer({ dur: 0.09, ff: ar(900, 1300), ff1: 420, vol: ar(0.042, 0.066), filter: 'bandpass', q: 0.6, white: true, attack: 0.008 });
+      noiseLayer({ dur: 0.06, ff: 380, vol: 0.036, delay: 0.015 });
     } else { // grass swish + soft thud
-      noiseLayer({ dur: 0.11, ff: ar(2400, 3400), ff1: 1200, vol: ar(0.04, 0.07), filter: 'bandpass', q: 0.7, white: true, attack: 0.02 });
-      noiseLayer({ dur: 0.07, ff: 300, vol: 0.07 });
+      noiseLayer({ dur: 0.11, ff: ar(2400, 3400), ff1: 1200, vol: ar(0.024, 0.042), filter: 'bandpass', q: 0.7, white: true, attack: 0.02 });
+      noiseLayer({ dur: 0.07, ff: 300, vol: 0.042 });
     }
   },
   trip() { // detuned shimmer swell
@@ -1626,6 +1749,12 @@ function refreshHUD(popType) {
   $('craftTorch').disabled = state.torch || state.inv.wood < 2 || state.inv.fiber < 1;
   $('craftTorch').querySelector('b').textContent = state.torch ? 'Torch (owned)' : 'Torch';
   $('craftFire').disabled = state.inv.wood < 5 || state.inv.stone < 3;
+  $('craftShirt').disabled = state.clothes.shirt || state.inv.fiber < 6;
+  $('craftShirt').querySelector('b').textContent = state.clothes.shirt ? 'Fiber Shirt (worn)' : 'Fiber Shirt';
+  $('craftPants').disabled = state.clothes.pants || state.inv.fiber < 7;
+  $('craftPants').querySelector('b').textContent = state.clothes.pants ? 'Fiber Pants (worn)' : 'Fiber Pants';
+  $('craftHat').disabled = state.clothes.hat || state.inv.fiber < 4;
+  $('craftHat').querySelector('b').textContent = state.clothes.hat ? 'Fiber Hat (worn)' : 'Fiber Hat';
   $('buildFire').disabled = state.inv.wood < 5 || state.inv.stone < 3;
   $('btnTorch').classList.toggle('on', state.torchOn);
   for (let i = 1; i <= 8; i++) {
@@ -1797,6 +1926,57 @@ function buildCampfire() {
 }
 $('craftFire').addEventListener('click', buildCampfire);
 $('buildFire').addEventListener('click', buildCampfire);
+function craftClothing(kind, cost, label) {
+  if (state.clothes[kind] || state.inv.fiber < cost) return;
+  state.inv.fiber -= cost; state.clothes[kind] = true;
+  applyLook(); SFX.craft(); toast(label + ' crafted and worn'); refreshHUD(); save();
+}
+$('craftShirt').addEventListener('click', () => craftClothing('shirt', 6, 'Fiber shirt'));
+$('craftPants').addEventListener('click', () => craftClothing('pants', 7, 'Fiber pants'));
+$('craftHat').addEventListener('click', () => craftClothing('hat', 4, 'Fiber hat'));
+// customization panel
+function buildLookUI() {
+  const sw = (id, colors, key) => {
+    const box = $(id); box.innerHTML = '';
+    colors.forEach((hex, i) => {
+      const b = document.createElement('button');
+      b.className = 'swatch'; b.dataset.look = key; b.dataset.idx = i;
+      b.style.background = '#' + hex.toString(16).padStart(6, '0');
+      b.setAttribute('aria-label', key + ' ' + (i + 1));
+      b.addEventListener('click', () => { state.look[key] = i; applyLook(); save(); });
+      box.appendChild(b);
+    });
+  };
+  sw('lookSkin', SKIN_TONES, 'skin');
+  sw('lookHairColor', HAIR_COLORS, 'hairColor');
+  sw('lookShirt', CLOTH_COLORS, 'shirtColor');
+  sw('lookPants', CLOTH_COLORS, 'pantsColor');
+  sw('lookHat', CLOTH_COLORS, 'hatColor');
+  const box = $('lookHairStyle'); box.innerHTML = '';
+  HAIR_STYLES.forEach((name, i) => {
+    const b = document.createElement('button');
+    b.className = 'styleBtn'; b.textContent = name; b.dataset.look = 'hairStyle'; b.dataset.idx = i;
+    b.addEventListener('click', () => { state.look.hairStyle = i; applyLook(); save(); });
+    box.appendChild(b);
+  });
+}
+function openLook() {
+  buildLookUI(); applyLook(); lookPreview = true;
+  togglePanel('lookPanel', true);
+}
+function closeLook() {
+  lookPreview = false; togglePanel('lookPanel', false); save();
+}
+$('customizeBtn').addEventListener('click', () => { initAudio(); openLook(); });
+$('pauseLookBtn').addEventListener('click', () => { togglePause(false); openLook(); });
+$('lookClose').addEventListener('click', closeLook);
+$('lookRandom').addEventListener('click', () => {
+  const pick = n => Math.floor(Math.random() * n);
+  state.look = { skin: pick(SKIN_TONES.length), hairStyle: pick(HAIR_STYLES.length),
+    hairColor: pick(HAIR_COLORS.length), shirtColor: pick(CLOTH_COLORS.length),
+    pantsColor: pick(CLOTH_COLORS.length), hatColor: pick(CLOTH_COLORS.length) };
+  applyLook(); save();
+});
 function doEat() {
   if (state.inv.berry <= 0) { toast('No berries — find a berry bush'); return; }
   if (state.hunger > 96) { toast('You are full'); return; }
@@ -1982,6 +2162,8 @@ if (!hadSave) { const sp = spawnPoint(); player.position.copy(sp); }
 player.position.y = terrainH(player.position.x, player.position.z);
 camYaw = state.yaw + Math.PI;
 axeG.visible = state.axe;
+player.rotation.y = state.yaw;
+applyLook();
 refreshViewmodel();
 refreshHUD();
 refreshSoundBtn();
@@ -2167,7 +2349,8 @@ function animate() {
     // survival: hunger, thirst, warmth
     state.hunger = clamp(state.hunger - dt * (100 / 460), 0, 100);
     state.thirst = clamp(state.thirst - dt * (100 / 340), 0, 100);
-    let warmthTarget = 36.8 - clamp((17 - airTemp) * 0.16, 0, 2.6);
+    let warmthTarget = 36.8 - clamp((17 - airTemp) * 0.16, 0, 2.6) + clothingWarmth();
+    warmthTarget = Math.min(warmthTarget, 37.1);
     for (const c of campfires) {
       const d = Math.hypot(c.group.position.x - player.position.x, c.group.position.z - player.position.z);
       if (d < 5) warmthTarget = Math.max(warmthTarget, 37.0 - d * 0.06);
@@ -2288,6 +2471,14 @@ function animate() {
     camera.lookAt(camera.position.clone().add(fwd));
     if (!keys.KeyW && !keys.KeyA && !keys.KeyS && !keys.KeyD && Math.hypot(joyVec.x, joyVec.y) <= 0.12)
       state.yaw = Math.atan2(fwd.x, fwd.z);
+  } else if (lookPreview) {
+    // customization preview: slow front three-quarter orbit, close up
+    const a = state.yaw + 0.28 + Math.sin(elapsed * 0.35) * 0.3;
+    const cx = player.position.x + Math.sin(a) * 3.6;
+    const cz = player.position.z + Math.cos(a) * 3.6;
+    const cy = Math.max(player.position.y + 1.65, terrainH(cx, cz) + 0.6);
+    camera.position.lerp(new THREE.Vector3(cx, cy, cz), Math.min(1, dt * 5));
+    camera.lookAt(player.position.x, player.position.y + 1.05, player.position.z);
   } else {
     let camDist = 7.6;
     const boomT = cameraBoomLimit(player.position.x, player.position.z,
@@ -2315,7 +2506,7 @@ updateSky(); refreshHUD();
   camera.lookAt(player.position.x, player.position.y + 1.55, player.position.z);
 }
 animate();
-window.__game = { state, player, nodes, campfires, resolveCollisions, cameraBoomLimit, collidersNear, PLAYER_R, scene, renderer, camera, terrainH, doGather, doSwing, doUse, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; },
+window.__game = { state, player, nodes, campfires, resolveCollisions, cameraBoomLimit, collidersNear, PLAYER_R, scene, renderer, camera, terrainH, doGather, doSwing, doUse, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, clothingWarmth, craftClothing, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; },
   start: () => { started = true; document.body.classList.add('started'); $('title').style.display = 'none'; } };
 
 </script>

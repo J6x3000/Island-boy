@@ -211,3 +211,30 @@ climb further with authored GLTF models later.
   85.13 s at ~143.6 BPM (26.7 s), peak-normalized stereo Opus.
   Beat pulse sync updated to 143.6 BPM; fade/duck/auto-mute
   behaviour unchanged.
+
+## Update: quieter footsteps
+
+- Sand and grass footstep volume reduced by about 40% after Maa's
+  playtest (sand sample gain 0.30-0.42 -> 0.18-0.25, grass
+  0.26-0.38 -> 0.16-0.23, random variation kept). Procedural
+  fallback steps scaled the same way.
+
+## Update: clothing + character customization
+
+- **Customize** button on the title screen and **Character** in the
+  pause menu open a customization panel (lagoon-slate/sand-amber
+  glass, right side on wide screens, bottom sheet on phones) with a
+  slow front three-quarter live preview of the character.
+- Options: 6 skin tones, 6 hairstyles (Bun, Long, Crop, Mohawk,
+  Ponytail, Bald), 8 hair colours, and 8 colours each for shirt,
+  pants and hat, plus a **Random look** button. Colours tint the
+  existing procedural skin/hair/cloth textures. The look autosaves
+  (`look` in the save); existing saves keep the current default look.
+- Craftable fiber clothing in the Craft menu: **Fiber Shirt**
+  (6 fiber), **Fiber Pants** (7 fiber), **Fiber Hat** (4 fiber).
+  Crafting wears the piece immediately: shirt body + sleeves, pants
+  over the loincloth (loincloth hides), wide-brim hat (bun/mohawk
+  hide under it). Worn state autosaves (`clothes` in the save).
+- Warmth: each worn piece raises the warmth target (shirt +0.45,
+  pants +0.45, hat +0.25, capped at 37.1), so a full outfit keeps
+  him noticeably warmer on cold nights. Loincloth start unchanged.
