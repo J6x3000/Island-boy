@@ -846,3 +846,32 @@ climb further with authored GLTF models later.
   erases + reloads into customization, Done/Start saves and starts).
   No in-game screenshot (headless Chrome policy-blocked in this
   environment) -- Maa's Pixel playtest is the visual check.
+
+## Update: detailed character customization
+
+- **Male / Female** character choice in the Character panel (sections:
+  Character, Face, Body shape, Skin tone, Hairstyle, Beard/mustache
+  for male, then colours; panel scrolls on phone, corner X, front
+  preview, Random look respects the chosen gender).
+- **Faces:** 5 male faces (Classic, Strong jaw, Gentle, Weathered,
+  Youthful) and 5 female faces (Classic, Elegant, Bright, Strong,
+  Soft) as painted-texture variants — eye spacing/size, brow
+  thickness/arch, nose width, lip width/fullness/colour, jaw and
+  cheek shading, iris colour, longer female lashes.
+- **Body shapes:** male Slim / Athletic / Muscular / Heavy, female
+  Slim / Athletic / Curvy / Strong — torso, arms, legs, hips and
+  shoulders scale; shirt, armor cuirass, pants/loincloth and backpack
+  follow the shape. Female model has narrower shoulders/neck, wider
+  hips and a tasteful cloth top worn under shirt/armor.
+- **Hairstyles:** 15 total — added Waves, Bob, Braid, Curly, Buzz,
+  Pigtails, Dreads and Side sweep to the previous seven.
+- **Beards (male):** None, Stubble, Short beard, Full beard,
+  Mustache, Goatee — painted individual hairs plus subtle geometry
+  volume for short/full/goatee and mustache.
+- Look (gender/face/body/beard included) autosaves; old saves load as
+  the previous male athletic look with stubble.
+- Validation: module syntax check passes, no duplicate panel IDs,
+  paintFace executed for all 900 gender/face/beard/hairstyle
+  combinations against a mock canvas. No in-game screenshot
+  (headless Chrome policy-blocked) -- Maa's Pixel playtest is the
+  visual check for female proportions, new hairstyles and panel fit.

@@ -81,7 +81,7 @@
   #pausePanel .big { padding:0 46px; }
   #helpPanel p { font-size:14.5px; line-height:1.55; margin-bottom:9px; color:rgba(238,243,241,.92); }
   #pausePanel { text-align:center; }
-  #lookPanel { left:auto; right:14px; transform:translateY(-50%); width:min(372px,94vw); z-index:40; }
+  #lookPanel { left:auto; right:14px; transform:translateY(-50%); width:min(390px,94vw); max-height:92vh; overflow-y:auto; z-index:40; scrollbar-width:thin; }
   .lookRow { margin-bottom:10px; }
   .lookRow h3 { font-size:11px; letter-spacing:.18em; color:#8fd8c8; margin-bottom:7px; }
   .swatches { display:flex; flex-wrap:wrap; gap:8px; }
@@ -98,7 +98,7 @@
   #newGameConfirm p { margin:0; font-size:15px; }
   #newGameConfirm .row { display:flex; gap:10px; flex-wrap:wrap; }
   @media (max-width:700px) {
-    #lookPanel { left:50%; right:auto; top:auto; bottom:calc(10px + env(safe-area-inset-bottom)); transform:translateX(-50%); max-height:50vh; }
+    #lookPanel { left:50%; right:auto; top:auto; bottom:calc(10px + env(safe-area-inset-bottom)); transform:translateX(-50%); max-height:62vh; }
   }
   /* while customizing, keep the preview area clear of title/HUD */
   body.preview #title, body.preview .hud, body.preview .round, body.preview #joyBase { opacity:0; pointer-events:none; }
@@ -373,9 +373,13 @@
 <div class="panel glass" id="lookPanel">
   <button class="panelX" id="lookX" aria-label="Close character menu">&#10005;</button>
   <h2>Character</h2>
-  <div class="sub">Make him yours. Changes apply live and autosave.</div>
+  <div class="sub">Make your survivor yours. Changes apply live and autosave.</div>
+  <div class="lookRow"><h3>CHARACTER</h3><div class="swatches" id="lookGender"></div></div>
+  <div class="lookRow"><h3>FACE</h3><div class="swatches" id="lookFace"></div></div>
+  <div class="lookRow"><h3>BODY SHAPE</h3><div class="swatches" id="lookBody"></div></div>
   <div class="lookRow"><h3>SKIN TONE</h3><div class="swatches" id="lookSkin"></div></div>
   <div class="lookRow"><h3>HAIRSTYLE</h3><div class="swatches" id="lookHairStyle"></div></div>
+  <div class="lookRow" id="lookBeardRow"><h3>BEARD / MUSTACHE</h3><div class="swatches" id="lookBeard"></div></div>
   <div class="lookRow"><h3>HAIR COLOUR</h3><div class="swatches" id="lookHairColor"></div></div>
   <div class="lookRow"><h3>SHIRT COLOUR</h3><div class="swatches" id="lookShirt"></div></div>
   <div class="lookRow"><h3>PANTS COLOUR</h3><div class="swatches" id="lookPants"></div></div>
@@ -1075,8 +1079,25 @@ const headMat = new THREE.MeshPhysicalMaterial({ map: faceTex, roughness: 0.5,
   sheen: 0.55, sheenRoughness: 0.55, sheenColor: 0xd88a5e,
   clearcoat: 0.07, clearcoatRoughness: 0.65, specularIntensity: 0.55, envMapIntensity: 0.55 });
 let facePaintKey = '';
-function paintFace(skinHex, hairHex, hairStyle) {
-  const key = skinHex + '/' + hairHex + '/' + hairStyle;
+function paintFace(skinHex, hairHex, hairStyle, gender = 0, face = 0, beard = 1) {
+  const key = [skinHex, hairHex, hairStyle, gender, face, beard].join('/');
+  // Face variants: [eyeGapDeg, eyeScale, browThick, browArch, noseWidth, lipWidth, lipFull, jawShade, cheek, iris]
+  const FACE_M = [
+    [23,1.00,1.00,0.0,1.00,50,1.00,1.00,1.00,'#4a2e18'], // Classic
+    [24,0.92,1.35,0.4,1.12,46,0.85,1.25,0.9,'#2e1c10'], // Strong jaw
+    [22,1.08,0.8,-0.3,0.88,54,1.15,0.75,1.1,'#31543a'], // Gentle
+    [25,0.95,1.15,0.2,1.05,44,0.8,1.1,1.25,'#24384f'], // Weathered
+    [21.5,1.12,0.9,-0.5,0.82,56,1.25,0.65,0.85,'#5a3a1e'], // Youthful
+  ];
+  const FACE_F = [
+    [22,1.12,0.75,0.7,0.82,52,1.25,0.55,1.15,'#4a2e18'], // Classic
+    [23,1.05,0.65,1.0,0.76,48,1.1,0.45,1.3,'#31543a'], // Elegant
+    [21,1.2,0.85,0.4,0.88,56,1.4,0.6,1.0,'#24384f'], // Bright
+    [24,1.0,0.95,0.2,0.95,50,1.05,0.8,1.2,'#201207'], // Strong
+    [22.5,1.08,0.7,0.9,0.8,58,1.5,0.5,0.9,'#5a3a1e'], // Soft
+  ];
+  const F = (gender ? FACE_F : FACE_M)[Math.max(0, Math.min(4, face|0))];
+  const eyeGap=F[0], eyeScale=F[1], browThick=F[2], browArch=F[3], noseW=F[4], lipW=F[5], lipFull=F[6], jawShade=F[7], cheek=F[8], irisCol=F[9];
   if (key === facePaintKey) return;
   facePaintKey = key;
   const ctx = faceCanvas.getContext('2d'), S = 1024;
@@ -1164,9 +1185,9 @@ function paintFace(skinHex, hairHex, hairStyle) {
   }
   // cheekbones, cheek hollow, jaw shading
   for (const sx of [-1, 1]) {
-    soft(512 + sx * 108, 448, 62, 30, pale, 0.20, sx * -0.35);
+    soft(512 + sx * 108, 448, 62, 30, pale, 0.20 * cheek, sx * -0.35);
     soft(512 + sx * 96, 492, 58, 40, dark, 0.16, sx * 0.3);
-    soft(512 + sx * 118, 548, 54, 62, dark, 0.22, sx * 0.25); // jaw angle
+    soft(512 + sx * 118, 548, 54, 62, dark, 0.22 * jawShade, sx * 0.25); // jaw angle
     // nasolabial fold from nose wing to mouth corner
     ctx.strokeStyle = css(dark, 0.28); ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(512 + sx * 34, 482);
@@ -1177,7 +1198,7 @@ function paintFace(skinHex, hairHex, hairStyle) {
   }
   // eye sockets + brow ridge shading
   for (const sx of [-1, 1]) {
-    const ex = X(sx * 23), ey = Y(0.068);
+    const ex = X(sx * eyeGap), ey = Y(0.068);
     soft(ex, ey - 6, 52, 30, dark, 0.34);
     soft(ex, ey + 20, 44, 16, warm, 0.16);
     soft(ex, ey - 34, 50, 15, pale, 0.22); // brow ridge light
@@ -1185,11 +1206,11 @@ function paintFace(skinHex, hairHex, hairStyle) {
   // nose shading (geometry keeps only a subtle bridge): side planes,
   // centre highlight, tip, nostril wings and dark nostrils
   for (const sx of [-1, 1]) {
-    soft(512 + sx * 21, 438, 15, 52, dark, 0.30, sx * 0.06);
-    soft(512 + sx * 30, 472, 17, 13, warm, 0.30);
+    soft(512 + sx * 21 * noseW, 438, 15, 52, dark, 0.30, sx * 0.06);
+    soft(512 + sx * 30 * noseW, 472, 17, 13, warm, 0.30);
     ctx.strokeStyle = css(dark, 0.42); ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.ellipse(512 + sx * 22, 474, 15, 10, sx * 0.5, sx > 0 ? 2.6 : -0.6, sx > 0 ? 5.4 : 2.2); ctx.stroke();
-    ell(512 + sx * 17, 481, 8.5, 5.5, css(deep, 0.92), sx * 0.35); // nostril
+    ctx.beginPath(); ctx.ellipse(512 + sx * 22 * noseW, 474, 15 * noseW, 10, sx * 0.5, sx > 0 ? 2.6 : -0.6, sx > 0 ? 5.4 : 2.2); ctx.stroke();
+    ell(512 + sx * 17 * noseW, 481, 8.5, 5.5, css(deep, 0.92), sx * 0.35); // nostril
   }
   soft(512, 432, 11, 56, pale, 0.34);          // bridge highlight
   soft(512, 466, 17, 13, pale, 0.30);          // tip light
@@ -1200,8 +1221,8 @@ function paintFace(skinHex, hairHex, hairStyle) {
   }
   // eyes: almond, inset -- sclera, iris, pupil, highlight, lids, lashes
   for (const sx of [-1, 1]) {
-    const ex = X(sx * 23), ey = Y(0.068);
-    ctx.save();
+    const ex = X(sx * eyeGap), ey = Y(0.068);
+    ctx.save(); ctx.translate(ex, ey); ctx.scale(eyeScale, eyeScale); ctx.translate(-ex, -ey);
     ctx.beginPath(); // almond clip: pointed inner/outer corners
     ctx.moveTo(ex - 30, ey + 1);
     ctx.quadraticCurveTo(ex - 8, ey - 15, ex + 16, ey - 11);
@@ -1214,7 +1235,7 @@ function paintFace(skinHex, hairHex, hairStyle) {
     ctx.fillStyle = sg; ctx.fillRect(ex - 32, ey - 16, 64, 30);
     soft(ex - sx * 24, ey + 2, 10, 7, [190, 110, 95], 0.55); // inner corner
     const ig = ctx.createRadialGradient(ex - 2, ey - 3, 1, ex, ey, 12);
-    ig.addColorStop(0, '#7a5230'); ig.addColorStop(0.55, '#4a2e18'); ig.addColorStop(1, '#201207');
+    ig.addColorStop(0, '#7a5230'); ig.addColorStop(0.55, irisCol); ig.addColorStop(1, '#201207');
     ctx.fillStyle = ig; ctx.beginPath(); ctx.arc(ex, ey, 11.5, 0, 7); ctx.fill();
     ctx.strokeStyle = 'rgba(20,10,4,0.85)'; ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.arc(ex, ey, 11.5, 0, 7); ctx.stroke();
@@ -1246,17 +1267,17 @@ function paintFace(skinHex, hairHex, hairStyle) {
     for (let i = 0; i < 9; i++) {
       const t = i / 8, lx = ex - 24 + t * 50, ly = ey - 8 - Math.sin(t * Math.PI) * 6;
       ctx.strokeStyle = css(deep, 0.65); ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + (t - 0.5) * 5, ly - 4.5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + (t - 0.5) * 5, ly - 4.5 * (gender ? 1.7 : 1)); ctx.stroke();
     }
     soft(ex, ey + 24, 34, 10, dark, 0.16); // under-eye shade
   }
   // brows: individual hairs along a natural arc, thicker inside
   for (const sx of [-1, 1]) {
     const bx0 = 512 + sx * 26, bx1 = 512 + sx * 112, by = Y(0.088);
-    for (let i = 0; i < 190; i++) {
+    for (let i = 0; i < 190 * browThick; i++) {
       const t = hash(i, 241 + sx), x = bx0 + (bx1 - bx0) * t;
       const arc = Math.sin(Math.min(1, t * 1.15) * Math.PI * 0.62);
-      const y = by + 7 - arc * 13 + (hash(i, 243) - 0.5) * (7 - t * 3.5);
+      const y = by + 7 - arc * (13 + browArch * 8) + (hash(i, 243) - 0.5) * (7 - t * 3.5);
       const len = 7 + hash(i, 244) * 7;
       ctx.strokeStyle = css(mix(hair, [0, 0, 0], 0.25), 0.35 + hash(i, 245) * 0.5);
       ctx.lineWidth = 1.15;
@@ -1266,7 +1287,8 @@ function paintFace(skinHex, hairHex, hairStyle) {
   }
   // lips: muted colour, mouth line, lower-lip highlight, corner shadows
   {
-    const my = Y(-0.002), lipC = mix(skin, [150, 70, 58], 0.52);
+    const my = Y(-0.002), lipC = mix(skin, gender ? [172, 72, 78] : [150, 70, 58], gender ? 0.62 : 0.52);
+    ctx.save(); ctx.translate(512, my); ctx.scale(lipW / 50, lipFull); ctx.translate(-512, -my);
     const lipD = mix(lipC, deep, 0.45), lipL = mix(lipC, pale, 0.42);
     ctx.beginPath(); // upper lip with cupid's bow
     ctx.moveTo(512 - 50, my);
@@ -1288,26 +1310,40 @@ function paintFace(skinHex, hairHex, hairStyle) {
     ctx.quadraticCurveTo(512, my + 7, 512 + 51, my + 1); ctx.stroke();
     for (const sx of [-1, 1]) soft(512 + sx * 54, my + 4, 10, 7, dark, 0.4);
     soft(512, my + 36, 34, 10, dark, 0.28); // shadow below lower lip
+    ctx.restore();
     for (let i = 0; i < 130; i++) { // lip texture lines
       const x = 512 + (hash(i, 251) - 0.5) * 88, y = my - 6 + hash(i, 252) * 28;
       ctx.strokeStyle = css(i % 2 ? lipD : lipL, 0.20); ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (hash(i, 253) - 0.5) * 4, y + 4); ctx.stroke();
     }
   }
-  // stubble over jaw/chin/upper lip, denser low, feathered at the edges
-  for (let i = 0; i < 5200; i++) {
-    const deg = (hash(i, 261) - 0.5) * 150;
-    const edge = 1 - Math.abs(deg) / 75;
-    const yTop = 500 + Math.abs(deg) * 0.55;
-    const y = yTop + Math.pow(hash(i, 262), 0.75) * (612 - yTop);
-    if (Math.abs(deg) < 30 && y > 500 && y < 548) continue; // keep lips clear
-    const dens = edge * (0.35 + (y - yTop) / Math.max(1, 612 - yTop) * 0.65);
-    if (hash(i, 263) > dens) continue;
-    const x = X(deg);
-    ctx.strokeStyle = css(mix(hair, deep, 0.35), 0.22 + hash(i, 264) * 0.42);
-    ctx.lineWidth = 1.05;
-    ctx.beginPath(); ctx.moveTo(x, y);
-    ctx.lineTo(x + (hash(i, 265) - 0.5) * 3, y + 3.5 + hash(i, 266) * 3); ctx.stroke();
+  // Facial hair (male only): 0 none, 1 stubble, 2 short beard,
+  // 3 full beard, 4 mustache, 5 goatee. Painted individual hairs.
+  if (!gender && beard > 0) {
+    const count = [0, 5200, 15000, 26000, 6500, 11000][beard] || 5200;
+    for (let i = 0; i < count; i++) {
+      let deg, y;
+      if (beard === 4) { // mustache band above the lip only
+        deg = (hash(i, 261) - 0.5) * 62;
+        y = 492 + Math.abs(deg) * 0.22 + hash(i, 262) * 13;
+      } else if (beard === 5) { // goatee: mustache + chin patch
+        if (hash(i, 260) < 0.35) { deg = (hash(i, 261) - 0.5) * 62; y = 492 + Math.abs(deg) * 0.22 + hash(i, 262) * 13; }
+        else { deg = (hash(i, 261) - 0.5) * 46; y = 540 + Math.pow(hash(i, 262), 0.8) * 82; }
+      } else {
+        deg = (hash(i, 261) - 0.5) * (beard >= 2 ? 168 : 150);
+        const yTop = (beard >= 2 ? 478 : 500) + Math.abs(deg) * 0.5;
+        const yBot = beard === 3 ? 668 : beard === 2 ? 632 : 612;
+        y = yTop + Math.pow(hash(i, 262), 0.75) * (yBot - yTop);
+        if (Math.abs(deg) < 34 && y > 498 && y < 550) continue; // lips clear
+        const edge = 1 - Math.abs(deg) / 84;
+        if (hash(i, 263) > Math.max(0.15, edge)) continue;
+      }
+      const x = X(deg), len = beard === 1 ? 3.5 : beard === 3 ? 9 : 6.5;
+      ctx.strokeStyle = css(mix(hair, deep, 0.3), beard === 1 ? 0.22 + hash(i, 264) * 0.42 : 0.4 + hash(i, 264) * 0.5);
+      ctx.lineWidth = beard === 1 ? 1.05 : 1.35;
+      ctx.beginPath(); ctx.moveTo(x, y);
+      ctx.lineTo(x + (hash(i, 265) - 0.5) * 3, y + len * (0.6 + hash(i, 266) * 0.7)); ctx.stroke();
+    }
   }
   soft(512, 622, 120, 26, deep, 0.34); // under-jaw / neck shadow
   faceTex.needsUpdate = true;
@@ -1619,6 +1655,86 @@ const spikesG = new THREE.Group(); spikesG.visible = false; spikesG.scale.setSca
     spikesG.add(spike);
   }
 }
+
+// Extra hairstyles (indices 7..14) + beard geometry + female top.
+// Groups are toggled in applyLook; all use hairMat so colour choices apply.
+const hairExtra = {};
+function extraHair(idx) { const g = new THREE.Group(); g.visible = false; headG.add(g); hairExtra[idx] = g; return g; }
+{ // 7 Waves: long wavy back mass + side falls
+  const g = extraHair(7);
+  for (let i = 0; i < 7; i++) {
+    const x = (i - 3) * 0.032;
+    const w = limb(0.030, 0.016, 0.46, hairMat, 0.22);
+    w.position.set(x, -0.16, -0.105 - Math.abs(i - 3) * 0.008); w.rotation.z = Math.sin(i * 2.1) * 0.10; g.add(w);
+  }
+  for (const sx of [-1, 1]) { const side = limb(0.034, 0.018, 0.34, hairMat, 0.2); side.position.set(sx * 0.098, -0.08, -0.01); g.add(side); }
+}
+{ // 8 Bob: chin-length shell sides/back
+  const g = extraHair(8);
+  const back = capsule(0.105, 0.10, hairMat); back.position.set(0, 0.015, -0.055); back.scale.set(1.02, 1, 0.82); g.add(back);
+  for (const sx of [-1, 1]) { const side = capsule(0.045, 0.13, hairMat); side.position.set(sx * 0.098, -0.015, 0.005); side.scale.set(0.62, 1, 0.9); g.add(side); }
+}
+{ // 9 Braid: segmented plait down the back
+  const g = extraHair(9);
+  for (let i = 0; i < 9; i++) {
+    const seg = ball(0.034 - i * 0.0016, hairMat, 1, 0.82, 0.9);
+    seg.position.set(Math.sin(i * 2.4) * 0.016, 0.10 - i * 0.052, -0.125 - i * 0.004); g.add(seg);
+  }
+  const tie = ball(0.02, clothMat); tie.position.set(0, -0.34, -0.16); g.add(tie);
+}
+{ // 10 Curly: cluster of curls over the crown
+  const g = extraHair(10);
+  for (let i = 0; i < 46; i++) {
+    const a = hash(i, 301) * Math.PI * 2, r = Math.sqrt(hash(i, 302)) * 0.085;
+    const c = ball(0.020 + hash(i, 303) * 0.014, hairMat);
+    c.position.set(Math.cos(a) * r, 0.155 + (1 - r / 0.09) * 0.045 + hash(i, 304) * 0.02, Math.sin(a) * r * 1.05 - 0.012);
+    g.add(c);
+  }
+}
+{ // 11 Buzz: shell lifted high (handled in applyLook), no extra mesh
+  extraHair(11);
+}
+{ // 12 Pigtails: two tied tails
+  const g = extraHair(12);
+  for (const sx of [-1, 1]) {
+    const tie = ball(0.026, clothMat); tie.position.set(sx * 0.105, 0.115, -0.03); g.add(tie);
+    const tail = limb(0.036, 0.015, 0.34, hairMat, 0.18);
+    tail.position.set(sx * 0.125, -0.06, -0.045); tail.rotation.z = sx * 0.16; g.add(tail);
+  }
+}
+{ // 13 Dreads: hanging locks around sides/back
+  const g = extraHair(13);
+  for (let i = 0; i < 16; i++) {
+    const a = Math.PI * (0.18 + i / 15 * 1.64); // sides and back, face clear
+    const d = limb(0.017, 0.012, 0.30 + hash(i, 311) * 0.10, hairMat, 0.05);
+    d.position.set(Math.sin(a) * 0.098, -0.05, -Math.cos(a) * 0.098);
+    d.rotation.set(-Math.cos(a) * 0.12, 0, -Math.sin(a) * 0.12); g.add(d);
+  }
+}
+{ // 14 Side sweep: swept fringe mass across the forehead top
+  const g = extraHair(14);
+  const sweep = capsule(0.052, 0.11, hairMat);
+  sweep.position.set(-0.018, 0.168, 0.055); sweep.rotation.set(0.35, 0.2, 1.25); sweep.scale.set(1, 1, 0.55); g.add(sweep);
+  const back = capsule(0.09, 0.08, hairMat); back.position.set(0, 0.06, -0.075); back.scale.set(1, 1, 0.6); g.add(back);
+}
+// Beard geometry (subtle volume under the painted hairs): short/full/goatee
+const beardG = new THREE.Group(); beardG.visible = false; headG.add(beardG);
+const beardMesh = limb(0.030, 0.052, 0.15, hairMat, 0.1);
+beardMesh.position.set(0, -0.085, 0.045); beardMesh.scale.set(1.25, 1, 0.72); beardG.add(beardMesh);
+const mustacheMesh = capsule(0.013, 0.055, hairMat);
+mustacheMesh.rotation.z = Math.PI / 2; mustacheMesh.position.set(0, -0.012, 0.088);
+mustacheMesh.scale.set(1, 1, 0.55); beardG.add(mustacheMesh);
+// Female top: tasteful cloth wrap over the chest, worn under shirt/armor
+const femaleTopG = new THREE.Group(); femaleTopG.visible = false; torso.add(femaleTopG);
+{
+  const wrapTop = torsoSurface(shirtMat, 0.016, 0.27, 0.52); femaleTopG.add(wrapTop);
+  for (const sx of [-1, 1]) {
+    const bust = ball(0.062, shirtMat, 1.0, 0.92, 0.72);
+    bust.position.set(sx * 0.072, 0.405, 0.098); femaleTopG.add(bust);
+    const strap = capsule(0.016, 0.10, shirtMat);
+    strap.position.set(sx * 0.105, 0.545, 0.045); strap.rotation.x = 0.5; femaleTopG.add(strap);
+  }
+}
 const hairStrands = []; let fringeMesh = null;
 
 function makeArm(side) {
@@ -1700,7 +1816,7 @@ const hatG = new THREE.Group(); hatG.visible = false; headG.add(hatG);
 const armorMat = new THREE.MeshPhysicalMaterial({ color: 0x8a9a5b, roughness: 0.95, envMapIntensity: 0.6 });
 const armorTrimMat = new THREE.MeshPhysicalMaterial({ color: 0x6e7a45, roughness: 0.95, envMapIntensity: 0.7 });
 const armorParts = [];
-function armorMesh(mesh, parent) { mesh.visible = false; mesh.castShadow = true; parent.add(mesh); armorParts.push(mesh); return mesh; }
+function armorMesh(mesh, parent) { mesh.visible = false; mesh.castShadow = true; parent.add(mesh); mesh.userData.baseScale = mesh.scale.clone(); armorParts.push(mesh); return mesh; }
 { // helmet: dome + brow band + cheek guards + crest ridge, face stays open
   const dome = ball(0.118, armorMat, 0.92, 1.0, 1.0); dome.position.set(0, 0.104, -0.01); armorMesh(dome, headG);
   const band = new THREE.Mesh(new THREE.TorusGeometry(0.108, 0.016, 7, 20), armorTrimMat);
@@ -2309,7 +2425,7 @@ const state = {
   axe: false, metalAxe: false, pickaxe: 0, sword: false, spear: false, backpack: false, torch: false, torchOn: false, rod: false, waterskin: false, waterskinCharges: 0, health: 100, hunger: 100, thirst: 100, warmth: 36.8,
   hotbar: [null, null, null, null, null, null, null, null], backpackSlots: [null, null, null, null, null, null, null, null, null, null], overflow: [], hotbarIdx: 0,
   day: 1, view: 'third', slot: 1, sound: true, music: true, tripT: 0,
-  look: { skin: 2, hairStyle: 0, hairColor: 1, shirtColor: 0, pantsColor: 3, hatColor: 2 },
+  look: { gender: 0, face: 0, body: 1, beard: 1, skin: 2, hairStyle: 0, hairColor: 1, shirtColor: 0, pantsColor: 3, hatColor: 2 },
   clothes: { shirt: false, pants: false, hat: false }, armor: 0, // 0 none, 1 fiber, 2 leather, 3 metal
   pos: null, yaw: Math.PI, cycle: 0.08, campfires: [],
   dead: false, deathCause: '', respawnChoice: null, respawnT: 0,
@@ -2465,7 +2581,20 @@ function migrateInventory(grantIfNeeded) {
 // ---------- character look ----------
 const SKIN_TONES = [0xf2c9a4, 0xe0aa7e, 0xbd8660, 0x9a6a45, 0x74492e, 0x4f3120];
 const HAIR_COLORS = [0x17100c, 0x33241a, 0x5a3a22, 0x8a5a33, 0xc9a15a, 0xb5522e, 0x9aa0a3, 0x3d6e8a];
-const HAIR_STYLES = ['Bun', 'Long', 'Crop', 'Mohawk', 'Ponytail', 'Bald', 'Spikes'];
+const HAIR_STYLES = ['Bun', 'Long', 'Crop', 'Mohawk', 'Ponytail', 'Bald', 'Spikes',
+  'Waves', 'Bob', 'Braid', 'Curly', 'Buzz', 'Pigtails', 'Dreads', 'Side sweep'];
+const GENDERS = ['Male', 'Female'];
+const FACE_NAMES = [
+  ['Classic', 'Strong jaw', 'Gentle', 'Weathered', 'Youthful'],
+  ['Classic', 'Elegant', 'Bright', 'Strong', 'Soft']];
+const BODY_NAMES = [
+  ['Slim', 'Athletic', 'Muscular', 'Heavy'],
+  ['Slim', 'Athletic', 'Curvy', 'Strong']];
+// body: [torsoW, torsoD, arm, leg, hipW, shoulderX]
+const BODY_DEFS = [
+  [[0.88,0.86,0.86,0.90,0.90,0.92],[1,1,1,1,1,1],[1.13,1.08,1.22,1.14,1.05,1.06],[1.27,1.34,1.12,1.18,1.16,1.03]],
+  [[0.84,0.82,0.80,0.92,0.94,0.88],[0.92,0.90,0.90,0.96,1.04,0.94],[1.02,1.0,0.96,1.05,1.20,0.96],[1.04,0.98,1.14,1.08,1.06,0.98]]];
+const BEARD_STYLES = ['None', 'Stubble', 'Short beard', 'Full beard', 'Mustache', 'Goatee'];
 const CLOTH_COLORS = [0x9a7b4f, 0x2e6e6a, 0xd9903a, 0xa84a32, 0x5d7a45, 0x46545e, 0xd8c49a, 0x6e4460];
 let lookPreview = false;
 function tintMat(mat, hex, baseHex) {
@@ -2493,28 +2622,63 @@ function clothingWarmth() {
 }
 function applyLook() {
   const L = state.look;
+  L.gender = L.gender ? 1 : 0;
+  L.face = Math.max(0, Math.min(4, L.face|0));
+  L.body = Math.max(0, Math.min(3, L.body|0));
+  L.beard = L.gender ? 0 : Math.max(0, Math.min(5, L.beard|0));
+  L.hairStyle = Math.max(0, Math.min(HAIR_STYLES.length - 1, L.hairStyle|0));
   tintMat(skinMat, SKIN_TONES[L.skin] ?? SKIN_TONES[2], 0xbd8660);
   tintMat(skinShadeMat, new THREE.Color(SKIN_TONES[L.skin] ?? SKIN_TONES[2]).multiplyScalar(0.82).getHex(), 0xbd8660);
   tintMat(hairMat, HAIR_COLORS[L.hairColor] ?? HAIR_COLORS[1], 0x33241a);
   tintMat(hairShellMat, HAIR_COLORS[L.hairColor] ?? HAIR_COLORS[1], 0x33241a);
-  paintFace(SKIN_TONES[L.skin] ?? SKIN_TONES[2], HAIR_COLORS[L.hairColor] ?? HAIR_COLORS[1], L.hairStyle);
+  paintFace(SKIN_TONES[L.skin] ?? SKIN_TONES[2], HAIR_COLORS[L.hairColor] ?? HAIR_COLORS[1], L.hairStyle, L.gender, L.face, L.beard);
   spikeBaseMat.color.set(HAIR_COLORS[L.hairColor] ?? HAIR_COLORS[4]);
   tintMat(shirtMat, CLOTH_COLORS[L.shirtColor] ?? CLOTH_COLORS[0], 0x9a7b4f);
   tintMat(pantsMat, CLOTH_COLORS[L.pantsColor] ?? CLOTH_COLORS[0], 0x9a7b4f);
   tintMat(hatMat, CLOTH_COLORS[L.hatColor] ?? CLOTH_COLORS[0], 0x9a7b4f);
   const st = L.hairStyle, hat = state.clothes.hat && !state.armor; // helmet replaces the hat
-  hairCap.visible = st !== 3 && st !== 5;
-  // Spikes/crop: shell edge lifts to a faded/shaved-sides crop
-  updateHairShell(st === 6 ? 0.070 : st === 2 ? 0.034 : 0);
+  const headCovered = hat || !!state.armor;
+  hairCap.visible = st !== 3 && st !== 5 && st !== 10;
+  // Spikes/crop/buzz: shell edge lifts to a faded/shaved-sides crop
+  updateHairShell(st === 6 ? 0.070 : st === 11 ? 0.085 : st === 2 ? 0.034 : 0);
   hairBack.visible = st === 0 || st === 1;
   hairBack.scale.set(0.9, st === 1 ? 1.7 : 1, 0.5);
   hairBack.position.y = st === 1 ? -0.130 : -0.030;
-  bun.visible = st === 0 && !hat && !state.armor;
-  mohawk.visible = st === 3 && !hat && !state.armor;
+  bun.visible = st === 0 && !headCovered;
+  mohawk.visible = st === 3 && !headCovered;
   ponytail.visible = st === 4;
-  spikesG.visible = st === 6 && !hat && !state.armor;
+  spikesG.visible = st === 6 && !headCovered;
+  for (const [idx, g] of Object.entries(hairExtra))
+    g.visible = +idx === st && !([10, 12].includes(+idx) && headCovered);
   for (const s of hairStrands) s.visible = st === 0 || st === 1 || st === 4;
   if (fringeMesh) fringeMesh.visible = st === 0 || st === 1 || st === 4;
+  // beard geometry volume (painted hairs do most of the work)
+  beardG.visible = !L.gender && L.beard >= 2;
+  beardMesh.visible = L.beard === 2 || L.beard === 3 || L.beard === 5;
+  beardMesh.scale.set(L.beard === 5 ? 0.72 : 1.25, L.beard === 3 ? 1.45 : 1, 0.72);
+  beardMesh.position.y = L.beard === 3 ? -0.115 : -0.085;
+  mustacheMesh.visible = L.beard >= 2;
+  // ---- body shape + gender proportions ----
+  const B = BODY_DEFS[L.gender][L.body];
+  chest.scale.set(1.08 * B[0], 1, 0.74 * B[1]);
+  shirtG.scale.set(B[0], 1, B[1]);
+  femaleTopG.visible = !!L.gender && !state.clothes.shirt && !state.armor;
+  femaleTopG.scale.set(B[0] * (L.body === 2 ? 1.10 : 1), 1, B[1]);
+  headG.scale.setScalar(L.gender ? 0.965 : 1);
+  neck.scale.set(L.gender ? 0.88 : 1, 1, 0.88);
+  for (const [arm, sx] of [[armL, -1], [armR, 1]]) {
+    arm.sh.position.x = sx * 0.202 * B[5] * B[0];
+    arm.sh.scale.set(B[2], 1, B[2]);
+  }
+  for (const [leg, sx] of [[legL, -1], [legR, 1]]) {
+    leg.hip.position.x = sx * 0.09 * B[4];
+    leg.hip.scale.set(B[3], 1, B[3]);
+  }
+  loin.scale.set(B[4], 1, B[1]);
+  pantsG.scale.set(B[4], 1, B[1]);
+  backpackG.position.z = -0.035 * (B[1] - 1);
+  const beardRow = document.getElementById('lookBeardRow');
+  if (beardRow) beardRow.style.display = L.gender ? 'none' : '';
   shirtG.visible = state.clothes.shirt;
   for (const k of ['sleeveL', 'sleeveR'])
     if (shirtG.userData[k]) for (const m of shirtG.userData[k]) m.visible = state.clothes.shirt;
@@ -2535,7 +2699,11 @@ function applyLook() {
       m.sheen = metal ? 0 : 0.6; m.sheenRoughness = 0.65; m.sheenColor.set(0xc9a878);
     }
   }
-  for (const m of armorParts) m.visible = !!armorDef;
+  for (const m of armorParts) {
+    m.visible = !!armorDef;
+    if (m.parent === torso && m.userData.baseScale)
+      m.scale.set(m.userData.baseScale.x * B[0], m.userData.baseScale.y, m.userData.baseScale.z * B[1]);
+  }
   backpackG.visible = !!state.backpack;
   document.querySelectorAll('[data-look]').forEach(el => {
     el.classList.toggle('sel', state.look[el.dataset.look] === parseInt(el.dataset.idx));
@@ -5067,6 +5235,19 @@ function buildLookUI() {
       box.appendChild(b);
     });
   };
+  const btns = (id, names, key, onPick) => {
+    const box = $(id); if (!box) return; box.innerHTML = '';
+    names.forEach((name, i) => {
+      const b = document.createElement('button');
+      b.className = 'styleBtn'; b.textContent = name; b.dataset.look = key; b.dataset.idx = i;
+      b.addEventListener('click', () => { state.look[key] = i; if (onPick) onPick(i); applyLook(); save(); });
+      box.appendChild(b);
+    });
+  };
+  btns('lookGender', GENDERS, 'gender', () => buildLookUI());
+  btns('lookFace', FACE_NAMES[state.look.gender ? 1 : 0], 'face');
+  btns('lookBody', BODY_NAMES[state.look.gender ? 1 : 0], 'body');
+  btns('lookBeard', BEARD_STYLES, 'beard');
   sw('lookSkin', SKIN_TONES, 'skin');
   sw('lookHairColor', HAIR_COLORS, 'hairColor');
   sw('lookShirt', CLOTH_COLORS, 'shirtColor');
@@ -5101,9 +5282,12 @@ $('lookClose').addEventListener('click', () => {
 });
 $('lookRandom').addEventListener('click', () => {
   const pick = n => Math.floor(Math.random() * n);
-  state.look = { skin: pick(SKIN_TONES.length), hairStyle: pick(HAIR_STYLES.length),
+  const gender = state.look.gender ? 1 : 0; // random look respects chosen gender
+  state.look = { gender, face: pick(5), body: pick(4), beard: gender ? 0 : pick(BEARD_STYLES.length),
+    skin: pick(SKIN_TONES.length), hairStyle: pick(HAIR_STYLES.length),
     hairColor: pick(HAIR_COLORS.length), shirtColor: pick(CLOTH_COLORS.length),
     pantsColor: pick(CLOTH_COLORS.length), hatColor: pick(CLOTH_COLORS.length) };
+  buildLookUI();
   applyLook(); save();
 });
 function fullStomachToast() {
@@ -6739,7 +6923,7 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   nearestDoor, toggleDoor, lineBlockedByBuilding, resolveBuildingCollisions, openingBelow,
   inOpening, serializeBuildings, BUILD_DEFS, CELL, STOREY, MAX_STOREY,
   get buildMode() { return buildMode; }, get grounded() { return grounded; }, updateAnimals, hitAnimal, animalTarget, collectLoot, cookMeat, eatMeat, nearestLoot, nearestCampfireDist, spawnLoot, resolveCollisions, cameraBoomLimit, collidersNear, die, damagePlayer, chooseRespawn, doRespawn, placeBed, placeSleepingBag, collectCorpse, nearestCorpse, showDeathOverlay, buildBed, buildSleepingBag, PLAYER_R, scene, renderer,
-  ITEM_DEFS, addItem, canGainItem, canCraftOutput, findItem, inHotbar, freeSlots, ensureItemSlot, syncInventorySlots, migrateInventory, equipItem, selectHotbarIndex, selectSlot, tapInvSlot, renderHotbar, renderInvGrids, craftSpear, craftBackpack, SPEAR_REACH, SPEAR_DAMAGE, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, clothingWarmth, craftClothing, ARMOR_DEFS, armorValue, reducedAttackDamage, craftArmor, armorParts, craftBandage, useBandage, BANDAGE_COST, BANDAGE_HEAL, BANDAGE_TIME, get bandageHealLeft() { return bandageHealLeft; }, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
+  ITEM_DEFS, addItem, canGainItem, canCraftOutput, findItem, inHotbar, freeSlots, ensureItemSlot, syncInventorySlots, migrateInventory, equipItem, selectHotbarIndex, selectSlot, tapInvSlot, renderHotbar, renderInvGrids, craftSpear, craftBackpack, SPEAR_REACH, SPEAR_DAMAGE, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, HAIR_STYLES, FACE_NAMES, BODY_NAMES, BODY_DEFS, BEARD_STYLES, GENDERS, paintFace, hairExtra, femaleTopG, beardG, clothingWarmth, craftClothing, ARMOR_DEFS, armorValue, reducedAttackDamage, craftArmor, armorParts, craftBandage, useBandage, BANDAGE_COST, BANDAGE_HEAL, BANDAGE_TIME, get bandageHealLeft() { return bandageHealLeft; }, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
   startGame, beginNewGameCustomization,
   get newGamePending() { return newGamePending; },
   get hadSave() { return hadSave; },
