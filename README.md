@@ -763,3 +763,34 @@ climb further with authored GLTF models later.
   depths verified numerically above. Headless Chrome remains
   policy-blocked here, so no in-game screenshot -- Maa's Pixel
   playtest (cache-bust link) is the visual check.
+
+## Update: photorealism stage 1 (character + lighting)
+
+- Character materials are now physical: skin gets a 512px procedural
+  texture (mottling, faint veins, freckle clusters, pores, fine lines)
+  plus a roughness-variation map, warm sheen (fake subsurface), a
+  whisper of clearcoat and sky-environment reflection. Hair is 512px
+  individual strands with a roughness map and sheen shine bands;
+  clothes get a woven warp/weft texture with fiber flecks; armor gets
+  grain/scratch texture and a roughness map so metal reflections break
+  up, with per-tier env intensity/clearcoat/sheen in applyLook. Eyes
+  are glossy clearcoat with a catchlight glint; lips have clearcoat.
+- Lighting: procedural sky PMREM environment (gradient + sun disc)
+  drives reflections on skin/eyes/metal/water, scaled by daylight;
+  hemisphere fill lowered to match. Sun is stronger (2.95) with a
+  tighter 36 m shadow camera, adaptive shadow resolution (2048
+  desktop / 1536 phone, auto-quality steps 1280/1024/768), tuned
+  bias/normalBias and soft radius. A warm rim/backlight opposite the
+  sun (golden-hour peak) fakes subsurface glow on skin/hair edges.
+  ACES exposure retuned (0.86 night -> 1.10 day), fog widened to
+  48-210 m aerial perspective.
+- Grounding: soft radial contact-shadow blobs under the player
+  (height-aware), animals, and instanced under trees/rocks/ore.
+- Water: sharper sun glitter (pow 620) plus broad sheen, stronger
+  fresnel sky reflection; lake is low-roughness with env reflection;
+  terrain gets roughness variation and slight env response.
+- Gameplay/save/UI unchanged; no post-processing chain added.
+  Validation: `node --check` passes, no duplicate IDs, material
+  parameters verified against bundled Three r160. Headless Chrome
+  remains policy-blocked here, so Maa's Pixel playtest (cache-bust
+  link) is the visual/performance check.

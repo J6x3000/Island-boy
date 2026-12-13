@@ -444,19 +444,78 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.getElementById('game').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xc3d2d2, 42, 185);
+scene.fog = new THREE.Fog(0xc3d2d2, 48, 210); // aerial perspective
 const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 600);
 
-const hemi = new THREE.HemisphereLight(0xd7e4e6, 0x6f7f5e, 0.8);
+const hemi = new THREE.HemisphereLight(0xd7e4e6, 0x6f7f5e, 0.55);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff2d8, 2.6);
+const sun = new THREE.DirectionalLight(0xfff2d8, 2.9);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.left = -42; sun.shadow.camera.right = 42;
-sun.shadow.camera.top = 42; sun.shadow.camera.bottom = -42;
-sun.shadow.camera.near = 1; sun.shadow.camera.far = 220;
-sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
+// adaptive shadow resolution: crisp on desktop, lighter on phone height
+const SHADOW_SIZE = Math.min(innerWidth, innerHeight) >= 700 ? 2048 : 1536;
+sun.shadow.mapSize.set(SHADOW_SIZE, SHADOW_SIZE);
+sun.shadow.camera.left = -36; sun.shadow.camera.right = 36;
+sun.shadow.camera.top = 36; sun.shadow.camera.bottom = -36;
+sun.shadow.camera.near = 1; sun.shadow.camera.far = 200;
+sun.shadow.bias = -0.00035; sun.shadow.normalBias = 0.025; sun.shadow.radius = 3.5;
 scene.add(sun); scene.add(sun.target);
+// warm rim/backlight: fake subsurface glow on skin/hair edges when the
+// sun is behind the character; intensity driven by updateSky (dusk peak)
+const rim = new THREE.DirectionalLight(0xffc490, 0);
+scene.add(rim); scene.add(rim.target);
+// procedural sky environment (PMREM) so skin, eyes, metal and water pick
+// up sky/ground reflections instead of flat ambient
+{
+  const envScene = new THREE.Scene();
+  const grad = new THREE.Mesh(new THREE.SphereGeometry(50, 24, 14), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false,
+    vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `varying vec3 vDir; void main(){
+      vec3 top = vec3(0.30,0.48,0.62), hor = vec3(0.82,0.86,0.82), gnd = vec3(0.32,0.36,0.24);
+      vec3 col = vDir.y > 0.0 ? mix(hor, top, pow(vDir.y, 0.6)) : mix(hor, gnd, pow(-vDir.y, 0.5));
+      gl_FragColor = vec4(col, 1.0); }`
+  }));
+  envScene.add(grad);
+  const sunDisc = new THREE.Mesh(new THREE.SphereGeometry(4, 12, 8),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfff0d0).multiplyScalar(6) }));
+  sunDisc.position.set(18, 30, -22); envScene.add(sunDisc);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(envScene, 0.05).texture;
+  pmrem.dispose();
+}
+// environment intensity follows daylight (r160 has no scene.environmentIntensity)
+let envMats = null;
+function scaleEnvironment(dayT) {
+  if (!envMats) {
+    const seen = new Set(); envMats = [];
+    scene.traverse(o => {
+      const ms = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of ms) if (m && m.isMeshStandardMaterial && !seen.has(m)) {
+        seen.add(m); envMats.push([m, m.envMapIntensity]);
+      }
+    });
+  }
+  const k = 0.22 + dayT * 0.78;
+  for (const [m, base] of envMats) m.envMapIntensity = base * k;
+}
+// soft radial contact-shadow blobs ground characters/animals/trees even
+// where the directional shadow is soft or out of its camera box
+const contactTex = (() => {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const ctx = cv.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+  g.addColorStop(0, 'rgba(10,16,10,0.55)'); g.addColorStop(0.55, 'rgba(10,16,10,0.28)');
+  g.addColorStop(1, 'rgba(10,16,10,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(cv);
+})();
+const contactMat = new THREE.MeshBasicMaterial({ map: contactTex, transparent: true, depthWrite: false });
+function makeContactShadow(radius) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(radius * 2, radius * 2), contactMat);
+  m.rotation.x = -Math.PI / 2; m.renderOrder = 1;
+  scene.add(m);
+  return m;
+}
 
 // ---------- sky ----------
 const skyUni = {
@@ -541,7 +600,7 @@ const stars = window.__stars;
     colors[i * 3] = tmp.r * shade; colors[i * 3 + 1] = tmp.g * shade; colors[i * 3 + 2] = tmp.b * shade;
   }
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  const terrain = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }));
+  const terrain = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0, envMapIntensity: 0.28 }));
   terrain.receiveShadow = true;
   scene.add(terrain);
 }
@@ -585,16 +644,17 @@ const waterUni = {
         vec3 N = normalize(vec3((w1 - 0.5) * 0.34, 1.0, (w2 - 0.5) * 0.34));
         vec3 V = normalize(cameraPosition - vWorld);
         float fres = pow(1.0 - max(dot(V, N), 0.0), 3.0);
-        col = mix(col, uSky, fres * 0.65 + 0.08);
+        col = mix(col, uSky, pow(fres, 1.6) * 0.78 + 0.06);
         vec3 H = normalize(V + uSunDir);
-        col += uSunColor * pow(max(dot(N, H), 0.0), 240.0) * 1.5;
+        float spec = max(dot(N, H), 0.0);
+        col += uSunColor * (pow(spec, 620.0) * 2.6 + pow(spec, 90.0) * 0.22);
         col += uSunColor * pow(max(dot(N, H), 0.0), 36.0) * 0.07;
         float foamBand = smoothstep(2.6, 0.4, abs(r - shore * 0.845 + sin(uTime * 0.9 + a * 6.0) * 0.55));
         float foamTex = noise(p * 2.6 + uTime * 0.7);
         float foam = foamBand * smoothstep(0.55, 0.85, foamTex + foamBand * 0.3);
         col = mix(col, vec3(0.96), clamp(foam, 0.0, 0.4));
         float dist = length(cameraPosition - vWorld);
-        col = mix(col, uFogColor, smoothstep(42.0, 185.0, dist));
+        col = mix(col, uFogColor, smoothstep(48.0, 210.0, dist));
         float alpha = mix(0.82, 0.96, depthT);
         gl_FragColor = vec4(col, alpha);
       }`
@@ -606,7 +666,7 @@ const waterUni = {
 // freshwater lake surface (greener, calmer than the sea) + reed fringe
 const lakeMesh = new THREE.Mesh(
   new THREE.CircleGeometry(1, 48),
-  new THREE.MeshStandardMaterial({ color: 0x2e7f86, roughness: 0.18, metalness: 0.08, transparent: true, opacity: 0.8 }));
+  new THREE.MeshStandardMaterial({ color: 0x2e7f86, roughness: 0.08, metalness: 0.0, envMapIntensity: 1.25, transparent: true, opacity: 0.86 }));
 lakeMesh.rotation.x = -Math.PI / 2;
 lakeMesh.scale.set(LAKE.rx * 1.02, LAKE.rz * 1.02, 1);
 lakeMesh.position.set(LAKE.x, LAKE.y, LAKE.z);
@@ -955,14 +1015,37 @@ const cloudGroup = new THREE.Group(); scene.add(cloudGroup);
   }
 }
 
+// contact grounding under trees/rocks (static instanced blobs)
+{
+  const spots = nodes.filter(n => n.type === 'wood' || n.type === 'stone' || n.type === 'ore');
+  const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2), contactMat, spots.length);
+  const d = new THREE.Object3D();
+  spots.forEach((n, i) => {
+    const r = n.type === 'wood' ? 2.1 : 1.35;
+    d.position.set(n.x, terrainH(n.x, n.z) + 0.04, n.z);
+    d.rotation.set(-Math.PI / 2, 0, 0); d.scale.set(r, r, 1);
+    d.updateMatrix(); im.setMatrixAt(i, d.matrix);
+  });
+  im.renderOrder = 1; scene.add(im);
+}
+
 // ---------- character ----------
-const skinMat = new THREE.MeshStandardMaterial({ color: 0xb97f57, roughness: 0.55 });
-const skinShadeMat = new THREE.MeshStandardMaterial({ color: 0xa56f4a, roughness: 0.68 });
-const hairMat = new THREE.MeshStandardMaterial({ color: 0x2e2018, roughness: 0.95 });
-const clothMat = new THREE.MeshStandardMaterial({ color: 0x9a7b4f, roughness: 1 });
-const shirtMat = new THREE.MeshStandardMaterial({ color: 0x9a7b4f, roughness: 1 });
-const pantsMat = new THREE.MeshStandardMaterial({ color: 0x9a7b4f, roughness: 1 });
-const hatMat = new THREE.MeshStandardMaterial({ color: 0x9a7b4f, roughness: 1 });
+// physical materials: sheen + a whisper of clearcoat reads as skin/hair/
+// cloth under the sky environment; warm sheen fakes subsurface scattering
+const skinMat = new THREE.MeshPhysicalMaterial({ color: 0xb97f57, roughness: 0.48,
+  sheen: 0.55, sheenRoughness: 0.55, sheenColor: 0xd88a5e,
+  clearcoat: 0.07, clearcoatRoughness: 0.65, specularIntensity: 0.55, envMapIntensity: 0.55 });
+const skinShadeMat = new THREE.MeshPhysicalMaterial({ color: 0xa56f4a, roughness: 0.58,
+  sheen: 0.45, sheenRoughness: 0.6, sheenColor: 0xc97a52,
+  clearcoat: 0.05, clearcoatRoughness: 0.7, specularIntensity: 0.5, envMapIntensity: 0.5 });
+const hairMat = new THREE.MeshPhysicalMaterial({ color: 0x2e2018, roughness: 0.58,
+  sheen: 0.9, sheenRoughness: 0.42, sheenColor: 0x8a6844, envMapIntensity: 0.75 });
+const clothPhysical = () => new THREE.MeshPhysicalMaterial({ color: 0x9a7b4f, roughness: 0.92,
+  sheen: 0.55, sheenRoughness: 0.7, sheenColor: 0xc9a878, envMapIntensity: 0.35 });
+const clothMat = clothPhysical();
+const shirtMat = clothPhysical();
+const pantsMat = clothPhysical();
+const hatMat = clothPhysical();
 function capsule(r, len, mat) {
   const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 4, 10), mat);
   m.castShadow = true;
@@ -1146,10 +1229,10 @@ const head = (() => {
 headG.add(head);
 // Face features inset flush into the sculpt: almond eyes under the brow
 // ridge (no protruding spheres), integrated nose, lips with a mouth line.
-const eyeMat = new THREE.MeshStandardMaterial({ color: 0x2a1c10, roughness: 0.35 });
-const pupilMat = new THREE.MeshStandardMaterial({ color: 0x0d0906, roughness: 0.3 });
-const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xe9e2d2, roughness: 0.4 });
-const lipMat = new THREE.MeshStandardMaterial({ color: 0x8a5546, roughness: 0.65 });
+const eyeMat = new THREE.MeshPhysicalMaterial({ color: 0x3a2412, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.5 });
+const pupilMat = new THREE.MeshPhysicalMaterial({ color: 0x0d0906, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.5 });
+const eyeWhiteMat = new THREE.MeshPhysicalMaterial({ color: 0xe9e2d2, roughness: 0.14, clearcoat: 0.85, clearcoatRoughness: 0.12, envMapIntensity: 1.25 });
+const lipMat = new THREE.MeshPhysicalMaterial({ color: 0x8a5546, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4, sheen: 0.4, sheenColor: 0xb96a55, envMapIntensity: 0.6 });
 const mouthMat = new THREE.MeshStandardMaterial({ color: 0x4a2c22, roughness: 0.7 });
 for (const sx of [-1, 1]) {
   // socket shadow: flattened almond, front ~1 mm proud of the socket
@@ -1164,6 +1247,9 @@ for (const sx of [-1, 1]) {
   iris.position.set(sx * 0.037, 0.067, 0.0832); iris.castShadow = false; headG.add(iris);
   const pupil = ball(0.0029, pupilMat, 1, 1, 0.18);
   pupil.position.set(sx * 0.037, 0.067, 0.0842); pupil.castShadow = false; headG.add(pupil);
+  // catchlight: tiny bright specular dot sells a wet, living eye
+  const glint = ball(0.0017, new THREE.MeshBasicMaterial({ color: 0xffffff }), 1, 1, 0.4);
+  glint.position.set(sx * 0.0345, 0.0705, 0.0852); glint.castShadow = false; headG.add(glint);
   // upper eyelid line + lower lid, thin and flush
   const lid = capsule(0.0021, 0.030, skinShadeMat);
   lid.position.set(sx * 0.037, 0.0755, 0.0825);
@@ -1220,10 +1306,10 @@ ponytail.position.set(0, 0.000, -0.168); ponytail.rotation.x = 0.3; ponytail.vis
 // "Spikes" hairstyle (Maa's reference): thick bleached dreadlock-like spikes
 // radiating up and out from the crown, red-dyed tips, faded/shaved sides.
 // Base follows the chosen hair colour (hairMat); tips stay red.
-const spikeTipMat = new THREE.MeshStandardMaterial({ color: 0xc1272d, roughness: 0.9 });
+const spikeTipMat = new THREE.MeshPhysicalMaterial({ color: 0xc1272d, roughness: 0.55, sheen: 0.8, sheenRoughness: 0.45, sheenColor: 0xe88a7a, envMapIntensity: 0.7 });
 // Own base material (no dark hair texture) so bleached blonde reads blonde;
 // colour is set from the chosen hair colour in applyLook.
-const spikeBaseMat = new THREE.MeshStandardMaterial({ color: 0xc9a15a, roughness: 0.95 });
+const spikeBaseMat = new THREE.MeshPhysicalMaterial({ color: 0xc9a15a, roughness: 0.58, sheen: 0.85, sheenRoughness: 0.42, sheenColor: 0xe8c890, envMapIntensity: 0.75 });
 const spikesG = new THREE.Group(); spikesG.visible = false; spikesG.scale.setScalar(0.78); spikesG.position.y = -0.012; headG.add(spikesG);
 {
   // [origin x,y,z, direction x,y,z, length, radius]
@@ -1340,8 +1426,8 @@ const hatG = new THREE.Group(); hatG.visible = false; headG.add(hatG);
 // armor set (helmet, chest plate, shoulder/forearm/leg guards) worn over
 // clothing; one mesh set, material recoloured per tier in applyLook:
 // 1 fiber (woven green-tan), 2 leather (brown), 3 metal (bright steel).
-const armorMat = new THREE.MeshStandardMaterial({ color: 0x8a9a5b, roughness: 0.95 });
-const armorTrimMat = new THREE.MeshStandardMaterial({ color: 0x6e7a45, roughness: 0.95 });
+const armorMat = new THREE.MeshPhysicalMaterial({ color: 0x8a9a5b, roughness: 0.95, envMapIntensity: 0.6 });
+const armorTrimMat = new THREE.MeshPhysicalMaterial({ color: 0x6e7a45, roughness: 0.95, envMapIntensity: 0.7 });
 const armorParts = [];
 function armorMesh(mesh, parent) { mesh.visible = false; mesh.castShadow = true; parent.add(mesh); armorParts.push(mesh); return mesh; }
 { // helmet: dome + brow band + cheek guards + crest ridge, face stays open
@@ -1692,7 +1778,7 @@ function canvasTexture(size, painter, repeat = 1) {
   painter(cv.getContext('2d'), size);
   const tex = new THREE.CanvasTexture(cv);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(repeat, repeat);
-  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   return tex;
 }
 function grainPainter(base, flecks, streaks = 0) {
@@ -1716,6 +1802,15 @@ function grainPainter(base, flecks, streaks = 0) {
   };
 }
 function bumpFrom(tex, scale) { const b = tex.clone(); b.colorSpace = THREE.NoColorSpace; b.needsUpdate = true; return b; }
+// grayscale roughness variation map (NoColorSpace, repeat follows the albedo)
+function roughnessTexture(size, painter, repeat = 1) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = size;
+  painter(cv.getContext('2d'), size);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(repeat, repeat);
+  tex.colorSpace = THREE.NoColorSpace; tex.anisotropy = 4;
+  return tex;
+}
 {
   const barkTex = canvasTexture(256, grainPainter('#8a6844', ['#6e5233', '#a3805c', '#59422a', '#96754e'], 90), 1);
   MAT.trunk.map = barkTex; MAT.trunk.color.set(0xffffff); MAT.trunk.bumpMap = bumpFrom(barkTex); MAT.trunk.bumpScale = 0.6;
@@ -1747,43 +1842,175 @@ function bumpFrom(tex, scale) { const b = tex.clone(); b.colorSpace = THREE.NoCo
   scene.traverse(o => {
     if (o.isMesh && o.material && o.material.vertexColors) {
       o.material.map = groundTex; o.material.bumpMap = bumpFrom(groundTex); o.material.bumpScale = 0.25;
+      o.material.roughnessMap = roughnessTexture(256, (ctx, s) => {
+        ctx.fillStyle = '#e2e2e2'; ctx.fillRect(0, 0, s, s);
+        for (let i = 0; i < 160; i++) {
+          ctx.globalAlpha = 0.12 + hash(i, 121) * 0.2;
+          ctx.fillStyle = i % 2 ? '#b9b9b9' : '#f6f6f6';
+          ctx.beginPath();
+          ctx.ellipse(hash(i, 122) * s, hash(i, 123) * s, 8 + hash(i, 124) * 34, 6 + hash(i, 125) * 20, hash(i, 126) * 3, 0, 7);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }, 90);
       o.material.needsUpdate = true;
     }
   });
-  const skinTex = canvasTexture(256, (ctx, s) => {
+  const skinTex = canvasTexture(512, (ctx, s) => {
     grainPainter('#bd8660', ['#a9764f', '#c99a72', '#9a6a45', '#c48a63'], 0)(ctx, s);
-    // soft mottled patches (sun/tan variation)
-    for (let i = 0; i < 90; i++) {
-      ctx.globalAlpha = 0.025 + hash(i, 31) * 0.045;
-      ctx.fillStyle = i % 2 ? '#a9764f' : '#cfa07c';
+    // soft mottled patches (sun/tan variation, blood-flow warmth)
+    for (let i = 0; i < 170; i++) {
+      ctx.globalAlpha = 0.02 + hash(i, 31) * 0.05;
+      ctx.fillStyle = i % 3 ? '#a9764f' : i % 3 === 1 ? '#cfa07c' : '#b87a58';
       ctx.beginPath();
-      ctx.ellipse(hash(i, 32) * s, hash(i, 33) * s, 12 + hash(i, 34) * 34, 8 + hash(i, 35) * 22, hash(i, 36) * 3, 0, 7);
+      ctx.ellipse(hash(i, 32) * s, hash(i, 33) * s, 14 + hash(i, 34) * 52, 9 + hash(i, 35) * 32, hash(i, 36) * 3, 0, 7);
       ctx.fill();
     }
-    // pores / freckles
-    for (let i = 0; i < 2600; i++) {
+    // faint subsurface veins
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 46; i++) {
+      ctx.globalAlpha = 0.05 + hash(i, 41) * 0.05;
+      ctx.strokeStyle = i % 2 ? '#7a6a72' : '#8a6a5e';
+      ctx.lineWidth = 0.8 + hash(i, 42) * 1.4;
+      let x = hash(i, 43) * s, y = hash(i, 44) * s;
+      ctx.beginPath(); ctx.moveTo(x, y);
+      for (let k = 0; k < 4; k++) { x += (hash(i * 7 + k, 45) - 0.5) * 46; y += hash(i * 7 + k, 46) * 34; ctx.lineTo(x, y); }
+      ctx.stroke();
+    }
+    // freckle clusters
+    for (let c = 0; c < 26; c++) {
+      const cx = hash(c, 51) * s, cy = hash(c, 52) * s;
+      for (let i = 0; i < 22; i++) {
+        ctx.globalAlpha = 0.10 + hash(c * 31 + i, 53) * 0.16;
+        ctx.fillStyle = '#8a5a38';
+        ctx.beginPath();
+        ctx.arc(cx + (hash(c * 31 + i, 54) - 0.5) * 44, cy + (hash(c * 31 + i, 55) - 0.5) * 30, 0.7 + hash(c * 31 + i, 56) * 1.1, 0, 7);
+        ctx.fill();
+      }
+    }
+    // pores + fine skin lines
+    for (let i = 0; i < 11000; i++) {
       ctx.globalAlpha = 0.04 + hash(i, 37) * 0.1;
       ctx.fillStyle = i % 3 ? '#8f5f3d' : '#d8ae86';
       ctx.fillRect(hash(i, 38) * s, hash(i, 39) * s, 1.1, 1.1);
     }
+    for (let i = 0; i < 320; i++) {
+      ctx.globalAlpha = 0.05 + hash(i, 61) * 0.06;
+      ctx.strokeStyle = '#9a6a45'; ctx.lineWidth = 0.7;
+      const x = hash(i, 62) * s, y = hash(i, 63) * s, a = hash(i, 64) * 3.14, l = 5 + hash(i, 65) * 13;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke();
+    }
     ctx.globalAlpha = 1;
   }, 2);
-  skinMat.map = skinTex; skinMat.color.set(0xffffff); skinMat.bumpMap = bumpFrom(skinTex); skinMat.bumpScale = 0.018; skinMat.needsUpdate = true;
-  // skinShadeMat (back/lat muscles) must share the skin map: applyLook tints
-  // it with a ratio against the texture base colour, so without a map the
-  // ratio alone rendered as pale grey-white ovals on his back.
-  skinShadeMat.map = skinTex; skinShadeMat.color.set(0xffffff); skinShadeMat.bumpMap = bumpFrom(skinTex); skinShadeMat.bumpScale = 0.018; skinShadeMat.needsUpdate = true;
-  const clothTex = canvasTexture(256, (ctx, s) => {
-    grainPainter('#9a7b4f', ['#82663f', '#b08f5e', '#715631'], 40)(ctx, s);
-    ctx.globalAlpha = 0.28; ctx.strokeStyle = '#6e5233';
-    for (let y = 0; y < s; y += 7) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y); ctx.stroke(); }
+  const skinRough = roughnessTexture(256, (ctx, s) => {
+    ctx.fillStyle = '#7d7d7d'; ctx.fillRect(0, 0, s, s); // ~0.49 base
+    for (let i = 0; i < 130; i++) { // oilier (darker=smoother) and drier patches
+      ctx.globalAlpha = 0.10 + hash(i, 71) * 0.16;
+      ctx.fillStyle = i % 2 ? '#5c5c5c' : '#9a9a9a';
+      ctx.beginPath();
+      ctx.ellipse(hash(i, 72) * s, hash(i, 73) * s, 10 + hash(i, 74) * 38, 7 + hash(i, 75) * 24, hash(i, 76) * 3, 0, 7);
+      ctx.fill();
+    }
     ctx.globalAlpha = 1;
   }, 2);
-  for (const m of [clothMat, shirtMat, pantsMat, hatMat]) {
-    m.map = clothTex; m.color.set(0xffffff); m.bumpMap = bumpFrom(clothTex); m.bumpScale = 0.3; m.needsUpdate = true;
+  for (const m of [skinMat, skinShadeMat]) {
+    m.map = skinTex; m.color.set(0xffffff);
+    m.bumpMap = bumpFrom(skinTex); m.bumpScale = 0.028;
+    m.roughnessMap = skinRough; m.roughness = 1; // map carries the value
+    m.needsUpdate = true;
   }
-  const hairTex = canvasTexture(256, grainPainter('#33241a', ['#241811', '#453122', '#1c120c'], 150), 2);
-  hairMat.map = hairTex; hairMat.color.set(0xffffff); hairMat.bumpMap = bumpFrom(hairTex); hairMat.bumpScale = 0.2; hairMat.needsUpdate = true;
+  // skinShadeMat must share the skin map: applyLook tints it with a ratio
+  // against the texture base colour, so without a map the ratio alone
+  // rendered as pale grey-white ovals on his back.
+  const clothTex = canvasTexture(512, (ctx, s) => {
+    grainPainter('#9a7b4f', ['#82663f', '#b08f5e', '#715631'], 30)(ctx, s);
+    // woven warp/weft: alternating light/dark threads both directions
+    for (let y = 0; y < s; y += 4) {
+      ctx.globalAlpha = 0.16; ctx.fillStyle = (y / 4) % 2 ? '#6e5233' : '#c2a06e';
+      ctx.fillRect(0, y, s, 2);
+    }
+    for (let x = 0; x < s; x += 4) {
+      ctx.globalAlpha = 0.13; ctx.fillStyle = (x / 4) % 2 ? '#715631' : '#b08f5e';
+      ctx.fillRect(x, 0, 2, s);
+    }
+    // loose fiber flecks
+    for (let i = 0; i < 900; i++) {
+      ctx.globalAlpha = 0.10 + hash(i, 81) * 0.18;
+      ctx.strokeStyle = i % 2 ? '#c9a878' : '#6e5233'; ctx.lineWidth = 0.8;
+      const x = hash(i, 82) * s, y = hash(i, 83) * s, a = hash(i, 84) * 3.14;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * 6, y + Math.sin(a) * 6); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }, 3);
+  const clothRough = roughnessTexture(256, (ctx, s) => {
+    ctx.fillStyle = '#d9d9d9'; ctx.fillRect(0, 0, s, s); // ~0.85, weave modulates
+    for (let y = 0; y < s; y += 4) { ctx.globalAlpha = 0.25; ctx.fillStyle = (y / 4) % 2 ? '#b8b8b8' : '#f0f0f0'; ctx.fillRect(0, y, s, 2); }
+    for (let x = 0; x < s; x += 4) { ctx.globalAlpha = 0.2; ctx.fillStyle = (x / 4) % 2 ? '#c4c4c4' : '#e8e8e8'; ctx.fillRect(x, 0, 2, s); }
+    ctx.globalAlpha = 1;
+  }, 3);
+  for (const m of [clothMat, shirtMat, pantsMat, hatMat]) {
+    m.map = clothTex; m.color.set(0xffffff);
+    m.bumpMap = bumpFrom(clothTex); m.bumpScale = 0.35;
+    m.roughnessMap = clothRough; m.roughness = 1;
+    m.needsUpdate = true;
+  }
+  const hairTex = canvasTexture(512, (ctx, s) => {
+    ctx.fillStyle = '#33241a'; ctx.fillRect(0, 0, s, s);
+    // thousands of individual strands with highlight variation = shine bands
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 2400; i++) {
+      const x = hash(i, 91) * s, sway = (hash(i, 92) - 0.5) * 16;
+      ctx.globalAlpha = 0.16 + hash(i, 93) * 0.4;
+      ctx.strokeStyle = ['#241811', '#453122', '#5a4030', '#1c120c', '#6e5138'][Math.floor(hash(i, 94) * 5)];
+      ctx.lineWidth = 0.7 + hash(i, 95) * 1.1;
+      ctx.beginPath(); ctx.moveTo(x, -4);
+      ctx.bezierCurveTo(x + sway, s * 0.35, x - sway, s * 0.7, x + sway * 0.5, s + 4);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }, 2);
+  hairTex.repeat.set(3, 1);
+  const hairRough = roughnessTexture(256, (ctx, s) => {
+    ctx.fillStyle = '#8c8c8c'; ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 700; i++) {
+      ctx.globalAlpha = 0.18 + hash(i, 96) * 0.3;
+      ctx.strokeStyle = i % 3 ? '#5e5e5e' : '#b0b0b0'; ctx.lineWidth = 1;
+      const x = hash(i, 97) * s;
+      ctx.beginPath(); ctx.moveTo(x, -4); ctx.lineTo(x + (hash(i, 98) - 0.5) * 14, s + 4); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }, 2);
+  hairRough.repeat.set(3, 1);
+  hairMat.map = hairTex; hairMat.color.set(0xffffff);
+  hairMat.bumpMap = bumpFrom(hairTex); hairMat.bumpScale = 0.16;
+  hairMat.roughnessMap = hairRough; hairMat.roughness = 1; hairMat.needsUpdate = true;
+  // armor surface: near-neutral grain/scratches so tier colour still reads;
+  // roughness map makes metal reflections break up like worn steel
+  const armorTex = canvasTexture(256, (ctx, s) => {
+    grainPainter('#e8e8e8', ['#d4d4d4', '#f4f4f4', '#c2c2c2'], 0)(ctx, s);
+    for (let i = 0; i < 130; i++) {
+      ctx.globalAlpha = 0.08 + hash(i, 101) * 0.16;
+      ctx.strokeStyle = i % 2 ? '#b8b8b8' : '#ffffff'; ctx.lineWidth = 0.7 + hash(i, 102);
+      const x = hash(i, 103) * s, y = hash(i, 104) * s, a = hash(i, 105) * 3.14, l = 8 + hash(i, 106) * 42;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }, 2);
+  const armorRough = roughnessTexture(256, (ctx, s) => {
+    ctx.fillStyle = '#c9c9c9'; ctx.fillRect(0, 0, s, s); // bright: multiplies tier roughness
+    for (let i = 0; i < 200; i++) {
+      ctx.globalAlpha = 0.14 + hash(i, 107) * 0.24;
+      ctx.fillStyle = i % 2 ? '#8f8f8f' : '#e2e2e2';
+      ctx.beginPath();
+      ctx.ellipse(hash(i, 108) * s, hash(i, 109) * s, 6 + hash(i, 110) * 30, 4 + hash(i, 111) * 16, hash(i, 112) * 3, 0, 7);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }, 2);
+  for (const m of [armorMat, armorTrimMat]) {
+    m.map = armorTex; m.bumpMap = bumpFrom(armorTex); m.bumpScale = 0.12;
+    m.roughnessMap = armorRough; m.needsUpdate = true;
+  }
   for (const m of [MAT.trunk, MAT.palmTrunk, MAT.rock, MAT.canopy, MAT.frond]) m.needsUpdate = true;
 }
 
@@ -2011,6 +2238,14 @@ function applyLook() {
   if (armorDef) {
     armorMat.color.set(armorDef.color); armorMat.roughness = armorDef.roughness; armorMat.metalness = armorDef.metalness;
     armorTrimMat.color.set(armorDef.trim); armorTrimMat.roughness = armorDef.roughness; armorTrimMat.metalness = armorDef.metalness;
+    // metal reflects the sky env; fiber/leather get fabric sheen instead
+    const metal = state.armor === 3;
+    for (const m of [armorMat, armorTrimMat]) {
+      m.envMapIntensity = metal ? 1.4 : 0.55;
+      m.clearcoat = metal ? 0.25 : state.armor === 2 ? 0.14 : 0;
+      m.clearcoatRoughness = 0.35;
+      m.sheen = metal ? 0 : 0.6; m.sheenRoughness = 0.65; m.sheenColor.set(0xc9a878);
+    }
   }
   for (const m of armorParts) m.visible = !!armorDef;
   backpackG.visible = !!state.backpack;
@@ -5599,12 +5834,18 @@ function updateSky() {
   waterUni.uSky.value.copy(skyUni.horizonColor.value);
   sun.position.copy(player.position).addScaledVector(sunDir, 90);
   sun.target.position.copy(player.position);
-  sun.intensity = 2.35 * sstep(-0.03, 0.22, elev);
+  sun.intensity = 2.95 * sstep(-0.03, 0.22, elev);
   sun.color.copy(sunWarm).lerp(sunNoon, clamp(elev * 1.7, 0, 1));
-  hemi.intensity = 0.2 + dayT * 0.58;
+  hemi.intensity = 0.16 + dayT * 0.5;
+  // rim/backlight opposite the sun, strongest at golden hour
+  rim.position.copy(player.position).addScaledVector(sunDir, -34); rim.position.y += 13;
+  rim.target.position.copy(player.position);
+  rim.intensity = dayT * 0.45 + duskT * 1.15;
+  rim.color.copy(sunWarm).lerp(sunNoon, clamp(elev * 1.4, 0, 1));
+  scaleEnvironment(dayT);
   hemi.color.copy(skyUni.topColor.value).lerp(new THREE.Color(0xffffff), 0.45);
   stars.material.opacity = (1 - dayT) * 0.9;
-  renderer.toneMappingExposure = 0.88 + dayT * 0.2;
+  renderer.toneMappingExposure = 0.86 + dayT * 0.24;
   sunElev = elev;
   airTemp = 15 + dayT * 9 + Math.max(0, elev) * 3.5;
   const label = p < 0.05 ? 'SUNRISE' : p < 0.3 ? 'MORNING' : p < 0.46 ? 'MIDDAY' :
@@ -5706,7 +5947,11 @@ function autoQuality(dt) {
     if (fps < 42 && qualityTier < PR_TIERS.length - 1) {
       qualityTier++;
       renderer.setPixelRatio(PR_TIERS[qualityTier]);
-      if (qualityTier >= 2) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+      const shSize = qualityTier >= 3 ? 768 : qualityTier >= 2 ? 1024 : qualityTier >= 1 ? 1280 : SHADOW_SIZE;
+      if (sun.shadow.mapSize.x !== shSize) {
+        sun.shadow.mapSize.set(shSize, shSize);
+        if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+      }
     }
   }
 }
@@ -5991,6 +6236,21 @@ function animate() {
   }
   if (!(started && !paused && !state.dead)) updateFurnaces(0, false);
   updateParticles(dt);
+  // contact grounding blobs follow player + animals, fade with height
+  if (!window.__playerBlob) window.__playerBlob = makeContactShadow(0.62);
+  {
+    const pb = window.__playerBlob;
+    const gy = groundHeightAt(player.position.x, player.position.z, player.position.y + 0.65);
+    const air = clamp(player.position.y - gy, 0, 2.2);
+    pb.position.set(player.position.x, gy + 0.03, player.position.z);
+    const bs = 1 + air * 0.22; pb.scale.set(bs, bs, 1);
+    pb.visible = !state.dead;
+  }
+  for (const a of animals) {
+    if (!a.blob) a.blob = makeContactShadow(a.def.r * 1.5);
+    a.blob.position.set(a.group.position.x, terrainH(a.group.position.x, a.group.position.z) + 0.03, a.group.position.z);
+    a.blob.visible = a.alive;
+  }
   updateSky();
   updateAmbience(dt);
   // psychedelic trip: gradual onset -> peak -> comedown over 50 s.
@@ -6031,14 +6291,14 @@ function animate() {
       skyUni.topColor.value.offsetHSL(Math.sin(elapsed * 0.4) * 0.035 * ti, 0.20 * ti, 0.015 * ti);
       skyUni.horizonColor.value.offsetHSL(Math.cos(elapsed * 0.33) * 0.045 * ti, 0.22 * ti, 0.02 * ti);
       scene.fog.color.offsetHSL(Math.sin(elapsed * 0.3 + 1) * 0.04 * ti, 0.18 * ti, 0.01 * ti);
-      scene.fog.near = 42 - ti * 16; scene.fog.far = 185 - ti * 55;
+      scene.fog.near = 48 - ti * 20; scene.fog.far = 210 - ti * 70;
       if (Math.random() < dt * (5 + ti * 22)) {
         const cols = [0xff5fa2, 0x5fd8ff, 0xffe45f, 0x9dff5f, 0xc45fff, 0xff8a3d];
         const a = Math.random() * Math.PI * 2, r = 1.5 + Math.random() * 6;
         burst(player.position.x + Math.cos(a) * r, player.position.y + 0.7 + Math.random() * 3.2,
           player.position.z + Math.sin(a) * r, cols[Math.floor(Math.random() * cols.length)], 8, 0.85);
       }
-    } else { scene.fog.near = 42; scene.fog.far = 185; }
+    } else { scene.fog.near = 48; scene.fog.far = 210; }
   }
   updateTripMusic(dt);
   // Torch light + flame: only while the torch is held (equipped slot).
