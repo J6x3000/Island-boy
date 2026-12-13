@@ -80,3 +80,28 @@ climb further with authored GLTF models later.
   substepped so sprinting cannot tunnel; depleted nodes stop colliding
   until they respawn; the third-person camera boom shortens when a trunk
   or rock is between player and camera.
+
+## Update: Maa's Gemini axe sound
+
+- The axe chop is now a real sampled sound Maa generated himself in the
+  Gemini app (Lyria): three clean single hits were cut from his ~60 s
+  file, trimmed, normalized and embedded in `index.html` as base64 mono
+  64 kbps MP3s (~4 KB each, single-file/GitHub-push friendly). Chopping
+  picks a random hit (never the same twice in a row) with slight pitch
+  variation, keeping stereo pan, distance attenuation and the Sound
+  toggle. The procedural Gemini-spec chop remains as fallback until the
+  samples decode or if decoding fails.
+- Same for the stone/pickaxe hit: Maa generated it in the Gemini app,
+  three clean hits were cut from his ~62 s file and embedded the same
+  way; mining plays a random hit with pitch variation, procedural mine
+  sound remains the fallback.
+- Tree falling likewise: Maa generated it in the Gemini app, the best
+  creak+crash segment was cut from his ~62 s file and embedded base64
+  (mono 56 kbps MP3); plays on tree depletion with pan/distance,
+  procedural tree-fall remains the fallback.
+- Campfire crackle likewise: Maa generated it in the Gemini app; the
+  first ~12 s of his ~63 s file are clean crackle before music slams in
+  at 12.0 s, so 0.75-11.75 s was cut, compressed and crossfade-looped
+  to 9.5 s, embedded base64 mono Opus (~47 KB). It loops near a campfire
+  with distance gain; the procedural fire bed + crackle pops remain the
+  fallback until it decodes or if decoding fails. Sound toggle mutes it.
