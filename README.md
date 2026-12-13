@@ -144,3 +144,30 @@ climb further with authored GLTF models later.
   or mushrooms plays a random take (never the same twice in a row)
   with pitch variation; the procedural chews remain the fallback until
   samples decode. Sound toggle mutes them.
+- Drinking likewise: Maa generated it in the Gemini app; three
+  splash/gulp takes (3.35 s, 20.65 s, 43.75 s) were cut from his ~59 s
+  file (loud music/voice bursts avoided), high-passed, compressed,
+  normalized and embedded base64 mono 64 kbps MP3 (~15 KB each).
+  Drinking at the water's edge plays a random take (never the same
+  twice in a row) with pitch variation; the procedural drink glugs
+  remain the fallback until samples decode. Sound toggle mutes them.
+- Gathering/rustle likewise: Maa generated it in the Gemini app; three
+  berry-bush rustle takes (1.35 s, 19.45 s, 50.15 s) were cut from his
+  ~59 s file (music/voice/bird sections avoided), high-passed,
+  compressed, normalized and embedded base64 mono 64 kbps MP3
+  (~10 KB each). Gathering berries, fiber or mushrooms plays a random
+  take (never the same twice in a row) with pitch variation and
+  pan/distance; the procedural rustle remains the fallback until
+  samples decode. Sound toggle mutes them.
+- Mushroom-trip music + stronger trip: Maa generated psychedelic
+  shamanic psytrance in the Gemini app; a 60-beat section at ~143 BPM
+  (80.30 s, 25.17 s) was cut, one-bar crossfade-looped, normalized and
+  embedded base64 stereo Opus 48 kbps (~145 KB). The 50 s trip now has
+  a gradual onset, peak and comedown envelope driving music fade
+  in/out (ambience ducked while it plays; stops after comedown, death
+  or reload — trip state is never saved), saturated hue-cycling canvas
+  colour, breathing FOV + subtle canvas warp/camera roll, vegetation
+  vertex wobble (fronds/canopy/fiber/grass), sky colour waves,
+  kaleidoscope overlay, denser sparkles and a 143 BPM beat pulse.
+  HUD is outside the canvas effects and stays readable; Sound toggle
+  mutes the music. Auto-quality pixel-ratio stepping still guards FPS.
