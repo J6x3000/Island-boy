@@ -461,3 +461,11 @@ climb further with authored GLTF models later.
 - The context prompt is pinned just above the hotbar (fixed offset
   instead of a percentage), so it stays fully visible at any screen
   height. Hotbar unchanged.
+
+## Update: longer resource respawn timers
+
+- Gatherable resource respawn times doubled at Maa's request:
+  trees/palms, stone, fiber, berries and metal ore now respawn in
+  130-200 s (was 65-100 s); mushroom patches in 200 s (was 100 s).
+- Depletion behaviour unchanged (node hides, collision off, full HP
+  on respawn). Animal respawn (45-80 s) unchanged.

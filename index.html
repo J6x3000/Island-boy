@@ -3921,7 +3921,7 @@ function doGather() {
   burst(node.x, node.y + 1.1, node.z, YIELD[node.type][1], 13, 2.0);
   toast('+' + gain + ' ' + (node.type === 'ore' ? 'metal ore' : node.type));
   if (node.hp <= 0) {
-    node.alive = false; node.respawnT = node.type === 'mushroom' ? 100 : 65 + Math.random() * 35;
+    node.alive = false; node.respawnT = node.type === 'mushroom' ? 200 : 130 + Math.random() * 70;
     setNodeVisible(node, false);
     if (node.type === 'wood') SFX.treeFall(node.x, node.z);
     burst(node.x, node.y + 0.8, node.z, YIELD[node.type][1], 26, 3.0);
