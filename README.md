@@ -61,3 +61,22 @@ climb further with authored GLTF models later.
   (hue-cycling saturated world, sparkles, camera sway — visual only for
   now, animals are not in this build yet). Count autosaves; ground
   pickups win the prompt over a trunk behind them
+
+## Update: realistic Gemini-designed sounds + collision
+
+- Maa asked Gemini to make the sounds realistic. Gemini's Lyria audio
+  generation returned 429 (zero free-tier quota on the project, limit 0),
+  so Gemini's text model designed detailed procedural synthesis specs
+  instead — saved in `docs/gemini-sound-specs.md` — and the sounds are
+  synthesized locally with WebAudio following them: layered impact
+  transient + body resonance + material noise per sound (axe thunk/crack/
+  trunk resonance, stone clink/grit/debris, leaf rustle, wet chews, drink
+  glugs, sand/grass footsteps, fire crackle pops, three bird species,
+  pulsed crickets, wave swell), randomized every trigger, stereo-panned
+  and distance-attenuated for world sounds, compressor-glued.
+- Collision: the player can no longer walk through palm/leafy trunks,
+  rocks, berry bushes, fiber plants or campfires. Circle collision with
+  push-out resolution slides the player along obstacles; movement is
+  substepped so sprinting cannot tunnel; depleted nodes stop colliding
+  until they respawn; the third-person camera boom shortens when a trunk
+  or rock is between player and camera.
