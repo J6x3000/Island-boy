@@ -105,3 +105,20 @@ climb further with authored GLTF models later.
   to 9.5 s, embedded base64 mono Opus (~47 KB). It loops near a campfire
   with distance gain; the procedural fire bed + crackle pops remain the
   fallback until it decodes or if decoding fails. Sound toggle mutes it.
+- Daytime birds likewise: Maa generated tropical birdsong in the Gemini
+  app; his ~59 s file has sustained low musical tones under the chirps,
+  so 5.5-19.5 s was high-passed at 1.5 kHz to isolate the birds,
+  compressed and crossfade-looped to 12 s, embedded base64 stereo Opus
+  (~88 KB). It loops in daytime with gain following sun elevation
+  (fading at dawn/dusk, silent at night); procedural bird calls remain
+  the fallback. Sound toggle mutes it.
+- Night crickets likewise: Maa generated them in the Gemini app
+  (pulsed high bands over low swells); 23-37 s of his ~66 s file was
+  high-passed at 3 kHz, compressed and crossfade-looped to 12 s,
+  embedded base64 stereo Opus (~69 KB). It loops at night with gain
+  following sun elevation; procedural crickets remain the fallback.
+- Ocean waves likewise: Maa generated them in the Gemini app; 27-45 s
+  of his ~57 s file was high-passed at 110 Hz, compressed and
+  crossfade-looped to 15 s, embedded base64 stereo Opus (~87 KB). It
+  loops with shoreline gain (louder near the water); procedural shore
+  waves remain the fallback. Sound toggle mutes all ambience loops.
