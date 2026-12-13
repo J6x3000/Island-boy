@@ -11,11 +11,11 @@
   .glass { background:linear-gradient(160deg,rgba(16,28,30,.72),rgba(13,22,24,.58)); backdrop-filter:blur(14px) saturate(1.15); -webkit-backdrop-filter:blur(14px) saturate(1.15); border:1px solid rgba(255,255,255,.16); box-shadow:0 14px 36px rgba(5,15,16,.35), inset 0 1px 0 rgba(255,255,255,.10); }
   .hud { position:fixed; z-index:10; }
   /* Island Boy identity: deep lagoon slate + sand amber, left rail */
-  #brand { top:calc(12px + env(safe-area-inset-top)); left:14px; pointer-events:none; text-shadow:0 2px 10px rgba(0,0,0,.45); }
+  #brand { top:calc(56px + env(safe-area-inset-top)); left:14px; pointer-events:none; text-shadow:0 2px 10px rgba(0,0,0,.45); }
   #brand .name { font-size:15px; font-weight:800; letter-spacing:.34em; }
   #brand .name em { font-style:normal; color:#e8b45a; }
   #brand .rule { width:44px; height:3px; border-radius:2px; background:#e8b45a; margin-top:5px; }
-  #status { top:calc(54px + env(safe-area-inset-top)); left:12px; width:min(196px,36vw); border-radius:15px; padding:8px 10px 7px; }
+  #status { top:calc(98px + env(safe-area-inset-top)); left:12px; width:min(196px,36vw); border-radius:15px; padding:8px 10px 7px; }
   #dayRow { display:flex; align-items:baseline; gap:7px; }
   #dayLabel { font-size:9.5px; font-weight:800; letter-spacing:.12em; background:rgba(232,180,90,.18); color:#f0c67c; border:1px solid rgba(232,180,90,.35); padding:2px 6px; border-radius:20px; white-space:nowrap; }
   #clockTime { font-size:19px; font-weight:750; letter-spacing:.02em; font-variant-numeric:tabular-nums; }
@@ -30,7 +30,7 @@
   #thirstFill { background:linear-gradient(90deg,#3d8fb5,#63b8cf); width:100%; }
   #warmthFill { background:linear-gradient(90deg,#5b7fa6,#d9903a); width:80%; }
   #armorFill { background:linear-gradient(90deg,#8d959d,#d7dee4); width:0%; }
-  #actions { top:calc(12px + env(safe-area-inset-top)); right:14px; display:flex; gap:8px; }
+  #actions { top:calc(56px + env(safe-area-inset-top)); right:14px; display:flex; gap:8px; }
   .pill { border-radius:24px; padding:11px 18px; font-family:inherit; font-size:14px; font-weight:700; color:#eef3f1; cursor:pointer; }
   .pill:active { transform:scale(.95); background:rgba(87,200,180,.35); }
   .pill.on { border-color:rgba(232,180,90,.75); color:#f0c67c; }
@@ -47,14 +47,14 @@
   #btnUse { width:72px; height:72px; right:146px; bottom:calc(34px + env(safe-area-inset-bottom)); font-size:13px; }
   #btnJump { width:72px; height:72px; right:40px; bottom:calc(148px + env(safe-area-inset-bottom)); font-size:13px; }
   #hotbar { bottom:calc(14px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); display:flex; gap:6px; padding:6px; border-radius:17px; }
-  /* pack bar lives at the top edge, centred under the action buttons and
-     shifted right so it clears the logo and the left status panel; it used
-     to sit above the hotbar and cover the context prompt */
-  #packBar { top:calc(62px + env(safe-area-inset-top)); left:50%; transform:translateX(calc(-50% + 96px)); display:flex; flex-wrap:nowrap; gap:5px; padding:5px 7px; border-radius:15px; align-items:center; max-width:calc(100vw - 232px); }
-  #packBar .packLbl { font-size:9px; font-weight:800; letter-spacing:.16em; color:rgba(238,243,241,.62); padding:0 2px; }
-  .packItem { position:relative; display:flex; flex:none; align-items:center; gap:4px; white-space:nowrap; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.055); color:#eef3f1; font-family:inherit; font-size:10px; font-weight:750; border-radius:11px; padding:4px 8px 4px 5px; cursor:pointer; }
-  .packItem svg { width:17px; height:17px; }
-  .packItem .cnt { font-size:11.5px; font-weight:850; color:#f0c67c; min-width:13px; text-align:right; }
+  /* resource bar lives at the very top edge as one full-width row;
+     logo, action buttons and status panel sit below it */
+  /* top bar = ALL resources (icon + readable count badge); bottom hotbar
+     = usable/equippable items only */
+  #packBar { top:calc(8px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:flex; flex-wrap:nowrap; gap:4px; padding:5px 7px; border-radius:15px; align-items:center; justify-content:center; max-width:calc(100vw - 16px); }
+  .packItem { position:relative; display:flex; flex:none; align-items:center; gap:3px; white-space:nowrap; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.055); color:#eef3f1; font-family:inherit; font-size:0; font-weight:750; border-radius:11px; padding:4px 7px 4px 5px; cursor:pointer; }
+  .packItem svg { width:18px; height:18px; }
+  .packItem .cnt { font-size:12px; font-weight:850; color:#241a0c; background:#e8b45a; border-radius:9px; padding:1px 5px; min-width:20px; text-align:center; font-variant-numeric:tabular-nums; }
   .packItem.empty { opacity:.42; }
   .slot { position:relative; width:56px; height:50px; border-radius:12px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.055); color:#eef3f1; font-family:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; }
   .slot svg { width:23px; height:23px; }
@@ -147,19 +147,20 @@
     #clockTime { font-size:18px; }
     .slot { width:46px; height:46px; } .slot svg { width:20px; height:20px; } .slot .lbl { font-size:8.5px; }
     .pill { padding:10px 14px; font-size:13px; }
-    #packBar { top:calc(58px + env(safe-area-inset-top)); transform:translateX(calc(-50% + 72px)); gap:3px; padding:4px 5px; max-width:calc(100vw - 224px); } .packItem { font-size:8.5px; padding:3px 5px 3px 2px; gap:2px; } .packItem svg { width:13px; height:13px; } .packItem .cnt { font-size:10px; min-width:10px; } #packBar .packLbl { display:none; }
+    #packBar { top:calc(6px + env(safe-area-inset-top)); gap:3px; padding:4px 5px; max-width:calc(100vw - 12px); } #brand { top:calc(50px + env(safe-area-inset-top)); } #actions { top:calc(50px + env(safe-area-inset-top)); } #status { top:calc(92px + env(safe-area-inset-top)); } .packItem { padding:3px 5px 3px 3px; gap:2px; } .packItem svg { width:14px; height:14px; } .packItem .cnt { font-size:10.5px; min-width:17px; padding:1px 4px; }
     #btnSwing { width:92px; height:92px; } #btnUse { width:64px; height:64px; right:126px; bottom:calc(132px + env(safe-area-inset-bottom)); } #btnJump { width:64px; height:64px; right:34px; bottom:calc(132px + env(safe-area-inset-bottom)); } #hotbar { gap:4px; padding:5px; }
   }
   /* narrow landscape: icon + count only so the single row still fits
      between the status panel and the right edge */
   @media (max-width:820px) {
-    #packBar { transform:translateX(calc(-50% + 84px)); max-width:calc(100vw - 216px); }
-    .packItem { font-size:0; padding:3px 6px 3px 4px; }
-    .packItem .cnt { font-size:10.5px; }
+    #packBar { gap:2px; padding:3px 4px; }
+    .packItem { padding:2px 4px 2px 3px; gap:2px; }
+    .packItem svg { width:12px; height:12px; }
+    .packItem .cnt { font-size:10px; min-width:16px; padding:1px 3px; }
   }
   @media (max-width:700px) {
-    #packBar { transform:translateX(calc(-50% + 70px)); gap:2px; padding:3px 4px; }
-    .packItem { padding:2px 4px 2px 3px; gap:2px; } .packItem svg { width:12px; height:12px; } .packItem .cnt { font-size:10px; min-width:10px; }
+    #packBar { gap:1px; padding:3px; }
+    .packItem { padding:2px 3px 2px 2px; gap:1px; border-radius:8px; } .packItem svg { width:11px; height:11px; } .packItem .cnt { font-size:9.5px; min-width:15px; padding:0 3px; }
   }
 </style>
 <script type="importmap">
@@ -201,33 +202,34 @@
 <button class="round glass" id="btnUse">USE</button>
 <button class="round glass" id="btnJump">JUMP</button>
 
-<div class="hud glass" id="packBar">
-  <span class="packLbl">PACK</span>
-  <button class="packItem" id="packRaw" aria-label="Raw meat"><svg viewBox="0 0 24 24"><path d="M7 15 C3 11 5 4 11 3 C17 2 21 7 19 12 C17 17 10 19 7 15Z" fill="#a83a44"/><path d="M9 8 C11 6 15 6 16 9 C14 12 10 12 9 8Z" fill="#d98a92"/><rect x="4" y="15" width="7" height="3" rx="1.5" transform="rotate(38 7 16)" fill="#f0e6d2"/></svg>Meat<span class="cnt" id="cntRawMeat">0</span></button>
-  <button class="packItem" id="packCooked" aria-label="Cooked meat"><svg viewBox="0 0 24 24"><path d="M7 15 C3 11 5 4 11 3 C17 2 21 7 19 12 C17 17 10 19 7 15Z" fill="#8a4a2c"/><path d="M9 8 C11 6 15 6 16 9 C14 12 10 12 9 8Z" fill="#c97e4a"/><rect x="4" y="15" width="7" height="3" rx="1.5" transform="rotate(38 7 16)" fill="#f0e6d2"/></svg>Cooked<span class="cnt" id="cntCookedMeat">0</span></button>
-  <button class="packItem" id="packLeather" aria-label="Leather"><svg viewBox="0 0 24 24"><path d="M5 4 L19 4 L21 9 L18 12 L20 20 L4 20 L6 12 L3 9Z" fill="#9a6b42"/><path d="M7 7 L17 7 L18 17 L6 17Z" fill="#7d5533" opacity=".55"/></svg>Leather<span class="cnt" id="cntLeather">0</span></button>
-  <button class="packItem" id="packRawFish" aria-label="Raw fish"><svg viewBox="0 0 24 24"><path d="M2 12 C6 6 13 4 19 8 L22 5 L21 12 L22 19 L19 16 C13 20 6 18 2 12Z" fill="#7fa8b8"/><circle cx="7" cy="11" r="1.3" fill="#1d2c30"/><path d="M11 7 C13 10 13 14 11 17" stroke="#4d7d8c" stroke-width="1.6" fill="none"/></svg>Fish<span class="cnt" id="cntRawFish">0</span></button>
-  <button class="packItem" id="packCookedFish" aria-label="Cooked fish"><svg viewBox="0 0 24 24"><path d="M2 12 C6 6 13 4 19 8 L22 5 L21 12 L22 19 L19 16 C13 20 6 18 2 12Z" fill="#c98a4a"/><circle cx="7" cy="11" r="1.3" fill="#1d2c30"/><path d="M11 7 C13 10 13 14 11 17" stroke="#9a6530" stroke-width="1.6" fill="none"/></svg>C.Fish<span class="cnt" id="cntCookedFish">0</span></button>
-  <button class="packItem" id="packWaterskin" aria-label="Waterskin"><svg viewBox="0 0 24 24"><path d="M10 3 h4 l1 4 c3 1.5 5 4.5 5 8 a8 6.5 0 1 1 -16 0 c0-3.5 2-6.5 5-8Z" fill="#8a5f36"/><rect x="9.5" y="1.5" width="5" height="3" rx="1" fill="#6e4a2c"/><path d="M7 12 C9 10 15 10 17 12" stroke="#63b8cf" stroke-width="2" fill="none"/></svg>Water<span class="cnt" id="cntWaterskin">—</span></button>
-  <button class="packItem" id="packBandage" aria-label="Bandage — tap to heal"><svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-28 12 12)" fill="#e3cf9f"/><rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1.6" transform="rotate(-28 12 12)" fill="#f4ead2"/><path d="M12 9.6 V14.4 M9.6 12 H14.4" stroke="#c23b2e" stroke-width="1.9" stroke-linecap="round"/><circle cx="5.6" cy="15.6" r=".9" fill="#b89a5e"/><circle cx="18.4" cy="8.4" r=".9" fill="#b89a5e"/></svg>Bandage<span class="cnt" id="cntBandage">0</span></button>
-  <button class="packItem" id="packOre" aria-label="Metal ore"><svg viewBox="0 0 24 24"><polygon points="4,18 7,8 14,4 20,10 19,18" fill="#7a4a38"/><polygon points="9,9 13,6 15,11 11,13" fill="#c96a3a"/><circle cx="15" cy="14" r="1.8" fill="#e08a4a"/><circle cx="9" cy="15" r="1.3" fill="#a85a34"/></svg>Ore<span class="cnt" id="cntOre">0</span></button>
-  <button class="packItem" id="packMetalBar" aria-label="Metal bars"><svg viewBox="0 0 24 24"><polygon points="5,16 8,9 16,9 19,16" fill="#b9c1c9"/><polygon points="8,9 16,9 17.5,12.5 6.5,12.5" fill="#e2e8ec"/><rect x="4" y="16" width="16" height="3" rx="1" fill="#8d959d"/></svg>Bars<span class="cnt" id="cntMetalBar">0</span></button>
-  <button class="packItem" id="packFuel" aria-label="Low-grade fuel"><svg viewBox="0 0 24 24"><path d="M12 2.5 C15 7 18 9.2 18 14 a6 6 0 1 1 -12 0 C6 9.2 9 7 12 2.5Z" fill="#c9572e"/><path d="M8 20 h8 l-1.2 2.2 H9.2Z" fill="#6e4a2c"/></svg>Fuel<span class="cnt" id="cntFuel">0</span></button>
-  <button class="packItem" id="packFat" aria-label="Animal fat"><svg viewBox="0 0 24 24"><ellipse cx="11" cy="14" rx="8" ry="6" fill="#e8dcc2"/><ellipse cx="15" cy="10" rx="5" ry="4" fill="#f2ead6"/></svg>Fat<span class="cnt" id="cntFat">0</span></button>
+<div class="hud glass" id="packBar" aria-label="Resources">
+  <button class="packItem" id="packWood" aria-label="Wood" title="Wood"><svg viewBox="0 0 24 24"><rect x="2" y="9" width="17" height="7" rx="3.5" fill="#8a5f36"/><ellipse cx="19" cy="12.5" rx="3" ry="3.5" fill="#cfa878"/><ellipse cx="19" cy="12.5" rx="1.4" ry="1.8" fill="#a97e4e"/></svg><span class="cnt" id="cntWood">0</span></button>
+  <button class="packItem" id="packStone" aria-label="Stone" title="Stone"><svg viewBox="0 0 24 24"><polygon points="4,18 7,8 14,4 20,10 19,18" fill="#8d959d"/><polygon points="7,8 14,4 15,12 9,14" fill="#b4bcc3"/></svg><span class="cnt" id="cntStone">0</span></button>
+  <button class="packItem" id="packFiber" aria-label="Fiber" title="Fiber"><svg viewBox="0 0 24 24"><path d="M12 21 C12 12 8 7 3 4 C9 3 14 7 13 14 C15 8 18 5 21 4 C20 11 16 16 12 21Z" fill="#6d9a52"/></svg><span class="cnt" id="cntFiber">0</span></button>
+  <button class="packItem" id="packBerry" aria-label="Berries — tap to eat" title="Berries — tap to eat"><svg viewBox="0 0 24 24"><circle cx="9" cy="14.5" r="5.5" fill="#b8454f"/><circle cx="16" cy="16.5" r="4.5" fill="#9c3742"/><path d="M11 9.5 C12 5.5 15 3.5 18 3.5 C18 7.5 15 9.5 11 9.5Z" fill="#5d8a4e"/><circle cx="7.5" cy="12.5" r="1.4" fill="#e8a7ad"/></svg><span class="cnt" id="cntBerry">0</span></button>
+  <button class="packItem" id="packMushroom" aria-label="Mushrooms — tap to eat, 1 in 4 is psychedelic" title="Mushrooms — tap to eat (1 in 4 psychedelic)"><svg viewBox="0 0 24 24"><path d="M12 3 C6.5 3 3 7 3 11.5 L21 11.5 C21 7 17.5 3 12 3Z" fill="#c23b2e"/><circle cx="8.5" cy="7.5" r="1.5" fill="#f6ead8"/><circle cx="14.5" cy="6" r="1.2" fill="#f6ead8"/><circle cx="17" cy="9.5" r="1" fill="#f6ead8"/><path d="M9.5 11.5 L10 20 a2 1.6 0 0 0 4 0 L14.5 11.5Z" fill="#f0e2c8"/></svg><span class="cnt" id="cntMushroom">0</span></button>
+  <button class="packItem" id="packRaw" title="Raw meat — tap to eat" aria-label="Raw meat"><svg viewBox="0 0 24 24"><path d="M7 15 C3 11 5 4 11 3 C17 2 21 7 19 12 C17 17 10 19 7 15Z" fill="#a83a44"/><path d="M9 8 C11 6 15 6 16 9 C14 12 10 12 9 8Z" fill="#d98a92"/><rect x="4" y="15" width="7" height="3" rx="1.5" transform="rotate(38 7 16)" fill="#f0e6d2"/></svg><span class="cnt" id="cntRawMeat">0</span></button>
+  <button class="packItem" id="packCooked" title="Cooked meat — tap to eat" aria-label="Cooked meat"><svg viewBox="0 0 24 24"><path d="M7 15 C3 11 5 4 11 3 C17 2 21 7 19 12 C17 17 10 19 7 15Z" fill="#8a4a2c"/><path d="M9 8 C11 6 15 6 16 9 C14 12 10 12 9 8Z" fill="#c97e4a"/><rect x="4" y="15" width="7" height="3" rx="1.5" transform="rotate(38 7 16)" fill="#f0e6d2"/></svg><span class="cnt" id="cntCookedMeat">0</span></button>
+  <button class="packItem" id="packLeather" title="Leather" aria-label="Leather"><svg viewBox="0 0 24 24"><path d="M5 4 L19 4 L21 9 L18 12 L20 20 L4 20 L6 12 L3 9Z" fill="#9a6b42"/><path d="M7 7 L17 7 L18 17 L6 17Z" fill="#7d5533" opacity=".55"/></svg><span class="cnt" id="cntLeather">0</span></button>
+  <button class="packItem" id="packRawFish" title="Raw fish — tap to eat" aria-label="Raw fish"><svg viewBox="0 0 24 24"><path d="M2 12 C6 6 13 4 19 8 L22 5 L21 12 L22 19 L19 16 C13 20 6 18 2 12Z" fill="#7fa8b8"/><circle cx="7" cy="11" r="1.3" fill="#1d2c30"/><path d="M11 7 C13 10 13 14 11 17" stroke="#4d7d8c" stroke-width="1.6" fill="none"/></svg><span class="cnt" id="cntRawFish">0</span></button>
+  <button class="packItem" id="packCookedFish" title="Cooked fish — tap to eat" aria-label="Cooked fish"><svg viewBox="0 0 24 24"><path d="M2 12 C6 6 13 4 19 8 L22 5 L21 12 L22 19 L19 16 C13 20 6 18 2 12Z" fill="#c98a4a"/><circle cx="7" cy="11" r="1.3" fill="#1d2c30"/><path d="M11 7 C13 10 13 14 11 17" stroke="#9a6530" stroke-width="1.6" fill="none"/></svg><span class="cnt" id="cntCookedFish">0</span></button>
+  <button class="packItem" id="packWaterskin" title="Waterskin — tap to drink" aria-label="Waterskin"><svg viewBox="0 0 24 24"><path d="M10 3 h4 l1 4 c3 1.5 5 4.5 5 8 a8 6.5 0 1 1 -16 0 c0-3.5 2-6.5 5-8Z" fill="#8a5f36"/><rect x="9.5" y="1.5" width="5" height="3" rx="1" fill="#6e4a2c"/><path d="M7 12 C9 10 15 10 17 12" stroke="#63b8cf" stroke-width="2" fill="none"/></svg><span class="cnt" id="cntWaterskin">—</span></button>
+  <button class="packItem" id="packBandage" title="Bandage — tap to heal" aria-label="Bandage — tap to heal"><svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-28 12 12)" fill="#e3cf9f"/><rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1.6" transform="rotate(-28 12 12)" fill="#f4ead2"/><path d="M12 9.6 V14.4 M9.6 12 H14.4" stroke="#c23b2e" stroke-width="1.9" stroke-linecap="round"/><circle cx="5.6" cy="15.6" r=".9" fill="#b89a5e"/><circle cx="18.4" cy="8.4" r=".9" fill="#b89a5e"/></svg><span class="cnt" id="cntBandage">0</span></button>
+  <button class="packItem" id="packOre" title="Metal ore" aria-label="Metal ore"><svg viewBox="0 0 24 24"><polygon points="4,18 7,8 14,4 20,10 19,18" fill="#7a4a38"/><polygon points="9,9 13,6 15,11 11,13" fill="#c96a3a"/><circle cx="15" cy="14" r="1.8" fill="#e08a4a"/><circle cx="9" cy="15" r="1.3" fill="#a85a34"/></svg><span class="cnt" id="cntOre">0</span></button>
+  <button class="packItem" id="packMetalBar" title="Metal bars" aria-label="Metal bars"><svg viewBox="0 0 24 24"><polygon points="5,16 8,9 16,9 19,16" fill="#b9c1c9"/><polygon points="8,9 16,9 17.5,12.5 6.5,12.5" fill="#e2e8ec"/><rect x="4" y="16" width="16" height="3" rx="1" fill="#8d959d"/></svg><span class="cnt" id="cntMetalBar">0</span></button>
+  <button class="packItem" id="packFuel" title="Low-grade fuel" aria-label="Low-grade fuel"><svg viewBox="0 0 24 24"><path d="M12 2.5 C15 7 18 9.2 18 14 a6 6 0 1 1 -12 0 C6 9.2 9 7 12 2.5Z" fill="#c9572e"/><path d="M8 20 h8 l-1.2 2.2 H9.2Z" fill="#6e4a2c"/></svg><span class="cnt" id="cntFuel">0</span></button>
+  <button class="packItem" id="packFat" title="Animal fat" aria-label="Animal fat"><svg viewBox="0 0 24 24"><ellipse cx="11" cy="14" rx="8" ry="6" fill="#e8dcc2"/><ellipse cx="15" cy="10" rx="5" ry="4" fill="#f2ead6"/></svg><span class="cnt" id="cntFat">0</span></button>
 </div>
 
-<div class="hud glass" id="hotbar">
-  <button class="slot" id="slot1" data-slot="1"><span class="num">1</span><svg viewBox="0 0 24 24"><rect x="10.6" y="6" width="3" height="16" rx="1.4" transform="rotate(24 12 14)" fill="#a9743f"/><path d="M7 2 L17 4 L16 11 L8 10 Z" fill="#b9c1c9"/></svg><span class="lbl" id="slot1Lbl">Axe</span></button>
-  <button class="slot" id="slot10" data-slot="10"><span class="num">Q</span><svg viewBox="0 0 24 24"><rect x="10.8" y="7" width="2.8" height="15" rx="1.3" transform="rotate(20 12 14)" fill="#a9743f"/><path d="M3 8 C7 3.5 17 3.5 21 8 C16.5 5.5 7.5 5.5 3 8Z" fill="#b9c1c9"/><path d="M3 8 L6 12 L8 7Z M21 8 L18 12 L16 7Z" fill="#8d959d"/></svg><span class="lbl" id="slot10Lbl">Pick</span></button>
-  <button class="slot" id="slot11" data-slot="11"><span class="num">R</span><svg viewBox="0 0 24 24"><path d="M5 19 L16.5 7.5 L20 4 L20.5 8.5 L9 20Z" fill="#d7dee4"/><path d="M4 15 L9 20 L7 22 L2 17Z" fill="#e8b45a"/><rect x="1.5" y="18.5" width="6" height="2.8" rx="1.4" transform="rotate(45 4.5 20)" fill="#6e4a2c"/></svg><span class="lbl">Sword</span></button>
-  <button class="slot" id="slot2" data-slot="2"><span class="num">2</span><svg viewBox="0 0 24 24"><rect x="10.8" y="10" width="2.8" height="12" rx="1.3" transform="rotate(14 12 16)" fill="#8a5a33"/><path d="M12 1.5 C14.5 5 16.5 6.8 16.5 10 a4.5 4.5 0 1 1 -9 0 C7.5 6.8 9.5 5 12 1.5Z" fill="#e8943a"/><path d="M12 6 C13.4 8.2 14.2 9.2 14.2 11 a2.2 2.2 0 1 1 -4.4 0 C9.8 9.2 10.6 8.2 12 6Z" fill="#f4cf7d"/></svg><span class="lbl">Torch</span></button>
-  <button class="slot" id="slot3" data-slot="3"><span class="num">3</span><svg viewBox="0 0 24 24"><circle cx="9" cy="14.5" r="5.5" fill="#b8454f"/><circle cx="16" cy="16.5" r="4.5" fill="#9c3742"/><path d="M11 9.5 C12 5.5 15 3.5 18 3.5 C18 7.5 15 9.5 11 9.5Z" fill="#5d8a4e"/><circle cx="7.5" cy="12.5" r="1.4" fill="#e8a7ad"/></svg><span class="lbl">Berry</span><span class="cnt" id="cntBerry">0</span></button>
-  <button class="slot" id="slot4" data-slot="4"><span class="num">4</span><svg viewBox="0 0 24 24"><rect x="2" y="9" width="17" height="7" rx="3.5" fill="#8a5f36"/><ellipse cx="19" cy="12.5" rx="3" ry="3.5" fill="#cfa878"/><ellipse cx="19" cy="12.5" rx="1.4" ry="1.8" fill="#a97e4e"/></svg><span class="lbl">Wood</span><span class="cnt" id="cntWood">0</span></button>
-  <button class="slot" id="slot5" data-slot="5"><span class="num">5</span><svg viewBox="0 0 24 24"><polygon points="4,18 7,8 14,4 20,10 19,18" fill="#8d959d"/><polygon points="7,8 14,4 15,12 9,14" fill="#b4bcc3"/></svg><span class="lbl">Stone</span><span class="cnt" id="cntStone">0</span></button>
-  <button class="slot" id="slot6" data-slot="6"><span class="num">6</span><svg viewBox="0 0 24 24"><path d="M12 21 C12 12 8 7 3 4 C9 3 14 7 13 14 C15 8 18 5 21 4 C20 11 16 16 12 21Z" fill="#6d9a52"/></svg><span class="lbl">Fiber</span><span class="cnt" id="cntFiber">0</span></button>
-  <button class="slot" id="slot7" data-slot="7"><span class="num">7</span><svg viewBox="0 0 24 24"><path d="M12 3 C6.5 3 3 7 3 11.5 L21 11.5 C21 7 17.5 3 12 3Z" fill="#c23b2e"/><circle cx="8.5" cy="7.5" r="1.5" fill="#f6ead8"/><circle cx="14.5" cy="6" r="1.2" fill="#f6ead8"/><circle cx="17" cy="9.5" r="1" fill="#f6ead8"/><path d="M9.5 11.5 L10 20 a2 1.6 0 0 0 4 0 L14.5 11.5Z" fill="#f0e2c8"/></svg><span class="lbl">Shroom</span><span class="cnt" id="cntMushroom">0</span></button>
-  <button class="slot" id="slot9" data-slot="9"><span class="num">9</span><svg viewBox="0 0 24 24"><path d="M4 21 L19 3" stroke="#a9743f" stroke-width="2.2" stroke-linecap="round"/><path d="M19 3 C21 8 20 13 17 16" stroke="#d8e2e2" stroke-width="1.2" fill="none"/><circle cx="17" cy="17.5" r="2" fill="#c23b2e"/><circle cx="7.5" cy="17.5" r="2.4" fill="none" stroke="#8d959d" stroke-width="1.6"/></svg><span class="lbl">Rod</span></button>
-  <button class="slot" id="slot8" data-slot="8"><span class="num">8</span><svg viewBox="0 0 24 24"><path d="M8 12V6.5a1.6 1.6 0 0 1 3.2 0V5a1.6 1.6 0 0 1 3.2 0v1.2a1.6 1.6 0 0 1 3.1.7l.7 4.6c.5 4.8-2.3 8.5-6.4 8.5-3.4 0-5-1.7-6.6-4.6L3.6 13c-.5-1 .8-2 1.7-1.3L8 13.6Z" fill="#c98a5e"/></svg><span class="lbl">Hands</span></button>
+<div class="hud glass" id="hotbar" aria-label="Usable items">
+  <button class="slot" id="slot8" data-slot="8"><span class="num">1</span><svg viewBox="0 0 24 24"><path d="M8 12V6.5a1.6 1.6 0 0 1 3.2 0V5a1.6 1.6 0 0 1 3.2 0v1.2a1.6 1.6 0 0 1 3.1.7l.7 4.6c.5 4.8-2.3 8.5-6.4 8.5-3.4 0-5-1.7-6.6-4.6L3.6 13c-.5-1 .8-2 1.7-1.3L8 13.6Z" fill="#c98a5e"/></svg><span class="lbl">Hands</span></button>
+  <button class="slot" id="slot1" data-slot="1"><span class="num">2</span><svg viewBox="0 0 24 24"><rect x="10.6" y="6" width="3" height="16" rx="1.4" transform="rotate(24 12 14)" fill="#a9743f"/><path d="M7 2 L17 4 L16 11 L8 10 Z" fill="#b9c1c9"/></svg><span class="lbl" id="slot1Lbl">Axe</span></button>
+  <button class="slot" id="slot10" data-slot="10"><span class="num">3</span><svg viewBox="0 0 24 24"><rect x="10.8" y="7" width="2.8" height="15" rx="1.3" transform="rotate(20 12 14)" fill="#a9743f"/><path d="M3 8 C7 3.5 17 3.5 21 8 C16.5 5.5 7.5 5.5 3 8Z" fill="#b9c1c9"/><path d="M3 8 L6 12 L8 7Z M21 8 L18 12 L16 7Z" fill="#8d959d"/></svg><span class="lbl" id="slot10Lbl">Pick</span></button>
+  <button class="slot" id="slot11" data-slot="11"><span class="num">4</span><svg viewBox="0 0 24 24"><path d="M5 19 L16.5 7.5 L20 4 L20.5 8.5 L9 20Z" fill="#d7dee4"/><path d="M4 15 L9 20 L7 22 L2 17Z" fill="#e8b45a"/><rect x="1.5" y="18.5" width="6" height="2.8" rx="1.4" transform="rotate(45 4.5 20)" fill="#6e4a2c"/></svg><span class="lbl">Sword</span></button>
+  <button class="slot" id="slot9" data-slot="9"><span class="num">5</span><svg viewBox="0 0 24 24"><path d="M4 21 L19 3" stroke="#a9743f" stroke-width="2.2" stroke-linecap="round"/><path d="M19 3 C21 8 20 13 17 16" stroke="#d8e2e2" stroke-width="1.2" fill="none"/><circle cx="17" cy="17.5" r="2" fill="#c23b2e"/><circle cx="7.5" cy="17.5" r="2.4" fill="none" stroke="#8d959d" stroke-width="1.6"/></svg><span class="lbl">Rod</span></button>
+  <button class="slot" id="slot2" data-slot="2"><span class="num">6</span><svg viewBox="0 0 24 24"><rect x="10.8" y="10" width="2.8" height="12" rx="1.3" transform="rotate(14 12 16)" fill="#8a5a33"/><path d="M12 1.5 C14.5 5 16.5 6.8 16.5 10 a4.5 4.5 0 1 1 -9 0 C7.5 6.8 9.5 5 12 1.5Z" fill="#e8943a"/><path d="M12 6 C13.4 8.2 14.2 9.2 14.2 11 a2.2 2.2 0 1 1 -4.4 0 C9.8 9.2 10.6 8.2 12 6Z" fill="#f4cf7d"/></svg><span class="lbl">Torch</span></button>
+  <button class="slot" id="slot12" data-slot="12" aria-label="Bandage — tap to heal"><span class="num">7</span><svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-28 12 12)" fill="#e3cf9f"/><rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1.6" transform="rotate(-28 12 12)" fill="#f4ead2"/><path d="M12 9.6 V14.4 M9.6 12 H14.4" stroke="#c23b2e" stroke-width="1.9" stroke-linecap="round"/></svg><span class="lbl">Bandage</span><span class="cnt" id="cntBandageHot">0</span></button>
+  <button class="slot" id="slot13" data-slot="13" aria-label="Waterskin — tap to drink"><span class="num">8</span><svg viewBox="0 0 24 24"><path d="M10 3 h4 l1 4 c3 1.5 5 4.5 5 8 a8 6.5 0 1 1 -16 0 c0-3.5 2-6.5 5-8Z" fill="#8a5f36"/><rect x="9.5" y="1.5" width="5" height="3" rx="1" fill="#6e4a2c"/><path d="M7 12 C9 10 15 10 17 12" stroke="#63b8cf" stroke-width="2" fill="none"/></svg><span class="lbl">Water</span><span class="cnt" id="cntWaterskinHot">—</span></button>
 </div>
 
 <div class="glass" id="buildBar">
@@ -264,7 +266,7 @@
   <button class="recipe" id="craftRod"><svg viewBox="0 0 24 24"><path d="M4 21 L19 3" stroke="#a9743f" stroke-width="2.2" stroke-linecap="round"/><path d="M19 3 C21 8 20 13 17 16" stroke="#d8e2e2" stroke-width="1.2" fill="none"/><circle cx="17" cy="17.5" r="2" fill="#c23b2e"/></svg><span><b>Fishing Rod</b><small>4 wood + 3 fiber — cast at the sea or the lake, tap USE when it bites</small></span></button>
   <button class="recipe" id="craftWaterskin"><svg viewBox="0 0 24 24"><path d="M10 3 h4 l1 4 c3 1.5 5 4.5 5 8 a8 6.5 0 1 1 -16 0 c0-3.5 2-6.5 5-8Z" fill="#8a5f36"/><rect x="9.5" y="1.5" width="5" height="3" rx="1" fill="#6e4a2c"/></svg><span><b>Waterskin</b><small>2 leather + 2 fiber — fill at the lake, 3 drinks anywhere</small></span></button>
   <button class="recipe" id="craftCookFish"><svg viewBox="0 0 24 24"><path d="M2 12 C6 6 13 4 19 8 L22 5 L21 12 L22 19 L19 16 C13 20 6 18 2 12Z" fill="#c98a4a"/><circle cx="7" cy="11" r="1.3" fill="#1d2c30"/></svg><span><b>Cook Fish</b><small>1 raw fish at a campfire — +35 hunger, restores health</small></span></button>
-  <button class="recipe" id="craftBandage"><svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-28 12 12)" fill="#e3cf9f"/><rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1.6" transform="rotate(-28 12 12)" fill="#f4ead2"/><path d="M12 9.6 V14.4 M9.6 12 H14.4" stroke="#c23b2e" stroke-width="1.9" stroke-linecap="round"/><circle cx="5.6" cy="15.6" r=".9" fill="#b89a5e"/><circle cx="18.4" cy="8.4" r=".9" fill="#b89a5e"/></svg><span><b>Bandage</b><small>3 fiber — tap it in your pack (top bar) to heal +25 health over a few seconds, even on a full stomach</small></span></button>
+  <button class="recipe" id="craftBandage"><svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-28 12 12)" fill="#e3cf9f"/><rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1.6" transform="rotate(-28 12 12)" fill="#f4ead2"/><path d="M12 9.6 V14.4 M9.6 12 H14.4" stroke="#c23b2e" stroke-width="1.9" stroke-linecap="round"/><circle cx="5.6" cy="15.6" r=".9" fill="#b89a5e"/><circle cx="18.4" cy="8.4" r=".9" fill="#b89a5e"/></svg><span><b>Bandage</b><small>3 fiber — tap it in your hotbar (or top bar) to heal +25 health over a few seconds, even on a full stomach</small></span></button>
   <button class="recipe" id="craftShirt"><svg viewBox="0 0 24 24"><path d="M8 3 L3 7 L6 11 L6 21 L18 21 L18 11 L21 7 L16 3 C15 5.5 9 5.5 8 3Z" fill="#2e6e6a"/></svg><span><b>Fiber Shirt</b><small>6 fiber — woven shirt, keeps you warmer at night</small></span></button>
   <button class="recipe" id="craftPants"><svg viewBox="0 0 24 24"><path d="M6 3 L18 3 L19 21 L14.5 21 L12 10 L9.5 21 L5 21 Z" fill="#46545e"/></svg><span><b>Fiber Pants</b><small>7 fiber — woven pants, keeps you warmer at night</small></span></button>
   <button class="recipe" id="craftHat"><svg viewBox="0 0 24 24"><path d="M7 15 C7 8 9.5 4.5 12 4.5 C14.5 4.5 17 8 17 15Z" fill="#d9903a"/><ellipse cx="12" cy="16.5" rx="10" ry="2.6" fill="#b5762a"/></svg><span><b>Fiber Hat</b><small>4 fiber — shade by day, warmth by night</small></span></button>
@@ -303,15 +305,16 @@
   <div class="sub">You washed up with nothing. This island is home now.</div>
   <p><b>Move:</b> left joystick (push fully to sprint) or WASD + Shift. Drag the right side of the screen to look around. <b>View</b> (V) switches to optional first person; third person is the main view.</p>
   <p><b>Swing:</b> face a tree, rock, fiber plant or berry bush and tap SWING (or E). Swing at crabs, chickens, pigs and cows to hunt them — they flee when hit. Gather their meat, leather and fat with USE.</p>
-  <p><b>Use:</b> context action — gather loot, cook at a campfire, drink fresh water, or eat berries (F). Tap food in your pack to eat; cooked is far better than raw.</p>
-  <p><b>Fresh water &amp; fishing:</b> the sea is salt water — you cannot drink it. Drink and fill a waterskin (2 leather + 2 fiber, 3 drinks) at the green <b>lake in the northeast</b>. Craft a fishing rod (4 wood + 3 fiber, slot 9), face the sea or lake and tap SWING to cast; when the bobber dips and splashes, tap <b>USE</b> fast to reel in a fish. Cook fish at a campfire.</p>
+  <p><b>Use:</b> context action — gather loot, cook at a campfire, drink fresh water, or eat berries (F). Tap food in the top resource bar to eat; cooked is far better than raw.</p>
+  <p><b>Inventory:</b> the <b>top bar</b> shows all your resources with counts — wood, stone, fiber, berries, mushrooms, meat, leather, fish, fat, ore, metal bars, fuel, bandages and waterskin charges; tap food there to eat it. The <b>bottom hotbar</b> holds only usable items: hands, axe, pickaxe (kirka), sword, fishing rod, torch, plus bandage and waterskin quick-use slots (keys 1–8). Tools also switch by themselves for the job at hand.</p>
+  <p><b>Fresh water &amp; fishing:</b> the sea is salt water — you cannot drink it. Drink and fill a waterskin (2 leather + 2 fiber, 3 drinks) at the green <b>lake in the northeast</b>. Craft a fishing rod (4 wood + 3 fiber, hotbar key 5), face the sea or lake and tap SWING to cast; when the bobber dips and splashes, tap <b>USE</b> fast to reel in a fish. Cook fish at a campfire.</p>
   <p><b>Survive:</b> watch hunger, thirst and warmth. Nights are cold; a torch or campfire keeps you warm.</p>
-  <p><b>Mushrooms:</b> red mushroom patches grow in the grass. Swing to gather, tap the Shroom slot (7) to eat. Tasty and filling &mdash; but 1 in 4 is psychedelic: colours melt, the world breathes and warps, shamanic psytrance pulses for about 50 seconds — and the animals turn hostile and hunt YOU until it wears off.</p>
+  <p><b>Mushrooms:</b> red mushroom patches grow in the grass. Swing to gather, tap the mushroom in the top resource bar to eat. Tasty and filling &mdash; but 1 in 4 is psychedelic: colours melt, the world breathes and warps, shamanic psytrance pulses for about 50 seconds — and the animals turn hostile and hunt YOU until it wears off.</p>
   <p><b>Sound:</b> chop, footsteps and other effects toggle with the Sound button. <b>Music</b> toggles the background ambience (birds, crickets, waves, campfire, furnace); it switches off automatically during a mushroom trip so only the psytrance and deep breathing play, and the picture swells with each breath.</p>
   <p><b>Sound credits:</b> effects and ambience are clean Freesound recordings (CC0) by super8ude, birdswkaren, NoisyRedFox, ecfike, ahriik, nonamethefish, RyanKingArt, HighPeakEmma, BlondPanda, Ali_6868, Luthien22, FaKexxChaos, Benthran, OwlStorm, iwanPlays, GemstoneProductions99, Montacue, j1987, onehugeeye, Artmasterrich, MBPL, JarredGibb, TheKingOfGeeks360 and KL_Falcon, el_boss, BranndyBottle, loganzsound (anvil clangs) and myLoop (furnace fire). Full list with links in docs/sound-credits.md.</p>
-  <p><b>Metal:</b> rusty <b>metal ore</b> rocks dot the island, but an axe just bounces off — craft a <b>stone pickaxe (kirka)</b> first (3 stone + 2 wood + 1 fiber, slot Q) and mine ore with it. Render <b>low-grade fuel</b> from animal fat + fiber, build a <b>furnace</b> (15 stone + 6 wood + 2 fuel) and smelt <b>2 ore + 3 wood into 1 metal bar</b> in 20 seconds — tap USE at the furnace or use the Craft menu to queue more bars. Place a <b>workbench</b> on a foundation and an <b>anvil</b> (5 bars) beside it, then forge a <b>metal axe</b>, <b>metal pickaxe</b> and <b>metal sword</b> (slot R). Tools switch by themselves: sword for animals, axe for wood, pickaxe for stone and ore.</p>
+  <p><b>Metal:</b> rusty <b>metal ore</b> rocks dot the island, but an axe just bounces off — craft a <b>stone pickaxe (kirka)</b> first (3 stone + 2 wood + 1 fiber, hotbar key 3) and mine ore with it. Render <b>low-grade fuel</b> from animal fat + fiber, build a <b>furnace</b> (15 stone + 6 wood + 2 fuel) and smelt <b>2 ore + 3 wood into 1 metal bar</b> in 20 seconds — tap USE at the furnace or use the Craft menu to queue more bars. Place a <b>workbench</b> on a foundation and an <b>anvil</b> (5 bars) beside it, then forge a <b>metal axe</b>, <b>metal pickaxe</b> and <b>metal sword</b> (hotbar key 4). Tools switch by themselves: sword for animals, axe for wood, pickaxe for stone and ore.</p>
   <p><b>Armor:</b> craft a full set — <b>fiber armor</b> (20 fiber, armor 5), <b>leather armor</b> (8 leather + 6 fiber, armor 12) or <b>metal armor</b> (8 metal bars + 4 leather at a workbench + anvil, armor 20). Each armor point cuts <b>attack</b> damage by 2% (so metal armor takes 40% less from animals), and the set is worn over your clothes with its own helmet, chest plate and leg guards. It does not protect against hunger, thirst, cold or falls. Your armor stays on you when you die, like your clothes.</p>
-  <p><b>Healing:</b> food only heals a little, and you cannot eat on a full stomach. Craft <b>bandages</b> from <b>3 fiber</b> and tap the Bandage in your pack (top bar) to restore <b>+25 health</b> over a few seconds — hunger does not matter. A bandage is never wasted at full health.</p>
+  <p><b>Healing:</b> food only heals a little, and you cannot eat on a full stomach. Craft <b>bandages</b> from <b>3 fiber</b> and tap the Bandage in your hotbar (key 7, or the top bar) to restore <b>+25 health</b> over a few seconds — hunger does not matter. A bandage is never wasted at full health.</p>
   <p><b>Craft &amp; build:</b> stone axe, torch, campfire, fiber clothing (shirt, pants, hat — each piece keeps you warmer at night), and a sleeping bag or bed to set your respawn point. Change your look any time from the title screen or pause menu. Your island autosaves as you play.</p>
   <p><b>Building:</b> Build menu (B) — foundation, wall, window wall, door, floor, stairs and roof, up to <b>10 storeys</b> tall. A ghost preview shows where the piece goes (green = can place); press <b>Place</b> to confirm. The arrow pad nudges the ghost one grid step, Rotate turns walls/stairs, Level +/- aims at higher storeys, and you keep moving, turning and sprinting normally while building. Walls stand on foundation/floor edges, floors and roofs need walls below, and adjacent roofs join into one unified roof. Stairs climb through a <b>stair opening</b> that automatically appears in the floor or roof above them (and closes again if you demolish the stairs). Doors open/close with USE — a closed door keeps animals, even trip-hostile ones, outside. Demolish refunds half the materials but refuses to remove pieces that hold others up.</p>
   <p><b>Death &amp; respawn:</b> if your health hits zero you die — there is no auto-respawn. Choose where to wake: your bed (10 s, keep items), your sleeping bag (30 s, keep items), or the beach (20 s, but everything you carried stays on your corpse where you fell — walk back and loot it with USE). Your look, worn clothes and armor stay with you either way.</p>
@@ -3364,6 +3367,11 @@ function toggleSound() {
 
 // ---------- HUD ----------
 const $ = id => document.getElementById(id);
+// bottom hotbar = usable/equippable only, in display order (keys 1-8);
+// internal slot numbers kept from earlier versions so saves/auto-switch
+// logic are unchanged: 8 hands, 1 axe, 10 pickaxe, 11 sword, 9 rod,
+// 2 torch, 12 bandage (quick use), 13 waterskin (quick use)
+const HOTBAR_SLOTS = [8, 1, 10, 11, 9, 2, 12, 13];
 function refreshHUD(popType) {
   $('cntWood').textContent = state.inv.wood;
   $('cntStone').textContent = state.inv.stone;
@@ -3378,9 +3386,16 @@ function refreshHUD(popType) {
   $('cntMetalBar').textContent = state.inv.metalBar || 0;
   $('cntFuel').textContent = state.inv.fuel || 0;
   $('cntBandage').textContent = state.inv.bandage || 0;
+  $('cntBandageHot').textContent = state.inv.bandage || 0;
   $('cntRawFish').textContent = state.inv.rawFish || 0;
   $('cntCookedFish').textContent = state.inv.cookedFish || 0;
   $('cntWaterskin').textContent = state.waterskin ? state.waterskinCharges + '/3' : '—';
+  $('cntWaterskinHot').textContent = state.waterskin ? state.waterskinCharges + '/3' : '—';
+  $('packWood').classList.toggle('empty', !(state.inv.wood > 0));
+  $('packStone').classList.toggle('empty', !(state.inv.stone > 0));
+  $('packFiber').classList.toggle('empty', !(state.inv.fiber > 0));
+  $('packBerry').classList.toggle('empty', !(state.inv.berry > 0));
+  $('packMushroom').classList.toggle('empty', !(state.inv.mushroom > 0));
   $('packRaw').classList.toggle('empty', !(state.inv.rawMeat > 0));
   $('packCooked').classList.toggle('empty', !(state.inv.cookedMeat > 0));
   $('packLeather').classList.toggle('empty', !(state.inv.leather > 0));
@@ -3462,14 +3477,14 @@ function refreshHUD(popType) {
   $('craftBed').querySelector('b').textContent = $('buildBed').querySelector('b').textContent =
     state.bed ? 'Bed (move respawn point)' : 'Bed';
   $('btnTorch').classList.toggle('on', state.torchOn);
-  for (let i = 1; i <= 11; i++) {
+  for (const i of HOTBAR_SLOTS) {
     const el = $('slot' + i);
     el.classList.toggle('sel', state.slot === i);
     el.classList.toggle('empty',
-      (i === 1 && !state.axe && !state.metalAxe) || (i === 2 && !state.torch) || (i === 3 && state.inv.berry <= 0) || (i === 7 && state.inv.mushroom <= 0) || (i === 9 && !state.rod) || (i === 10 && !state.pickaxe) || (i === 11 && !state.sword));
+      (i === 1 && !state.axe && !state.metalAxe) || (i === 2 && !state.torch) || (i === 9 && !state.rod) || (i === 10 && !state.pickaxe) || (i === 11 && !state.sword) || (i === 12 && !(state.inv.bandage > 0)) || (i === 13 && (!state.waterskin || state.waterskinCharges <= 0)));
   }
   if (popType) {
-    const el = { wood: $('slot4'), stone: $('slot5'), fiber: $('slot6'), berry: $('slot3'), mushroom: $('slot7'), rawMeat: $('packRaw'), cookedMeat: $('packCooked'), leather: $('packLeather'), fat: $('packFat'), rawFish: $('packRawFish'), cookedFish: $('packCookedFish'), ore: $('packOre'), metalBar: $('packMetalBar'), fuel: $('packFuel'), bandage: $('packBandage') }[popType];
+    const el = { wood: $('packWood'), stone: $('packStone'), fiber: $('packFiber'), berry: $('packBerry'), mushroom: $('packMushroom'), rawMeat: $('packRaw'), cookedMeat: $('packCooked'), leather: $('packLeather'), fat: $('packFat'), rawFish: $('packRawFish'), cookedFish: $('packCookedFish'), ore: $('packOre'), metalBar: $('packMetalBar'), fuel: $('packFuel'), bandage: $('packBandage') }[popType];
     if (el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
   }
 }
@@ -3515,10 +3530,9 @@ addEventListener('keydown', e => {
     togglePause(); return;
   }
   if (e.code === 'KeyP') togglePause();
-  if (/^Digit[1-9]$/.test(e.code)) selectSlot(parseInt(e.code[5]));
+  if (/^Digit[1-8]$/.test(e.code)) selectSlot(HOTBAR_SLOTS[parseInt(e.code[5]) - 1]);
   if (e.code === 'KeyQ') selectSlot(10);
   if (e.code === 'KeyR') selectSlot(11);
-  if (e.code === 'Digit0') eatMeat(true);
   if (e.code === 'Space') { doJump(); e.preventDefault(); }
 });
 addEventListener('keyup', e => keys[e.code] = false);
@@ -3601,12 +3615,12 @@ $('pauseHelpBtn').addEventListener('click', () => { togglePause(false); togglePa
 $('pauseSoundBtn').addEventListener('click', () => toggleSound());
 $('pauseMusicBtn').addEventListener('click', () => toggleMusic());
 $('resetBtn').addEventListener('click', () => { localStorage.removeItem(SAVE_KEY); location.reload(); });
-for (let i = 1; i <= 11; i++) $('slot' + i).addEventListener('click', () => selectSlot(i));
+for (const i of HOTBAR_SLOTS) $('slot' + i).addEventListener('click', () => selectSlot(i));
 document.addEventListener('click', e => { if (e.target.closest('button') && e.target.id !== 'btnSound' && e.target.id !== 'btnMusic') SFX.click(); });
 function selectSlot(n) {
   if (state.dead) return;
-  if (n === 3) { doEat(); return; }
-  if (n === 7) { doEatMushroom(); return; }
+  if (n === 12) { useBandage(); return; } // quick-use: heal, keep equipped tool
+  if (n === 13) { drinkWaterskin(); return; } // quick-use: drink, keep equipped tool
   if (n === 2 && !state.torch) { togglePanel('craftPanel', true); toast('Craft a torch first'); return; }
   if (n === 9 && !state.rod) { togglePanel('craftPanel', true); toast('Craft a fishing rod: 4 wood + 3 fiber'); return; }
   if (n === 1 && !state.axe && !state.metalAxe) { togglePanel('craftPanel', true); toast('Craft a stone axe first'); return; }
@@ -3696,7 +3710,7 @@ function craftBandage() {
   state.inv.fiber -= BANDAGE_COST;
   state.inv.bandage = (state.inv.bandage || 0) + 1;
   SFX.craft();
-  toast('Bandage crafted — tap it in your pack to heal +' + BANDAGE_HEAL);
+  toast('Bandage crafted — tap it in your hotbar to heal +' + BANDAGE_HEAL);
   refreshHUD('bandage'); save();
   return true;
 }
@@ -3854,6 +3868,11 @@ function craftMetalTool(kind) {
 $('craftMetalAxe').addEventListener('click', () => craftMetalTool('metalAxe'));
 $('craftMetalPickaxe').addEventListener('click', () => craftMetalTool('metalPickaxe'));
 $('craftSword').addEventListener('click', () => craftMetalTool('sword'));
+$('packWood').addEventListener('click', () => toast('Wood — building, campfires, crafting'));
+$('packStone').addEventListener('click', () => toast('Stone — campfires, furnace, tools'));
+$('packFiber').addEventListener('click', () => toast('Fiber — clothes, bandages (3 fiber), crafting'));
+$('packBerry').addEventListener('click', () => doEat());
+$('packMushroom').addEventListener('click', () => doEatMushroom());
 $('packRaw').addEventListener('click', () => eatMeat(false));
 $('packCooked').addEventListener('click', () => eatMeat(true));
 $('packRawFish').addEventListener('click', () => eatFish(false));
@@ -3913,7 +3932,7 @@ $('lookRandom').addEventListener('click', () => {
 });
 function fullStomachToast() {
   if (state.health < 100 && (state.inv.bandage || 0) > 0)
-    toast('You are full — tap a bandage in your pack to heal');
+    toast('You are full — tap a bandage in your hotbar to heal');
   else if (state.health < 100 && state.inv.fiber >= BANDAGE_COST)
     toast('You are full — craft a bandage (3 fiber) to heal');
   else toast('You are full');
@@ -5131,7 +5150,7 @@ function animate() {
     // nodes
     nearNode = findNearNode();
     // context auto-switch: rod at water, sword for animals, axe for
-    // wood, pickaxe for stone/ore. Never overrides torch/resource slots.
+    // wood, pickaxe for stone/ore. Never overrides the torch slot.
     const animalForSwitch = animalTarget();
     const toolSlot = [1, 8, 9, 10, 11].includes(state.slot);
     if (!fishing.active && toolSlot) {
@@ -5194,7 +5213,7 @@ function animate() {
     } else if (atSeaEdge()) {
       prompt.innerHTML = state.slot === 9 && state.rod
         ? 'Cast your rod &mdash; <b>SWING</b> (salt water: no drinking)'
-        : state.rod ? 'Salt water &mdash; rod is slot 9'
+        : state.rod ? 'Salt water &mdash; equip the rod in your hotbar to fish'
         : 'Salt water &mdash; drink at the lake in the northeast';
       prompt.style.display = 'block';
     } else prompt.style.display = 'none';

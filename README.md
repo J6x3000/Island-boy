@@ -508,3 +508,25 @@ climb further with authored GLTF models later.
 - Soft procedural cloth-wrap sound. Bandages autosave with the rest
   of the inventory (old saves load with zero) and drop on the corpse
   on beach respawn like other carried items; looting restores them.
+
+## Update: inventory UI — resources on top, usable hotbar below
+
+- Maa's layout: the **top bar holds ALL resources** as one compact
+  icon + count-badge row at the very top edge — wood, stone, fiber,
+  berries, mushrooms, raw/cooked meat, leather, raw/cooked fish, fat,
+  metal ore, metal bars, fuel, bandages and waterskin charges. Logo,
+  action buttons and the status panel moved below it so nothing is
+  covered. Tap food in the top bar to eat it (berries, mushrooms with
+  the psychedelic warning, meat, fish); other resources explain
+  themselves on tap.
+- The **bottom-center hotbar holds only usable items**: Hands, Axe,
+  Pickaxe (kirka), Sword, Fishing Rod, Torch, plus **Bandage** and
+  **Waterskin** quick-use slots with count badges (tap heals/drinks
+  without unequipping your tool). Pure resources (wood/stone/fiber/
+  berry/shroom) no longer sit in the hotbar.
+- Keys **1–8** follow the hotbar left to right (Q = pickaxe and
+  R = sword kept as aliases). Context auto-switch (sword/axe/pickaxe/
+  rod) is unchanged, as are autosave and old saves — internal slot
+  numbers were kept, only display order and key mapping changed.
+- Context prompt stays visible above the hotbar; building still hides
+  both bars for the bottom build strip.
