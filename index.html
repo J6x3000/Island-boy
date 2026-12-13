@@ -1080,8 +1080,21 @@ const shirtG = new THREE.Group(); shirtG.visible = false; torso.add(shirtG);
   hem.position.y = 0.02; hem.scale.z = 0.86; hem.castShadow = true; shirtG.add(hem);
   const collar = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.028, 7, 16), shirtMat);
   collar.rotation.x = Math.PI / 2 - 0.25; collar.position.y = 0.68; shirtG.add(collar);
+  // Shoulder yoke across the trapezius/shoulder line so no skin shows
+  // between collar and sleeves.
+  const yoke = capsule(0.145, 0.34, shirtMat);
+  yoke.rotation.z = Math.PI / 2; yoke.position.y = 0.6; yoke.scale.set(1, 1, 0.92);
+  shirtG.add(yoke);
   for (const arm of [armL, armR]) {
-    const sleeve = capsule(0.108, 0.15, shirtMat); sleeve.position.y = -0.13; arm.sh.add(sleeve); sleeve.visible = false; shirtG.userData['sleeve' + (arm === armL ? 'L' : 'R')] = sleeve;
+    // Shoulder cap fully covering the deltoid ball (r 0.105 at the
+    // shoulder origin) plus a longer sleeve over the upper arm/bicep.
+    // The old sleeve top stopped at y +0.05, leaving the deltoid cap
+    // bare above it — Maa's bare shoulders with the shirt worn.
+    const cap = ball(0.132, shirtMat, 1.02, 0.95, 1.02); cap.position.y = 0.015;
+    arm.sh.add(cap); cap.visible = false;
+    const sleeve = capsule(0.117, 0.2, shirtMat); sleeve.position.y = -0.17;
+    arm.sh.add(sleeve); sleeve.visible = false;
+    shirtG.userData['sleeve' + (arm === armL ? 'L' : 'R')] = [cap, sleeve];
   }
 }
 const pantsG = new THREE.Group(); pantsG.visible = false; hips.add(pantsG);
@@ -1437,15 +1450,22 @@ vmSpear.visible = false;
 viewmodel.add(vmSpear);
 const torchLight = new THREE.PointLight(0xff9a3d, 0, 15, 1.8);
 scene.add(torchLight);
-// The torch only burns while it is actually held: owned, lit, on the
-// hotbar and the equipped slot. Switching to axe/hands/etc. (or the
-// torch sitting in the backpack) turns light, flame and warmth off at
-// once, even though the lit state is remembered for re-equipping.
+// The torch only burns while it is actually held. The equipped item's
+// IDENTITY is authoritative (the item sitting in the selected hotbar
+// slot), not just the legacy slot code: if hotbarIdx/slot ever desync
+// (backpack swaps, old saves), the torch fails safe and stays dark.
+// Switching to axe/hands/etc. extinguishes it outright (torchOn=false),
+// so no light, flame or warmth can linger while another item is held.
+function equippedItem() { return state.hotbar[state.hotbarIdx] || null; }
+function torchEquipped() {
+  return !!(state.torch && state.slot === 2 && equippedItem() === 'torch');
+}
 function torchHeldLit() {
-  return !!(state.torch && state.torchOn && state.slot === 2 &&
-    inHotbar('torch') && !state.dead);
+  return !!(torchEquipped() && state.torchOn && !state.dead);
 }
 function refreshViewmodel() {
+  // Any equip/selection change that leaves the torch unheld puts it out.
+  if (!torchEquipped()) state.torchOn = false;
   const fp = state.view === 'first';
   viewmodel.visible = fp;
   player.visible = !fp;
@@ -1467,9 +1487,9 @@ function refreshViewmodel() {
   vmPick.visible = state.slot === 10 && state.pickaxe > 0;
   vmSword.visible = state.slot === 11 && state.sword;
   vmSpear.visible = state.slot === 14 && state.spear;
-  vmTorch.visible = state.slot === 2 && state.torch;
+  vmTorch.visible = torchEquipped();
   vmRod.visible = state.slot === 9 && state.rod;
-  handTorch.visible = state.slot === 2 && state.torch;
+  handTorch.visible = torchEquipped();
   axeG.visible = (state.axe || state.metalAxe) && state.slot === 1;
   pickG.visible = state.pickaxe > 0 && state.slot === 10;
   swordG.visible = state.sword && state.slot === 11;
@@ -1703,7 +1723,7 @@ function equipItem(item) {
   if (i < 0) return false;
   state.hotbarIdx = i;
   state.slot = ITEM_DEFS[item].code;
-  if (item === 'torch') state.torchOn = true;
+  state.torchOn = item === 'torch'; // held = lit, anything else = out
   if (fishing.active && item !== 'rod') cancelFishing();
   refreshViewmodel(); refreshHUD();
   return true;
@@ -1778,8 +1798,8 @@ function applyLook() {
   for (const s of hairStrands) s.visible = st === 0 || st === 1 || st === 4;
   if (fringeMesh) fringeMesh.visible = st === 0 || st === 1 || st === 4;
   shirtG.visible = state.clothes.shirt;
-  if (shirtG.userData.sleeveL) shirtG.userData.sleeveL.visible = state.clothes.shirt;
-  if (shirtG.userData.sleeveR) shirtG.userData.sleeveR.visible = state.clothes.shirt;
+  for (const k of ['sleeveL', 'sleeveR'])
+    if (shirtG.userData[k]) for (const m of shirtG.userData[k]) m.visible = state.clothes.shirt;
   pantsG.visible = state.clothes.pants;
   for (const k of ['L', 'R']) if (pantsG.userData[k]) for (const m of pantsG.userData[k]) m.visible = state.clothes.pants;
   loin.visible = flap.visible = flapB.visible = !state.clothes.pants;
@@ -4028,7 +4048,7 @@ function toggleTorch() {
   if (!state.torch) { togglePanel('craftPanel', true); toast('Craft a torch: 2 wood + 1 fiber'); return; }
   if (!inHotbar('torch')) { requireHotbar('torch'); togglePanel('backpackPanel', true); return; }
   // Not held: take it in hand and light it. Held and lit: put it out.
-  if (state.slot !== 2) { state.torchOn = true; equipItem('torch'); }
+  if (!torchEquipped()) { state.torchOn = true; equipItem('torch'); }
   else { state.torchOn = !state.torchOn; refreshViewmodel(); }
   refreshHUD();
 }
@@ -5573,7 +5593,7 @@ function animate() {
     legL.knee.rotation.x = Math.max(0, -Math.sin(walkPhase)) * (moving ? 0.9 : 0);
     legR.knee.rotation.x = Math.max(0, Math.sin(walkPhase)) * (moving ? 0.9 : 0);
     // Held torch (lit or not): left arm raised in a carrying pose.
-    const torchHeld = state.torch && state.slot === 2;
+    const torchHeld = torchEquipped();
     armL.sh.rotation.x = torchHeld ? -0.85 : -swing * 0.8 + idle;
     armL.el.rotation.x = torchHeld ? -0.35 : -0.25 - Math.max(0, swing) * 0.4;
     if (gatherAnim > 0) {
@@ -5819,8 +5839,12 @@ function animate() {
   handTorch.rotation.x = -(armL.sh.rotation.x + armL.el.rotation.x) + 0.14;
   handTorch.rotation.z = -armL.sh.rotation.z + 0.05;
   const torchActive = torchHeldLit();
+  if (!torchActive) state.torchOn = state.torchOn && torchEquipped();
+  torchLight.visible = torchActive;
   torchLight.intensity = torchActive ? 11 + Math.sin(elapsed * 11) * 1.8 + Math.sin(elapsed * 23) * 0.9 : 0;
   torchLight.position.set(player.position.x, player.position.y + 1.8, player.position.z);
+  handTorch.visible = torchEquipped();
+  vmTorch.visible = torchEquipped();
   const vmF = vmTorch.getObjectByName('vmFlame'), vmF2 = vmTorch.getObjectByName('vmFlame2');
   if (vmF) { const fl = 1 + Math.sin(elapsed * 13) * 0.16; vmF.scale.set(fl, 1 + Math.sin(elapsed * 17) * 0.2, fl); vmF.visible = torchActive; }
   if (vmF2) vmF2.visible = torchActive;
@@ -5905,7 +5929,7 @@ updateSky(); refreshHUD();
   camera.lookAt(player.position.x, player.position.y + 1.55, player.position.z);
 }
 animate();
-window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches, METAL_COSTS, SMELT_TIME, placeFurnace, placeAnvil, placeWorkbench, queueSmelt, updateFurnaces, nearestFurnace, nearestStation, atMetalStation, foundationUnder, buildFurnace, buildAnvil, buildWorkbench, craftStonePickaxe, craftFuel, craftMetalTool, save, load, refreshHUD, refreshViewmodel, animals, lootDrops, buildings, buildMap,
+window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches, torchLight, handTorch, vmTorch, torchHeldLit, torchEquipped, equippedItem, shirtG, METAL_COSTS, SMELT_TIME, placeFurnace, placeAnvil, placeWorkbench, queueSmelt, updateFurnaces, nearestFurnace, nearestStation, atMetalStation, foundationUnder, buildFurnace, buildAnvil, buildWorkbench, craftStonePickaxe, craftFuel, craftMetalTool, save, load, refreshHUD, refreshViewmodel, animals, lootDrops, buildings, buildMap,
   startBuild, cancelBuild, confirmBuild, nudgeBuild, rotateBuild, levelBuild, updateBuildGhost,
   validatePlacement, addPiece, removePiece, canDemolish, groundHeightAt, playerStorey,
   nearestDoor, toggleDoor, lineBlockedByBuilding, resolveBuildingCollisions, openingBelow,

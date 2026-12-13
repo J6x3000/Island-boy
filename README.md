@@ -589,3 +589,33 @@ climb further with authored GLTF models later.
   pointing backward before). Headless Chrome is still policy-blocked
   in this environment, so no screenshot — Maa's Pixel playtest is the
   visual check.
+
+## Update: torch fail-safe gate + shirt shoulders covered
+
+- Maa's playtest (portrait, axe held, torch in hotbar slot 3) still
+  showed the warm light circle, and bare shoulders with the fiber
+  shirt worn.
+- Torch: the equipped item's identity is now authoritative —
+  `torchEquipped()` requires the selected hotbar slot to actually
+  contain the torch (`hotbar[hotbarIdx] === 'torch'`) as well as the
+  legacy slot code, so any hotbarIdx/slot desync from backpack swaps
+  or old saves fails safe (dark) instead of glowing. Switching to any
+  other item extinguishes the torch outright (`torchOn = false` in
+  `equipItem`/`refreshViewmodel`), and the render loop enforces
+  `torchLight.visible`, flame visibility and hand/viewmodel torch
+  visibility from the gate every frame. Re-equipping the torch (or
+  pressing Torch) relights it.
+- Shirt: the old sleeve capsule top stopped at y +0.05 relative to
+  the shoulder, leaving the deltoid ball (top y +0.105) bare above
+  it. Added a shoulder cap (r 0.132, top y +0.14) over each deltoid,
+  a longer sleeve (r 0.117, down to the elbow) over the upper
+  arm/bicep, and a shoulder yoke across the trapezius line. Same
+  shirt material/tint, toggled with the shirt in `applyLook`;
+  armor pauldrons still sit over the caps.
+- Validation: `node --check` passes; a 24-case harness over the
+  extracted gate functions passes (Maa's exact layout, torch held in
+  every hotbar position, desync, backpack-only, unlit, dead,
+  unowned); shoulder coverage verified numerically. Headless
+  Chrome remains policy-blocked here, so no screenshot — Maa's Pixel
+  playtest (after a hard reload, since GitHub Pages can serve a
+  cached build for a few minutes) is the visual check.
