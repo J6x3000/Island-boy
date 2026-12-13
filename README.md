@@ -407,3 +407,41 @@ climb further with authored GLTF models later.
 - Fishing sounds are clean CC0 Freesound recordings (cast, lure
   plop, reeling) embedded as base64; see docs/sound-credits.md.
   Procedural fallbacks remain.
+
+## Update: metal chain (ore, furnace, anvil, workbench, metal tools)
+
+- 10 rusty metal-ore nodes (dark red-brown rock with bright metallic
+  chunks, collision, depletion/respawn) scattered on higher ground.
+  An axe or bare hands just bounce off with a clang and a hint:
+  craft a **stone pickaxe (kirka)** first (3 stone + 2 wood + 1
+  fiber, hotbar slot Q). Stone pickaxe mines ore +1/hit and stone
+  +2/hit; the metal pickaxe +2 ore / +2 stone per hit, faster.
+- **Low-grade fuel**: 1 animal fat + 2 fiber renders 2 fuel.
+- **Furnace** (placeable from Craft or Build: 15 stone + 6 wood +
+  2 fuel): smelting queue of up to 10, **2 ore + 3 wood = 1 metal
+  bar in 20 s** each. Queue with USE at the furnace or the Craft
+  menu's Smelt button; the prompt shows time left and queue size.
+  While smelting the mouth flames, coals glow, a warm point light
+  flickers (and warms you like a campfire), and the furnace roars.
+  Queue and progress autosave and resume after reload.
+- **Workbench** (10 wood + 4 stone) must be placed on a foundation
+  (refused with a hint otherwise; existing saves have none to
+  grandfather). **Anvil** costs **5 metal bars only**. Metal tools
+  require a workbench AND an anvil within reach; the Craft menu
+  shows whether both are in range.
+- **Metal axe** (3 bars + 2 wood: +3 wood/hit, faster swings),
+  **metal pickaxe** (3 bars + 2 wood), **metal sword** (2 bars +
+  1 wood, slot R: 4 damage to animals, faster swings). All held
+  straight in hand in third person and the first-person viewmodel;
+  axe/pickaxe heads turn bright forged metal (slot labels M.Axe /
+  M.Pick). Context auto-switch: sword for nearby animals, axe for
+  wood, pickaxe for stone/ore, rod at water (torch and resource
+  slots are never overridden).
+- Pack bar shows ore, bars and fuel counts. Everything autosaves;
+  old saves load with zeroed metal fields. Beach respawn drops ore,
+  bars, fuel and all tools on the corpse; looting restores them.
+- Sounds: Freesound CC0 anvil clangs (loganzsound) for ore hits,
+  forging and sword strikes, and a CC0 furnace-fire loop (myLoop)
+  while smelting, both embedded base64 with procedural fallbacks;
+  see docs/sound-credits.md. The furnace loop follows the Music
+  (ambience) toggle like the campfire.

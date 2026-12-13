@@ -82,3 +82,11 @@ fallbacks if a sample fails to decode. See docs/gemini-sound-specs.md.
 - "Casting Fishing Rod for Game Fishing SFX" by el_boss — CC0 1.0 — https://freesound.org/people/el_boss/sounds/853287/
 - "Fishing Lure Plop Water - Game SFX (2 or 2)" by el_boss — CC0 1.0 — https://freesound.org/people/el_boss/sounds/853279/
 - "reeling.wav" by BranndyBottle — CC0 1.0 — https://freesound.org/people/BranndyBottle/sounds/464701/
+
+## Metal chain
+
+- "Metal Plate Hit 4" by loganzsound — CC0 1.0 — https://freesound.org/people/loganzsound/sounds/784155/
+- "Metal Plate Hit 3" by loganzsound — CC0 1.0 — https://freesound.org/people/loganzsound/sounds/784154/
+- "Metal Plate Hit 5" by loganzsound — CC0 1.0 — https://freesound.org/people/loganzsound/sounds/784156/
+- "Fireplace" by myLoop — CC0 1.0 — https://freesound.org/people/myLoop/sounds/852107/
+  (6 s crossfade loop, used as the smelting-furnace roar)
