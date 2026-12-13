@@ -825,3 +825,24 @@ climb further with authored GLTF models later.
   canvas (draw calls, repaint cache, tone/style repaint); removed-mesh
   assertions. No in-game screenshot (headless Chrome policy-blocked in
   this environment) -- Maa's Pixel playtest is the visual check.
+
+## Update: title flow (Continue / New Game)
+
+- The title screen now has only **PLAY** (the separate CUSTOMIZE button
+  is gone). With a save present, Play opens a **Continue** (labelled
+  with the saved day) / **New Game** choice; Continue loads the
+  autosave straight into the game.
+- **New Game** asks for confirmation before erasing the saved island,
+  then resets everything (world, buildings, inventory, stats, day) and
+  opens **character customization automatically**; the panel's button
+  reads **Start** and begins the fresh game with the chosen look.
+  With no save, Play goes straight to that same customization.
+  Cancelling customization (X/Esc) returns to the title without
+  creating a save (autosave is held back until Start).
+- Customization remains available in game via pause -> Character.
+- Validation: module syntax check passes, no duplicate IDs, all
+  `$('...')` references resolve, flow assertions pass (no-save ->
+  customization, save -> choice, Continue starts, New Game confirm
+  erases + reloads into customization, Done/Start saves and starts).
+  No in-game screenshot (headless Chrome policy-blocked in this
+  environment) -- Maa's Pixel playtest is the visual check.

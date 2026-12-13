@@ -91,7 +91,12 @@
   .styleBtn.sel { border-color:#e8b45a; color:#f0c67c; background:rgba(232,180,90,.16); }
   .lookBtns { display:flex; gap:9px; margin-top:4px; }
   .lookBtns .closeBtn { flex:1; }
-  #customizeBtn { align-self:flex-start; margin-top:12px; font-size:14px; font-weight:750; letter-spacing:.08em; padding:12px 30px; border-radius:32px; border:1px solid rgba(232,180,90,.75); background:rgba(16,28,30,.55); backdrop-filter:blur(10px); color:#f0c67c; font-family:inherit; cursor:pointer; }
+  #playChoice, #newGameConfirm { display:none; flex-direction:column; align-items:flex-start; gap:11px; }
+  .titleChoiceBtn { font-size:16px; font-weight:800; letter-spacing:.08em; padding:14px 42px; border-radius:36px; border:1px solid rgba(143,216,200,.8); background:linear-gradient(160deg,rgba(87,200,180,.5),rgba(38,110,102,.65)); backdrop-filter:blur(10px); color:#fff; font-family:inherit; cursor:pointer; box-shadow:0 12px 30px rgba(0,0,0,.42); }
+  .titleChoiceBtn.secondary { border-color:rgba(232,180,90,.75); background:rgba(16,28,30,.55); color:#f0c67c; }
+  .titleChoiceBtn:active { transform:scale(.96); }
+  #newGameConfirm p { margin:0; font-size:15px; }
+  #newGameConfirm .row { display:flex; gap:10px; flex-wrap:wrap; }
   @media (max-width:700px) {
     #lookPanel { left:50%; right:auto; top:auto; bottom:calc(10px + env(safe-area-inset-bottom)); transform:translateX(-50%); max-height:50vh; }
   }
@@ -337,7 +342,7 @@
   <p><b>Metal:</b> rusty <b>metal ore</b> rocks dot the island, but an axe just bounces off — craft a <b>stone pickaxe (kirka)</b> first (3 stone + 2 wood + 1 fiber, hotbar when equipped) and mine ore with it. Render <b>low-grade fuel</b> from animal fat + fiber, build a <b>furnace</b> (15 stone + 6 wood + 2 fuel) and smelt <b>2 ore + 3 wood into 1 metal bar</b> in 20 seconds — tap USE at the furnace or use the Craft menu to queue more bars. Place a <b>workbench</b> on a foundation and an <b>anvil</b> (5 bars) beside it, then forge a <b>metal axe</b>, <b>metal pickaxe</b> and <b>metal sword</b> (equip it from the hotbar). Tools switch by themselves: sword for animals, axe for wood, pickaxe for stone and ore.</p>
   <p><b>Armor:</b> craft a full set — <b>fiber armor</b> (20 fiber, armor 5), <b>leather armor</b> (8 leather + 6 fiber, armor 12) or <b>metal armor</b> (8 metal bars + 4 leather at a workbench + anvil, armor 20). Each armor point cuts <b>attack</b> damage by 2% (so metal armor takes 40% less from animals), and the set is worn over your clothes with its own helmet, chest plate and leg guards. It does not protect against hunger, thirst, cold or falls. Your armor stays on you when you die, like your clothes.</p>
   <p><b>Healing:</b> food only heals a little, and you cannot eat on a full stomach. Craft <b>bandages</b> from <b>3 fiber</b> and tap the Bandage in your hotbar (it must be on the hotbar to use) to restore <b>+25 health</b> over a few seconds — hunger does not matter. A bandage is never wasted at full health.</p>
-  <p><b>Craft &amp; build:</b> stone axe, torch, campfire, fiber clothing (shirt, pants, hat — each piece keeps you warmer at night), and a sleeping bag or bed to set your respawn point. Change your look any time from the title screen or pause menu. Your island autosaves as you play.</p>
+  <p><b>Craft &amp; build:</b> stone axe, torch, campfire, fiber clothing (shirt, pants, hat — each piece keeps you warmer at night), and a sleeping bag or bed to set your respawn point. Starting a new game opens character customization automatically; change your look later from the pause menu (Character). Your island autosaves as you play.</p>
   <p><b>Building:</b> Build menu (B) — foundation, wall, window wall, door, floor, stairs and roof, up to <b>10 storeys</b> tall. A ghost preview shows where the piece goes (green = can place); press <b>Place</b> to confirm. The arrow pad nudges the ghost one grid step, Rotate turns walls/stairs, Level +/- aims at higher storeys, and you keep moving, turning and sprinting normally while building. Walls stand on foundation/floor edges, floors and roofs need walls below, and adjacent roofs join into one unified roof. Stairs climb through a <b>stair opening</b> that automatically appears in the floor or roof above them (and closes again if you demolish the stairs). Doors open/close with USE — a closed door keeps animals, even trip-hostile ones, outside. Demolish refunds half the materials but refuses to remove pieces that hold others up.</p>
   <p><b>Death &amp; respawn:</b> if your health hits zero you die — there is no auto-respawn. Choose where to wake: your bed (10 s, keep items), your sleeping bag (30 s, keep items), or the beach (20 s, but everything you carried stays on your corpse where you fell — walk back and loot it with USE). Your look, worn clothes and armor stay with you either way.</p>
   <button class="closeBtn" id="helpClose">Close</button>
@@ -383,7 +388,17 @@
   <h1>ISLAND<br><span class="boy">BOY</span></h1>
   <p>Washed up with nothing but your hands. Gather, craft and build — and be somewhere warm when the light goes.</p>
   <button id="playBtn">PLAY</button>
-  <button id="customizeBtn">CUSTOMIZE</button>
+  <div id="playChoice">
+    <button class="titleChoiceBtn" id="continueBtn">CONTINUE</button>
+    <button class="titleChoiceBtn secondary" id="newGameBtn">NEW GAME</button>
+  </div>
+  <div id="newGameConfirm">
+    <p>Start over? Your saved island, buildings and items will be erased.</p>
+    <div class="row">
+      <button class="titleChoiceBtn" id="confirmNewGameBtn">YES, NEW GAME</button>
+      <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
+    </div>
+  </div>
 </div>
 
 <script type="module">
@@ -2277,6 +2292,18 @@ function roughnessTexture(size, painter, repeat = 1) {
 
 // ---------- game state ----------
 const SAVE_KEY = 'island-boy-threejs-v1';
+const NEW_GAME_FLAG = 'island-boy-new-game-customize';
+// true while a fresh game is in character customization: Done starts it,
+// and autosave is held back so cancelling creates no save
+let newGamePending = false, newGamePrefs = null;
+try {
+  const flag = sessionStorage.getItem(NEW_GAME_FLAG);
+  if (flag) {
+    sessionStorage.removeItem(NEW_GAME_FLAG);
+    newGamePending = true;
+    try { newGamePrefs = JSON.parse(flag); } catch (e) { /* plain flag */ }
+  }
+} catch (e) { /* private mode: Play with no save still opens customization */ }
 const state = {
   inv: { wood: 0, stone: 0, fiber: 0, berry: 0, mushroom: 0, rawMeat: 0, cookedMeat: 0, leather: 0, fat: 0, rawFish: 0, cookedFish: 0, ore: 0, metalBar: 0, fuel: 0, bandage: 0 },
   axe: false, metalAxe: false, pickaxe: 0, sword: false, spear: false, backpack: false, torch: false, torchOn: false, rod: false, waterskin: false, waterskinCharges: 0, health: 100, hunger: 100, thirst: 100, warmth: 36.8,
@@ -2524,6 +2551,7 @@ function spawnPoint() {
 }
 let saveTimer = 0, hudTimer = 0;
 function save() {
+  if (newGamePending) return; // fresh game not confirmed with Done yet
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       inv: state.inv, axe: state.axe, metalAxe: state.metalAxe, pickaxe: state.pickaxe, sword: state.sword, spear: state.spear, backpack: state.backpack, hotbar: state.hotbar, backpackSlots: state.backpackSlots, overflow: state.overflow, hotbarIdx: state.hotbarIdx, slot: state.slot, torch: state.torch, rod: state.rod, waterskin: state.waterskin, waterskinCharges: state.waterskinCharges, health: state.health, hunger: state.hunger,
@@ -5054,6 +5082,7 @@ function buildLookUI() {
 }
 function openLook() {
   if (state.dead) return;
+  $('lookClose').textContent = newGamePending ? 'Start' : 'Done';
   buildLookUI(); applyLook(); lookPreview = true;
   document.body.classList.add('preview');
   togglePanel('lookPanel', true);
@@ -5062,9 +5091,14 @@ function closeLook() {
   lookPreview = false; document.body.classList.remove('preview');
   togglePanel('lookPanel', false); save();
 }
-$('customizeBtn').addEventListener('click', () => { initAudio(); openLook(); });
 $('pauseLookBtn').addEventListener('click', () => { togglePause(false); openLook(); });
-$('lookClose').addEventListener('click', closeLook);
+$('lookClose').addEventListener('click', () => {
+  if (newGamePending) {
+    // Done on a fresh game: keep the chosen look, save, and start playing
+    newGamePending = false;
+    closeLook(); save(); startGame(true);
+  } else closeLook();
+});
 $('lookRandom').addEventListener('click', () => {
   const pick = n => Math.floor(Math.random() * n);
   state.look = { skin: pick(SKIN_TONES.length), hairStyle: pick(HAIR_STYLES.length),
@@ -6132,12 +6166,18 @@ refreshViewmodel();
 player.rotation.y = state.yaw;
 applyLook();
 refreshViewmodel();
+if (newGamePrefs) { // keep sound/music/view preferences across the reset
+  state.sound = newGamePrefs.sound !== false;
+  state.music = newGamePrefs.music !== false;
+  if (newGamePrefs.view) state.view = newGamePrefs.view;
+  refreshViewmodel();
+}
 refreshHUD();
 refreshSoundBtn();
 const params = new URLSearchParams(location.search);
 if (params.has('cycle')) state.cycle = parseFloat(params.get('cycle'));
 if (params.has('low')) { renderer.setPixelRatio(1); sun.shadow.mapSize.set(512, 512); }
-if (params.has('autoplay')) { started = true; document.body.classList.add('started'); $('title').style.display = 'none'; if (state.dead) showDeathOverlay(); }
+if (params.has('autoplay')) { newGamePending = false; started = true; document.body.classList.add('started'); $('title').style.display = 'none'; if (state.dead) showDeathOverlay(); }
 if (params.get('view') === 'first') { state.view = 'first'; refreshViewmodel(); }
 if (params.get('view') === 'third') { state.view = 'third'; refreshViewmodel(); }
 if (params.has('demo')) {
@@ -6185,14 +6225,48 @@ if (params.has('focus')) { // screenshot staging: stand facing a node type
     camPitch = kind === 'mushroom' ? 0.42 : 0.3;
   }
 }
-$('playBtn').addEventListener('click', () => {
+function startGame(fresh) {
   initAudio(); SFX.click();
   started = true; document.body.classList.add('started');
   if (state.dead) showDeathOverlay();
   const t = $('title'); t.style.opacity = 0;
   setTimeout(() => t.style.display = 'none', 650);
-  if (!hadSave) setTimeout(() => toast('Gather wood, stone and fiber'), 700);
+  if (fresh || !hadSave) setTimeout(() => toast('Gather wood, stone and fiber'), 700);
+}
+function beginNewGameCustomization() {
+  // world is already fresh (no save, or just reset + reloaded)
+  newGamePending = true;
+  $('playChoice').style.display = 'none';
+  $('newGameConfirm').style.display = 'none';
+  openLook();
+}
+$('playBtn').addEventListener('click', () => {
+  initAudio(); SFX.click();
+  if (!hadSave) { beginNewGameCustomization(); return; }
+  $('playBtn').style.display = 'none';
+  $('continueBtn').textContent = 'CONTINUE — DAY ' + state.day;
+  $('playChoice').style.display = 'flex';
 });
+$('continueBtn').addEventListener('click', () => startGame(false));
+$('newGameBtn').addEventListener('click', () => {
+  SFX.click();
+  $('playChoice').style.display = 'none';
+  $('newGameConfirm').style.display = 'flex';
+});
+$('cancelNewGameBtn').addEventListener('click', () => {
+  SFX.click();
+  $('newGameConfirm').style.display = 'none';
+  $('playChoice').style.display = 'flex';
+});
+$('confirmNewGameBtn').addEventListener('click', () => {
+  // erase the save and reload into a guaranteed-fresh world, then
+  // customization opens automatically (flag survives the reload)
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  try { sessionStorage.setItem(NEW_GAME_FLAG, JSON.stringify({ sound: state.sound, music: state.music, view: state.view })); } catch (e) {}
+  location.reload();
+});
+// arrived here from a confirmed New Game reset: straight to customization
+if (newGamePending && !started) openLook();
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
@@ -6666,6 +6740,9 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   inOpening, serializeBuildings, BUILD_DEFS, CELL, STOREY, MAX_STOREY,
   get buildMode() { return buildMode; }, get grounded() { return grounded; }, updateAnimals, hitAnimal, animalTarget, collectLoot, cookMeat, eatMeat, nearestLoot, nearestCampfireDist, spawnLoot, resolveCollisions, cameraBoomLimit, collidersNear, die, damagePlayer, chooseRespawn, doRespawn, placeBed, placeSleepingBag, collectCorpse, nearestCorpse, showDeathOverlay, buildBed, buildSleepingBag, PLAYER_R, scene, renderer,
   ITEM_DEFS, addItem, canGainItem, canCraftOutput, findItem, inHotbar, freeSlots, ensureItemSlot, syncInventorySlots, migrateInventory, equipItem, selectHotbarIndex, selectSlot, tapInvSlot, renderHotbar, renderInvGrids, craftSpear, craftBackpack, SPEAR_REACH, SPEAR_DAMAGE, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, clothingWarmth, craftClothing, ARMOR_DEFS, armorValue, reducedAttackDamage, craftArmor, armorParts, craftBandage, useBandage, BANDAGE_COST, BANDAGE_HEAL, BANDAGE_TIME, get bandageHealLeft() { return bandageHealLeft; }, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
+  startGame, beginNewGameCustomization,
+  get newGamePending() { return newGamePending; },
+  get hadSave() { return hadSave; },
   start: () => { started = true; document.body.classList.add('started'); $('title').style.display = 'none'; } };
 
 </script>
