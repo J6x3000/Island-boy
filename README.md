@@ -186,3 +186,28 @@ climb further with authored GLTF models later.
   shamanic psytrance plays; the psytrance itself is not affected by
   the Music toggle, only by the master Sound toggle. When the trip
   ends, ambience restores according to the Music toggle.
+
+## Update: clean Freesound sounds, trip breathing, new trip music
+
+- All sampled effects and ambience were replaced with clean Freesound
+  recordings (every one CC0), fetched through the Freesound API:
+  axe chop x3, pickaxe mine x3, tree fall, campfire loop (13 s),
+  daytime birds loop (14 s), night crickets loop (14 s), ocean waves
+  loop (18 s), sand footsteps x4, grass footsteps x4, eating x3,
+  drinking x3, gathering rustle x3. One-shots are trimmed and
+  peak-normalized (mono MP3); ambience loops are crossfade-looped
+  Opus. Random choice (never same twice in a row), pitch variation,
+  pan/distance, gains, Music toggle, trip auto-mute, master mute and
+  procedural fallbacks are unchanged. Credits with source links:
+  `docs/sound-credits.md`; a short credits line is in the Help panel.
+- Mushroom trip now has a deep breathing loop under the psytrance
+  (Freesound CC0, Artmasterrich Male_Slow_Breathing_01, one slow
+  in/out cycle crossfade-looped). It fades in/out with the trip
+  envelope, is not killed by the Music toggle (like the trip music),
+  and the picture swell is synced to it: inhale expands canvas scale
+  and FOV, exhale relaxes them.
+- Trip psytrance replaced with Maa's new Gemini track
+  (root_and_canopy): a 16-bar beat-aligned crossfade loop from
+  85.13 s at ~143.6 BPM (26.7 s), peak-normalized stereo Opus.
+  Beat pulse sync updated to 143.6 BPM; fade/duck/auto-mute
+  behaviour unchanged.
