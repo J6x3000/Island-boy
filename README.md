@@ -706,3 +706,35 @@ climb further with authored GLTF models later.
   radii inspected -- visible neck, face clear of the traps.
   Headless Chrome remains policy-blocked here, so no in-game
   screenshot -- Maa's Pixel playtest is the visual check.
+
+## Update: character front view (bigger head, readable face, shaped torso)
+
+- Maa's front-view verdict: head too small, face barely visible, torso
+  a flat barrel, arms straight cylinders, hands paddles, loincloth an
+  odd oval flap.
+- Head enlarged to normal proportion: 0.244 m tall = height / 7.5
+  (was 0.216 m, ~1/8.5), 0.188 m wide; crown still 1.83 m, chin
+  1.59 m (8.6 cm clear above the shoulder line), jaw 0.135 m wide vs
+  neck diameter 0.104 m (neck/jaw 0.77), traps sloping to shoulders.
+- Face readable at gameplay distance: eye whites (43 mm wide) with
+  dark irises, thicker brows, protruding nose with tip ~2.7 cm ahead
+  of the face plane, larger lips, ears at the wider head sides.
+- Torso front shaped by profile + flush shading only: chest
+  half-width 0.205 m vs waist 0.140 m (ratio 1.46, stronger V), plus
+  skin-shade under-pec arcs, sternum and ab lines hugging the surface
+  -- no raised pec/ab meshes, no lumps.
+- Arms: rounded deltoid caps flowing into tapered upper arms and
+  forearms (elbow bend from the existing hang pose), hands now palm +
+  four simplified fingers + thumb instead of paddles. Shirt sleeves
+  and armor pauldrons enlarged to cover the deltoids.
+- Loincloth is now primitive shorts: hip wrap + seat + two short leg
+  wraps with hems around the upper thighs; the oval front/back flaps
+  are deleted.
+- All 7 hairstyles (incl. Spikes, scale 0.68 -> 0.78), hat, helmet,
+  shirt, armor and backpack refit to the bigger head/deltoids.
+- Validation: `node --check` passes, no duplicate IDs, extents/ratios
+  verified numerically (above) and a front silhouette plotted from
+  the exact profile radii inspected -- V torso, visible neck, head in
+  proportion. Headless Chrome remains policy-blocked here, so no
+  in-game screenshot -- Maa's Pixel playtest (cache-bust link) is the
+  visual check, especially face readability from the front.
