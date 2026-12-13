@@ -277,3 +277,14 @@ climb further with authored GLTF models later.
   cluck, pig grunt/squeal, cow moo, crab scuttle), embedded base64
   with pan/distance; hit thump and cooking sizzle are procedural.
   Credits in `docs/sound-credits.md` and the Help panel.
+
+## Fix: white ovals on back + hotbar count badges
+
+- The two pale oval patches on his back were the lat (back muscle)
+  meshes: their shade material never received the skin texture map,
+  so the customization tint ratio rendered as pale grey-white. It now
+  shares the skin map, so the lats shade like the rest of his skin in
+  every skin tone and clothing state.
+- Hotbar resource counts moved from bottom-right (overlapping the
+  item label) to amber corner badges at the top-right of each slot,
+  clear of icon and label and readable at phone size.

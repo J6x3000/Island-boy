@@ -56,7 +56,8 @@
   .slot svg { width:27px; height:27px; }
   .slot .lbl { font-size:9.5px; font-weight:700; letter-spacing:.04em; color:rgba(238,243,241,.82); }
   .slot .num { position:absolute; top:4px; left:7px; font-size:9px; font-weight:800; color:rgba(255,255,255,.5); }
-  .slot .cnt { position:absolute; bottom:3px; right:7px; font-size:12px; font-weight:800; text-shadow:0 1px 4px rgba(0,0,0,.7); }
+  /* count as a corner badge clear of the icon and label, amber on dark */
+  .slot .cnt { position:absolute; top:-7px; right:-5px; z-index:2; min-width:21px; padding:1.5px 6px; border-radius:11px; background:#e8b45a; color:#241a0c; border:1.5px solid rgba(20,28,30,.85); box-shadow:0 3px 8px rgba(0,0,0,.45); font-size:11.5px; font-weight:850; line-height:1.25; text-align:center; font-variant-numeric:tabular-nums; pointer-events:none; }
   .slot.sel { border-color:#8fd8c8; background:rgba(87,200,180,.20); box-shadow:0 0 0 1px rgba(143,216,200,.55), 0 6px 18px rgba(0,0,0,.3); }
   .slot.empty { opacity:.38; }
   .slot.pop { animation:pop .3s; } @keyframes pop { 40% { transform:scale(1.14); } }
@@ -1098,6 +1099,10 @@ function bumpFrom(tex, scale) { const b = tex.clone(); b.colorSpace = THREE.NoCo
   });
   const skinTex = canvasTexture(256, grainPainter('#bd8660', ['#a9764f', '#c99a72', '#9a6a45']), 2);
   skinMat.map = skinTex; skinMat.color.set(0xffffff); skinMat.bumpMap = bumpFrom(skinTex); skinMat.bumpScale = 0.12; skinMat.needsUpdate = true;
+  // skinShadeMat (back/lat muscles) must share the skin map: applyLook tints
+  // it with a ratio against the texture base colour, so without a map the
+  // ratio alone rendered as pale grey-white ovals on his back.
+  skinShadeMat.map = skinTex; skinShadeMat.color.set(0xffffff); skinShadeMat.bumpMap = bumpFrom(skinTex); skinShadeMat.bumpScale = 0.12; skinShadeMat.needsUpdate = true;
   const clothTex = canvasTexture(256, (ctx, s) => {
     grainPainter('#9a7b4f', ['#82663f', '#b08f5e', '#715631'], 40)(ctx, s);
     ctx.globalAlpha = 0.28; ctx.strokeStyle = '#6e5233';
