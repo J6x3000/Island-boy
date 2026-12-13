@@ -352,3 +352,26 @@ climb further with authored GLTF models later.
   (sliding), hostile animals cannot attack through them or reach a
   player on an upper floor. All pieces, door open state and player
   height autosave; old saves load unchanged.
+
+## Update: compact UI — build bar, menu close buttons, smaller panels
+
+- The build placement bar no longer sits mid-screen: it is a compact,
+  semi-transparent strip along the bottom edge (label row + arrow pad,
+  Rotate, Level +/-, Place, Cancel), sized to leave the joystick on
+  the left and SWING/USE/JUMP on the right uncovered at phone
+  landscape sizes, so the ghost and character stay visible. The
+  hotbar, pack bar and context prompt hide while building and return
+  on cancel/place-mode exit.
+- Every menu panel — Craft, Build, Help, Pause and Character — has a
+  small round X button in its top-right corner that closes it and
+  returns control (Pause X resumes; Character X exits the preview,
+  returning to the title screen when opened from there). The death /
+  respawn overlay intentionally has no X. Esc now closes an open
+  panel first instead of opening Pause over it.
+- The left status panel (DAY, clock, air, health/hunger/thirst/
+  warmth) is more compact: narrower (196 px, 188 px on smaller
+  screens), smaller padding, fonts and bars, all information kept.
+- The hotbar is a bit smaller (56x50 px slots, 46x46 on smaller
+  screens; icons 23/20 px) with labels and the amber count badges
+  kept clear and touch targets still usable; the pack bar scaled
+  down to match and sits closer above the hotbar.

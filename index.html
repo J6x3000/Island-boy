@@ -15,15 +15,15 @@
   #brand .name { font-size:15px; font-weight:800; letter-spacing:.34em; }
   #brand .name em { font-style:normal; color:#e8b45a; }
   #brand .rule { width:44px; height:3px; border-radius:2px; background:#e8b45a; margin-top:5px; }
-  #status { top:calc(58px + env(safe-area-inset-top)); left:14px; width:min(248px,42vw); border-radius:18px; padding:12px 14px 11px; }
-  #dayRow { display:flex; align-items:baseline; gap:9px; }
-  #dayLabel { font-size:11px; font-weight:800; letter-spacing:.14em; background:rgba(232,180,90,.18); color:#f0c67c; border:1px solid rgba(232,180,90,.35); padding:3px 8px; border-radius:20px; }
-  #clockTime { font-size:24px; font-weight:750; letter-spacing:.02em; font-variant-numeric:tabular-nums; }
-  #phaseLabel { font-size:11px; font-weight:800; letter-spacing:.18em; color:#8fd8c8; }
-  #airRow { font-size:12px; color:rgba(238,243,241,.72); margin:3px 0 10px; }
-  .stat { display:grid; grid-template-columns:64px 1fr 34px; align-items:center; gap:8px; margin-top:7px; font-size:10px; font-weight:800; letter-spacing:.13em; }
-  .stat .val { text-align:right; font-size:12px; letter-spacing:0; font-variant-numeric:tabular-nums; color:rgba(255,255,255,.92); }
-  .track { height:6px; border-radius:4px; background:rgba(255,255,255,.16); overflow:hidden; }
+  #status { top:calc(54px + env(safe-area-inset-top)); left:12px; width:min(196px,36vw); border-radius:15px; padding:8px 10px 7px; }
+  #dayRow { display:flex; align-items:baseline; gap:7px; }
+  #dayLabel { font-size:9.5px; font-weight:800; letter-spacing:.12em; background:rgba(232,180,90,.18); color:#f0c67c; border:1px solid rgba(232,180,90,.35); padding:2px 6px; border-radius:20px; white-space:nowrap; }
+  #clockTime { font-size:19px; font-weight:750; letter-spacing:.02em; font-variant-numeric:tabular-nums; }
+  #phaseLabel { font-size:9.5px; font-weight:800; letter-spacing:.14em; color:#8fd8c8; }
+  #airRow { font-size:10.5px; color:rgba(238,243,241,.72); margin:2px 0 6px; white-space:nowrap; }
+  .stat { display:grid; grid-template-columns:52px 1fr 28px; align-items:center; gap:6px; margin-top:5px; font-size:9px; font-weight:800; letter-spacing:.11em; }
+  .stat .val { text-align:right; font-size:11px; letter-spacing:0; font-variant-numeric:tabular-nums; color:rgba(255,255,255,.92); }
+  .track { height:5px; border-radius:4px; background:rgba(255,255,255,.16); overflow:hidden; }
   .fill { height:100%; border-radius:4px; transition:width .3s; }
   #healthFill { background:linear-gradient(90deg,#c94f4f,#e07a63); width:100%; }
   #hungerFill { background:linear-gradient(90deg,#d9903a,#e8b45a); width:100%; }
@@ -45,19 +45,19 @@
   #btnSwing { width:104px; height:104px; right:26px; bottom:calc(28px + env(safe-area-inset-bottom)); font-size:16px; background:radial-gradient(circle at 35% 30%,rgba(127,216,199,.55),rgba(38,110,102,.62)); border:1.5px solid rgba(143,216,200,.75); backdrop-filter:blur(10px); box-shadow:0 14px 34px rgba(5,20,18,.4); }
   #btnUse { width:72px; height:72px; right:146px; bottom:calc(34px + env(safe-area-inset-bottom)); font-size:13px; }
   #btnJump { width:72px; height:72px; right:40px; bottom:calc(148px + env(safe-area-inset-bottom)); font-size:13px; }
-  #hotbar { bottom:calc(16px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); display:flex; gap:7px; padding:8px; border-radius:20px; }
-  #packBar { bottom:calc(98px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); display:flex; gap:6px; padding:6px 8px; border-radius:18px; align-items:center; }
+  #hotbar { bottom:calc(14px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); display:flex; gap:6px; padding:6px; border-radius:17px; }
+  #packBar { bottom:calc(82px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); display:flex; gap:5px; padding:5px 7px; border-radius:15px; align-items:center; }
   #packBar .packLbl { font-size:9px; font-weight:800; letter-spacing:.16em; color:rgba(238,243,241,.62); padding:0 2px; }
-  .packItem { position:relative; display:flex; align-items:center; gap:5px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.055); color:#eef3f1; font-family:inherit; font-size:11px; font-weight:750; border-radius:12px; padding:5px 9px 5px 6px; cursor:pointer; }
-  .packItem svg { width:20px; height:20px; }
-  .packItem .cnt { font-size:12.5px; font-weight:850; color:#f0c67c; min-width:14px; text-align:right; }
+  .packItem { position:relative; display:flex; align-items:center; gap:4px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.055); color:#eef3f1; font-family:inherit; font-size:10px; font-weight:750; border-radius:11px; padding:4px 8px 4px 5px; cursor:pointer; }
+  .packItem svg { width:17px; height:17px; }
+  .packItem .cnt { font-size:11.5px; font-weight:850; color:#f0c67c; min-width:13px; text-align:right; }
   .packItem.empty { opacity:.42; }
-  .slot { position:relative; width:64px; height:58px; border-radius:14px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.055); color:#eef3f1; font-family:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; }
-  .slot svg { width:27px; height:27px; }
-  .slot .lbl { font-size:9.5px; font-weight:700; letter-spacing:.04em; color:rgba(238,243,241,.82); }
+  .slot { position:relative; width:56px; height:50px; border-radius:12px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.055); color:#eef3f1; font-family:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; }
+  .slot svg { width:23px; height:23px; }
+  .slot .lbl { font-size:9px; font-weight:700; letter-spacing:.04em; color:rgba(238,243,241,.82); }
   .slot .num { position:absolute; top:4px; left:7px; font-size:9px; font-weight:800; color:rgba(255,255,255,.5); }
   /* count as a corner badge clear of the icon and label, amber on dark */
-  .slot .cnt { position:absolute; top:-7px; right:-5px; z-index:2; min-width:21px; padding:1.5px 6px; border-radius:11px; background:#e8b45a; color:#241a0c; border:1.5px solid rgba(20,28,30,.85); box-shadow:0 3px 8px rgba(0,0,0,.45); font-size:11.5px; font-weight:850; line-height:1.25; text-align:center; font-variant-numeric:tabular-nums; pointer-events:none; }
+  .slot .cnt { position:absolute; top:-6px; right:-4px; z-index:2; min-width:19px; padding:1px 5px; border-radius:10px; background:#e8b45a; color:#241a0c; border:1.5px solid rgba(20,28,30,.85); box-shadow:0 3px 8px rgba(0,0,0,.45); font-size:10.5px; font-weight:850; line-height:1.25; text-align:center; font-variant-numeric:tabular-nums; pointer-events:none; }
   .slot.sel { border-color:#8fd8c8; background:rgba(87,200,180,.20); box-shadow:0 0 0 1px rgba(143,216,200,.55), 0 6px 18px rgba(0,0,0,.3); }
   .slot.empty { opacity:.38; }
   .slot.pop { animation:pop .3s; } @keyframes pop { 40% { transform:scale(1.14); } }
@@ -71,6 +71,10 @@
   .recipe b { font-size:15.5px; display:block; }
   .recipe small { opacity:.8; font-size:12.5px; line-height:1.4; }
   .closeBtn { width:100%; padding:13px; border-radius:14px; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.09); color:#eef3f1; font-size:15px; font-weight:750; font-family:inherit; cursor:pointer; margin-top:4px; }
+  .panelX { position:absolute; top:10px; right:10px; z-index:3; width:38px; height:38px; border-radius:50%; border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.10); color:#eef3f1; font-family:inherit; font-size:17px; font-weight:800; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .panelX:active { transform:scale(.92); background:rgba(224,122,99,.4); }
+  .panel h2 { padding-right:46px; }
+  #pausePanel .big { padding:0 46px; }
   #helpPanel p { font-size:14.5px; line-height:1.55; margin-bottom:9px; color:rgba(238,243,241,.92); }
   #pausePanel { text-align:center; }
   #lookPanel { left:auto; right:14px; transform:translateY(-50%); width:min(372px,94vw); z-index:40; }
@@ -113,13 +117,17 @@
     #respawnBtn { padding:11px; }
   }
   #pausePanel .big em { font-style:normal; color:#e8b45a; }
-  #buildBar { position:fixed; z-index:25; left:50%; transform:translateX(-50%); bottom:calc(150px + env(safe-area-inset-bottom)); display:none; align-items:center; gap:6px; padding:8px 10px; border-radius:18px; max-width:96vw; flex-wrap:wrap; justify-content:center; }
-  #buildLabel { font-size:12.5px; font-weight:750; color:#f0c67c; white-space:nowrap; }
-  .buildBtn { border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.09); color:#eef3f1; font-family:inherit; font-size:13px; font-weight:800; border-radius:12px; padding:9px 11px; cursor:pointer; }
+  /* compact strip along the bottom edge so the ghost and character stay
+     visible; width leaves the joystick (left) and SWING/USE/JUMP (right)
+     uncovered, and hotbar/pack hide while building to free the strip */
+  #buildBar { position:fixed; z-index:25; left:50%; transform:translateX(-50%); bottom:calc(10px + env(safe-area-inset-bottom)); display:none; align-items:center; gap:5px; padding:7px 9px; border-radius:16px; width:max-content; max-width:min(820px, calc(100vw - 390px)); flex-wrap:wrap; justify-content:center; background:linear-gradient(160deg,rgba(16,28,30,.55),rgba(13,22,24,.45)); }
+  #buildLabel { width:100%; text-align:center; font-size:12px; font-weight:750; color:#f0c67c; white-space:normal; line-height:1.3; }
+  .buildBtn { border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.09); color:#eef3f1; font-family:inherit; font-size:12.5px; font-weight:800; border-radius:11px; padding:8px 10px; min-height:38px; cursor:pointer; }
   .buildBtn:active { transform:scale(.94); background:rgba(87,200,180,.35); }
-  #buildPlace { background:linear-gradient(160deg,rgba(87,200,180,.55),rgba(38,110,102,.7)); border-color:rgba(143,216,200,.8); padding:9px 20px; }
+  #buildPlace { background:linear-gradient(160deg,rgba(87,200,180,.55),rgba(38,110,102,.7)); border-color:rgba(143,216,200,.8); padding:8px 18px; }
   #buildPlace:disabled { opacity:.38; }
-  @media (max-width:1100px) { #buildBar { bottom:calc(142px + env(safe-area-inset-bottom)); } #buildLabel { width:100%; text-align:center; white-space:normal; } }
+  body.building #hotbar, body.building #packBar, body.building #prompt { display:none !important; }
+  @media (max-width:1100px) { #buildBar { bottom:calc(8px + env(safe-area-inset-bottom)); } .buildBtn { padding:7px 9px; font-size:12px; } }
   #title { position:fixed; z-index:30; inset:0; display:flex; flex-direction:column; justify-content:flex-end; padding:0 0 9vh 7vw; background:linear-gradient(100deg,rgba(8,20,22,.62) 0%,rgba(8,20,22,.28) 46%,transparent 72%),linear-gradient(transparent 55%,rgba(8,20,22,.55)); transition:opacity .6s; }
   #title .kicker { font-size:12px; font-weight:800; letter-spacing:.42em; color:#8fd8c8; margin-bottom:10px; }
   #title h1 { font-size:min(84px,15vw); line-height:.96; letter-spacing:.015em; font-weight:850; text-shadow:0 6px 34px rgba(0,0,0,.55); }
@@ -131,12 +139,12 @@
   #tripFx { position:fixed; inset:-18%; z-index:6; pointer-events:none; opacity:0; mix-blend-mode:screen; background:repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,0,170,.16) 0deg 10deg, transparent 10deg 24deg, rgba(0,220,255,.15) 24deg 34deg, transparent 34deg 48deg), radial-gradient(circle at 50% 50%, transparent 34%, rgba(120,0,255,.22) 72%, rgba(255,0,140,.30) 100%); will-change:transform,opacity; }
   body:not(.started) .hud, body:not(.started) .round, body:not(.started) #joyBase { display:none !important; }
   @media (max-width:1100px) {
-    #status { width:min(218px,44vw); padding:10px 12px 9px; }
-    #clockTime { font-size:20px; }
-    .slot { width:50px; height:52px; } .slot svg { width:23px; height:23px; }
+    #status { width:min(188px,38vw); padding:8px 10px 7px; }
+    #clockTime { font-size:18px; }
+    .slot { width:46px; height:46px; } .slot svg { width:20px; height:20px; } .slot .lbl { font-size:8.5px; }
     .pill { padding:10px 14px; font-size:13px; }
-    #packBar { bottom:calc(88px + env(safe-area-inset-bottom)); gap:4px; padding:5px 6px; } .packItem { font-size:10px; padding:4px 7px 4px 5px; } .packItem svg { width:17px; height:17px; } #packBar .packLbl { display:none; }
-    #btnSwing { width:92px; height:92px; } #btnUse { width:64px; height:64px; right:126px; bottom:calc(132px + env(safe-area-inset-bottom)); } #btnJump { width:64px; height:64px; right:34px; bottom:calc(132px + env(safe-area-inset-bottom)); } #hotbar { gap:5px; padding:6px; }
+    #packBar { bottom:calc(74px + env(safe-area-inset-bottom)); gap:4px; padding:4px 6px; } .packItem { font-size:9.5px; padding:3px 7px 3px 4px; } .packItem svg { width:16px; height:16px; } #packBar .packLbl { display:none; }
+    #btnSwing { width:92px; height:92px; } #btnUse { width:64px; height:64px; right:126px; bottom:calc(132px + env(safe-area-inset-bottom)); } #btnJump { width:64px; height:64px; right:34px; bottom:calc(132px + env(safe-area-inset-bottom)); } #hotbar { gap:4px; padding:5px; }
   }
 </style>
 <script type="importmap">
@@ -210,6 +218,7 @@
 </div>
 
 <div class="panel glass" id="craftPanel">
+  <button class="panelX" id="craftX" aria-label="Close craft menu">&#10005;</button>
   <h2>Craft</h2>
   <div class="sub">Tools and fire for your first days on the island.</div>
   <button class="recipe" id="craftAxe"><svg viewBox="0 0 24 24"><rect x="10.6" y="6" width="3" height="16" rx="1.4" transform="rotate(24 12 14)" fill="#a9743f"/><path d="M7 2 L17 4 L16 11 L8 10 Z" fill="#b9c1c9"/></svg><span><b>Stone Axe</b><small>3 stone + 2 wood + 1 fiber — chop wood twice as fast</small></span></button>
@@ -225,6 +234,7 @@
 </div>
 
 <div class="panel glass" id="buildPanel">
+  <button class="panelX" id="buildX" aria-label="Close build menu">&#10005;</button>
   <h2>Build</h2>
   <div class="sub">Pick a piece, then aim with the ghost preview and press Place. Arrow pad nudges one grid step; movement stays normal while building. Bases can rise 10 storeys: foundation, walls with doors and windows, stairs, floors, roof. A floor or roof above stairs automatically gets a stair opening. A sleeping bag or bed sets your respawn point.</div>
   <button class="recipe" id="buildFoundation"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="4" rx="1" fill="#8a653c"/><rect x="5" y="13" width="14" height="7" fill="#8d9299"/></svg><span><b>Foundation</b><small>6 wood + 4 stone — level base for your house</small></span></button>
@@ -242,6 +252,7 @@
 </div>
 
 <div class="panel glass" id="helpPanel">
+  <button class="panelX" id="helpX" aria-label="Close help">&#10005;</button>
   <h2>Island Boy</h2>
   <div class="sub">You washed up with nothing. This island is home now.</div>
   <p><b>Move:</b> left joystick (push fully to sprint) or WASD + Shift. Drag the right side of the screen to look around. <b>View</b> (V) switches to optional first person; third person is the main view.</p>
@@ -258,6 +269,7 @@
 </div>
 
 <div class="panel glass" id="pausePanel">
+  <button class="panelX" id="pauseX" aria-label="Close pause menu">&#10005;</button>
   <div class="big">ISLAND <em>BOY</em></div>
   <div class="sub" id="pauseInfo">Paused</div>
   <button class="closeBtn" id="resumeBtn">Resume</button>
@@ -279,6 +291,7 @@
 </div>
 
 <div class="panel glass" id="lookPanel">
+  <button class="panelX" id="lookX" aria-label="Close character menu">&#10005;</button>
   <h2>Character</h2>
   <div class="sub">Make him yours. Changes apply live and autosave.</div>
   <div class="lookRow"><h3>SKIN TONE</h3><div class="swatches" id="lookSkin"></div></div>
@@ -2043,6 +2056,7 @@ function startBuild(type) {
     const el = document.getElementById(id); if (el) el.style.display = 'none';
   }
   document.getElementById('buildBar').style.display = 'flex';
+  document.body.classList.add('building');
   updateBuildGhost(true);
 }
 function cancelBuild() {
@@ -2051,6 +2065,7 @@ function cancelBuild() {
   ghostKey = '';
   if (demolishHi) { demolishHi.visible = false; }
   document.getElementById('buildBar').style.display = 'none';
+  document.body.classList.remove('building');
 }
 function buildTargetCell() {
   // cell in front of the player, grid snapped with hysteresis so the
@@ -2894,7 +2909,13 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyT') toggleTorch();
   if (e.code === 'KeyM') toggleSound();
   if (e.code === 'KeyN') toggleMusic();
-  if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
+  if (e.code === 'Escape') {
+    if ($('lookPanel').style.display === 'block') { closeLook(); return; }
+    for (const id of ['craftPanel', 'buildPanel', 'helpPanel'])
+      if ($(id).style.display === 'block') { togglePanel(id, false); return; }
+    togglePause(); return;
+  }
+  if (e.code === 'KeyP') togglePause();
   if (/^Digit[1-8]$/.test(e.code)) selectSlot(parseInt(e.code[5]));
   if (e.code === 'Digit9') eatMeat(false);
   if (e.code === 'Digit0') eatMeat(true);
@@ -2968,6 +2989,11 @@ bindBtn('btnSound', () => toggleSound());
 bindBtn('btnMusic', () => toggleMusic());
 bindBtn('btnPause', () => togglePause());
 $('craftClose').addEventListener('click', () => togglePanel('craftPanel', false));
+$('craftX').addEventListener('click', () => togglePanel('craftPanel', false));
+$('buildX').addEventListener('click', () => togglePanel('buildPanel', false));
+$('helpX').addEventListener('click', () => togglePanel('helpPanel', false));
+$('pauseX').addEventListener('click', () => togglePause(false));
+$('lookX').addEventListener('click', closeLook);
 $('buildClose').addEventListener('click', () => togglePanel('buildPanel', false));
 $('helpClose').addEventListener('click', () => togglePanel('helpPanel', false));
 $('resumeBtn').addEventListener('click', () => togglePause(false));
