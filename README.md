@@ -646,3 +646,35 @@ climb further with authored GLTF models later.
   Headless Chrome remains policy-blocked here, so no screenshot —
   Maa's Pixel playtest is the visual check (face at preview distance,
   hairstyle/hat/helmet fit, tool grips).
+
+## Update: smooth character rebuild (lumpy model rejected)
+
+- Maa's verdict on the previous "realistic" build: stacked spheres --
+  breast-like pecs, bulging belly/abs, segmented arms/legs, odd face.
+  Rebuilt sculpt-first instead of detail-first.
+- Torso is now ONE smooth lathe surface (`TORSO_PROFILE` /
+  `torsoSurface`), elliptical cross-section (wider than deep), pelvis
+  to neck; waist/chest/shoulder slope come from the profile alone.
+  Every pec/ab/oblique/trap/clavicle/lat/shoulder-blade/spine mesh is
+  deleted. Waist-to-chest radius rises monotonically, chest-to-neck
+  falls monotonically -- no local bumps to read as lumps.
+- Arms and legs are single tapered profile pieces per segment
+  (`tapered`): no deltoid/elbow/wrist/knee/calf/quad balls, ends only
+  slightly rounded so joints overlap invisibly. Hands are a flattened
+  palm mass + thumb, feet one smooth shape (no toe/finger segments).
+- Head is one deformed sphere: oval cranium tapering to a subtle jaw,
+  face slightly flattened; eyes/brows/nose/lips/ears small and flush.
+  Cheek/jaw/chin/brow-bone/stubble balls deleted.
+- Shirt and armor cuirass reuse the same torso surface inflated
+  (+0.013 / +0.030), sleeves are one smooth piece over the shoulder
+  (no yoke/caps), armor pec plates and centre ridge removed, trim
+  bands flush. Pants/hat/helmet/backpack/loincloth refit to the new
+  extents; hairstyles (incl. Spikes) and customization unchanged;
+  tool grips and animations untouched (hand position preserved).
+- Skin texture made subtler (mottling/pore alpha and bump reduced).
+- Validation: `node --check` passes, no duplicate IDs, profile
+  monotonicity and extents verified numerically (head top ~1.83 m,
+  chest half-width 0.20 m vs waist 0.15 m, depth 0.14 vs 0.10 m),
+  front silhouette plotted from the exact profile radii and
+  inspected. Headless Chrome remains policy-blocked here, so no
+  in-game screenshot -- Maa's Pixel playtest is the visual check.
