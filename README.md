@@ -171,3 +171,18 @@ climb further with authored GLTF models later.
   kaleidoscope overlay, denser sparkles and a 143 BPM beat pulse.
   HUD is outside the canvas effects and stays readable; Sound toggle
   mutes the music. Auto-quality pixel-ratio stepping still guards FPS.
+
+## Update: Music toggle + trip auto-mutes background ambience
+
+- New **Music on/off** pill in the HUD (plus a Music button in the pause
+  panel and the N key), separate from the master Sound toggle. It
+  controls the background ambience loops — birds, crickets, waves and
+  campfire crackle (sampled loops and their procedural fallbacks) —
+  while action sounds (chop, footsteps, eating, …) keep playing.
+  The preference autosaves (`music` in the save) and defaults to on
+  for existing saves.
+- When a mushroom trip starts, the background ambience now switches
+  off **completely** (previously it was only ducked) so only the
+  shamanic psytrance plays; the psytrance itself is not affected by
+  the Music toggle, only by the master Sound toggle. When the trip
+  ends, ambience restores according to the Music toggle.
