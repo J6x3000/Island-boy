@@ -678,3 +678,31 @@ climb further with authored GLTF models later.
   front silhouette plotted from the exact profile radii and
   inspected. Headless Chrome remains policy-blocked here, so no
   in-game screenshot -- Maa's Pixel playtest is the visual check.
+
+## Update: head/neck fix (face was sunk in a thick neck)
+
+- Maa's verdict on the smooth rebuild: the face was not even visible,
+  sunk inside a thick neck. Root cause: the torso lathe ran up to
+  y 0.66 (world 1.66 m) as a wide trap mound, while the chin sat at
+  1.59 m -- 7 cm BELOW the top of the mound, and at chin height the
+  torso was ~15 cm half-width against the head's 9 cm.
+- Torso profile now ends at y 0.595 with the traps sloping down to
+  the shoulders (half-width 0.20 m at chest -> 0.14 at 1.56 m ->
+  0.065 at the neck base). The neck is its own thin near-round piece
+  (r ~0.052, diameter 0.104 m vs head width 0.164 m), flaring into
+  the traps and running up inside the head.
+- Head raised and slightly smaller: head group 0.60 -> 0.64, head
+  centre 1.72 m, chin 1.61 m (11 cm clear above the 1.50 m shoulder
+  line), crown still 1.83 m, eyes at 1.70 m (matches first-person
+  camera height). Eyes/brows enlarged slightly so the face reads at
+  gameplay distance; jaw protrudes ~4 cm ahead of the neck front.
+- All 7 hairstyles (incl. Spikes), hat and helmet refit to the
+  raised, narrower head; shirt collar shrunk around the thin neck
+  (top edge 1.59 m, below the chin); cuirass top 1.585 m; backpack
+  bedroll stays behind the head with clearance.
+- Validation: `node --check` passes, no duplicate IDs, extents
+  verified numerically (chin/shoulder/trap-top/neck-vs-head ratios
+  above) and a front silhouette plotted from the exact profile
+  radii inspected -- visible neck, face clear of the traps.
+  Headless Chrome remains policy-blocked here, so no in-game
+  screenshot -- Maa's Pixel playtest is the visual check.

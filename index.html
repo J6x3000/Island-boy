@@ -1007,15 +1007,18 @@ function profileMesh(profile, mat, radial = 26) {
   m.castShadow = true;
   return m;
 }
-// THE torso: a single elliptical surface, pelvis to neck. Subtle waist,
-// chest and shoulder slope come from the profile alone -- no pec, ab,
-// oblique, trap or lat meshes on top of it.
+// THE torso: a single elliptical surface, pelvis to the base of the
+// neck. Subtle waist, chest and the trap slope down to the shoulders
+// come from the profile alone -- no pec, ab, oblique, trap or lat
+// meshes on top of it. The profile ENDS at y 0.595 (world 1.595 m):
+// running it higher built a thick mound that swallowed the jaw, so
+// the neck is its own thin piece below and the head sits clear above.
 const TORSO_PROFILE = [
   [-0.16, 0.100], [-0.12, 0.142], [-0.06, 0.158], [0.02, 0.152],
   [0.12, 0.138], [0.22, 0.141], [0.32, 0.157], [0.42, 0.177],
-  [0.50, 0.185], [0.56, 0.170], [0.60, 0.130], [0.635, 0.082], [0.66, 0.055]
+  [0.485, 0.184], [0.525, 0.166], [0.555, 0.132], [0.58, 0.088], [0.595, 0.060]
 ];
-function torsoSurface(mat, inflate = 0, y0 = -0.16, y1 = 0.66) {
+function torsoSurface(mat, inflate = 0, y0 = -0.16, y1 = 0.595) {
   const prof = [];
   const radiusAt = y => {
     let k = 0;
@@ -1058,7 +1061,16 @@ const torso = new THREE.Group(); torso.position.y = 0.08; hips.add(torso);
 // One smooth torso surface (see TORSO_PROFILE); breathing scales it.
 const chest = torsoSurface(skinMat);
 torso.add(chest);
-const headG = new THREE.Group(); headG.position.y = 0.6; torso.add(headG);
+// Neck: its own thin, near-round piece (r ~0.052, vs head half-width
+// 0.082), flaring slightly into the traps at the bottom and running
+// up inside the head. Visible neck spans the shoulder slope (~1.53 m)
+// to the jaw (~1.62 m) -- the face no longer sits inside the torso.
+const neck = profileMesh(
+  [[0.50, 0.074], [0.545, 0.060], [0.59, 0.053], [0.64, 0.050], [0.685, 0.053]],
+  skinMat, 20);
+neck.scale.set(1, 1, 0.88);
+torso.add(neck);
+const headG = new THREE.Group(); headG.position.y = 0.64; torso.add(headG);
 // Head: one deformed sphere -- oval cranium tapering to a subtle jaw,
 // face slightly flattened. No cheek/jaw/chin balls stacked on it.
 const head = (() => {
@@ -1067,14 +1079,14 @@ const head = (() => {
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
     const jawT = y < -0.05 ? Math.pow(Math.min(1, (-y - 0.05) / 0.95), 1.35) : 0;
-    x *= 0.089 * (1 - 0.30 * jawT);              // taper toward the jaw
-    z *= 0.097 * (z > 0 ? 0.94 : 1.0) * (1 - 0.16 * jawT);
+    x *= 0.082 * (1 - 0.30 * jawT);              // taper toward the jaw
+    z *= 0.094 * (z > 0 ? 0.94 : 1.0) * (1 - 0.16 * jawT);
     if (y < -0.72 && z > 0) z += 0.010 * (-y - 0.72) / 0.28; // slight chin
-    pos.setXYZ(i, x, y * 0.118, z);
+    pos.setXYZ(i, x, y * 0.108, z);
   }
   geo.computeVertexNormals();
   const m = new THREE.Mesh(geo, skinMat);
-  m.position.set(0, 0.108, -0.004); m.castShadow = true;
+  m.position.set(0, 0.082, -0.004); m.castShadow = true; // centre 1.72 m, chin 1.61, crown 1.83
   return m;
 })();
 headG.add(head);
@@ -1082,25 +1094,25 @@ headG.add(head);
 const eyeMat = new THREE.MeshStandardMaterial({ color: 0x241a12, roughness: 0.3 });
 const lipMat = new THREE.MeshStandardMaterial({ color: 0x8a5546, roughness: 0.65 });
 for (const sx of [-1, 1]) {
-  const eye = ball(0.0105, eyeMat, 1.25, 0.72, 0.45);
-  eye.position.set(sx * 0.033, 0.088, 0.083); eye.castShadow = false; headG.add(eye);
-  const brow = capsule(0.0045, 0.026, hairMat);
-  brow.position.set(sx * 0.034, 0.112, 0.082);
+  const eye = ball(0.012, eyeMat, 1.25, 0.72, 0.45);
+  eye.position.set(sx * 0.031, 0.062, 0.080); eye.castShadow = false; headG.add(eye);
+  const brow = capsule(0.0055, 0.030, hairMat);
+  brow.position.set(sx * 0.032, 0.088, 0.079);
   brow.rotation.z = Math.PI / 2 + sx * 0.1; brow.rotation.y = sx * -0.3; headG.add(brow);
   const ear = ball(0.026, skinMat, 0.38, 0.82, 0.58);
-  ear.position.set(sx * 0.086, 0.082, -0.004); headG.add(ear);
+  ear.position.set(sx * 0.080, 0.056, -0.004); headG.add(ear);
 }
 const nose = tapered(0.007, 0.011, 0.014, 0.009, 0.052, skinMat);
-nose.position.set(0, 0.052, 0.088); nose.rotation.x = 0.38; headG.add(nose);
+nose.position.set(0, 0.026, 0.084); nose.rotation.x = 0.38; headG.add(nose);
 const lips = ball(0.02, lipMat, 1.35, 0.38, 0.42);
-lips.position.set(0, 0.008, 0.078); headG.add(lips);
-const hairCap = ball(0.1, hairMat, 0.96, 1.05, 1.02); hairCap.position.set(0, 0.138, -0.016); headG.add(hairCap);
-const hairBack = capsule(0.075, 0.16, hairMat); hairBack.position.set(0, 0.0, -0.082); hairBack.scale.set(0.95, 1, 0.5); headG.add(hairBack);
-const bun = ball(0.055, hairMat); bun.position.set(0, 0.245, -0.07); headG.add(bun);
+lips.position.set(0, -0.018, 0.074); headG.add(lips);
+const hairCap = ball(0.1, hairMat, 0.88, 0.98, 0.96); hairCap.position.set(0, 0.112, -0.016); headG.add(hairCap);
+const hairBack = capsule(0.075, 0.16, hairMat); hairBack.position.set(0, -0.026, -0.082); hairBack.scale.set(0.95, 1, 0.5); headG.add(hairBack);
+const bun = ball(0.055, hairMat); bun.position.set(0, 0.219, -0.07); headG.add(bun);
 const mohawk = capsule(0.032, 0.17, hairMat);
-mohawk.position.set(0, 0.235, -0.01); mohawk.rotation.x = Math.PI / 2 - 0.18; mohawk.scale.set(0.55, 1, 1.5); mohawk.visible = false; headG.add(mohawk);
+mohawk.position.set(0, 0.209, -0.01); mohawk.rotation.x = Math.PI / 2 - 0.18; mohawk.scale.set(0.55, 1, 1.5); mohawk.visible = false; headG.add(mohawk);
 const ponytail = limb(0.04, 0.018, 0.34, hairMat, 0.15);
-ponytail.position.set(0, 0.03, -0.15); ponytail.rotation.x = 0.3; ponytail.visible = false; headG.add(ponytail);
+ponytail.position.set(0, 0.004, -0.15); ponytail.rotation.x = 0.3; ponytail.visible = false; headG.add(ponytail);
 // "Spikes" hairstyle (Maa's reference): thick bleached dreadlock-like spikes
 // radiating up and out from the crown, red-dyed tips, faded/shaved sides.
 // Base follows the chosen hair colour (hairMat); tips stay red.
@@ -1108,7 +1120,7 @@ const spikeTipMat = new THREE.MeshStandardMaterial({ color: 0xc1272d, roughness:
 // Own base material (no dark hair texture) so bleached blonde reads blonde;
 // colour is set from the chosen hair colour in applyLook.
 const spikeBaseMat = new THREE.MeshStandardMaterial({ color: 0xc9a15a, roughness: 0.95 });
-const spikesG = new THREE.Group(); spikesG.visible = false; spikesG.scale.setScalar(0.68); headG.add(spikesG);
+const spikesG = new THREE.Group(); spikesG.visible = false; spikesG.scale.setScalar(0.68); spikesG.position.y = -0.026; headG.add(spikesG);
 {
   // [origin x,y,z, direction x,y,z, length, radius]
   const spikes = [
@@ -1180,11 +1192,11 @@ const armL = makeArm(-1), armR = makeArm(1), legL = makeLeg(-1), legR = makeLeg(
 // craftable fiber clothing (hidden until crafted, colours from customization)
 const shirtG = new THREE.Group(); shirtG.visible = false; torso.add(shirtG);
 {
-  const body = torsoSurface(shirtMat, 0.013, -0.03, 0.6); shirtG.add(body);
+  const body = torsoSurface(shirtMat, 0.013, -0.03, 0.588); shirtG.add(body);
   const hem = new THREE.Mesh(new THREE.CylinderGeometry(0.168, 0.178, 0.07, 20, 1, true), shirtMat);
   hem.position.y = -0.015; hem.scale.set(1.08, 1, 0.76); hem.castShadow = true; shirtG.add(hem);
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.018, 7, 18), shirtMat);
-  collar.rotation.x = Math.PI / 2 - 0.22; collar.position.y = 0.6; collar.scale.set(1, 0.82, 1); shirtG.add(collar);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.064, 0.016, 7, 18), shirtMat);
+  collar.rotation.x = Math.PI / 2 - 0.22; collar.position.y = 0.588; collar.scale.set(1, 0.82, 1); shirtG.add(collar);
   for (const arm of [armL, armR]) {
     // one smooth sleeve over shoulder + upper arm, covering the shoulder
     const sleeve = tapered(0.078, 0.07, 0.062, 0.056, 0.26, shirtMat);
@@ -1205,11 +1217,11 @@ const pantsG = new THREE.Group(); pantsG.visible = false; hips.add(pantsG);
 }
 const hatG = new THREE.Group(); hatG.visible = false; headG.add(hatG);
 {
-  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.2, 0.02, 18), hatMat);
-  brim.position.y = 0.175; brim.castShadow = true; hatG.add(brim);
-  const crown = ball(0.12, hatMat, 0.95, 0.85, 1.0); crown.position.y = 0.2; hatG.add(crown);
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.118, 0.018, 7, 18), clothMat);
-  band.rotation.x = Math.PI / 2; band.position.y = 0.185; hatG.add(band);
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.185, 0.02, 18), hatMat);
+  brim.position.y = 0.149; brim.castShadow = true; hatG.add(brim);
+  const crown = ball(0.108, hatMat, 0.92, 0.8, 0.98); crown.position.y = 0.174; hatG.add(crown);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.106, 0.018, 7, 18), clothMat);
+  band.rotation.x = Math.PI / 2; band.position.y = 0.159; hatG.add(band);
   hatG.rotation.x = -0.06;
 }
 // armor set (helmet, chest plate, shoulder/forearm/leg guards) worn over
@@ -1220,16 +1232,16 @@ const armorTrimMat = new THREE.MeshStandardMaterial({ color: 0x6e7a45, roughness
 const armorParts = [];
 function armorMesh(mesh, parent) { mesh.visible = false; mesh.castShadow = true; parent.add(mesh); armorParts.push(mesh); return mesh; }
 { // helmet: dome + brow band + cheek guards + crest ridge, face stays open
-  const dome = ball(0.112, armorMat, 0.95, 1.0, 1.02); dome.position.set(0, 0.14, -0.01); armorMesh(dome, headG);
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.106, 0.016, 7, 20), armorTrimMat);
-  band.rotation.x = Math.PI / 2 - 0.1; band.position.y = 0.12; armorMesh(band, headG);
-  const crest = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.07, 0.24), armorTrimMat);
-  crest.position.set(0, 0.27, -0.015); armorMesh(crest, headG);
+  const dome = ball(0.104, armorMat, 0.92, 1.0, 1.0); dome.position.set(0, 0.114, -0.01); armorMesh(dome, headG);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.096, 0.016, 7, 20), armorTrimMat);
+  band.rotation.x = Math.PI / 2 - 0.1; band.position.y = 0.094; armorMesh(band, headG);
+  const crest = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.07, 0.22), armorTrimMat);
+  crest.position.set(0, 0.244, -0.015); armorMesh(crest, headG);
   for (const sx of [-1, 1]) {
     const cheek = ball(0.058, armorMat, 0.4, 1.15, 0.95);
-    cheek.position.set(sx * 0.092, 0.0, 0.026); armorMesh(cheek, headG);
+    cheek.position.set(sx * 0.084, -0.026, 0.026); armorMesh(cheek, headG);
   }
-  const nape = ball(0.085, armorMat, 1.05, 1.0, 0.45); nape.position.set(0, 0.01, -0.098); armorMesh(nape, headG);
+  const nape = ball(0.085, armorMat, 1.0, 1.0, 0.45); nape.position.set(0, -0.016, -0.09); armorMesh(nape, headG);
 }
 { // chest plate: the torso surface inflated, trim bands flush
   const cuirass = torsoSurface(armorMat, 0.03, -0.05, 0.585); armorMesh(cuirass, torso);
@@ -1265,12 +1277,12 @@ for (const leg of [legL, legR]) { // thigh + shin guards over pants/skin
     const a = (i / 22) * Math.PI * 2;
     if (Math.cos(a) > 0.55) continue; // keep face clear
     const strand = limb(0.007, 0.011, 0.1 + hash(i, 41) * 0.08, hairMat, 0.05);
-    strand.position.set(Math.sin(a) * 0.088, 0.085 - hash(i, 42) * 0.035, Math.cos(a) * 0.09 - 0.012);
+    strand.position.set(Math.sin(a) * 0.080, 0.059 - hash(i, 42) * 0.035, Math.cos(a) * 0.084 - 0.010);
     strand.rotation.set(Math.cos(a) * 0.24, 0, -Math.sin(a) * 0.24);
     headG.add(strand); hairStrands.push(strand);
   }
   const fringe = limb(0.018, 0.026, 0.09, hairMat, 0.05);
-  fringe.position.set(0.028, 0.165, 0.07); fringe.rotation.set(0.55, 0, -0.4); fringe.scale.set(1.6, 1, 0.6); headG.add(fringe); fringeMesh = fringe;
+  fringe.position.set(0.028, 0.139, 0.07); fringe.rotation.set(0.55, 0, -0.4); fringe.scale.set(1.6, 1, 0.6); headG.add(fringe); fringeMesh = fringe;
 }
 // stone axe in right hand (hidden until crafted); head material turns
 // bright forged metal when the metal axe is crafted
@@ -1864,11 +1876,11 @@ function applyLook() {
   hairCap.visible = st !== 3 && st !== 5;
   hairCap.material = st === 6 ? spikeBaseMat : hairMat;
   // Spikes: cap shrinks to a faded/shaved-sides crop under the spikes
-  hairCap.scale.set(st === 6 ? 0.84 : 0.96, st === 6 ? 0.56 : st === 2 ? 0.8 : 1.05, st === 6 ? 0.9 : 1.02);
-  hairCap.position.y = st === 6 ? 0.168 : st === 2 ? 0.15 : 0.138;
+  hairCap.scale.set(st === 6 ? 0.78 : 0.88, st === 6 ? 0.52 : st === 2 ? 0.76 : 0.98, st === 6 ? 0.86 : 0.96);
+  hairCap.position.y = st === 6 ? 0.142 : st === 2 ? 0.124 : 0.112;
   hairBack.visible = st === 0 || st === 1;
   hairBack.scale.set(0.9, st === 1 ? 1.7 : 1, 0.5);
-  hairBack.position.y = st === 1 ? -0.1 : 0.0;
+  hairBack.position.y = st === 1 ? -0.126 : -0.026;
   bun.visible = st === 0 && !hat && !state.armor;
   mohawk.visible = st === 3 && !hat && !state.armor;
   ponytail.visible = st === 4;
