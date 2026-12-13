@@ -238,3 +238,16 @@ climb further with authored GLTF models later.
 - Warmth: each worn piece raises the warmth target (shirt +0.45,
   pants +0.45, hat +0.25, capped at 37.1), so a full outfit keeps
   him noticeably warmer on cold nights. Loincloth start unchanged.
+
+## Update: "Spikes" hairstyle
+
+- New seventh hairstyle in the Character panel, from Maa's reference
+  photo: thick bleached dreadlock-like spikes radiating up and out
+  from the crown with red-dyed tips and faded/shaved sides (the hair
+  cap shrinks to a close crop underneath). 14 procedural tapered
+  spikes, each with a red tip segment.
+- Selecting Spikes defaults the hair colour to bleached blonde like
+  the reference; the spike base still follows the chosen hair colour
+  afterwards, tips stay red. Spikes hide under the fiber hat (like
+  bun/mohawk), the choice autosaves with the look, and Random look
+  can pick it. Existing saves are unchanged (appended as style 6).

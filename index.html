@@ -767,6 +767,51 @@ const mohawk = capsule(0.045, 0.24, hairMat);
 mohawk.position.set(0, 0.32, -0.01); mohawk.rotation.x = Math.PI / 2 - 0.18; mohawk.scale.set(0.55, 1, 1.5); mohawk.visible = false; headG.add(mohawk);
 const ponytail = capsule(0.055, 0.3, hairMat);
 ponytail.position.set(0, 0.02, -0.24); ponytail.rotation.x = 0.38; ponytail.visible = false; headG.add(ponytail);
+// "Spikes" hairstyle (Maa's reference): thick bleached dreadlock-like spikes
+// radiating up and out from the crown, red-dyed tips, faded/shaved sides.
+// Base follows the chosen hair colour (hairMat); tips stay red.
+const spikeTipMat = new THREE.MeshStandardMaterial({ color: 0xc1272d, roughness: 0.9 });
+// Own base material (no dark hair texture) so bleached blonde reads blonde;
+// colour is set from the chosen hair colour in applyLook.
+const spikeBaseMat = new THREE.MeshStandardMaterial({ color: 0xc9a15a, roughness: 0.95 });
+const spikesG = new THREE.Group(); spikesG.visible = false; headG.add(spikesG);
+{
+  // [origin x,y,z, direction x,y,z, length, radius]
+  const spikes = [
+    [ 0.00, 0.30,  0.02,  0.05, 1.00,  0.10, 0.42, 0.047],
+    [-0.07, 0.29,  0.07, -0.42, 0.92,  0.28, 0.40, 0.045],
+    [ 0.07, 0.29,  0.07,  0.46, 0.90,  0.26, 0.39, 0.045],
+    [-0.12, 0.26,  0.02, -0.85, 0.62,  0.12, 0.38, 0.044],
+    [ 0.12, 0.26,  0.02,  0.88, 0.60,  0.10, 0.37, 0.044],
+    [-0.05, 0.30, -0.07, -0.28, 0.95, -0.34, 0.41, 0.046],
+    [ 0.06, 0.30, -0.07,  0.34, 0.93, -0.36, 0.40, 0.046],
+    [-0.11, 0.25, -0.09, -0.78, 0.58, -0.42, 0.35, 0.042],
+    [ 0.11, 0.25, -0.09,  0.80, 0.56, -0.40, 0.34, 0.042],
+    [ 0.00, 0.29, -0.13,  0.02, 0.82, -0.62, 0.36, 0.043],
+    [-0.03, 0.30,  0.11, -0.16, 0.94,  0.44, 0.34, 0.041],
+    [ 0.04, 0.30,  0.11,  0.22, 0.92,  0.46, 0.33, 0.041],
+    [-0.14, 0.22, -0.03, -1.00, 0.34, -0.08, 0.31, 0.040],
+    [ 0.14, 0.22, -0.03,  1.00, 0.32, -0.06, 0.30, 0.040],
+  ];
+  const up = new THREE.Vector3(0, 1, 0);
+  for (const [ox, oy, oz, dx, dy, dz, len, r] of spikes) {
+    const dir = new THREE.Vector3(dx, dy, dz).normalize();
+    const spike = new THREE.Group();
+    spike.position.set(ox, oy, oz);
+    spike.quaternion.setFromUnitVectors(up, dir);
+    // tapered base (hair colour) for the lower ~72%
+    const baseLen = len * 0.72;
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.98, r * 1.25, baseLen, 9), spikeBaseMat);
+    base.position.y = baseLen / 2; base.castShadow = true; spike.add(base);
+    const baseCap = ball(r * 1.25, spikeBaseMat); baseCap.position.y = 0.01; spike.add(baseCap);
+    // red-dyed tip for the top ~28%, rounded end
+    const tipLen = len * 0.28;
+    const tip = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.52, r * 0.98, tipLen, 9), spikeTipMat);
+    tip.position.y = baseLen + tipLen / 2; tip.castShadow = true; spike.add(tip);
+    const tipCap = ball(r * 0.56, spikeTipMat); tipCap.position.y = len; spike.add(tipCap);
+    spikesG.add(spike);
+  }
+}
 const hairStrands = []; let fringeMesh = null;
 
 function makeArm(side) {
@@ -1063,7 +1108,7 @@ let airTemp = 21, sunElev = 0.5, paused = false;
 // ---------- character look ----------
 const SKIN_TONES = [0xf2c9a4, 0xe0aa7e, 0xbd8660, 0x9a6a45, 0x74492e, 0x4f3120];
 const HAIR_COLORS = [0x17100c, 0x33241a, 0x5a3a22, 0x8a5a33, 0xc9a15a, 0xb5522e, 0x9aa0a3, 0x3d6e8a];
-const HAIR_STYLES = ['Bun', 'Long', 'Crop', 'Mohawk', 'Ponytail', 'Bald'];
+const HAIR_STYLES = ['Bun', 'Long', 'Crop', 'Mohawk', 'Ponytail', 'Bald', 'Spikes'];
 const CLOTH_COLORS = [0x9a7b4f, 0x2e6e6a, 0xd9903a, 0xa84a32, 0x5d7a45, 0x46545e, 0xd8c49a, 0x6e4460];
 let lookPreview = false;
 function tintMat(mat, hex, baseHex) {
@@ -1081,19 +1126,23 @@ function applyLook() {
   tintMat(skinMat, SKIN_TONES[L.skin] ?? SKIN_TONES[2], 0xbd8660);
   tintMat(skinShadeMat, new THREE.Color(SKIN_TONES[L.skin] ?? SKIN_TONES[2]).multiplyScalar(0.82).getHex(), 0xbd8660);
   tintMat(hairMat, HAIR_COLORS[L.hairColor] ?? HAIR_COLORS[1], 0x33241a);
+  spikeBaseMat.color.set(HAIR_COLORS[L.hairColor] ?? HAIR_COLORS[4]);
   tintMat(shirtMat, CLOTH_COLORS[L.shirtColor] ?? CLOTH_COLORS[0], 0x9a7b4f);
   tintMat(pantsMat, CLOTH_COLORS[L.pantsColor] ?? CLOTH_COLORS[0], 0x9a7b4f);
   tintMat(hatMat, CLOTH_COLORS[L.hatColor] ?? CLOTH_COLORS[0], 0x9a7b4f);
   const st = L.hairStyle, hat = state.clothes.hat;
   hairCap.visible = st !== 3 && st !== 5;
-  hairCap.scale.set(0.97, st === 2 ? 0.78 : 1.02, 1.02);
-  hairCap.position.y = st === 2 ? 0.19 : 0.155;
+  hairCap.material = st === 6 ? spikeBaseMat : hairMat;
+  // Spikes: cap shrinks to a faded/shaved-sides crop under the spikes
+  hairCap.scale.set(st === 6 ? 0.84 : 0.97, st === 6 ? 0.56 : st === 2 ? 0.78 : 1.02, st === 6 ? 0.9 : 1.02);
+  hairCap.position.y = st === 6 ? 0.225 : st === 2 ? 0.19 : 0.155;
   hairBack.visible = st === 0 || st === 1;
   hairBack.scale.set(0.9, st === 1 ? 1.7 : 1, 0.5);
   hairBack.position.y = st === 1 ? -0.14 : -0.02;
   bun.visible = st === 0 && !hat;
   mohawk.visible = st === 3 && !hat;
   ponytail.visible = st === 4;
+  spikesG.visible = st === 6 && !hat;
   for (const s of hairStrands) s.visible = st === 0 || st === 1 || st === 4;
   if (fringeMesh) fringeMesh.visible = st === 0 || st === 1 || st === 4;
   shirtG.visible = state.clothes.shirt;
@@ -1956,7 +2005,7 @@ function buildLookUI() {
   HAIR_STYLES.forEach((name, i) => {
     const b = document.createElement('button');
     b.className = 'styleBtn'; b.textContent = name; b.dataset.look = 'hairStyle'; b.dataset.idx = i;
-    b.addEventListener('click', () => { state.look.hairStyle = i; applyLook(); save(); });
+    b.addEventListener('click', () => { state.look.hairStyle = i; if (i === 6) state.look.hairColor = 4; applyLook(); save(); });
     box.appendChild(b);
   });
 }
