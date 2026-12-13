@@ -288,3 +288,25 @@ climb further with authored GLTF models later.
 - Hotbar resource counts moved from bottom-right (overlapping the
   item label) to amber corner badges at the top-right of each slot,
   clear of icon and label and readable at phone size.
+
+## Update: death & respawn (same as Godot / itch.io)
+
+- Health at zero now kills for real from every source (hunger, thirst,
+  cold, animal attacks): controls lock, the body topples, any mushroom
+  trip ends (music/breathing stop, animals calm), and a YOU DIED overlay
+  shows the cause. There is no auto-respawn.
+- Respawn choices match the Godot version: bed 10 s (keep items),
+  sleeping bag 30 s (keep items), beach 20 s (everything carried stays
+  on your corpse where you fell). Pick a place, wait out the countdown,
+  then press RESPAWN. Waking restores health 70 / hunger 55 / thirst 60.
+- Sleeping bag (10 fiber) and bed (12 wood + 8 fiber) are craftable in
+  the Craft and Build menus and placed in front of you like the
+  campfire; placing again moves the respawn point. Options without a
+  placed bed/bag are disabled with a hint.
+- Beach respawn drops inventory, axe and torch onto a corpse (blanket
+  figure + pack + marker sticks); walk back and loot it with USE.
+  Look and worn clothes are kept. An older unlooted corpse merges into
+  the new one so nothing is lost.
+- Beds, corpse and even the dead state (choice + countdown) persist in
+  the autosave across reloads; old saves load unchanged, and a saved
+  health of 0 is treated as dead.
