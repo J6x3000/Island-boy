@@ -619,3 +619,30 @@ climb further with authored GLTF models later.
   Chrome remains policy-blocked here, so no screenshot — Maa's Pixel
   playtest (after a hard reload, since GitHub Pages can serve a
   cached build for a few minutes) is the visual check.
+
+## Update: realistic character model
+
+- Rebuilt the procedural survivor at realistic proportions (~1.83 m,
+  head ~0.24 m): tapered lathe-profile limbs (thigh/calf, upper arm/
+  forearm), narrower waist under a broader ribcage, neck with traps
+  and clavicles, subtle pecs/abs/obliques/lats/shoulder blades/spine
+  groove, knee caps, ankles, shaped feet with five graduated toes,
+  flattened palms with two-segment fingers and thumbs.
+- Face: cranium + tapered jaw/chin, cheekbones, brow bone, eye whites
+  with irises, capsule brows, nose bridge/tip/nostrils, lips, ears,
+  light stubble. Skin texture gained mottled tan patches and pores
+  with gentler bump; all six skin tones still tint through applyLook.
+- All 7 hairstyles (incl. Spikes, scaled to the new head), fiber
+  shirt (shoulder caps/sleeves/yoke retained), pants, hat, all armor
+  tiers, backpack and loincloth resized to fit with no bare patches;
+  tool grips (axe/pick/sword/spear/rod/torch) moved to the new hand
+  position, first-person viewmodel hand tapered with fingers.
+- Animation: ankle pitch (toe-off/dorsiflexion), breathing chest,
+  deeper sprint knee bend, natural elbow carry; walk/run/idle/gather
+  joint ranges unchanged in spirit, no per-frame allocations added.
+- Validation: `node --check` passes, no duplicate IDs, extents
+  verified numerically (head top ~1.83 m, sole at ground level,
+  sleeve cap/pauldron/shirt/cuirass radii nest outside the body).
+  Headless Chrome remains policy-blocked here, so no screenshot —
+  Maa's Pixel playtest is the visual check (face at preview distance,
+  hairstyle/hat/helmet fit, tool grips).
