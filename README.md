@@ -251,3 +251,29 @@ climb further with authored GLTF models later.
   afterwards, tips stay red. Spikes hide under the fiber hat (like
   bun/mohawk), the choice autosaves with the look, and Random look
   can pick it. Existing saves are unchanged (appended as style 6).
+
+## Update: animals & hunting
+
+- 12 animals wander the island (3 crabs on the beach, 3 chickens, 3 pigs,
+  3 cows), procedural detailed models with walk/idle/graze animation,
+  habitat height limits (land animals avoid water, crabs stay on the
+  shore), obstacle/player collision and occasional idle calls.
+- Hunting: SWING hits animals in range/arc (axe 2 dmg, bare hand 1).
+  HP bars show once hurt; chickens/pigs/cows flee when hit, crabs
+  scuttle slowly. Death drops loot pickups gathered with USE:
+  crab/chicken 1 raw meat, pig 2 meat + 1 leather + 1 fat,
+  cow 3 meat + 2 leather + 1 fat. Animals respawn after ~45-80 s
+  away from the player.
+- Pack bar above the hotbar shows raw meat / cooked meat / leather /
+  fat counts. Cook raw meat at a campfire (USE prompt or Craft menu
+  "Cook Meat", with a sizzle sound), tap pack items to eat:
+  cooked +45 hunger/+10 health, raw +18 hunger with a 25% stomach
+  ache (-8 health). Inventory additions autosave; old saves load
+  with zeroed new items.
+- Mushroom trip: animals within range turn hostile for the trip,
+  chase and attack the player (crab 3 / chicken 4 / pig 7 / cow 10
+  damage), then calm down when it wears off. No building refuge yet.
+- Animal call sounds are clean Freesound CC0 recordings (chicken
+  cluck, pig grunt/squeal, cow moo, crab scuttle), embedded base64
+  with pan/distance; hit thump and cooking sizzle are procedural.
+  Credits in `docs/sound-credits.md` and the Help panel.

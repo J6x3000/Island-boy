@@ -69,3 +69,10 @@ credits are kept here anyway. Source pages are linked for each sound.
 
 Procedural WebAudio sounds designed with Gemini remain in the game only as
 fallbacks if a sample fails to decode. See docs/gemini-sound-specs.md.
+
+## Animal calls
+
+- "Chicken clucking 2" by MBPL — CC0 1.0 — https://freesound.org/people/MBPL/sounds/668804/
+- "Pig - Grunt and Squeal 4 - 96kHz.wav" by JarredGibb — CC0 1.0 — https://freesound.org/people/JarredGibb/sounds/233177/
+- "Bovines - Cattle; Cow Mooing, Take 3" by TheKingOfGeeks360 — CC0 1.0 — https://freesound.org/people/TheKingOfGeeks360/sounds/847404/
+- "Spider_Scuttle.wav" by KL_Falcon — CC0 1.0 — https://freesound.org/people/KL_Falcon/sounds/580511/
