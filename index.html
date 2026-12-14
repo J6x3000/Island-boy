@@ -193,7 +193,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v49 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v50 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -406,14 +406,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v49 · GLB…</div>
+  <div class="ver" id="titleVer">v50 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=49"></script>
-<script src="assets-animals.js?v=49"></script>
+<script src="assets-textures.js?v=50"></script>
+<script src="assets-animals.js?v=50"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 49;
+const BUILD_VERSION = 50;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -923,9 +923,9 @@ const MAT = {
   oreChunk: new THREE.MeshStandardMaterial({ color: 0xc96a3a, roughness: 0.42, metalness: 0.75, flatShading: true, emissive: 0x2a1206 }),
   coconut: new THREE.MeshStandardMaterial({ color: 0x6e8f3a, roughness: 0.9 }),
   berry: new THREE.MeshStandardMaterial({ color: 0xb8454f, roughness: 0.45 }),
-  shroomStem: new THREE.MeshStandardMaterial({ color: 0xf0e2c8, roughness: 0.85 }),
-  shroomCap: new THREE.MeshStandardMaterial({ color: 0xc23b2e, roughness: 0.55 }),
-  shroomSpot: new THREE.MeshStandardMaterial({ color: 0xf6ead8, roughness: 0.8 }),
+  shroomStem: new THREE.MeshStandardMaterial({ color: 0xf3e7cf, roughness: 0.85, emissive: 0x2a2114, emissiveIntensity: 0.35 }),
+  shroomCap: new THREE.MeshStandardMaterial({ color: 0xd63a2a, roughness: 0.5, emissive: 0x4a0d06, emissiveIntensity: 0.55 }),
+  shroomSpot: new THREE.MeshStandardMaterial({ color: 0xfff3dc, roughness: 0.8, emissive: 0x332817, emissiveIntensity: 0.4 }),
   hempLeaf: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }),
   hempStalk: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.94 })
 };
@@ -1255,10 +1255,10 @@ for (let v = 0; v < HEMP_VARIANTS; v++) {
 }
 const bushIM = makeIM(canopyGeo(), MAT.canopy, BUSH);
 const berryIM = makeIM(new THREE.SphereGeometry(0.09, 7, 5), MAT.berry, BUSH * 11, false);
-const SHROOM = 18, SHROOM_PER = 6;
-const shroomStemIM = makeIM(new THREE.CylinderGeometry(0.055, 0.095, 0.62, 8), MAT.shroomStem, SHROOM * SHROOM_PER, false);
-const shroomCapIM = makeIM(new THREE.SphereGeometry(0.3, 14, 9, 0, Math.PI * 2, 0, Math.PI / 2), MAT.shroomCap, SHROOM * SHROOM_PER);
-const shroomSpotIM = makeIM(new THREE.SphereGeometry(0.045, 7, 5), MAT.shroomSpot, SHROOM * SHROOM_PER * 5, false);
+const SHROOM = 18, SHROOM_PER = 9, SHROOM_SPOTS = 4;
+const shroomStemIM = makeIM(new THREE.CylinderGeometry(0.028, 0.042, 0.3, 8), MAT.shroomStem, SHROOM * SHROOM_PER, false);
+const shroomCapIM = makeIM(new THREE.SphereGeometry(0.11, 14, 9, 0, Math.PI * 2, 0, Math.PI / 2), MAT.shroomCap, SHROOM * SHROOM_PER);
+const shroomSpotIM = makeIM(new THREE.SphereGeometry(0.014, 7, 5), MAT.shroomSpot, SHROOM * SHROOM_PER * SHROOM_SPOTS, false);
 const qIdentity = new THREE.Quaternion();
 const tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler();
 function quatFromEuler(x, y, z) { return new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z)); }
@@ -1368,25 +1368,30 @@ for (let i = 0; i < SHROOM; i++) {
   const s = scatterPos(0.75, 4.2, 7, 46); if (!s) continue;
   const node = { type: 'mushroom', name: 'Mushrooms', x: s.x, z: s.z, y: s.h, hp: 1, maxHp: 1, alive: true, respawnT: 0, parts: [], shake: 0 };
   for (let m = 0; m < SHROOM_PER; m++) {
-    const a = rr(0, Math.PI * 2), rad = m === 0 ? 0 : rr(0.25, 0.75);
+    const a = rr(0, Math.PI * 2), rad = m === 0 ? 0 : rr(0.12, 0.48);
     const mx = s.x + Math.cos(a) * rad, mz = s.z + Math.sin(a) * rad;
-    const mh = terrainH(mx, mz), tall = m === 0 ? rr(1.25, 1.5) : rr(0.7, 1.2);
-    const capR = rr(0.85, 1.2) * (m === 0 ? 1.2 : 1);
+    const mh = terrainH(mx, mz);
+    // Realistic fly-agaric scale: tallest mushrooms in a patch are
+    // roughly 0.32-0.40 m overall, with smaller young ones around them.
+    const totalH = m === 0 ? rr(0.32, 0.4) : rr(0.18, 0.34);
+    const capR = Math.min(0.13, Math.max(0.065, totalH * rr(0.3, 0.38)));
+    const capH = capR * 0.72, stemH = Math.max(0.1, totalH - capH);
+    const stemScale = stemH / 0.3, capScale = capR / 0.11;
+    const leanQ = quatFromEuler(rr(-0.07, 0.07), rr(0, 6.3), rr(-0.07, 0.07));
     addPart(node, shroomStemIM, i * SHROOM_PER + m,
-      new THREE.Vector3(mx, mh + 0.31 * tall, mz),
-      quatFromEuler(rr(-0.09, 0.09), rr(0, 6.3), rr(-0.09, 0.09)),
-      new THREE.Vector3(1, tall, 1));
+      new THREE.Vector3(mx, mh + stemH / 2, mz), leanQ,
+      new THREE.Vector3(rr(0.85, 1.1), stemScale, rr(0.85, 1.1)));
     addPart(node, shroomCapIM, i * SHROOM_PER + m,
-      new THREE.Vector3(mx, mh + 0.6 * tall, mz),
-      qIdentity, new THREE.Vector3(capR, capR * 0.78, capR));
-    for (let sp = 0; sp < 5; sp++) {
+      new THREE.Vector3(mx, mh + stemH, mz), leanQ,
+      new THREE.Vector3(capScale, capScale * 0.72, capScale));
+    for (let sp = 0; sp < SHROOM_SPOTS; sp++) {
       const sa = rr(0, Math.PI * 2), se = rr(0.25, 1.05);
-      addPart(node, shroomSpotIM, (i * SHROOM_PER + m) * 5 + sp,
+      addPart(node, shroomSpotIM, (i * SHROOM_PER + m) * SHROOM_SPOTS + sp,
         new THREE.Vector3(
-          mx + Math.cos(sa) * Math.sin(se) * 0.3 * capR,
-          mh + 0.6 * tall + Math.cos(se) * 0.3 * capR * 0.78 + 0.012,
-          mz + Math.sin(sa) * Math.sin(se) * 0.3 * capR),
-        qIdentity, new THREE.Vector3(rr(0.7, 1.25), 0.4, rr(0.7, 1.25)));
+          mx + Math.cos(sa) * Math.sin(se) * capR,
+          mh + stemH + Math.cos(se) * capH + 0.004,
+          mz + Math.sin(sa) * Math.sin(se) * capR),
+        qIdentity, new THREE.Vector3(rr(0.7, 1.2), 0.4, rr(0.7, 1.2)));
     }
   }
   nodes.push(node);
