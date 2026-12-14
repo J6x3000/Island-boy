@@ -1238,3 +1238,30 @@ climb further with authored GLTF models later.
 - Gather, collision/prompt behaviour, yield and respawn are unchanged.
 - `BUILD_VERSION = 50`, labels v50, asset script tags `?v=50`,
   `version.json` 50.
+
+## v51 — water, sky, light + realistic crab
+
+- Ocean: 110x110 displaced plane with three crossing swell trains
+  (calmer at the shore), layered-noise detail normals, Schlick
+  fresnel sky reflection, turquoise sunlit shallows to deep blue,
+  sun glitter sparkle + sheen path, moon glitter at night, and two
+  breathing shoreline foam bands with lace noise.
+- Freshwater (lake, ponds, stream) now shares a calm shader:
+  depth-tinted green, fresnel, sun/moon glitter, gentle rim foam.
+- Sky: three-stop gradient with horizon haze, crisp sun disc +
+  golden halo, moon disc with maria mottling and silver halo,
+  milky-way band with dust lanes, 1,400 coloured twinkling stars
+  (denser along the band), and layered soft billboard clouds
+  tinted white noon / amber dusk / blue-grey night.
+- Lighting: cool moonlight directional (nights readable, never
+  pitch black), brighter hemisphere floor, aerial-perspective fog
+  that breathes with time of day, and a gentler exposure curve
+  with a golden-hour lift.
+- Crab: Grab3D red rock crab (CC0, see docs/asset-credits.md)
+  replaces the Quaternius Crab Enemy; static pose with procedural
+  sideways scuttle rock, hostile claw-raise tilt, attack lunge and
+  death flip. ~0.46 m across, scarlet/orange natural colours.
+- Auto-quality tiers also scale water/sky shader detail, cloud
+  count and star draw range, on top of pixel-ratio/shadow steps.
+- `BUILD_VERSION = 51`, labels v51, asset script tags `?v=51`,
+  `version.json` 51.
