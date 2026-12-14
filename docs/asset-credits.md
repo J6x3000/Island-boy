@@ -49,3 +49,29 @@ API (`api.polyhaven.com/files/<slug>`).
 - Poly Haven scanned trees are film-scale (hundreds of MB) — not
   shippable raw; procedural trees + CC0 bark stay. A decimated
   CC0 rock set (e.g. Rock Moss Set 01) is a candidate prop upgrade.
+
+## Animal models (integrated in v45)
+
+All by **Quaternius**, **CC0 1.0** (public domain; pack/model pages state
+CC0 / "free for personal and commercial use"), downloaded 2026-12-14 via
+Poly Pizza model pages, optimized by pruning duplicate/unused animation
+clips and unreferenced accessors/bufferViews, embedded base64 in
+index.html (source copies in `assets/animals/`, not pushed — binary).
+
+| Animal | Source | Page | Raw → optimized | Clips kept |
+|---|---|---|---|---|
+| Chicken | Farm Animal Pack | https://poly.pizza/m/Z3RCoCYss4 | 172,692 → 170,608 B | Idle, Idle_Peck, Run, Attack, Death |
+| Pig | Farm Animal Pack | https://poly.pizza/m/u35l6uP5vj | 300,940 → 290,812 B | Idle, Idle_Eating, Walk, Run, Headbutt, Death |
+| Cow | Ultimate Animated Animals | https://poly.pizza/m/26zM1outCr | 1,028,584 → 465,648 B | Idle, Eating, Walk, Gallop, Attack_Headbutt, Idle_HitReact_Left, Death |
+| Crab | Crab Enemy (Ultimate Monsters) | https://poly.pizza/m/Gs3yfsV5lB | 219,448 → 192,368 B | Idle, Walk, Bite_Front, HitRecieve, Death |
+
+Pack pages: https://quaternius.com/packs/ultimateanimatedanimals.html
+(CC0 stated). Procedural animal models remain as load-failure fallback.
+
+## v46 vegetation note
+Trees/rocks/ore/hemp geometry is procedural (rebuilt in v46) skinned with
+the CC0 Poly Haven photo textures above (bark, palm bark, mossy rock,
+leafy grass). No new external models were added in v46; the Quaternius /
+Kenney CC0 vegetation packs in docs/model-research.md remain the future
+option. Animal GLBs and textures now ship as assets-animals.js /
+assets-textures.js (same CC0 assets, split for push size).
