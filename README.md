@@ -875,3 +875,35 @@ climb further with authored GLTF models later.
   combinations against a mock canvas. No in-game screenshot
   (headless Chrome policy-blocked) -- Maa's Pixel playtest is the
   visual check for female proportions, new hairstyles and panel fit.
+
+## Update: v39 — doorway under a floor (bug fix)
+
+- **Bug:** after putting a floor on the second storey, Maa could not
+  get back into the house through the open door. Cause: floor-slab
+  side collision in `resolveBuildingCollisions` treated the whole
+  cell as a solid column from `top-STOREY-0.4` to `top-0.55`, pushing
+  the player out to radius distance at the cell edge even though the
+  slab is only a ceiling band a full storey overhead. Leaving worked
+  (inside the cell was exempt, the push then helped outward);
+  re-entering did not.
+- **Fix:** a floor slab only pushes when the body is near slab height
+  (feet within 1.75 m below its top, the same vertical reach as wall
+  collision — falling/stepping against its edge still collides).
+  Foundations keep their full-height solid skirt. The step-up
+  threshold is now 0.65 m, matching the grounded step-up allowance,
+  so a step the ground code accepts is not pushed back at the edge.
+- **Version label:** `v39` now shows on the title screen and next to
+  the ISLAND BOY brand in the HUD, so screenshots identify the build.
+- No save-format change; existing saves (including Maa's house with
+  the floor already placed) load unchanged and the doorway works.
+- Validation: movement simulation harness extracting the real
+  building/collision/ground code — 16/16 pass: open door with and
+  without floor above, exit + re-enter, closed door and wall still
+  block with floor above, walking on the floor, falling off its
+  edge, stairs through the hatch onto a landing, hatch centre open /
+  side strip solid, 0.60 m foundation step-up through the door,
+  mid-height slab edge still blocks, foundation skirt still blocks
+  from well below, second-storey door under a floor, diagonal entry.
+  Module syntax check passes; no duplicate IDs. No in-game screenshot
+  (headless Chrome policy-blocked in this environment) — Maa's Pixel
+  playtest is the visual check.
