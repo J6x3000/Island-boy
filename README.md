@@ -1171,3 +1171,18 @@ climb further with authored GLTF models later.
   index.html, assets-animals.js, assets-textures.js,
   three.module.min.js, README.md, docs/asset-credits.md, version.json
   (each separately if a batch 413s).
+
+## v47 — hemp cleanup + realistic axe head
+
+- Removed the leftover old fiber-plant parts from under the hemp model:
+  the yellow cattail-like seed-head instances (`fiberHeadIM`), the old
+  `MAT.fiber` / `MAT.fiberHead` materials and the old `fiberIM` name are
+  gone. Fiber nodes are hemp only — 5 stalks per node with 6 whorls of
+  larger palmate serrated leaves (900 leaf instances), prompt
+  "Gather hemp plant — SWING". Gather/collision/respawn unchanged.
+- Axe head rebuilt as a tapered wedge (thick poll, thin cutting edge,
+  ~0.26 m long, 0.16 m tall) in dark stone grey; forged metal tier is
+  mid-grey steel, never near-white. Same wedge in the first-person
+  viewmodel. Grip/orientation unchanged (edge forward through the fist).
+- `BUILD_VERSION = 47`, labels v47, asset script tags `?v=47`,
+  `version.json` 47.
