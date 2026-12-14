@@ -1203,3 +1203,27 @@ climb further with authored GLTF models later.
   real Walk clip (no longer a slowed Run).
 - `BUILD_VERSION = 48`, labels v48, asset script tags `?v=48`,
   `version.json` 48.
+
+## v49 — realistic hemp plants
+
+- Maa v48 playtest: the hemp had bare sticks inside it. The plant is
+  rebuilt as a bushy clump in three merged, instanced silhouette
+  variants (stem/bud geometry + leaf geometry, 6 draw calls for all
+  30 nodes): five curved, ribbed green stems per plant throwing side
+  branches at jittered nodes, long petioles carrying dense palmate fan
+  leaves of 5–9 long serrated pointed leaflets with per-leaf roll,
+  pitch and droop, a canvas leaf texture (midrib, side veins,
+  mottling) over vertex-colour variation, and small pale-green bud
+  clusters capping stem and branch tips. Plants stand ~1.9–2.3 m tall
+  with a ~1.8 m bushy spread; no bare-stick whorls remain.
+- Gather/collision/respawn unchanged (same fiber node, hp, collR and
+  prompt); shake/hide still work through the node parts list.
+- Geometry validated in Node with the bundled Three.js: per plant
+  ~2,540 stem/bud tris + ~5,080 leaf tris, bounding boxes
+  ~2.2 × 2.2 × 2.1 m before instance scaling, no NaNs, colour/UV
+  attributes complete; module syntax OK, 190 IDs, no duplicates.
+  Silhouette previews of all three variants were rendered and
+  inspected (fan leaves, branching, buds) before delivery; in-game
+  screenshot still needs Maa's Pixel (headless Chrome policy-blocked).
+- `BUILD_VERSION = 49`, labels v49, asset script tags `?v=49`,
+  `version.json` 49.
