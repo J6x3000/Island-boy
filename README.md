@@ -1334,3 +1334,27 @@ climb further with authored GLTF models later.
   felled tree walk-through + respawn, v53 label.
 - `BUILD_VERSION = 53`, labels v53, asset script tags `?v=53`,
   `version.json` 53.
+
+## v54 — realistic bushes (no more green rocks)
+
+- Maa playtest: bushes looked like green rocks (they were displaced
+  icospheres with the canopy texture). Berry bushes and the 72 fiber
+  bushes are rebuilt as merged instanced geometry in three silhouette
+  variants: 7 woody stems fork twice from the base, every fork carries
+  rosettes of small pointed-oval leaves (dark inside, sunlit outside,
+  leaf-vein texture), so the silhouette is an irregular leafy mass
+  with visible twigs. ~3k triangles per bush, 12 instanced draw calls
+  for all 92 bushes, wind sway via the vegetation wobble shader.
+- Berry bushes carry 14 smaller berries in clusters on the outer leaf
+  shell. Gather yield/hp, prompts, collision radii, respawn (incl.
+  the 360 s fiber-bush regrow) and save format are unchanged.
+- Validated: module + both asset bundles pass `node --check`, 190
+  IDs no duplicates; geometry harness on the shipped `bushGeos`
+  (3 variants, ~1.2k twig + ~1.75k leaf triangles each, ~1.3-1.4 m
+  tall, no NaNs) and software-rendered silhouette previews inspected
+  and iterated (first pass was needle-leaved). No in-game screenshot
+  (headless Chrome policy-blocked); Maa's Pixel check: bushes read as
+  leafy shrubs with twigs, berries visible on berry bushes, wind
+  sway, frame rate, v54 label.
+- `BUILD_VERSION = 54`, labels v54, asset script tags `?v=54`,
+  `version.json` 54.
