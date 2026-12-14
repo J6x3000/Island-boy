@@ -193,7 +193,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v52 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v53 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -406,14 +406,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v52 · GLB…</div>
+  <div class="ver" id="titleVer">v53 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=52"></script>
-<script src="assets-animals.js?v=52"></script>
+<script src="assets-textures.js?v=53"></script>
+<script src="assets-animals.js?v=53"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 52;
+const BUILD_VERSION = 53;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -1599,7 +1599,7 @@ for (const im of [palmTrunkIM, frondIM, coconutIM, leafyTrunkIM, branchIM, canop
   for (let i = 0; i < oreChunkIM.count; i++) { c.setRGB(0.9 + hash(i, 15) * 0.35, 0.8 + hash(i, 16) * 0.3, 0.7 + hash(i, 17) * 0.25); oreChunkIM.setColorAt(i, c); }
 }
 
-const decorColliders = []; // solid decorative trees/bushes (non-gatherable)
+const decorColliders = []; // legacy export; v53 decor trees/bushes are gather nodes, so this stays empty
 const vegDensityIMs = [];  // non-solid decor scaled by auto-quality
 const vegetationStats = {};
 function registerVegDensity(im, full) { vegDensityIMs.push({ im, full }); im.count = full; }
@@ -1608,11 +1608,12 @@ function setVegetationDensity(tier) {
   for (const v of vegDensityIMs) v.im.count = Math.max(1, Math.floor(v.full * f));
   vegetationStats.densityFactor = f;
 }
-// ---------- v52 denser vegetation (all decorative, instanced) ----------
-// Grass/flowers/ferns/leaf litter/bushes + extra decorative palms and
-// leafy trees. Decorative trees/bushes are NOT gather nodes (no prompt,
-// no yield, balance unchanged) but their trunks/bushes collide so the
-// player cannot walk through them. Solid decor stays off the central
+// ---------- v52 denser vegetation / v53 no fake trees ----------
+// Grass/flowers/ferns/leaf litter are decorative; the extra palms,
+// leafy trees and bushes are REAL gather nodes (wood / fiber) with hp,
+// prompt, depletion, respawn and node collision like every other node
+// (Maa: a palm that cannot be chopped is a bug, not decor). They stay
+// off the central
 // home plateau (r<22) and the south-beach spawn corridor, clear of
 // gather nodes and freshwater, so bases/paths stay open. Non-solid
 // decor is registered for auto-quality density scaling (counts only;
@@ -1622,7 +1623,8 @@ function setVegetationDensity(tier) {
     terrainH(x + 0.7, z) - terrainH(x - 0.7, z),
     terrainH(x, z + 0.7) - terrainH(x, z - 0.7)) / 1.4;
   const clearOfNodes = (x, z, d) => nodes.every(n => (n.x - x) ** 2 + (n.z - z) ** 2 > d * d);
-  const clearOfDecor = (x, z, d) => decorColliders.every(c => (c.x - x) ** 2 + (c.z - z) ** 2 > d * d);
+  const decorSpots = []; // placement spacing only; collision comes from the gather nodes themselves
+  const clearOfDecor = (x, z, d) => decorSpots.every(c => (c.x - x) ** 2 + (c.z - z) ** 2 > d * d);
   const inSpawnCorridor = (x, z) => z > 25 && Math.abs(x) < 11;
   const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
   function vegSpot(freshFrac, nodeFrac) {
@@ -1677,7 +1679,7 @@ function setVegetationDensity(tier) {
   };
   const c = new THREE.Color();
 
-  // --- decorative palms + leafy trees (non-gatherable) ---
+  // --- extra palms + leafy trees: real wood gather nodes ---
   const DECOR_PALMS = 12, DECOR_LEAFY = 10;
   const decorPalmTrunkIM = makeIM(palmTrunkGeo(), MAT.palmTrunk, DECOR_PALMS);
   const decorFrondIM = makeIM(frondGeo(), MAT.frond, DECOR_PALMS * 13);
@@ -1706,56 +1708,54 @@ function setVegetationDensity(tier) {
     const s = decorSpot(0.25, 3.2); if (!s) continue;
     const lean = rr(0, Math.PI * 2), sc = rr(0.8, 1.25);
     const baseQ = quatFromEuler(0, lean, 0);
-    dummy.position.set(s.x, s.h - 0.1, s.z); dummy.quaternion.copy(baseQ);
-    dummy.scale.set(sc, sc, sc); dummy.updateMatrix();
-    decorPalmTrunkIM.setMatrixAt(i, dummy.matrix);
+    const node = { type: 'wood', name: 'Palm tree', x: s.x, z: s.z, y: s.h, hp: 4, maxHp: 4, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.42 * sc };
+    addPart(node, decorPalmTrunkIM, i, new THREE.Vector3(s.x, s.h - 0.1, s.z), baseQ, new THREE.Vector3(sc, sc, sc));
     const topLocal = new THREE.Vector3(1.15, 5.6, 0).multiplyScalar(sc).applyQuaternion(baseQ);
     const top = new THREE.Vector3(s.x + topLocal.x, s.h - 0.1 + topLocal.y, s.z + topLocal.z);
     for (let f = 0; f < 13; f++) {
       const yaw = (f / 13) * Math.PI * 2 + rr(-0.18, 0.18);
       const pitch = f % 2 === 0 ? rr(0.72, 1.0) : rr(1.18, 1.52);
-      dummy.position.copy(top);
-      dummy.quaternion.copy(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0))
-        .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, 0, 0))));
-      dummy.scale.set(sc, sc * rr(0.9, 1.08), sc); dummy.updateMatrix();
-      decorFrondIM.setMatrixAt(i * 13 + f, dummy.matrix);
+      const qq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0))
+        .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, 0, 0)));
+      addPart(node, decorFrondIM, i * 13 + f, top, qq, new THREE.Vector3(sc, sc * rr(0.9, 1.08), sc));
       c.setRGB(0.8 + rnd() * 0.32, 0.9 + rnd() * 0.28, 0.75 + rnd() * 0.28);
       decorFrondIM.setColorAt(i * 13 + f, c);
     }
-    decorColliders.push({ x: s.x, z: s.z, r: 0.42 * sc });
+    nodes.push(node);
+    decorSpots.push({ x: s.x, z: s.z, r: 0.42 * sc });
     decorPalmsPlaced++;
   }
   let decorLeafyPlaced = 0;
   for (let i = 0; i < DECOR_LEAFY; i++) {
     const s = decorSpot(0.8, 4.6); if (!s) continue;
     const sc = rr(0.85, 1.4);
-    dummy.position.set(s.x, s.h + 1.6 * sc, s.z);
-    dummy.quaternion.copy(quatFromEuler(rr(-0.06, 0.06), rr(0, 6.3), rr(-0.06, 0.06)));
-    dummy.scale.set(sc, sc, sc); dummy.updateMatrix();
-    decorLeafyTrunkIM.setMatrixAt(i, dummy.matrix);
+    const node = { type: 'wood', name: 'Tree', x: s.x, z: s.z, y: s.h, hp: 5, maxHp: 5, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.4 * sc };
+    addPart(node, decorLeafyTrunkIM, i, new THREE.Vector3(s.x, s.h + 1.6 * sc, s.z),
+      quatFromEuler(rr(-0.06, 0.06), rr(0, 6.3), rr(-0.06, 0.06)), new THREE.Vector3(sc, sc, sc));
     for (let b = 0; b < 3; b++) {
       const ba = (b / 3) * Math.PI * 2 + rr(-0.4, 0.4);
-      dummy.position.set(s.x + 0.12 * sc, s.h + rr(2.4, 3.0) * sc, s.z);
-      dummy.quaternion.copy(quatFromEuler(Math.sin(ba) * rr(0.55, 0.85), 0, -Math.cos(ba) * rr(0.55, 0.85)));
-      dummy.scale.set(sc, sc * rr(0.85, 1.15), sc); dummy.updateMatrix();
-      decorBranchIM.setMatrixAt(i * 3 + b, dummy.matrix);
+      addPart(node, decorBranchIM, i * 3 + b,
+        new THREE.Vector3(s.x + 0.12 * sc, s.h + rr(2.4, 3.0) * sc, s.z),
+        quatFromEuler(Math.sin(ba) * rr(0.55, 0.85), 0, -Math.cos(ba) * rr(0.55, 0.85)),
+        new THREE.Vector3(sc, sc * rr(0.85, 1.15), sc));
     }
     const blobs = [[0, 4.3, 0, 1.25], [1.05, 3.7, 0.4, 0.85], [-0.95, 3.85, -0.35, 0.8], [0.25, 3.55, -0.95, 0.72]];
     blobs.forEach((b, bi) => {
-      dummy.position.set(s.x + b[0] * sc, s.h + b[1] * sc, s.z + b[2] * sc);
-      dummy.quaternion.copy(quatFromEuler(rr(0, 3), rr(0, 3), rr(0, 3)));
-      dummy.scale.set(b[3] * sc, b[3] * sc * 0.88, b[3] * sc); dummy.updateMatrix();
-      decorCanopyIM.setMatrixAt(i * 4 + bi, dummy.matrix);
+      addPart(node, decorCanopyIM, i * 4 + bi,
+        new THREE.Vector3(s.x + b[0] * sc, s.h + b[1] * sc, s.z + b[2] * sc),
+        quatFromEuler(rr(0, 3), rr(0, 3), rr(0, 3)),
+        new THREE.Vector3(b[3] * sc, b[3] * sc * 0.88, b[3] * sc));
       c.setRGB(0.78 + rnd() * 0.34, 0.88 + rnd() * 0.3, 0.72 + rnd() * 0.3);
       decorCanopyIM.setColorAt(i * 4 + bi, c);
     });
-    decorColliders.push({ x: s.x, z: s.z, r: 0.4 * sc });
+    nodes.push(node);
+    decorSpots.push({ x: s.x, z: s.z, r: 0.4 * sc });
     decorLeafyPlaced++;
   }
   for (const im of [decorPalmTrunkIM, decorFrondIM, decorLeafyTrunkIM, decorBranchIM, decorCanopyIM])
     im.instanceMatrix.needsUpdate = true;
 
-  // --- decorative bushes (darker than berry bushes, no berries) ---
+  // --- bushes (darker than berry bushes): real fiber gather nodes ---
   const DECOR_BUSH = 72;
   const bushGeo = (() => {
     const g = new THREE.IcosahedronGeometry(1.5, 1);
@@ -1777,13 +1777,17 @@ function setVegetationDensity(tier) {
     if (r < 15 || inSpawnCorridor(s.x, s.z)) continue;
     if (!clearOfNodes(s.x, s.z, 2.2) || !clearOfDecor(s.x, s.z, 1.9)) continue;
     const sc = rr(0.5, 0.95);
-    dummy.position.set(s.x, s.h + 0.5 * sc, s.z);
-    dummy.quaternion.copy(quatFromEuler(rr(0, 3), rr(0, 3), 0));
-    dummy.scale.set(sc * 0.62, sc * 0.48, sc * 0.62); dummy.updateMatrix();
-    decorBushIM.setMatrixAt(bushesPlaced, dummy.matrix);
+    // hp 1 / +1 fiber with a long regrow keeps 72 bushes from flooding
+    // the fiber economy (hemp stays the main fiber source).
+    const node = { type: 'fiber', name: 'Bush', x: s.x, z: s.z, y: s.h, hp: 1, maxHp: 1, alive: true, respawnT: 0, respawnSec: 360, parts: [], shake: 0, collR: 0.5 * sc };
+    addPart(node, decorBushIM, bushesPlaced,
+      new THREE.Vector3(s.x, s.h + 0.5 * sc, s.z),
+      quatFromEuler(rr(0, 3), rr(0, 3), 0),
+      new THREE.Vector3(sc * 0.62, sc * 0.48, sc * 0.62));
+    nodes.push(node);
     c.setRGB(0.62 + rnd() * 0.26, 0.78 + rnd() * 0.26, 0.58 + rnd() * 0.24);
     decorBushIM.setColorAt(bushesPlaced, c);
-    decorColliders.push({ x: s.x, z: s.z, r: 0.5 * sc });
+    decorSpots.push({ x: s.x, z: s.z, r: 0.5 * sc });
     bushesPlaced++;
   }
   decorBushIM.count = bushesPlaced;
@@ -1942,7 +1946,7 @@ function setVegetationDensity(tier) {
     grass: grassSpots.length, ferns: fernSpots.length, flowers: flowSpots.length,
     litter: litterSpots.length, decorBushes: bushesPlaced,
     decorPalms: decorPalmsPlaced, decorLeafy: decorLeafyPlaced,
-    decorColliders: decorColliders.length, densityFactor: 1
+    decorColliders: decorColliders.length, gatherTrees: decorPalmsPlaced + decorLeafyPlaced, gatherBushes: bushesPlaced, densityFactor: 1
   });
 }
 // clouds: layered soft billboard puffs (canvas sprite, tinted by updateSky)
@@ -6831,7 +6835,7 @@ function doGather() {
   burst(node.x, node.y + 1.1, node.z, YIELD[node.type][1], 13, 2.0);
   toast('+' + gain + ' ' + (node.type === 'ore' ? 'metal ore' : node.type));
   if (node.hp <= 0) {
-    node.alive = false; node.respawnT = node.type === 'mushroom' ? 200 : 130 + Math.random() * 70;
+    node.alive = false; node.respawnT = node.respawnSec || (node.type === 'mushroom' ? 200 : 130 + Math.random() * 70);
     setNodeVisible(node, false);
     if (node.type === 'wood') SFX.treeFall(node.x, node.z);
     burst(node.x, node.y + 0.8, node.z, YIELD[node.type][1], 26, 3.0);
