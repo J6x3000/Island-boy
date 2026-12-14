@@ -1307,3 +1307,30 @@ climb further with authored GLTF models later.
   frame rate in the densest view, v52 label.
 - `BUILD_VERSION = 52`, labels v52, asset script tags `?v=52`,
   `version.json` 52.
+
+## v53 — no fake trees: decor trees/bushes are gather nodes
+
+- Maa playtest (v52 screenshot): a decorative palm could not be
+  chopped. Fixed by converting all v52 solid decor into real gather
+  nodes instead of removing it: the 12 extra palms (hp 4) and 10
+  extra leafy trees (hp 5) are wood nodes with the usual "Chop palm
+  tree / tree — SWING" prompt, shake, tree-fall sound, depletion
+  (whole tree hides, collision stops) and 130-200 s respawn.
+- The 72 darker bushes are fiber nodes ("Gather bush — SWING",
+  hp 1, +1 fiber) with a long 360 s regrow so they supplement hemp
+  (still the main fiber source, hp 3) without flooding fiber.
+- Balance: wood nodes 56 -> up to 78 (extra trees sit in the outer
+  ring r>22, clear of base/spawn/freshwater as placed in v52);
+  fiber sources 30 hemp + up to 72 one-hit bushes on a 6-minute
+  regrow. Placement, visuals, instancing and save format unchanged;
+  collision now comes from the nodes themselves (alive-only), so a
+  felled tree/bush no longer blocks movement. `decorColliders`
+  remains exported but empty; `vegetationStats.gatherTrees` /
+  `gatherBushes` report placed counts.
+- Validated: module + both asset bundles pass `node --check`, 190
+  IDs no duplicates; no `decorColliders.push` remains. No in-game
+  screenshot (headless Chrome policy-blocked); Maa's Pixel check:
+  chop the beach palm from the screenshot, bush prompt/yield,
+  felled tree walk-through + respawn, v53 label.
+- `BUILD_VERSION = 53`, labels v53, asset script tags `?v=53`,
+  `version.json` 53.
