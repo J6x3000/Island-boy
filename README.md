@@ -1093,3 +1093,81 @@ climb further with authored GLTF models later.
 - `BUILD_VERSION = 44`, labels v44, `version.json` 44. Push list:
   index.html (separately if batch 413s), three.module.min.js,
   README.md, docs/asset-credits.md, version.json.
+
+## v45 — axe grip fix + CC0 animal models
+
+- **Axe/pickaxe grip:** Maa's v44 screenshot showed the axe blade flat
+  above the fist, edge up/backwards. Cause: the WeaponR overlay used
+  yaw PI, mapping the blade (built toward local +Z) to socket -Z (up).
+  Now rot.x=-1.22 maps blade/spike to socket +Y (forward, edge leading)
+  and the handle mostly to socket -Z (upright through the fist, slight
+  forward lean). Sword (identity, blade +Y forward), spear (rot.x -0.38,
+  tip forward/up), rod (-0.55) and torch (LeftHand -PI/2, upright)
+  checked against the same socket axes and left as verified in v44.
+- **Animals:** Quaternius CC0 rigged models replace the procedural
+  chicken/pig/cow/crab (Farm Animal Pack chicken+pig, Ultimate Animated
+  Animals cow, Ultimate Monsters Crab Enemy; via Poly Pizza, CC0 1.0
+  per model page). Optimized by pruning duplicate/unused clips
+  (cow 1,028,584 → 465,648 B; total 1,119,436 B) and embedded base64.
+  Parsed once per species with the vendored GLTFLoader (textured parse
+  first, textureless retry), cloned per animal with a manual skeleton
+  rebind, one AnimationMixer per animal. Scales: chicken 1.05, pig
+  0.62, cow 0.38, crab 0.42 (all face +Z like the AI yaw). Clips map to
+  AI modes: idle/graze (Idle_Peck, Idle_Eating, Eating), wander Walk
+  (chicken Run slowed), flee/hostile Run/Gallop, trip attack
+  (Attack/Headbutt/Attack_Headbutt/Bite_Front), hit react where the
+  model has one (cow, crab), Death clip clamped instead of the
+  procedural topple. Collision radius, loot, sounds, trip hostility,
+  respawn and health bars unchanged; procedural models show until the
+  GLB lands and remain the fallback on parse failure.
+- Validation: module syntax OK, 190 IDs no duplicates, embedded animal
+  GLBs byte-identical to optimized files (SHA-256 checked), all four
+  parse with the bundled loader in Node, every mapped clip present,
+  two independent clones+mixers per species verified. No in-game
+  screenshot (headless Chrome policy-blocked, not bypassed). Maa Pixel
+  checklist: axe blade forward edge-leading at rest and in chop,
+  pickaxe spike forward, animal sizes vs player (cow ~1.7 m at back),
+  walk/run/death clips, crab look, load time (~6.45 MB page).
+- `BUILD_VERSION = 45`, labels v45, `version.json` 45. Push list:
+  index.html (6,449,302 B, separately if batch 413s),
+  three.module.min.js, README.md, docs/asset-credits.md, version.json.
+
+## v46 — split asset bundles + trees/rocks/ore/hemp
+
+- **Push-size split:** index.html had grown to 6,449,302 B and the GitHub
+  push tool rejected it (HTTP 413). The base64 animal GLBs moved to
+  `assets-animals.js` (1,493,110 B) and the CC0 photo textures to
+  `assets-textures.js` (930,825 B), both loaded via classic script tags
+  (`?v=46`) before the game module and read from
+  `window.IB_ANIMAL_GLB_B64` / `window.IB_EMBEDDED_TEX`. Missing bundles
+  fall back cleanly: procedural animals, neutral texture tints.
+  index.html is now ~4.03 MB; every pushed file is under 4.5 MB.
+  Character GLBs and sounds stay embedded in index.html.
+- **Trees:** feathered pinnate palm fronds (rib + paired leaflets) on
+  ringed, root-flared palm trunks; leafy trees get bent root-flared
+  trunks, 3 branches each and displaced irregular canopy masses skinned
+  with the CC0 leafy-grass photo texture. Berry bushes share the canopy
+  geometry.
+- **Rocks / metal ore:** displaced detail-2 boulder geometry with the CC0
+  mossy-rock photo texture (ore tinted rusty metallic), 9 elongated
+  crystal shards per ore node with tint variation.
+- **Hemp:** fiber plants are now hemp — 5 tall stalks (1.9–2.7 m) per
+  node with 4 whorls of palmate 7-leaflet serrated leaves and seed
+  heads. Node type/collision/gather/respawn unchanged; prompt reads
+  "Hemp plant".
+- External CC0 vegetation packs (Quaternius/Kenney per
+  docs/model-research.md) were not directly downloadable/decimatable in
+  this environment, so v46 geometry is rebuilt procedurally and skinned
+  with the existing CC0 Poly Haven photo textures; instancing and counts
+  preserved (frond 134 tris, rock/canopy 180, hemp leaf 105).
+- Validation: syntax OK for index module + both asset bundles, 190 IDs
+  no duplicates, asset globals decode (12 JPEG textures, 4 GLBs with
+  glTF magic), all loadTex names present, geometry bbox/NaN checks pass.
+  No in-game screenshot (headless Chrome policy-blocked). Maa checklist:
+  palm fronds feathered/drooping, canopy irregular not balls, rocks
+  boulder-like, ore crystals visible, hemp leaves recognisable, v46
+  label, auto-update from the fixed link.
+- `BUILD_VERSION = 46`, labels v46, `version.json` 46. Push list:
+  index.html, assets-animals.js, assets-textures.js,
+  three.module.min.js, README.md, docs/asset-credits.md, version.json
+  (each separately if a batch 413s).
