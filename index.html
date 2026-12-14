@@ -193,7 +193,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver">v42</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v43 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -347,6 +347,7 @@
   <p><b>Craft &amp; build:</b> stone axe, torch, campfire, fiber clothing (shirt, pants, hat — each piece keeps you warmer at night), and a sleeping bag or bed to set your respawn point. Starting a new game opens character customization automatically; change your look later from the pause menu (Character). Your island autosaves as you play.</p>
   <p><b>Building:</b> Build menu (B) — foundation, wall, window wall, door, floor, stairs and roof, up to <b>10 storeys</b> tall. A ghost preview shows where the piece goes (green = can place); press <b>Place</b> to confirm. The arrow pad nudges the ghost one grid step, Rotate turns walls/stairs, Level +/- aims at higher storeys, and you keep moving, turning and sprinting normally while building. Walls stand on foundation/floor edges, floors and roofs need walls below, and adjacent roofs join into one unified roof. Stairs climb through a <b>stair opening</b> that automatically appears in the floor or roof above them (and closes again if you demolish the stairs). Doors open/close with USE — a closed door keeps animals, even trip-hostile ones, outside. Demolish refunds half the materials but refuses to remove pieces that hold others up.</p>
   <p><b>Death &amp; respawn:</b> if your health hits zero you die — there is no auto-respawn. Choose where to wake: your bed (10 s, keep items), your sleeping bag (30 s, keep items), or the beach (20 s, but everything you carried stays on your corpse where you fell — walk back and loot it with USE). Your look, worn clothes and armor stay with you either way.</p>
+  <p id="glbDiag"><b>Character:</b> loading…</p>
   <button class="closeBtn" id="helpClose">Close</button>
 </div>
 
@@ -405,12 +406,12 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver">v42</div>
+  <div class="ver" id="titleVer">v43 · GLB…</div>
 </div>
 
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 42;
+const BUILD_VERSION = 43;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -2367,6 +2368,48 @@ function glbBytes(b64) {
   for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
   return buf;
 }
+let glbDiagText = 'loading';
+function glbDiag(text) {
+  glbDiagText = text;
+  const label = 'v' + BUILD_VERSION + ' · ' + text;
+  for (const id of ['verLabel', 'titleVer']) { const el = document.getElementById(id); if (el) el.textContent = label; }
+  const help = document.getElementById('glbDiag');
+  if (help) help.innerHTML = '<b>Character:</b> ' + text + (glbError ? ' — ' + glbError.slice(0, 90) : '');
+}
+// Strip every image/texture reference from a GLB in memory. The embedded
+// character textures go through ImageBitmapLoader/blob URLs in the
+// vendored loader, the most browser-dependent step; a textureless parse
+// cannot fail there. Material colours are set explicitly so skin, eyes,
+// brows and cloth still read correctly without their maps.
+function glbStripTextures(buf) {
+  const dv = new DataView(buf);
+  if (dv.getUint32(0, true) !== 0x46546c67) return buf;
+  const jsonLen = dv.getUint32(12, true);
+  const json = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jsonLen)));
+  delete json.images; delete json.textures; delete json.samplers;
+  const colors = { 'Skin': [0.72,0.50,0.36,1], 'Skin details': [0.66,0.45,0.32,0.35],
+    'Eyes': [0.16,0.10,0.07,1], 'Eyebrows': [0.16,0.10,0.06,1], 'Eyelashes': [0.10,0.07,0.05,1],
+    'Loincloth': [0.55,0.42,0.28,1], 'Loincloth trim': [0.42,0.30,0.18,1],
+    'Loincloth panels': [0.60,0.46,0.30,1], 'Briefs': [0.50,0.38,0.25,1], 'Bikini top': [0.55,0.42,0.28,1] };
+  for (const m of json.materials || []) {
+    const pbr = m.pbrMetallicRoughness || (m.pbrMetallicRoughness = {});
+    delete pbr.baseColorTexture; delete pbr.metallicRoughnessTexture;
+    delete m.normalTexture; delete m.occlusionTexture; delete m.emissiveTexture;
+    if (colors[m.name]) pbr.baseColorFactor = colors[m.name];
+    if (/Bikini/.test(m.name || '')) { pbr.metallicFactor = 0; pbr.roughnessFactor = 0.8; }
+  }
+  let jsonBytes = new TextEncoder().encode(JSON.stringify(json));
+  const pad = (4 - jsonBytes.length % 4) % 4;
+  if (pad) { const t = new Uint8Array(jsonBytes.length + pad); t.set(jsonBytes); t.fill(0x20, jsonBytes.length); jsonBytes = t; }
+  const binOff = 20 + jsonLen, binLen = dv.getUint32(binOff, true);
+  const out = new ArrayBuffer(12 + 8 + jsonBytes.length + 8 + binLen);
+  const odv = new DataView(out), u8 = new Uint8Array(out);
+  odv.setUint32(0, 0x46546c67, true); odv.setUint32(4, 2, true); odv.setUint32(8, out.byteLength, true);
+  odv.setUint32(12, jsonBytes.length, true); odv.setUint32(16, 0x4e4f534a, true);
+  u8.set(jsonBytes, 20);
+  u8.set(new Uint8Array(buf, binOff, 8 + binLen), 20 + jsonBytes.length);
+  return out;
+}
 // overlay roots re-parented to bones; original parents remembered for fallback
 const glbOverlays = [];
 function glbOverlay(obj, boneName, fit) { glbOverlays.push({ obj, boneName, home: obj.parent, fit: fit || null, baseScale: null }); }
@@ -2427,6 +2470,13 @@ function glbSetProceduralVisible(v) {
   // so they are no longer under hips and stay visible.
   hips.visible = v;
   for (const m of [chest, neck, head, noseBridge, noseTip, loin, belt, femaleTopG]) m.visible = v;
+  // v43: also sweep every skin/head/shade mesh wherever it was
+  // re-parented (headG rides the GLB Head bone, so hips.visible alone
+  // left the painted procedural face + nose over the real head)
+  for (const root of [hips, headG, torso]) root.traverse(o => {
+    if (o.isMesh && (o.material === skinMat || o.material === skinShadeMat || o.material === headMat)) o.visible = v;
+  });
+  if (!v) { head.visible = false; noseBridge.visible = false; noseTip.visible = false; }
   torso.children.forEach(c => { if (c.isMesh && c.material === skinShadeMat) c.visible = v; });
   for (const arm of [armL, armR]) arm.sh.children.forEach(c => {
     if (c.isMesh && c.material === skinMat) c.visible = v;
@@ -2445,8 +2495,24 @@ function glbSetProceduralVisible(v) {
 async function glbLoad(gender) {
   const key = gender ? 'female' : 'male';
   if (glbCache[key]) return glbCache[key];
+  const bytes = glbBytes(GLB_B64[key]);
   const loader = new GLTFLoader();
-  const gltf = await loader.parseAsync(glbBytes(GLB_B64[key]), '');
+  let gltf = null, firstError = null;
+  try {
+    // Blob URL route: the loader's own file/image pipeline, as in a
+    // normal .glb fetch, instead of parseAsync on a raw buffer.
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'model/gltf-binary' }));
+    try {
+      gltf = await Promise.race([loader.loadAsync(url),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('GLB load timeout')), 9000))]);
+    } finally { URL.revokeObjectURL(url); }
+  } catch (e) { firstError = e; }
+  if (!gltf) {
+    // Textureless retry: no ImageBitmap/blob image decode can fail.
+    console.warn('GLB textured load failed, retrying textureless:', firstError);
+    gltf = await new GLTFLoader().parseAsync(glbStripTextures(bytes), '');
+    gltf.userData = { textureless: true };
+  }
   glbCache[key] = gltf;
   return gltf;
 }
@@ -2455,7 +2521,7 @@ async function glbEnsure() {
   if (glbLoading) { glbPending = true; return; } // don't drop the request
   const gender = state.look.gender ? 1 : 0;
   if (glbActive && glbGender === gender) { glbApplyLook(); return; }
-  glbLoading = true;
+  glbLoading = true; glbDiag('GLB loading');
   try {
     const gltf = await glbLoad(gender);
     if ((state.look.gender ? 1 : 0) !== gender) { glbLoading = false; return glbEnsure(); }
@@ -2470,7 +2536,7 @@ async function glbEnsure() {
         // recompute smooth normals on the skin so the body reads as one
         // continuous surface (seam verts stay split, loincloth untouched)
         const mn = (Array.isArray(o.material) ? o.material[0] : o.material)?.name || '';
-        if (/^Skin/.test(mn) && o.geometry) o.geometry.computeVertexNormals();
+        // keep the export's own smooth normals (recomputing faceted it)
         const mats = Array.isArray(o.material) ? o.material : [o.material];
         for (const m of mats) if (!glbMats.includes(m)) glbMats.push(m);
       }
@@ -2491,14 +2557,16 @@ async function glbEnsure() {
       throw new Error('GLB parsed but skeleton/materials missing');
     glbGender = gender; glbActive = true; glbError = ''; glbRetries = 0;
     console.info('CC0 character active:', gender ? 'female' : 'male');
-    glbSetProceduralVisible(false);
     glbAttachOverlays();
+    glbSetProceduralVisible(false);
     glbApplyLook();
+    glbDiag('GLB ' + (gender ? 'female' : 'male') + (gltf.userData && gltf.userData.textureless ? ' (no tex)' : ''));
   } catch (e) {
     // fallback: procedural character remains, game unaffected; retry once
     glbActive = false; glbError = String(e && e.message || e);
     if (glbRoot) { player.remove(glbRoot); glbRoot = null; }
     glbDetachOverlays(); glbSetProceduralVisible(true);
+    glbDiag('fallback');
     console.error('CC0 character failed to load, keeping procedural:', glbError, e);
     if (glbRetries < 1) { glbRetries++; glbLoading = false; setTimeout(glbEnsure, 1200); return; }
   }
@@ -2527,7 +2595,7 @@ function glbApplyLook() {
   const L = state.look;
   const B = BODY_DEFS[L.gender][L.body];
   const hScale = L.gender ? 1.07 : 0.99; // female 1.63m -> ~1.74, male 1.81 -> ~1.79
-  if (glbRoot) glbRoot.scale.set(1 + (B[0] - 1) * 0.6, hScale, 1 + (B[1] - 1) * 0.6); // damped: full procedural width/depth factors made the GLB look squashed/lumpy
+  if (glbRoot) glbRoot.scale.set(Math.min(1.08, 1 + (B[0] - 1) * 0.45), hScale, Math.min(1.10, 1 + (B[1] - 1) * 0.45)); // capped: heavy shape must not squash the GLB into lumps
   const skinHex = SKIN_TONES[L.skin] ?? SKIN_TONES[2];
   const hairHex = HAIR_COLORS[L.hairColor] ?? HAIR_COLORS[1];
   for (const m of glbMats) {
@@ -3072,7 +3140,12 @@ function applyLook() {
   if (!glbActive) shirtG.scale.set(B[0], 1, B[1]);
   femaleTopG.visible = !glbActive && !!L.gender && !state.clothes.shirt && !state.armor; // GLB has its own bikini top
   femaleTopG.scale.set(B[0] * (L.body === 2 ? 1.10 : 1), 1, B[1]);
-  if (glbActive) headG.scale.set(0.90, 0.94, 0.90).multiplyScalar(L.gender ? 0.965 : 1); else headG.scale.setScalar(L.gender ? 0.965 : 1);
+  if (glbActive) {
+    headG.scale.set(0.84, 0.88, 0.84).multiplyScalar(L.gender ? 0.965 : 1);
+    // never let a look change resurrect the procedural body over the GLB
+    hips.visible = false; head.visible = false; noseBridge.visible = false; noseTip.visible = false;
+    chest.visible = false; neck.visible = false; belt.visible = false;
+  } else headG.scale.setScalar(L.gender ? 0.965 : 1);
   neck.scale.set(L.gender ? 0.88 : 1, 1, 0.88);
   for (const [arm, sx] of [[armL, -1], [armR, 1]]) {
     arm.sh.position.x = sx * 0.202 * B[5] * B[0];
