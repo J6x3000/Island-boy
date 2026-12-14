@@ -193,7 +193,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v46 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v47 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -406,14 +406,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v46 · GLB…</div>
+  <div class="ver" id="titleVer">v47 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=46"></script>
-<script src="assets-animals.js?v=46"></script>
+<script src="assets-textures.js?v=47"></script>
+<script src="assets-animals.js?v=47"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 46;
+const BUILD_VERSION = 47;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -926,13 +926,11 @@ const MAT = {
   shroomStem: new THREE.MeshStandardMaterial({ color: 0xf0e2c8, roughness: 0.85 }),
   shroomCap: new THREE.MeshStandardMaterial({ color: 0xc23b2e, roughness: 0.55 }),
   shroomSpot: new THREE.MeshStandardMaterial({ color: 0xf6ead8, roughness: 0.8 }),
-  fiber: new THREE.MeshStandardMaterial({ color: 0x77985a, roughness: 0.95 }),
-  fiberHead: new THREE.MeshStandardMaterial({ color: 0xd8c078, roughness: 0.9 }),
   hempLeaf: new THREE.MeshStandardMaterial({ color: 0x4e7d3a, roughness: 0.92, side: THREE.DoubleSide }),
   hempStalk: new THREE.MeshStandardMaterial({ color: 0x7d9a58, roughness: 0.95 })
 };
 
-addTripWobble(MAT.frond, 0.045); addTripWobble(MAT.canopy, 0.028); addTripWobble(MAT.fiber, 0.035); addTripWobble(MAT.hempLeaf, 0.03);
+addTripWobble(MAT.frond, 0.045); addTripWobble(MAT.canopy, 0.028); addTripWobble(MAT.hempStalk, 0.02); addTripWobble(MAT.hempLeaf, 0.03);
 // bent palm trunk geometry
 function palmTrunkGeo() {
   const g = new THREE.CylinderGeometry(0.13, 0.24, 5.6, 9, 24);
@@ -1099,9 +1097,8 @@ const ORE = 10;
 const oreIM = makeIM(rockGeo(17), MAT.oreRock, ORE);
 const oreChunkIM = makeIM(new THREE.OctahedronGeometry(0.17, 0), MAT.oreChunk, ORE * 9, false);
 const hempStalkGeo = new THREE.CylinderGeometry(0.022, 0.05, 2.3, 6); hempStalkGeo.translate(0, 1.15, 0);
-const fiberIM = makeIM(hempStalkGeo, MAT.hempStalk, FIBER * 5, false);
-const hempLeafIM = makeIM(hempLeafGeo(), MAT.hempLeaf, FIBER * 5 * 4, false);
-const fiberHeadIM = makeIM(new THREE.SphereGeometry(0.11, 7, 5), MAT.fiberHead, FIBER * 3, false);
+const hempStalkIM = makeIM(hempStalkGeo, MAT.hempStalk, FIBER * 5, false);
+const hempLeafIM = makeIM(hempLeafGeo(), MAT.hempLeaf, FIBER * 5 * 6, false);
 const bushIM = makeIM(canopyGeo(), MAT.canopy, BUSH);
 const berryIM = makeIM(new THREE.SphereGeometry(0.09, 7, 5), MAT.berry, BUSH * 11, false);
 const SHROOM = 18, SHROOM_PER = 6;
@@ -1193,24 +1190,18 @@ for (let i = 0; i < FIBER; i++) {
     const bx = s.x + Math.cos(a) * off, bz = s.z + Math.sin(a) * off;
     const hs = rr(0.82, 1.18); // stalk 1.9-2.7 m tall
     const tilt = rr(0.03, 0.13);
-    addPart(node, fiberIM, i * 5 + b,
+    addPart(node, hempStalkIM, i * 5 + b,
       new THREE.Vector3(bx, s.h - 0.03, bz),
       quatFromEuler(Math.sin(a) * tilt, 0, -Math.cos(a) * tilt),
       new THREE.Vector3(1, hs, 1));
-    for (let w = 0; w < 4; w++) { // leaf whorls up the stalk
-      const wy = (0.65 + w * 0.48) * hs, yaw = rr(0, Math.PI * 2);
+    for (let w = 0; w < 6; w++) { // leaf whorls up the stalk
+      const wy = (0.42 + w * 0.34) * hs, yaw = rr(0, Math.PI * 2);
       const qq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0))
-        .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(rr(0.75, 1.05), 0, 0)));
-      const ls = rr(0.8, 1.15) * (1 - w * 0.1);
-      addPart(node, hempLeafIM, (i * 5 + b) * 4 + w,
+        .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(rr(0.5, 0.82), 0, 0)));
+      const ls = rr(1.05, 1.4) * (1 - w * 0.07);
+      addPart(node, hempLeafIM, (i * 5 + b) * 6 + w,
         new THREE.Vector3(bx, s.h + wy, bz), qq, new THREE.Vector3(ls, ls, ls));
     }
-  }
-  for (let b = 0; b < 3; b++) { // seed heads at the tops
-    const a = rr(0, Math.PI * 2);
-    addPart(node, fiberHeadIM, i * 3 + b,
-      new THREE.Vector3(s.x + Math.cos(a) * 0.2, s.h + rr(2.0, 2.55), s.z + Math.sin(a) * 0.2),
-      qIdentity, new THREE.Vector3(0.85, 1.9, 0.85));
   }
   nodes.push(node);
 }
@@ -1257,7 +1248,7 @@ for (let i = 0; i < SHROOM; i++) {
   }
   nodes.push(node);
 }
-for (const im of [palmTrunkIM, frondIM, coconutIM, leafyTrunkIM, branchIM, canopyIM, rockIM, oreIM, oreChunkIM, fiberIM, hempLeafIM, fiberHeadIM, bushIM, berryIM, shroomStemIM, shroomCapIM, shroomSpotIM])
+for (const im of [palmTrunkIM, frondIM, coconutIM, leafyTrunkIM, branchIM, canopyIM, rockIM, oreIM, oreChunkIM, hempStalkIM, hempLeafIM, bushIM, berryIM, shroomStemIM, shroomCapIM, shroomSpotIM])
   im.instanceMatrix.needsUpdate = true;
 // tint variation
 {
@@ -2172,8 +2163,33 @@ for (const leg of [legL, legR]) { // thigh + shin guards over pants/skin
 }
 // stone axe in right hand (hidden until crafted); head material turns
 // bright forged metal when the metal axe is crafted
-const axeHeadMat = new THREE.MeshStandardMaterial({ color: 0x9aa3ab, roughness: 0.85, metalness: 0.05, flatShading: true });
-const axeEdgeMat = new THREE.MeshStandardMaterial({ color: 0xc3ccd4, roughness: 0.55, metalness: 0.1, flatShading: true });
+const axeHeadMat = new THREE.MeshStandardMaterial({ color: 0x6f777d, roughness: 0.9, metalness: 0.04, flatShading: true });
+const axeEdgeMat = new THREE.MeshStandardMaterial({ color: 0x8d979f, roughness: 0.62, metalness: 0.12, flatShading: true });
+// Tapered axe wedge: thick poll at the handle, thin cutting edge forward.
+// Profile is in the ZY plane (edge toward dir*+Z); half-thickness in X
+// tapers from poll to edge, so it never reads as a flat white rectangle.
+function axeHeadGeo(dir = 1) {
+  const prof = [ // [z, y, halfThickness]
+    [-0.075, 0.062, 0.03], [0.02, 0.078, 0.026], [0.145, 0.072, 0.014],
+    [0.185, 0.0, 0.006], [0.14, -0.075, 0.014], [0.0, -0.082, 0.026],
+    [-0.075, -0.06, 0.03]
+  ];
+  const pos = [], idx = [];
+  prof.forEach(([z, y, h]) => pos.push(-h, y, dir * z, h, y, dir * z));
+  const n = prof.length;
+  for (let i = 0; i < n; i++) {
+    const a = i * 2, b = ((i + 1) % n) * 2;
+    idx.push(a, b, b + 1, a, b + 1, a + 1); // rim
+  }
+  for (let i = 1; i < n - 1; i++) {
+    idx.push(0, i * 2 + 2, i * 2);           // left cheek
+    idx.push(1, i * 2 + 1, i * 2 + 3);       // right cheek
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
 const axeG = new THREE.Group();
 {
   const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.04, 0.88, 8),
@@ -2181,10 +2197,10 @@ const axeG = new THREE.Group();
   handle.position.y = 0.22; handle.castShadow = true; axeG.add(handle);
   // Blade extends forward (+Z, the character's facing), thin across X --
   // a head spanning X read as the axe held sideways across the body.
-  const headM = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.23, 0.38), axeHeadMat);
-  headM.position.set(0, 0.56, 0.13); headM.rotation.x = 0.16; headM.castShadow = true; axeG.add(headM);
-  const edgeM = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.27, 0.08), axeEdgeMat);
-  edgeM.position.set(0, 0.54, 0.32); edgeM.rotation.x = 0.16; edgeM.castShadow = true; axeG.add(edgeM);
+  const headM = new THREE.Mesh(axeHeadGeo(1), axeHeadMat);
+  headM.position.set(0, 0.56, 0.02); headM.rotation.x = 0.08; headM.castShadow = true; axeG.add(headM);
+  const edgeM = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.145, 0.035), axeEdgeMat);
+  edgeM.position.set(0, 0.545, 0.2); edgeM.rotation.x = 0.08; edgeM.castShadow = true; axeG.add(edgeM);
   const bind = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.018, 6, 12), clothMat);
   bind.rotation.x = Math.PI / 2; bind.position.y = 0.56; axeG.add(bind);
   // Grip at the hand, handle running up along the forearm and tilting
@@ -2348,16 +2364,14 @@ viewmodel.rotation.set(0.25, -0.18, 0.1);
 camera.add(viewmodel);
 const vmHand = limb(0.055, 0.04, 0.24, skinMat, 0.12); vmHand.position.set(0, -0.12, 0.05); vmHand.rotation.x = 0.7; vmHand.scale.z = 0.72; viewmodel.add(vmHand);
 const vmFist = ball(0.052, skinMat, 0.9, 0.85, 0.95); vmFist.position.set(0, 0.01, -0.01); viewmodel.add(vmFist); // smooth fist around the grip
-const vmAxeHeadMat = new THREE.MeshStandardMaterial({ color: 0x9aa3ab, roughness: 0.8, metalness: 0.05, flatShading: true });
+const vmAxeHeadMat = new THREE.MeshStandardMaterial({ color: 0x6f777d, roughness: 0.88, metalness: 0.04, flatShading: true });
 const vmAxe = new THREE.Group();
 {
   const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.033, 0.78, 8),
     new THREE.MeshStandardMaterial({ color: 0x8a5f36, roughness: 1 }));
   handle.position.y = 0.2; vmAxe.add(handle);
-  const headM = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.17, 0.3), vmAxeHeadMat);
-  headM.position.set(0, 0.52, -0.1); headM.rotation.x = -0.16; vmAxe.add(headM);
-  const edgeM = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.2, 0.06), vmAxeHeadMat);
-  edgeM.position.set(0, 0.5, -0.25); edgeM.rotation.x = -0.16; vmAxe.add(edgeM);
+  const headM = new THREE.Mesh(axeHeadGeo(-1), vmAxeHeadMat);
+  headM.position.set(0, 0.52, -0.015); headM.rotation.x = -0.08; vmAxe.add(headM);
   const bind = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.017, 6, 12), clothMat);
   bind.rotation.x = Math.PI / 2; bind.position.y = 0.52; vmAxe.add(bind);
 }
@@ -2430,17 +2444,17 @@ function refreshViewmodel() {
   player.visible = !fp;
   // tool tiers: stone heads are dull grey, forged metal is bright
   const metal = !!state.metalAxe, metalPick = state.pickaxe >= 2;
-  axeHeadMat.color.set(metal ? 0xd7dee4 : 0x9aa3ab);
+  axeHeadMat.color.set(metal ? 0x8b96a1 : 0x6f777d);
   axeHeadMat.metalness = metal ? 0.88 : 0.05; axeHeadMat.roughness = metal ? 0.3 : 0.85;
-  axeEdgeMat.color.set(metal ? 0xf2f6f8 : 0xc3ccd4);
+  axeEdgeMat.color.set(metal ? 0xa7b2ba : 0x8d979f);
   axeEdgeMat.metalness = metal ? 0.9 : 0.1; axeEdgeMat.roughness = metal ? 0.22 : 0.55;
-  vmAxeHeadMat.color.set(metal ? 0xd7dee4 : 0x9aa3ab);
+  vmAxeHeadMat.color.set(metal ? 0x8b96a1 : 0x6f777d);
   vmAxeHeadMat.metalness = metal ? 0.88 : 0.05; vmAxeHeadMat.roughness = metal ? 0.3 : 0.8;
   pickHeadMat.color.set(metalPick ? 0xd7dee4 : 0x9aa3ab);
   pickHeadMat.metalness = metalPick ? 0.88 : 0.05; pickHeadMat.roughness = metalPick ? 0.3 : 0.85;
   vmPickHeadMat.color.set(metalPick ? 0xd7dee4 : 0x9aa3ab);
   vmPickHeadMat.metalness = metalPick ? 0.88 : 0.05; vmPickHeadMat.roughness = metalPick ? 0.3 : 0.8;
-  axeG.scale.setScalar(metal ? 1.14 : 1);
+  axeG.scale.setScalar(metal ? 1.06 : 1);
   pickG.scale.setScalar(metalPick ? 1.1 : 1);
   vmAxe.visible = state.slot === 1 && (state.axe || state.metalAxe);
   vmPick.visible = state.slot === 10 && state.pickaxe > 0;
