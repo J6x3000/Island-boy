@@ -1227,3 +1227,14 @@ climb further with authored GLTF models later.
   screenshot still needs Maa's Pixel (headless Chrome policy-blocked).
 - `BUILD_VERSION = 49`, labels v49, asset script tags `?v=49`,
   `version.json` 49.
+
+## v50 — realistic mushroom scale
+
+- Maa v49 playtest: the red mushrooms were giant. Patches now use
+  nine smaller mushrooms with cluster variation: the tallest are
+  about 0.32–0.40 m overall, younger ones about 0.18–0.34 m, with
+  cap diameters roughly 0.13–0.26 m. Slight red/cream emissive
+  keeps the patch readable at night without making it glow.
+- Gather, collision/prompt behaviour, yield and respawn are unchanged.
+- `BUILD_VERSION = 50`, labels v50, asset script tags `?v=50`,
+  `version.json` 50.
