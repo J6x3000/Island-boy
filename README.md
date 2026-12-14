@@ -972,3 +972,38 @@ climb further with authored GLTF models later.
   alongside `index.html`, `three.module.min.js`, `README.md`,
   `docs/asset-credits.md`.
 - Version label `v41` on title + HUD; `BUILD_VERSION = 41`.
+
+## Update: v42 — GLB character clean-up (procedural overlays removed)
+
+- **Diagnosis of Maa's v41 screenshot** (lumpy stacked-muscle body, small
+  face, loincloth flap): the GLB itself parses and skins cleanly
+  (verified in Node with the bundled loader + ImageBitmap stub: male
+  13 meshes/26 bones, Idle bbox 0.69 × 1.82 m; female 16/26,
+  0.56 × 1.63 m; embedded base64 byte-identical to
+  `assets/characters/*.glb`). The lumps were procedural leftovers on
+  top of the real model: the per-mesh hide list missed loin/belt/
+  ankle wraps/female top, and `applyLook()` re-showed the procedural
+  loincloth over the GLB's own. Hair/hat/shirt/pants/armor overlays
+  were also sized for the bigger procedural body, and the full
+  procedural body-shape width/depth factors squashed the GLB.
+- **Fix:** when the GLB is active the whole procedural rig (`hips`
+  subtree) is hidden — bone-attached overlays (hair, clothes, armor,
+  backpack, tools) are no longer under `hips`, so they stay visible.
+  `applyLook()` no longer re-shows loin/female-top over the GLB.
+  Overlay fit scales: head/hair 0.90/0.94/0.90, shirt 0.94/1/0.86,
+  pants 0.96/1/0.88, sleeves 0.90, armor 0.94/1/0.88, backpack 0.92
+  (absolute from remembered base scale, no compounding on gender
+  switch; restored on fallback). Body-shape root scaling damped to
+  60% so Heavy/Muscular widen without squashing. Skin normals
+  recomputed smooth (low-detail facets read as segmented muscle
+  rings), skin roughness 0.66 / env 0.35, GLB meshes don't receive
+  shadows.
+- **Load robustness:** `glbEnsure()` queues requests made while
+  loading instead of dropping them, verifies Head/Hips bones and
+  materials after parse, logs `console.info` on success and
+  `console.error` + `window.__game.glbError` on failure, and retries
+  once after 1.2 s before staying on the procedural fallback.
+- Version label `v42` on title + HUD; `BUILD_VERSION = 42`;
+  `version.json` bumped to 42. Push list unchanged (index.html,
+  three.module.min.js, README.md, docs/asset-credits.md,
+  version.json — push index.html separately if the batch 413s).
