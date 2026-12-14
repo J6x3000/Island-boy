@@ -1265,3 +1265,45 @@ climb further with authored GLTF models later.
   count and star draw range, on top of pixel-ratio/shadow steps.
 - `BUILD_VERSION = 51`, labels v51, asset script tags `?v=51`,
   `version.json` 51.
+
+## v52 — denser vegetation
+
+- Maa chose denser trees, bushes and grass. Grass grows from 2,100
+  single-plane tufts to 4,600 cross-plane tufts; flowers grow from
+  170 floating heads to 360 stemmed flowers; new instanced ferns
+  (520, arcing serrated fronds), leaf litter (850 patches, mostly
+  under trees), decorative bushes (72, darker than berry bushes, no
+  berries), and extra decorative palms (12) and leafy trees (10).
+- Decorative trees/bushes are not gather nodes: no prompt and no
+  yield, so resource balance is unchanged, but trunks and bushes
+  collide (player and animals slide around them). Solid decor stays
+  off the central home plateau (r<22; bushes r<15) and the
+  south-beach spawn corridor, clear of gather nodes and freshwater,
+  so bases and paths stay open. Grass/ferns/flowers/litter cluster
+  in undergrowth near trees, hemp and berry bushes and in rings
+  around the lake, ponds and stream, sparse near the plateau centre.
+- Gentle always-on wind sway with travelling gusts now moves grass,
+  ferns, flowers, reeds, hemp, fronds and canopies in the vertex
+  shader (per-instance phase from the instance translation); the
+  mushroom-trip wobble layers on top as before.
+- Performance: everything is instanced (11 new draw calls, ~119k
+  added triangles at full density). Shoreline reeds were converted
+  from ~270 individual meshes to two instanced meshes, more than
+  offsetting the new draw calls. Auto-quality tiers now also scale
+  non-solid vegetation density (grass/ferns/flowers/litter counts
+  x1 / x0.75 / x0.5 / x0.32; placement order is shuffled so reduced
+  counts stay representative) on top of pixel-ratio, shadow, water,
+  sky, cloud and star scaling. Solid decor is not density-scaled, so
+  no invisible colliders appear at low tiers.
+- Gather, collision radii, respawn and save format are unchanged.
+- Validated: module + both asset bundles pass `node --check`, 190
+  IDs with no duplicates; a Node harness running the shipped
+  terrain/freshwater/placement functions placed all 4,600 grass,
+  520 ferns, 360 flowers, 850 litter, 12 palms, 10 leafy trees and
+  72 bushes with none in freshwater and no solid decor in the spawn
+  corridor. No in-game screenshot (headless Chrome policy-blocked);
+  Maa's Pixel check: grass/fern density and wind sway, undergrowth
+  at the ponds/stream, decorative trees not prompting for gather,
+  frame rate in the densest view, v52 label.
+- `BUILD_VERSION = 52`, labels v52, asset script tags `?v=52`,
+  `version.json` 52.
