@@ -1186,3 +1186,20 @@ climb further with authored GLTF models later.
   viewmodel. Grip/orientation unchanged (edge forward through the fist).
 - `BUILD_VERSION = 47`, labels v47, asset script tags `?v=47`,
   `version.json` 47.
+
+## v48 — smoother pig/chicken models
+
+- Maa v47 playtest: cows look nice, but the Farm Animal Pack pig/chicken
+  looked blocky ("Minecraft"). The Ultimate Animated Animals pack has no
+  pig/chicken, so both were replaced with rounded Polyfork models
+  (CC BY 4.0, modified; credit in Help + docs/asset-credits.md):
+  plump spotted pig and egg-shaped hen, vertex-coloured, rigged with
+  Idle/Walk/Run plus synthesized Death (roll to side) and Attack
+  (lunge/peck) clips. Keyframes resampled and attributes quantized:
+  pig 1,524,340 → 432,192 B, chicken 1,184,564 → 368,936 B.
+  `assets-animals.js` is now 1,946,158 B. Cow/crab unchanged.
+- Natural scales: pig 0.78 (~0.86 m tall, ~1.1 m long), chicken 0.85
+  (~0.55 m tall); health bars lowered to match. Chicken wander uses its
+  real Walk clip (no longer a slowed Run).
+- `BUILD_VERSION = 48`, labels v48, asset script tags `?v=48`,
+  `version.json` 48.
