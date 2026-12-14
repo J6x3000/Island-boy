@@ -1042,3 +1042,54 @@ climb further with authored GLTF models later.
 - `BUILD_VERSION = 43`, labels v43, `version.json` 43. Push list:
   index.html (separately if batch 413s), three.module.min.js,
   README.md, docs/asset-credits.md, version.json.
+
+## Update: v44 — GLB skin colour, hair placement, spear grip + thrust
+
+- **Maa's v43 screenshot:** GLB loaded textureless and completely white
+  with a blank face; hair bun sat at the back of the head; spear shaft
+  hung vertical beside the body, hand not gripping it.
+- **White body root cause:** `glbApplyLook` applied the texture-tint
+  *ratio* (`tintMat`) even with no map, so the default skin tone gave
+  ratio 1,1,1 = pure white. Now: with a map, tint against the skin
+  texture's average (0xdfa889); without a map, set the chosen skin
+  tone directly (warm tan default #bd8660). Eyes/brows/lashes/lips
+  (Skin details overlay) and loincloth/briefs/bikini get explicit
+  colours in the no-tex path; strip-palette colours darkened/completed
+  (hip panels, stripe, strings).
+- **Textures restored first:** textured parse now hides
+  `createImageBitmap` during the parse so the vendored loader uses
+  TextureLoader (canvas `<img>` decode) instead of ImageBitmapLoader,
+  and parses the embedded bytes directly (20 s timeout). A mapless
+  skin after parse is reported as `(no tex)` in the diagnostic;
+  textureless remains last resort, now correctly coloured.
+- **Hair placement:** headG gets an explicit Head-bone-local transform
+  (0, -0.024, 0.002) instead of the attach-preserved one that sat
+  4.7 cm behind the GLB head centre. Numerically: hair crown lands on
+  the GLB crown for both sexes (male 1.795 vs 1.794 m, female 1.743
+  vs 1.743 m), eyes at 1.68/1.63 m, shell front/back z +0.094/-0.090
+  vs head z -0.048..+0.13. All hairstyles ride headG, so all follow.
+- **Weapon grip:** tools get explicit WeaponR-local transforms instead
+  of attach-preserved procedural ones. Socket +Y points forward/up in
+  Idle (world ~[0.06,0.26,0.96], 9.7 cm along the hand from the wrist
+  = fist centre), so grip-at-origin tools extending +Y sit in the
+  fist: spear shaft through the fist, tip forward/up at rest
+  (rot.x -0.38); sword identity; axe/pick yaw PI so the head is above
+  the shaft; rod angled up; torch upright in LeftHand and no longer
+  counter-rotated by the procedural arm pose when the GLB is active.
+- **Distinct weapon animations:** spear = thrust overlay (wind back
+  -0.15 m, drive +0.42 m along the shaft through the fist, recover;
+  torso twist/lean + elbow extension), axe/pickaxe = overhead chop
+  arc on the slash clip with lean/twist, sword = slash with twist.
+  Procedural fallback and first-person viewmodel get the same
+  thrust-vs-chop distinction. Call sites pick the kind by equipped
+  tool (animal/empty swing and wood/stone/ore gathering).
+- Validation: module syntax OK, 190 IDs no duplicates, colour/grip/
+  hair/strike-curve numbers checked numerically (above). No in-game
+  screenshot (headless Chrome policy-blocked, not bypassed) — Maa's
+  Pixel checklist: skin warm tan (label ideally `v44 · GLB male`
+  without `(no tex)`), face features visible, bun on the crown with
+  hair covering the head, spear gripped tip-forward and thrusting,
+  axe chop arc.
+- `BUILD_VERSION = 44`, labels v44, `version.json` 44. Push list:
+  index.html (separately if batch 413s), three.module.min.js,
+  README.md, docs/asset-credits.md, version.json.
