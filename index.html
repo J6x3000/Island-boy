@@ -193,7 +193,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v54 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v55 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -406,14 +406,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v54 · GLB…</div>
+  <div class="ver" id="titleVer">v55 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=54"></script>
-<script src="assets-animals.js?v=54"></script>
+<script src="assets-textures.js?v=55"></script>
+<script src="assets-animals.js?v=55"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 54;
+const BUILD_VERSION = 55;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -575,6 +575,16 @@ const TEX = {
   palmBark: loadTex('palm_tree_bark_diff.jpg', true, 2, 3), palmBarkNor: loadTex('palm_tree_bark_nor.jpg', false, 2, 3),
   planks: loadTex('brown_planks_09_diff.jpg'), planksNor: loadTex('brown_planks_09_nor.jpg', false),
 };
+// Same photo texture at a different scale/orientation (wall planks run
+// horizontal, door planks vertical, floorboards along the cell). Clones
+// share the decoded image; repeat/rotation are per-clone in three r160.
+function cloneTex(tex, rx = 1, ry = 1, rot = 0) {
+  const t = tex.clone();
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rx, ry); t.center.set(0.5, 0.5); t.rotation = rot;
+  t.needsUpdate = true;
+  return t;
+}
 const hemi = new THREE.HemisphereLight(0xd7e4e6, 0x6f7f5e, 0.55);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff2d8, 2.9);
@@ -2478,6 +2488,39 @@ const clothMat = clothPhysical();
 const shirtMat = clothPhysical();
 const pantsMat = clothPhysical();
 const hatMat = clothPhysical();
+// Shared realistic detail materials for tools/stations (v55): photo bark
+// and plank grain on handles, leather/rope grips, forged iron and brass.
+const DETAIL = {
+  wood: new THREE.MeshStandardMaterial({ map: cloneTex(TEX.planks, 0.35, 1.6), normalMap: cloneTex(TEX.planksNor, 0.35, 1.6),
+    normalScale: new THREE.Vector2(0.35, 0.35), color: 0xc79a68, roughness: 0.92 }),
+  woodDark: new THREE.MeshStandardMaterial({ map: cloneTex(TEX.bark, 1, 2), normalMap: cloneTex(TEX.barkNor, 1, 2),
+    normalScale: new THREE.Vector2(0.6, 0.6), color: 0x9a7350, roughness: 1 }),
+  plank: new THREE.MeshStandardMaterial({ map: cloneTex(TEX.planks, 1.2, 0.8), normalMap: cloneTex(TEX.planksNor, 1.2, 0.8),
+    normalScale: new THREE.Vector2(0.5, 0.5), roughness: 0.94 }),
+  leather: new THREE.MeshPhysicalMaterial({ color: 0x6d4526, roughness: 0.78, sheen: 0.35,
+    sheenColor: 0xa9743f, envMapIntensity: 0.45 }),
+  rope: new THREE.MeshStandardMaterial({ color: 0xb59a67, roughness: 1 }),
+  iron: new THREE.MeshStandardMaterial({ color: 0x4c5359, roughness: 0.42, metalness: 0.88, envMapIntensity: 0.9 }),
+  steel: new THREE.MeshStandardMaterial({ color: 0xc7d0d8, roughness: 0.24, metalness: 0.94, envMapIntensity: 1.15 }),
+  brass: new THREE.MeshStandardMaterial({ color: 0xc9973f, roughness: 0.34, metalness: 0.9, envMapIntensity: 1.0 }),
+  stone: new THREE.MeshStandardMaterial({ map: cloneTex(TEX.rock, 1.4, 1.4), normalMap: cloneTex(TEX.rockNor, 1.4, 1.4),
+    normalScale: new THREE.Vector2(0.7, 0.7), color: 0xb8bcc0, roughness: 1, flatShading: true }),
+  char: new THREE.MeshStandardMaterial({ color: 0x211915, roughness: 1, flatShading: true }),
+};
+function detailMesh(geo, mat, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+// Leather/rope grip wrapping: stacked rings around a handle along +Y.
+function gripWraps(parent, y0, y1, r, mat = DETAIL.leather, n = 5) {
+  for (let i = 0; i < n; i++) {
+    const t = n === 1 ? 0.5 : i / (n - 1);
+    const ring = detailMesh(new THREE.TorusGeometry(r, r * 0.34, 6, 14), mat, 0, y0 + (y1 - y0) * t, 0);
+    ring.rotation.x = Math.PI / 2; ring.rotation.z = (i % 2 ? 1 : -1) * 0.16;
+    parent.add(ring);
+  }
+}
 function capsule(r, len, mat) {
   const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 4, 10), mat);
   m.castShadow = true;
@@ -3003,22 +3046,25 @@ function axeHeadGeo(dir = 1) {
 }
 const axeG = new THREE.Group();
 {
-  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.04, 0.88, 8),
-    new THREE.MeshStandardMaterial({ color: 0x8a5a33, roughness: 1 }));
-  handle.position.y = 0.22; handle.castShadow = true; axeG.add(handle);
-  // Blade extends forward (+Z, the character's facing), thin across X --
-  // a head spanning X read as the axe held sideways across the body.
-  const headM = new THREE.Mesh(axeHeadGeo(1), axeHeadMat);
-  headM.position.set(0, 0.56, 0.02); headM.rotation.x = 0.08; headM.castShadow = true; axeG.add(headM);
-  const edgeM = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.145, 0.035), axeEdgeMat);
-  edgeM.position.set(0, 0.545, 0.2); edgeM.rotation.x = 0.08; edgeM.castShadow = true; axeG.add(edgeM);
-  const bind = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.018, 6, 12), clothMat);
-  bind.rotation.x = Math.PI / 2; bind.position.y = 0.56; axeG.add(bind);
-  // Grip at the hand, handle running up along the forearm and tilting
-  // forward so the head sits ahead of the fist, edge forward.
+  // Slightly curved haft (two segments), palm swell + knob at the butt,
+  // leather grip wraps where the fist sits, wedge + iron eye collar.
+  const haft = detailMesh(new THREE.CylinderGeometry(0.027, 0.036, 0.62, 10), DETAIL.wood, 0, 0.12, 0);
+  haft.rotation.x = 0.045; axeG.add(haft);
+  const neck = detailMesh(new THREE.CylinderGeometry(0.024, 0.028, 0.34, 10), DETAIL.wood, 0, 0.55, 0.018);
+  neck.rotation.x = -0.07; axeG.add(neck);
+  const knob = detailMesh(new THREE.SphereGeometry(0.047, 12, 9), DETAIL.woodDark, 0, -0.2, -0.012);
+  knob.scale.set(1, 0.72, 1); axeG.add(knob);
+  gripWraps(axeG, -0.13, 0.1, 0.037, DETAIL.leather, 5);
+  const headM = detailMesh(axeHeadGeo(1), axeHeadMat, 0, 0.68, 0.035);
+  headM.rotation.x = 0.08; axeG.add(headM);
+  const edgeM = detailMesh(new THREE.BoxGeometry(0.013, 0.145, 0.035), axeEdgeMat, 0, 0.665, 0.215);
+  edgeM.rotation.x = 0.08; axeG.add(edgeM);
+  const eye = detailMesh(new THREE.CylinderGeometry(0.042, 0.046, 0.11, 10), DETAIL.iron, 0, 0.68, 0.012);
+  axeG.add(eye);
+  const wedge = detailMesh(new THREE.BoxGeometry(0.05, 0.025, 0.09), DETAIL.woodDark, 0, 0.745, 0.012);
+  axeG.add(wedge);
+  gripWraps(axeG, 0.58, 0.64, 0.034, DETAIL.rope, 3);
   axeG.position.set(0.04, -0.32, 0.035);
-  // carried at his side: handle runs down from the fist in line with the
-  // forearm, head low and edge forward (not sideways across the body)
   axeG.rotation.set(Math.PI - 0.45, 0, -0.18);
   axeG.visible = false;
   armR.el.add(axeG);
@@ -3033,37 +3079,55 @@ const pickHeadMat = new THREE.MeshStandardMaterial({ color: 0x9aa3ab, roughness:
 const swordBladeMat = new THREE.MeshStandardMaterial({ color: 0xd7dee4, roughness: 0.28, metalness: 0.9, flatShading: true });
 function buildPickMesh(headMat, s) {
   const g = new THREE.Group();
-  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.03 * s, 0.038 * s, 0.92 * s, 8),
-    new THREE.MeshStandardMaterial({ color: 0x8a5a33, roughness: 1 }));
-  handle.position.y = 0.24 * s; handle.castShadow = true; g.add(handle);
-  const bar = new THREE.Mesh(new THREE.BoxGeometry(0.055 * s, 0.09 * s, 0.34 * s), headMat);
-  bar.position.set(0, 0.62 * s, 0); bar.castShadow = true; g.add(bar);
+  const handle = detailMesh(new THREE.CylinderGeometry(0.026 * s, 0.037 * s, 0.92 * s, 10), DETAIL.wood, 0, 0.24 * s, 0);
+  g.add(handle);
+  const knob = detailMesh(new THREE.SphereGeometry(0.045 * s, 12, 9), DETAIL.woodDark, 0, -0.23 * s, 0);
+  knob.scale.y = 0.72; g.add(knob);
+  gripWraps(g, -0.15 * s, 0.08 * s, 0.036 * s, DETAIL.leather, 5);
+  // Forged eye + curved, tapering spikes (two segments each, drooping tip)
+  const eye = detailMesh(new THREE.CylinderGeometry(0.052 * s, 0.058 * s, 0.15 * s, 10), DETAIL.iron, 0, 0.63 * s, 0);
+  g.add(eye);
   for (const dir of [1, -1]) {
-    const spike = new THREE.Mesh(new THREE.ConeGeometry(0.05 * s, 0.42 * s, 7), headMat);
-    spike.position.set(0, 0.56 * s, dir * 0.3 * s);
-    spike.rotation.x = dir * (Math.PI / 2 + 0.42);
-    spike.castShadow = true; g.add(spike);
+    const root = detailMesh(new THREE.ConeGeometry(0.052 * s, 0.34 * s, 8), headMat, 0, 0.63 * s, dir * 0.19 * s);
+    root.rotation.x = dir * (Math.PI / 2 + 0.18); g.add(root);
+    const tip = detailMesh(new THREE.ConeGeometry(0.03 * s, 0.3 * s, 8), headMat, 0, 0.545 * s, dir * 0.42 * s);
+    tip.rotation.x = dir * (Math.PI / 2 + 0.52); g.add(tip);
+    const collar = detailMesh(new THREE.TorusGeometry(0.045 * s, 0.012 * s, 6, 12), DETAIL.iron, 0, 0.615 * s, dir * 0.1 * s);
+    g.add(collar);
   }
-  const bind = new THREE.Mesh(new THREE.TorusGeometry(0.045 * s, 0.018 * s, 6, 12), clothMat);
-  bind.rotation.x = Math.PI / 2; bind.position.y = 0.6 * s; g.add(bind);
+  gripWraps(g, 0.5 * s, 0.56 * s, 0.033 * s, DETAIL.rope, 3);
   return g;
 }
 function buildSwordMesh(s) {
   const g = new THREE.Group();
-  const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.032 * s, 0.036 * s, 0.3 * s, 8),
-    new THREE.MeshStandardMaterial({ color: 0x5d3d22, roughness: 1 }));
-  grip.position.y = 0.02 * s; grip.castShadow = true; g.add(grip);
-  const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.055 * s, 10, 8),
-    new THREE.MeshStandardMaterial({ color: 0xe8b45a, roughness: 0.35, metalness: 0.8 }));
-  pommel.position.y = -0.16 * s; g.add(pommel);
-  const guard = new THREE.Mesh(new THREE.BoxGeometry(0.3 * s, 0.045 * s, 0.07 * s),
-    new THREE.MeshStandardMaterial({ color: 0xc9973f, roughness: 0.4, metalness: 0.8 }));
-  guard.position.y = 0.19 * s; guard.castShadow = true; g.add(guard);
-  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.028 * s, 0.78 * s, 0.11 * s), swordBladeMat);
-  blade.position.y = 0.6 * s; blade.castShadow = true; g.add(blade);
-  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.055 * s, 0.2 * s, 4), swordBladeMat);
-  tip.scale.x = 0.28; tip.rotation.y = Math.PI / 4;
-  tip.position.y = 1.08 * s; tip.castShadow = true; g.add(tip);
+  const grip = detailMesh(new THREE.CylinderGeometry(0.03 * s, 0.034 * s, 0.3 * s, 10), DETAIL.leather, 0, 0.02 * s, 0);
+  g.add(grip);
+  gripWraps(g, -0.1 * s, 0.13 * s, 0.033 * s, DETAIL.rope, 6);
+  const pommel = detailMesh(new THREE.SphereGeometry(0.056 * s, 14, 10), DETAIL.brass, 0, -0.17 * s, 0);
+  pommel.scale.y = 0.82; g.add(pommel);
+  const tang = detailMesh(new THREE.CylinderGeometry(0.02 * s, 0.02 * s, 0.05 * s, 8), DETAIL.iron, 0, -0.125 * s, 0);
+  g.add(tang);
+  // Curved crossguard with brass finials
+  const guard = detailMesh(new THREE.BoxGeometry(0.3 * s, 0.042 * s, 0.065 * s), DETAIL.brass, 0, 0.19 * s, 0);
+  g.add(guard);
+  for (const sx of [-1, 1]) {
+    const arm = detailMesh(new THREE.CylinderGeometry(0.02 * s, 0.026 * s, 0.13 * s, 8), DETAIL.brass, sx * 0.17 * s, 0.225 * s, 0);
+    arm.rotation.z = sx * 1.05; g.add(arm);
+    g.add(detailMesh(new THREE.SphereGeometry(0.034 * s, 10, 8), DETAIL.brass, sx * 0.225 * s, 0.27 * s, 0));
+  }
+  const ricasso = detailMesh(new THREE.BoxGeometry(0.03 * s, 0.1 * s, 0.1 * s), DETAIL.steel, 0, 0.26 * s, 0);
+  g.add(ricasso);
+  const blade = detailMesh(new THREE.BoxGeometry(0.026 * s, 0.72 * s, 0.105 * s), swordBladeMat, 0, 0.66 * s, 0);
+  g.add(blade);
+  // Fuller (blood groove) + bright edge strips on both faces
+  for (const sx of [-1, 1]) {
+    const fuller = detailMesh(new THREE.BoxGeometry(0.004 * s, 0.58 * s, 0.028 * s), DETAIL.iron, sx * 0.015 * s, 0.64 * s, 0);
+    g.add(fuller);
+    const edge = detailMesh(new THREE.BoxGeometry(0.005 * s, 0.7 * s, 0.014 * s), DETAIL.steel, sx * 0.014 * s, 0.66 * s, 0.05 * s);
+    g.add(edge);
+  }
+  const tip = detailMesh(new THREE.ConeGeometry(0.053 * s, 0.2 * s, 4), swordBladeMat, 0, 1.11 * s, 0);
+  tip.scale.x = 0.27; tip.rotation.y = Math.PI / 4; g.add(tip);
   return g;
 }
 const pickG = buildPickMesh(pickHeadMat, 1);
@@ -3080,17 +3144,29 @@ armR.el.add(swordG);
 // primitive spear: long straight shaft, knapped stone tip lashed with fiber
 function buildSpearMesh(sc) {
   const g = new THREE.Group();
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.022 * sc, 0.03 * sc, 1.9 * sc, 8),
-    new THREE.MeshStandardMaterial({ color: 0x8a5f36, roughness: 1 }));
-  shaft.position.y = 0.55 * sc; shaft.castShadow = true; g.add(shaft);
-  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.075 * sc, 0.42 * sc, 6),
-    new THREE.MeshStandardMaterial({ color: 0x9aa3ab, roughness: 0.85, flatShading: true }));
-  tip.scale.x = 0.45; tip.position.y = 1.68 * sc; tip.castShadow = true; g.add(tip);
-  for (const yy of [1.38, 1.47]) {
-    const lash = new THREE.Mesh(new THREE.TorusGeometry(0.034 * sc, 0.013 * sc, 6, 12),
-      new THREE.MeshStandardMaterial({ color: 0x6d9a52, roughness: 1 }));
-    lash.rotation.x = Math.PI / 2; lash.position.y = yy * sc; g.add(lash);
-  }
+  // Two-piece shaft with a visible joint, grip wraps at the balance point
+  const lower = detailMesh(new THREE.CylinderGeometry(0.024 * sc, 0.031 * sc, 1.0 * sc, 10), DETAIL.wood, 0, 0.05 * sc, 0);
+  g.add(lower);
+  const upper = detailMesh(new THREE.CylinderGeometry(0.019 * sc, 0.024 * sc, 0.95 * sc, 10), DETAIL.wood, 0, 1.0 * sc, 0);
+  g.add(upper);
+  gripWraps(g, -0.08 * sc, 0.16 * sc, 0.03 * sc, DETAIL.leather, 5);
+  gripWraps(g, 0.5 * sc, 0.56 * sc, 0.027 * sc, DETAIL.rope, 3);
+  const butt = detailMesh(new THREE.ConeGeometry(0.032 * sc, 0.14 * sc, 9), DETAIL.iron, 0, -0.5 * sc, 0);
+  butt.rotation.x = Math.PI; g.add(butt);
+  // Leaf-shaped knapped stone blade with midrib, lashed into a split socket
+  const bladeShape = new THREE.Shape();
+  bladeShape.moveTo(0, 0);
+  bladeShape.quadraticCurveTo(0.075 * sc, 0.12 * sc, 0.045 * sc, 0.3 * sc);
+  bladeShape.quadraticCurveTo(0.02 * sc, 0.42 * sc, 0, 0.5 * sc);
+  bladeShape.quadraticCurveTo(-0.02 * sc, 0.42 * sc, -0.045 * sc, 0.3 * sc);
+  bladeShape.quadraticCurveTo(-0.075 * sc, 0.12 * sc, 0, 0);
+  const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, { depth: 0.018 * sc, bevelEnabled: true, bevelThickness: 0.006 * sc, bevelSize: 0.008 * sc, bevelSegments: 1 });
+  bladeGeo.translate(0, 0, -0.009 * sc);
+  const blade = detailMesh(bladeGeo, new THREE.MeshStandardMaterial({ color: 0x8d979f, roughness: 0.72, metalness: 0.08, flatShading: true }), 0, 1.42 * sc, 0);
+  blade.rotation.y = Math.PI / 2; g.add(blade);
+  const rib = detailMesh(new THREE.BoxGeometry(0.012 * sc, 0.42 * sc, 0.016 * sc), DETAIL.iron, 0, 1.64 * sc, 0);
+  g.add(rib);
+  gripWraps(g, 1.34 * sc, 1.5 * sc, 0.03 * sc, DETAIL.rope, 5);
   return g;
 }
 const spearG = buildSpearMesh(1);
@@ -3119,52 +3195,96 @@ const backpackG = new THREE.Group();
   torso.add(backpackG);
 }
 
-// fishing rod in right hand (slot 9): long tapered pole held straight,
-// angled forward/up, with reel and line guides
-const rodG = new THREE.Group();
-{
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.026, 2.5, 7),
-    new THREE.MeshStandardMaterial({ color: 0x8a5f36, roughness: 0.9 }));
-  pole.position.y = 1.05; pole.castShadow = true; rodG.add(pole);
-  const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.34, 8), clothMat);
-  grip.position.y = -0.05; rodG.add(grip);
-  const reel = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.045, 14),
-    new THREE.MeshStandardMaterial({ color: 0x8d959d, roughness: 0.5, metalness: 0.4 }));
-  reel.rotation.z = Math.PI / 2; reel.position.set(0.07, 0.16, 0); rodG.add(reel);
-  for (const gy of [0.7, 1.3, 1.9, 2.32]) {
-    const guide = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.006, 6, 12),
-      new THREE.MeshStandardMaterial({ color: 0xb9c1c9, roughness: 0.4, metalness: 0.5 }));
-    guide.position.set(0, gy, 0.035); rodG.add(guide);
+// fishing rod in right hand (slot 9): segmented tapered pole, cork grip,
+// spool reel with handle, line guides shrinking toward the tip
+function buildRodMesh(sc = 1) {
+  const g = new THREE.Group();
+  const segLens = [0.85, 0.8, 0.75, 0.6], segR = [0.024, 0.018, 0.013, 0.008];
+  let y = -0.18 * sc;
+  segLens.forEach((len, i) => {
+    const seg = detailMesh(new THREE.CylinderGeometry(segR[i] * 0.82 * sc, segR[i] * sc, len * sc, 9),
+      i % 2 ? DETAIL.woodDark : DETAIL.wood, 0, (y + len / 2) * sc, 0);
+    g.add(seg);
+    if (i > 0) {
+      const ferrule = detailMesh(new THREE.CylinderGeometry((segR[i] + 0.004) * sc, (segR[i] + 0.004) * sc, 0.055 * sc, 9), DETAIL.brass, 0, y * sc, 0);
+      g.add(ferrule);
+    }
+    y += len;
+  });
+  const cork = detailMesh(new THREE.CylinderGeometry(0.034 * sc, 0.038 * sc, 0.36 * sc, 10),
+    new THREE.MeshStandardMaterial({ color: 0xc7a06b, roughness: 1 }), 0, -0.02 * sc, 0);
+  g.add(cork);
+  gripWraps(g, -0.16 * sc, 0.12 * sc, 0.037 * sc, DETAIL.leather, 4);
+  const butt = detailMesh(new THREE.SphereGeometry(0.04 * sc, 10, 8), DETAIL.woodDark, 0, -0.22 * sc, 0);
+  butt.scale.y = 0.7; g.add(butt);
+  // Reel: foot, spool with wound line, side plate, crank handle
+  const foot = detailMesh(new THREE.BoxGeometry(0.03 * sc, 0.12 * sc, 0.05 * sc), DETAIL.iron, 0.045 * sc, 0.2 * sc, 0);
+  g.add(foot);
+  const spool = detailMesh(new THREE.CylinderGeometry(0.062 * sc, 0.062 * sc, 0.05 * sc, 16), DETAIL.iron, 0.085 * sc, 0.27 * sc, 0);
+  spool.rotation.z = Math.PI / 2; g.add(spool);
+  const line = detailMesh(new THREE.CylinderGeometry(0.052 * sc, 0.052 * sc, 0.036 * sc, 16),
+    new THREE.MeshStandardMaterial({ color: 0xd8d2c2, roughness: 0.9 }), 0.085 * sc, 0.27 * sc, 0);
+  line.rotation.z = Math.PI / 2; g.add(line);
+  for (const dx of [-0.032, 0.032]) {
+    const plate = detailMesh(new THREE.CylinderGeometry(0.072 * sc, 0.072 * sc, 0.012 * sc, 16), DETAIL.brass, (0.085 + dx) * sc, 0.27 * sc, 0);
+    plate.rotation.z = Math.PI / 2; g.add(plate);
   }
-  rodG.position.set(0.02, -0.3, 0.05);
-  rodG.rotation.set(-0.72, 0, -0.1);
-  rodG.visible = false;
-  armR.el.add(rodG);
+  const crank = detailMesh(new THREE.BoxGeometry(0.015 * sc, 0.13 * sc, 0.03 * sc), DETAIL.iron, 0.13 * sc, 0.2 * sc, 0.04 * sc);
+  crank.rotation.x = 0.5; g.add(crank);
+  const knob = detailMesh(new THREE.CapsuleGeometry(0.02 * sc, 0.045 * sc, 3, 8), DETAIL.woodDark, 0.13 * sc, 0.145 * sc, 0.075 * sc);
+  knob.rotation.z = Math.PI / 2; g.add(knob);
+  [0.75, 1.35, 1.9, 2.32].forEach((gy, i) => {
+    const r = (0.034 - i * 0.006) * sc;
+    const stem = detailMesh(new THREE.BoxGeometry(0.012 * sc, 0.035 * sc, 0.012 * sc), DETAIL.iron, 0, gy * sc, 0.022 * sc);
+    g.add(stem);
+    const guide = detailMesh(new THREE.TorusGeometry(r, 0.0055 * sc, 6, 14), DETAIL.steel, 0, gy * sc, 0.045 * sc);
+    g.add(guide);
+  });
+  return g;
 }
+const rodG = buildRodMesh(1);
+rodG.position.set(0.02, -0.3, 0.05);
+rodG.rotation.set(-0.72, 0, -0.1);
+rodG.visible = false;
+armR.el.add(rodG);
 
 // Torch in the left fist (visible in third person). The group origin is
 // the grip point inside the fist and the handle runs along +Y from the
 // lower third, so the flame sits above the hand. The render loop
 // counter-rotates this group against the raised-arm pose every frame,
 // keeping the torch upright instead of pointing back through the forearm.
-const handTorch = new THREE.Group();
-{
-  const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.036, 0.6, 8),
-    new THREE.MeshStandardMaterial({ color: 0x6e4a2c, roughness: 1 }));
-  stick.position.y = 0.2; stick.castShadow = true; handTorch.add(stick);
-  const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.048, 0.15, 8), clothMat);
-  wrap.position.y = 0.52; handTorch.add(wrap);
-  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.3, 8),
+function buildTorchMesh(sc = 1, flameNames = ['handFlame', 'handFlame2']) {
+  const g = new THREE.Group();
+  const stick = detailMesh(new THREE.CylinderGeometry(0.026 * sc, 0.037 * sc, 0.62 * sc, 10), DETAIL.woodDark, 0, 0.18 * sc, 0);
+  g.add(stick);
+  gripWraps(g, -0.08 * sc, 0.1 * sc, 0.037 * sc, DETAIL.leather, 4);
+  // Resin-soaked fiber head: bulged wrap with rope bands and charred tip
+  const head = detailMesh(new THREE.CapsuleGeometry(0.062 * sc, 0.1 * sc, 4, 11),
+    new THREE.MeshStandardMaterial({ color: 0x7a4a26, roughness: 0.95 }), 0, 0.52 * sc, 0);
+  g.add(head);
+  gripWraps(g, 0.42 * sc, 0.58 * sc, 0.06 * sc, DETAIL.rope, 4);
+  const charTip = detailMesh(new THREE.CylinderGeometry(0.045 * sc, 0.058 * sc, 0.07 * sc, 10), DETAIL.char, 0, 0.63 * sc, 0);
+  g.add(charTip);
+  for (let i = 0; i < 5; i++) {
+    const a = i / 5 * Math.PI * 2;
+    const ember = detailMesh(new THREE.SphereGeometry(0.014 * sc, 7, 6),
+      new THREE.MeshStandardMaterial({ color: 0x381c0c, emissive: 0xff6a1a, emissiveIntensity: 1.6, roughness: 1 }),
+      Math.cos(a) * 0.045 * sc, (0.6 + (i % 2) * 0.035) * sc, Math.sin(a) * 0.045 * sc);
+    g.add(ember);
+  }
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.085 * sc, 0.3 * sc, 9),
     new THREE.MeshBasicMaterial({ color: 0xf0a03d, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false }));
-  flame.position.y = 0.72; flame.name = 'handFlame'; handTorch.add(flame);
-  const core = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.19, 8),
+  flame.position.y = 0.8 * sc; flame.name = flameNames[0]; g.add(flame);
+  const core = new THREE.Mesh(new THREE.ConeGeometry(0.045 * sc, 0.19 * sc, 9),
     new THREE.MeshBasicMaterial({ color: 0xf7dd9a, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false }));
-  core.position.y = 0.69; core.name = 'handFlame2'; handTorch.add(core);
-  handTorch.position.set(-0.01, -0.3, 0.045);
-  handTorch.rotation.set(0.39, 0, -0.05);
-  handTorch.visible = false;
-  armL.el.add(handTorch);
+  core.position.y = 0.77 * sc; core.name = flameNames[1]; g.add(core);
+  return g;
 }
+const handTorch = buildTorchMesh(1);
+handTorch.position.set(-0.01, -0.3, 0.045);
+handTorch.rotation.set(0.39, 0, -0.05);
+handTorch.visible = false;
+armL.el.add(handTorch);
 
 // ---------- first-person viewmodel ----------
 scene.add(camera);
@@ -3178,45 +3298,25 @@ const vmFist = ball(0.052, skinMat, 0.9, 0.85, 0.95); vmFist.position.set(0, 0.0
 const vmAxeHeadMat = new THREE.MeshStandardMaterial({ color: 0x6f777d, roughness: 0.88, metalness: 0.04, flatShading: true });
 const vmAxe = new THREE.Group();
 {
-  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.033, 0.78, 8),
-    new THREE.MeshStandardMaterial({ color: 0x8a5f36, roughness: 1 }));
-  handle.position.y = 0.2; vmAxe.add(handle);
-  const headM = new THREE.Mesh(axeHeadGeo(-1), vmAxeHeadMat);
-  headM.position.set(0, 0.52, -0.015); headM.rotation.x = -0.08; vmAxe.add(headM);
-  const bind = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.017, 6, 12), clothMat);
-  bind.rotation.x = Math.PI / 2; bind.position.y = 0.52; vmAxe.add(bind);
+  const handle = detailMesh(new THREE.CylinderGeometry(0.024, 0.033, 0.78, 10), DETAIL.wood, 0, 0.2, 0);
+  vmAxe.add(handle);
+  gripWraps(vmAxe, -0.08, 0.12, 0.033, DETAIL.leather, 5);
+  const knob = detailMesh(new THREE.SphereGeometry(0.042, 12, 9), DETAIL.woodDark, 0, -0.2, 0);
+  knob.scale.y = 0.72; vmAxe.add(knob);
+  const headM = detailMesh(axeHeadGeo(-1), vmAxeHeadMat, 0, 0.52, -0.015);
+  headM.rotation.x = -0.08; vmAxe.add(headM);
+  const eye = detailMesh(new THREE.CylinderGeometry(0.038, 0.042, 0.1, 10), DETAIL.iron, 0, 0.52, 0);
+  vmAxe.add(eye);
+  gripWraps(vmAxe, 0.43, 0.48, 0.031, DETAIL.rope, 3);
 }
 viewmodel.add(vmAxe);
-const vmTorch = new THREE.Group();
-{
-  const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.038, 0.62, 8),
-    new THREE.MeshStandardMaterial({ color: 0x6e4a2c, roughness: 1 }));
-  stick.position.y = 0.14; vmTorch.add(stick);
-  const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.05, 0.16, 8), clothMat);
-  wrap.position.y = 0.48; vmTorch.add(wrap);
-  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.3, 8),
-    new THREE.MeshBasicMaterial({ color: 0xf0a03d, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false }));
-  flame.position.y = 0.68; flame.name = 'vmFlame'; vmTorch.add(flame);
-  const core = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.19, 8),
-    new THREE.MeshBasicMaterial({ color: 0xf7dd9a, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false }));
-  core.position.y = 0.65; core.name = 'vmFlame2'; vmTorch.add(core);
-  // Grip through the viewmodel fist, handle straight up with the flame
-  // above the hand and tilted slightly away from the camera.
-  vmTorch.position.set(0, 0.02, 0.02);
-  vmTorch.rotation.set(-0.14, 0, -0.04);
-}
+const vmTorch = buildTorchMesh(0.92, ['vmFlame', 'vmFlame2']);
+vmTorch.position.set(0, 0.02, 0.02);
+vmTorch.rotation.set(-0.14, 0, -0.04);
 vmTorch.visible = false;
 viewmodel.add(vmTorch);
-const vmRod = new THREE.Group();
-{
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.02, 2.2, 7),
-    new THREE.MeshStandardMaterial({ color: 0x8a5f36, roughness: 0.9 }));
-  pole.position.y = 0.95; vmRod.add(pole);
-  const reel = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 12),
-    new THREE.MeshStandardMaterial({ color: 0x8d959d, roughness: 0.5, metalness: 0.4 }));
-  reel.rotation.z = Math.PI / 2; reel.position.set(0.06, 0.12, 0); vmRod.add(reel);
-  vmRod.rotation.set(-0.85, 0, -0.12);
-}
+const vmRod = buildRodMesh(0.88);
+vmRod.rotation.set(-0.85, 0, -0.12);
 vmRod.visible = false;
 viewmodel.add(vmRod);
 const vmPickHeadMat = new THREE.MeshStandardMaterial({ color: 0x9aa3ab, roughness: 0.8, metalness: 0.05, flatShading: true });
@@ -4304,17 +4404,54 @@ const campfires = [];
 function placeCampfire(x, z, y) {
   if (y === undefined) y = groundHeightAt(x, z, player.position.y + 0.6);
   const g = new THREE.Group(); g.position.set(x, y, z);
-  const logMat = new THREE.MeshStandardMaterial({ color: 0x6e4a2c, roughness: 1 });
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    const log = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.085, 0.95, 7), logMat);
-    log.position.set(Math.cos(a) * 0.3, 0.14, Math.sin(a) * 0.3);
-    log.rotation.z = Math.PI / 2.4; log.rotation.y = -a;
-    log.castShadow = true; g.add(log);
-    const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.17, 0), MAT.rock);
-    st.position.set(Math.cos(a + 0.5) * 0.62, 0.09, Math.sin(a + 0.5) * 0.62);
-    st.scale.y = 0.7; st.castShadow = true; g.add(st);
+  // Ash bed + charred centre under the teepee of split logs
+  const ash = detailMesh(new THREE.CylinderGeometry(0.52, 0.62, 0.09, 14),
+    new THREE.MeshStandardMaterial({ color: 0x9a958c, roughness: 1 }), 0, 0.045, 0);
+  g.add(ash);
+  const charBed = detailMesh(new THREE.CylinderGeometry(0.34, 0.44, 0.1, 12), DETAIL.char, 0, 0.09, 0);
+  g.add(charBed);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2, rr2 = 0.62 + ((i * 29) % 3) * 0.045;
+    const st = detailMesh(new THREE.DodecahedronGeometry(0.16 + ((i * 17) % 3) * 0.025, 0),
+      i % 2 ? DETAIL.stone : bMat(0x767d85, 1), Math.cos(a) * rr2, 0.1, Math.sin(a) * rr2);
+    st.scale.y = 0.72; st.rotation.set(i * 0.7, i * 1.3, i * 0.4); g.add(st);
   }
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2;
+    const log = detailMesh(new THREE.CylinderGeometry(0.045, 0.065, 0.92, 9), DETAIL.woodDark,
+      Math.cos(a) * 0.27, 0.24, Math.sin(a) * 0.27);
+    log.rotation.set(Math.sin(a) * 0.92, 0, -Math.cos(a) * 0.92);
+    g.add(log);
+    const endCap = detailMesh(new THREE.CylinderGeometry(0.046, 0.046, 0.02, 9),
+      new THREE.MeshStandardMaterial({ color: 0xd9bd8f, roughness: 1 }),
+      Math.cos(a) * 0.58, 0.045, Math.sin(a) * 0.58);
+    endCap.rotation.set(Math.sin(a) * 0.92, 0, -Math.cos(a) * 0.92);
+    g.add(endCap);
+  }
+  for (let i = 0; i < 9; i++) {
+    const a = i / 9 * Math.PI * 2;
+    const coal = detailMesh(new THREE.DodecahedronGeometry(0.055 + (i % 3) * 0.018, 0),
+      new THREE.MeshStandardMaterial({ color: 0x2a1a10, emissive: 0xff5a14, emissiveIntensity: 1.5, roughness: 1 }),
+      Math.cos(a) * 0.2, 0.15, Math.sin(a) * 0.2);
+    g.add(coal);
+  }
+  // Cooking tripod with hanging pot
+  for (let i = 0; i < 3; i++) {
+    const a = i / 3 * Math.PI * 2 + 0.5;
+    const leg = detailMesh(new THREE.CylinderGeometry(0.022, 0.03, 1.55, 8), DETAIL.woodDark,
+      Math.cos(a) * 0.42, 0.72, Math.sin(a) * 0.42);
+    leg.rotation.set(Math.sin(a) * 0.52, 0, -Math.cos(a) * 0.52);
+    g.add(leg);
+  }
+  const chain = detailMesh(new THREE.CylinderGeometry(0.012, 0.012, 0.42, 6), DETAIL.iron, 0, 1.22, 0);
+  g.add(chain);
+  const pot = detailMesh(new THREE.CylinderGeometry(0.19, 0.15, 0.24, 14), DETAIL.iron, 0, 0.9, 0);
+  g.add(pot);
+  const potRim = detailMesh(new THREE.TorusGeometry(0.19, 0.018, 7, 18), DETAIL.iron, 0, 1.02, 0);
+  potRim.rotation.x = Math.PI / 2; g.add(potRim);
+  const stew = detailMesh(new THREE.CylinderGeometry(0.17, 0.17, 0.02, 14),
+    new THREE.MeshStandardMaterial({ color: 0x9a5a28, roughness: 0.35 }), 0, 1.0, 0);
+  g.add(stew);
   const flames = [];
   const flameCols = [0xf07f1e, 0xffa63d, 0xffd65a];
   flameCols.forEach((col, i) => {
@@ -4347,16 +4484,34 @@ function placeSleepingBag(x, z, yaw, y) {
   const g = new THREE.Group();
   if (y === undefined) y = groundHeightAt(x, z, player.position.y + 0.6);
   g.position.set(x, y, z); g.rotation.y = yaw;
-  const pad = bCapsule(bMat(0x2e6e6a, 1), 0.42, 1.15);
+  const shell = new THREE.MeshPhysicalMaterial({ color: 0x2e6e6a, roughness: 0.82, sheen: 0.5, sheenColor: 0x6fb3aa });
+  const shell2 = new THREE.MeshPhysicalMaterial({ color: 0x3d8a84, roughness: 0.82, sheen: 0.5, sheenColor: 0x8fc9c0 });
+  const pad = bCapsule(shell, 0.42, 1.15);
   pad.rotation.x = Math.PI / 2; pad.scale.set(1, 1, 0.32); pad.position.y = 0.13; g.add(pad);
-  const flap = bCapsule(bMat(0x3d8a84, 1), 0.4, 0.62);
-  flap.rotation.x = Math.PI / 2; flap.scale.set(1, 1, 0.3); flap.position.set(0, 0.2, 0.32); g.add(flap);
-  const pillow = bBox(bMat(0xd8c49a, 1), 0.52, 0.14, 0.34);
-  pillow.position.set(0, 0.16, -0.78); pillow.rotation.x = -0.18; g.add(pillow);
-  for (const zz of [-0.15, 0.55]) {
-    const strap = bBox(bMat(0x1d4a47, 1), 0.88, 0.05, 0.1);
-    strap.position.set(0, 0.24, zz); g.add(strap);
+  // Quilted baffles across the bag + folded-back top flap with lining
+  for (let i = 0; i < 6; i++) {
+    const baffle = bCapsule(i % 2 ? shell2 : shell, 0.4, 0.62);
+    baffle.rotation.z = Math.PI / 2; baffle.scale.set(0.34, 1, 0.62);
+    baffle.position.set(0, 0.2, -0.62 + i * 0.27); g.add(baffle);
   }
+  const flap = bCapsule(shell2, 0.4, 0.55);
+  flap.rotation.x = Math.PI / 2 - 0.35; flap.scale.set(1, 1, 0.28); flap.position.set(0, 0.27, -0.52); g.add(flap);
+  const lining = bCapsule(bMat(0xd9903a, 1), 0.36, 0.48);
+  lining.rotation.x = Math.PI / 2 - 0.35; lining.scale.set(1, 1, 0.2); lining.position.set(0, 0.31, -0.5); g.add(lining);
+  const pillow = bCapsule(bMat(0xe8dcc0, 1), 0.24, 0.34);
+  pillow.rotation.z = Math.PI / 2; pillow.scale.set(0.55, 1, 1); pillow.position.set(0, 0.2, -0.82); g.add(pillow);
+  // Zipper track + pull, compression straps with buckles, stuff sack
+  const zip = bBox(DETAIL.iron, 0.035, 0.03, 1.55); zip.position.set(0.3, 0.27, 0.05); g.add(zip);
+  const pull = bBox(DETAIL.brass, 0.05, 0.02, 0.1); pull.position.set(0.3, 0.3, -0.62); pull.rotation.x = 0.4; g.add(pull);
+  for (const zz of [-0.15, 0.55]) {
+    const strap = bBox(bMat(0x1d4a47, 1), 0.9, 0.045, 0.09);
+    strap.position.set(0, 0.29, zz); g.add(strap);
+    const buckle = bBox(DETAIL.iron, 0.13, 0.06, 0.12); buckle.position.set(0.24, 0.31, zz); g.add(buckle);
+  }
+  const sack = bCapsule(shell2, 0.19, 0.28);
+  sack.rotation.x = Math.PI / 2; sack.position.set(0.62, 0.18, 0.72); g.add(sack);
+  const sackTie = detailMesh(new THREE.TorusGeometry(0.13, 0.025, 6, 12), DETAIL.rope, 0.62, 0.2, 0.52);
+  g.add(sackTie);
   scene.add(g); sleepingBagMesh = g;
   state.sleepingBag = [x, z, yaw, y];
 }
@@ -4365,18 +4520,47 @@ function placeBed(x, z, yaw, y) {
   const g = new THREE.Group();
   if (y === undefined) y = groundHeightAt(x, z, player.position.y + 0.6);
   g.position.set(x, y, z); g.rotation.y = yaw;
-  const wood = bMat(0x8a5a33, 1), woodDark = bMat(0x6e4a2c, 1);
-  const frame = bBox(wood, 1.15, 0.16, 2.25); frame.position.y = 0.34; g.add(frame);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    const leg = bBox(woodDark, 0.12, 0.34, 0.12);
-    leg.position.set(sx * 0.48, 0.17, sz * 1.02); g.add(leg);
+  // Plank frame on turned posts with finials, slatted base
+  for (const sx of [-1, 1]) {
+    const rail = bBox(DETAIL.plank, 0.11, 0.24, 2.3); rail.position.set(sx * 0.56, 0.36, 0); g.add(rail);
   }
-  const head = bBox(wood, 1.15, 0.85, 0.1); head.position.set(0, 0.72, -1.12); g.add(head);
-  const foot = bBox(wood, 1.15, 0.45, 0.1); foot.position.set(0, 0.52, 1.12); g.add(foot);
-  const mattress = bBox(bMat(0xd8c49a, 1), 1.05, 0.18, 2.12); mattress.position.y = 0.5; g.add(mattress);
-  const blanket = bBox(bMat(0xd9903a, 1), 1.1, 0.1, 1.35); blanket.position.set(0, 0.58, 0.36); g.add(blanket);
-  const pillow = bBox(bMat(0xeef3f1, 1), 0.62, 0.15, 0.4);
-  pillow.position.set(0, 0.64, -0.8); pillow.rotation.x = -0.14; g.add(pillow);
+  for (let i = 0; i < 7; i++) {
+    const slat = bBox(DETAIL.plank, 1.08, 0.05, 0.2);
+    slat.position.set(0, 0.46, -0.95 + i * 0.32); g.add(slat);
+  }
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const postH = sz < 0 ? 1.18 : 0.82;
+    const post = detailMesh(new THREE.CylinderGeometry(0.055, 0.07, postH, 10), DETAIL.woodDark, sx * 0.56, postH / 2, sz * 1.12);
+    g.add(post);
+    const finial = detailMesh(new THREE.SphereGeometry(0.085, 12, 9), DETAIL.woodDark, sx * 0.56, postH + 0.06, sz * 1.12);
+    g.add(finial);
+    const collar = detailMesh(new THREE.TorusGeometry(0.068, 0.018, 6, 12), DETAIL.wood, sx * 0.56, postH - 0.14, sz * 1.12);
+    collar.rotation.x = Math.PI / 2; g.add(collar);
+  }
+  for (const sz of [-1, 1]) {
+    const topRail = bBox(DETAIL.plank, 1.16, 0.16, 0.08);
+    topRail.position.set(0, sz < 0 ? 1.02 : 0.68, sz * 1.12); g.add(topRail);
+    for (let i = 0; i < 5; i++) {
+      const spindle = detailMesh(new THREE.CylinderGeometry(0.026, 0.032, sz < 0 ? 0.5 : 0.24, 8), DETAIL.wood,
+        -0.44 + i * 0.22, sz < 0 ? 0.72 : 0.53, sz * 1.12);
+      g.add(spindle);
+    }
+  }
+  const mattress = bCapsule(bMat(0xd8c49a, 1), 0.5, 1.15);
+  mattress.rotation.x = Math.PI / 2; mattress.scale.set(1.05, 1, 0.34); mattress.position.y = 0.58; g.add(mattress);
+  // Striped woven blanket with folded top edge and hanging side drape
+  const blanketMat = new THREE.MeshPhysicalMaterial({ color: 0xc46a32, roughness: 0.95, sheen: 0.6, sheenColor: 0xe8a45a });
+  const blanket = bCapsule(blanketMat, 0.53, 0.82);
+  blanket.rotation.x = Math.PI / 2; blanket.scale.set(1.06, 1, 0.3); blanket.position.set(0, 0.66, 0.34); g.add(blanket);
+  for (let i = 0; i < 4; i++) {
+    const stripe = bBox(bMat(i % 2 ? 0x7d3b22 : 0xe8c98a, 1), 1.12, 0.035, 0.09);
+    stripe.position.set(0, 0.79, -0.08 + i * 0.3); g.add(stripe);
+  }
+  const fold = bCapsule(bMat(0xe0a458, 1), 0.16, 0.72);
+  fold.rotation.z = Math.PI / 2; fold.scale.set(0.5, 1, 1); fold.position.set(0, 0.76, -0.24); g.add(fold);
+  const drape = bBox(blanketMat, 0.06, 0.42, 1.25); drape.position.set(0.59, 0.48, 0.34); g.add(drape);
+  const pillow = bCapsule(bMat(0xeef3f1, 1), 0.26, 0.36);
+  pillow.rotation.z = Math.PI / 2; pillow.scale.set(0.52, 1, 1); pillow.position.set(0, 0.74, -0.82); pillow.rotation.x = -0.12; g.add(pillow);
   scene.add(g); bedMesh = g;
   state.bed = [x, z, yaw, y];
 }
@@ -4470,13 +4654,45 @@ const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x5d666e, roughness
 function placeFurnace(x, z, yaw = 0, y, queue = 0, progress = 0) {
   if (y === undefined) y = groundHeightAt(x, z, player.position.y + 0.6);
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = yaw;
-  const stone = bMat(0x8d9299, 1), stoneDark = bMat(0x6f757c, 1);
+  const stone = DETAIL.stone, stoneDark = bMat(0x767d85, 1);
   const body = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.82, 1.55, 10), stone);
   body.position.y = 0.78; body.castShadow = true; body.receiveShadow = true; g.add(body);
   const rim = new THREE.Mesh(new THREE.TorusGeometry(0.57, 0.09, 8, 18), stoneDark);
   rim.rotation.x = Math.PI / 2; rim.position.y = 1.56; rim.castShadow = true; g.add(rim);
   const chimney = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.22, 0.85, 9), stoneDark);
   chimney.position.set(0, 1.95, -0.12); chimney.castShadow = true; g.add(chimney);
+  const chimneyCap = detailMesh(new THREE.ConeGeometry(0.3, 0.22, 10), DETAIL.iron, 0, 2.48, -0.12);
+  g.add(chimneyCap);
+  // Stone courses + iron reinforcing bands around the tapered body
+  for (let i = 0; i < 4; i++) {
+    const yy = 0.35 + i * 0.34, rad = 0.78 - i * 0.065;
+    const course = detailMesh(new THREE.TorusGeometry(rad, 0.045, 7, 20), stoneDark, 0, yy, 0);
+    course.rotation.x = Math.PI / 2; course.scale.y = 1; g.add(course);
+    for (let k = 0; k < 8; k++) {
+      const a = k / 8 * Math.PI * 2 + i * 0.4;
+      const block = detailMesh(new THREE.BoxGeometry(0.34, 0.24, 0.1), k % 2 ? stone : stoneDark,
+        Math.cos(a) * (rad + 0.02), yy + 0.16, Math.sin(a) * (rad + 0.02));
+      block.rotation.y = -a + Math.PI / 2; g.add(block);
+    }
+  }
+  for (const yy of [0.62, 1.28]) {
+    const band = detailMesh(new THREE.TorusGeometry(yy < 1 ? 0.72 : 0.6, 0.028, 7, 22), DETAIL.iron, 0, yy, 0);
+    band.rotation.x = Math.PI / 2; g.add(band);
+  }
+  // Bellows at the side: two boards, leather bag, handles, nozzle
+  const bellows = new THREE.Group(); bellows.position.set(0.88, 0.52, 0.18); bellows.rotation.y = -0.5; g.add(bellows);
+  for (const sy of [-1, 1]) {
+    const board = detailMesh(new THREE.CylinderGeometry(0.3, 0.3, 0.045, 3), DETAIL.plank, 0, sy * 0.11, 0);
+    board.rotation.y = Math.PI; board.scale.set(1, 1, 1.5); bellows.add(board);
+  }
+  const bag = detailMesh(new THREE.SphereGeometry(0.27, 12, 9), DETAIL.leather, 0, 0, 0);
+  bag.scale.set(1, 0.42, 1.45); bellows.add(bag);
+  const nozzle = detailMesh(new THREE.ConeGeometry(0.055, 0.42, 9), DETAIL.iron, -0.42, 0, 0);
+  nozzle.rotation.z = Math.PI / 2; bellows.add(nozzle);
+  for (const sy of [-1, 1]) {
+    const handle = detailMesh(new THREE.CylinderGeometry(0.025, 0.03, 0.42, 8), DETAIL.woodDark, 0.48, sy * 0.11, 0);
+    handle.rotation.z = Math.PI / 2; bellows.add(handle);
+  }
   for (let i = 0; i < 7; i++) {
     const a = (i / 7) * Math.PI * 2;
     const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.2, 0), i % 2 ? stone : stoneDark);
@@ -4488,6 +4704,12 @@ function placeFurnace(x, z, yaw = 0, y, queue = 0, progress = 0) {
   mouth.position.set(0, 0.45, 0.58); g.add(mouth);
   const arch = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.08, 7, 14, Math.PI), stoneDark);
   arch.position.set(0, 0.76, 0.72); arch.castShadow = true; g.add(arch);
+  for (let i = 0; i < 4; i++) {
+    const bar = detailMesh(new THREE.CylinderGeometry(0.018, 0.018, 0.56, 7), DETAIL.iron, -0.18 + i * 0.12, 0.45, 0.76);
+    g.add(bar);
+  }
+  const grateBar = detailMesh(new THREE.CylinderGeometry(0.02, 0.02, 0.52, 7), DETAIL.iron, 0, 0.45, 0.76);
+  grateBar.rotation.z = Math.PI / 2; g.add(grateBar);
   const coalMat = new THREE.MeshStandardMaterial({ color: 0x3a2418, roughness: 1, emissive: 0xff5a14, emissiveIntensity: 0 });
   const coals = [];
   for (let i = 0; i < 6; i++) {
@@ -4513,14 +4735,39 @@ function placeFurnace(x, z, yaw = 0, y, queue = 0, progress = 0) {
 function placeAnvil(x, z, yaw = 0, y) {
   if (y === undefined) y = groundHeightAt(x, z, player.position.y + 0.6);
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = yaw;
-  const stump = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 0.5, 10), bMat(0x6e4a2c, 1));
-  stump.position.y = 0.25; stump.castShadow = true; stump.receiveShadow = true; g.add(stump);
+  const stump = detailMesh(new THREE.CylinderGeometry(0.34, 0.42, 0.5, 12), DETAIL.woodDark, 0, 0.25, 0);
+  g.add(stump);
+  const stumpTop = detailMesh(new THREE.CylinderGeometry(0.335, 0.335, 0.03, 14),
+    new THREE.MeshStandardMaterial({ color: 0xd9bd8f, roughness: 1 }), 0, 0.51, 0);
+  g.add(stumpTop);
+  for (const yy of [0.12, 0.42]) {
+    const band = detailMesh(new THREE.TorusGeometry(yy < 0.3 ? 0.4 : 0.355, 0.022, 6, 16), DETAIL.iron, 0, yy, 0);
+    band.rotation.x = Math.PI / 2; g.add(band);
+  }
+  for (let i = 0; i < 5; i++) {
+    const a = i / 5 * Math.PI * 2;
+    const root = detailMesh(new THREE.ConeGeometry(0.07, 0.34, 7), DETAIL.woodDark, Math.cos(a) * 0.42, 0.05, Math.sin(a) * 0.42);
+    root.rotation.set(Math.sin(a) * 1.25, 0, -Math.cos(a) * 1.25); g.add(root);
+  }
   const foot = bBox(darkMetalMat, 0.72, 0.14, 0.4); foot.position.y = 0.57; g.add(foot);
   const waist = bBox(darkMetalMat, 0.34, 0.26, 0.32); waist.position.y = 0.76; g.add(waist);
   const top = bBox(metalMat, 1.05, 0.2, 0.36); top.position.y = 0.98; g.add(top);
   const horn = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.55, 10), metalMat);
   horn.rotation.z = -Math.PI / 2; horn.position.set(0.78, 0.98, 0); horn.castShadow = true; g.add(horn);
   const heel = bBox(metalMat, 0.22, 0.24, 0.38); heel.position.set(-0.6, 0.96, 0); g.add(heel);
+  const face = bBox(DETAIL.steel, 0.92, 0.035, 0.32); face.position.y = 1.095; g.add(face);
+  const hardy = bBox(DETAIL.char, 0.09, 0.04, 0.09); hardy.position.set(-0.42, 1.1, 0.07); g.add(hardy);
+  const pritchel = detailMesh(new THREE.CylinderGeometry(0.032, 0.032, 0.04, 10), DETAIL.char, -0.24, 1.1, -0.07);
+  g.add(pritchel);
+  // Forging hammer + tongs resting against the stump
+  const hammer = new THREE.Group(); hammer.position.set(0.52, 0.08, 0.34); hammer.rotation.z = -0.5; g.add(hammer);
+  const hGrip = detailMesh(new THREE.CylinderGeometry(0.026, 0.032, 0.62, 9), DETAIL.wood, 0, 0.31, 0); hammer.add(hGrip);
+  const hHead = detailMesh(new THREE.BoxGeometry(0.3, 0.11, 0.11), DETAIL.iron, 0, 0.64, 0); hammer.add(hHead);
+  gripWraps(hammer, 0.08, 0.24, 0.031, DETAIL.leather, 4);
+  for (const sx of [-1, 1]) {
+    const tong = detailMesh(new THREE.CylinderGeometry(0.014, 0.02, 0.72, 7), DETAIL.iron, -0.5 + sx * 0.045, 0.34, 0.3);
+    tong.rotation.z = 0.42 + sx * 0.09; g.add(tong);
+  }
   scene.add(g);
   const a = { group: g, x, z, y, yaw };
   anvils.push(a);
@@ -4529,20 +4776,81 @@ function placeAnvil(x, z, yaw = 0, y) {
 function placeWorkbench(x, z, yaw = 0, y) {
   if (y === undefined) y = groundHeightAt(x, z, player.position.y + 0.6);
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = yaw;
-  const wood = bMat(0xa9743f, 1), woodDark = bMat(0x7d5533, 1);
-  const top = bBox(wood, 1.9, 0.14, 0.85); top.position.y = 0.92; g.add(top);
-  const shelf = bBox(woodDark, 1.7, 0.09, 0.7); shelf.position.y = 0.32; g.add(shelf);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    const leg = bBox(woodDark, 0.13, 0.92, 0.13);
-    leg.position.set(sx * 0.82, 0.46, sz * 0.32); g.add(leg);
+  // Thick plank top with end caps, apron, drawer and lower shelf
+  const top = bBox(DETAIL.plank, 1.95, 0.15, 0.9); top.position.y = 0.94; g.add(top);
+  for (const sx of [-1, 1]) {
+    const cap = bBox(DETAIL.woodDark, 0.09, 0.17, 0.92); cap.position.set(sx * 0.99, 0.94, 0); g.add(cap);
   }
-  const back = bBox(woodDark, 1.9, 0.55, 0.07); back.position.set(0, 1.28, -0.4); g.add(back);
-  const vice = bBox(darkMetalMat, 0.3, 0.26, 0.3); vice.position.set(-0.68, 1.12, 0.18); g.add(vice);
-  const bar = bBox(metalMat, 0.55, 0.09, 0.16); bar.position.set(0.25, 1.04, 0.05); bar.rotation.y = 0.4; g.add(bar);
-  const hammerHead = bBox(darkMetalMat, 0.24, 0.11, 0.11); hammerHead.position.set(0.62, 1.05, -0.12); g.add(hammerHead);
-  const hammerGrip = bCapsule(woodDark, 0.035, 0.34);
-  hammerGrip.rotation.z = Math.PI / 2.3; hammerGrip.position.set(0.78, 1.03, -0.05); g.add(hammerGrip);
-  const crate = bBox(woodDark, 0.5, 0.36, 0.45); crate.position.set(-0.5, 0.55, 0); g.add(crate);
+  const apron = bBox(DETAIL.plank, 1.72, 0.2, 0.07); apron.position.set(0, 0.78, 0.4); g.add(apron);
+  const drawer = bBox(DETAIL.plank, 0.72, 0.17, 0.04); drawer.position.set(0.34, 0.78, 0.45); g.add(drawer);
+  const drawerPull = detailMesh(new THREE.TorusGeometry(0.055, 0.013, 6, 14), DETAIL.brass, 0.34, 0.76, 0.49);
+  drawerPull.rotation.x = 0.3; g.add(drawerPull);
+  const shelf = bBox(DETAIL.plank, 1.72, 0.08, 0.72); shelf.position.y = 0.3; g.add(shelf);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const leg = bBox(DETAIL.woodDark, 0.14, 0.92, 0.14);
+    leg.position.set(sx * 0.84, 0.46, sz * 0.34); g.add(leg);
+  }
+  for (const sz of [-1, 1]) {
+    const stretcher = bBox(DETAIL.woodDark, 1.68, 0.09, 0.07);
+    stretcher.position.set(0, 0.18, sz * 0.34); g.add(stretcher);
+  }
+  for (const sx of [-1, 1]) {
+    const brace = bBox(DETAIL.woodDark, 0.08, 0.72, 0.06);
+    brace.position.set(sx * 0.84, 0.48, 0); brace.rotation.x = 0.72; g.add(brace);
+  }
+  // Pegboard back with hanging tools (saw, hammer, wrench silhouettes)
+  const back = bBox(DETAIL.plank, 1.95, 0.72, 0.06); back.position.set(0, 1.38, -0.43); g.add(back);
+  for (let i = 0; i < 9; i++) for (let j = 0; j < 3; j++) {
+    const peg = detailMesh(new THREE.CylinderGeometry(0.014, 0.014, 0.07, 7), DETAIL.woodDark,
+      -0.8 + i * 0.2, 1.16 + j * 0.22, -0.38);
+    peg.rotation.x = Math.PI / 2; g.add(peg);
+  }
+  const sawBlade = bBox(DETAIL.steel, 0.58, 0.15, 0.015); sawBlade.position.set(-0.48, 1.42, -0.37); sawBlade.rotation.z = -0.08; g.add(sawBlade);
+  const sawGrip = bBox(DETAIL.woodDark, 0.16, 0.2, 0.045); sawGrip.position.set(-0.84, 1.42, -0.37); g.add(sawGrip);
+  const hangHammer = new THREE.Group(); hangHammer.position.set(0.18, 1.52, -0.37); g.add(hangHammer);
+  hangHammer.add(detailMesh(new THREE.CylinderGeometry(0.022, 0.027, 0.46, 8), DETAIL.wood, 0, -0.2, 0));
+  hangHammer.add(detailMesh(new THREE.BoxGeometry(0.24, 0.09, 0.09), DETAIL.iron, 0, 0.05, 0));
+  const wrench = detailMesh(new THREE.CylinderGeometry(0.02, 0.026, 0.42, 8), DETAIL.iron, 0.58, 1.34, -0.37);
+  wrench.rotation.z = 0.18; g.add(wrench);
+  const wrenchJaw = detailMesh(new THREE.TorusGeometry(0.055, 0.02, 6, 12, Math.PI * 1.45), DETAIL.iron, 0.545, 1.57, -0.37);
+  wrenchJaw.rotation.z = 2.2; g.add(wrenchJaw);
+  // Bench vice with jaws, screw and tommy bar
+  const viceBase = bBox(DETAIL.iron, 0.34, 0.1, 0.34); viceBase.position.set(-0.68, 1.06, 0.2); g.add(viceBase);
+  const jawFixed = bBox(DETAIL.iron, 0.09, 0.24, 0.34); jawFixed.position.set(-0.82, 1.2, 0.2); g.add(jawFixed);
+  const jawSlide = bBox(DETAIL.iron, 0.09, 0.24, 0.34); jawSlide.position.set(-0.56, 1.2, 0.2); g.add(jawSlide);
+  for (const jx of [-0.77, -0.61]) {
+    const jawFace = bBox(DETAIL.steel, 0.025, 0.13, 0.3); jawFace.position.set(jx, 1.27, 0.2); g.add(jawFace);
+  }
+  const screw = detailMesh(new THREE.CylinderGeometry(0.028, 0.028, 0.34, 9), DETAIL.steel, -0.4, 1.14, 0.2);
+  screw.rotation.z = Math.PI / 2; g.add(screw);
+  const tommy = detailMesh(new THREE.CylinderGeometry(0.014, 0.014, 0.44, 7), DETAIL.steel, -0.26, 1.14, 0.2);
+  tommy.rotation.x = Math.PI / 2.4; g.add(tommy);
+  for (const dz of [-0.19, 0.19])
+    g.add(detailMesh(new THREE.SphereGeometry(0.03, 9, 7), DETAIL.woodDark, -0.26, 1.14 + dz * 0.55, 0.2 + dz));
+  const bar = bBox(DETAIL.steel, 0.58, 0.08, 0.15); bar.position.set(0.28, 1.06, 0.08); bar.rotation.y = 0.4; g.add(bar);
+  const ingot2 = bBox(DETAIL.steel, 0.42, 0.07, 0.13); ingot2.position.set(0.3, 1.13, 0.02); ingot2.rotation.y = 0.18; g.add(ingot2);
+  const hammerHead = bBox(DETAIL.iron, 0.26, 0.11, 0.11); hammerHead.position.set(0.68, 1.07, -0.14); g.add(hammerHead);
+  const hammerGrip = detailMesh(new THREE.CylinderGeometry(0.024, 0.03, 0.5, 8), DETAIL.wood, 0.84, 1.04, -0.05);
+  hammerGrip.rotation.z = Math.PI / 2.25; g.add(hammerGrip);
+  // Slatted crate + firewood stack on the lower shelf
+  const crate = new THREE.Group(); crate.position.set(-0.48, 0.34, 0); g.add(crate);
+  for (let i = 0; i < 3; i++) for (const sz of [-1, 1]) {
+    const slat = bBox(DETAIL.plank, 0.56, 0.09, 0.035);
+    slat.position.set(0, 0.07 + i * 0.14, sz * 0.24); crate.add(slat);
+  }
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const corner = bBox(DETAIL.woodDark, 0.06, 0.42, 0.06);
+    corner.position.set(sx * 0.26, 0.21, sz * 0.23); crate.add(corner);
+  }
+  for (let i = 0; i < 5; i++) {
+    const log = detailMesh(new THREE.CylinderGeometry(0.055, 0.065, 0.62, 9), DETAIL.woodDark,
+      0.42 + (i % 3) * 0.14, 0.42 + Math.floor(i / 3) * 0.12, 0);
+    log.rotation.x = Math.PI / 2; g.add(log);
+    const cap = detailMesh(new THREE.CylinderGeometry(0.056, 0.056, 0.02, 9),
+      new THREE.MeshStandardMaterial({ color: 0xd9bd8f, roughness: 1 }),
+      0.42 + (i % 3) * 0.14, 0.42 + Math.floor(i / 3) * 0.12, 0.32);
+    cap.rotation.x = Math.PI / 2; g.add(cap);
+  }
   scene.add(g);
   const w = { group: g, x, z, y, yaw };
   workbenches.push(w);
@@ -4690,21 +4998,56 @@ function plankTexture(base, dark, light) {
   }, 1);
 }
 const BMAT = {};
+function thatchTexture(dark) {
+  return canvasTexture(256, (ctx, sz) => {
+    ctx.fillStyle = dark ? '#7d5f31' : '#a37f42'; ctx.fillRect(0, 0, sz, sz);
+    // Layered straw courses: horizontal shadow lines + dense vertical
+    // straw strokes running down-slope, varied gold/brown/grey.
+    for (let row = 0; row < 6; row++) {
+      const y0 = row * sz / 6;
+      for (let i = 0; i < 340; i++) {
+        const x = hash(row * 400 + i, 71) * sz;
+        const len = 22 + hash(row * 400 + i, 72) * 30;
+        const tones = dark ? ['#6b4f27', '#8f6d38', '#5d4525', '#977a45'] : ['#b89355', '#c8a45e', '#8f6d38', '#d2b878'];
+        ctx.strokeStyle = tones[Math.floor(hash(i, 73 + row) * tones.length)];
+        ctx.globalAlpha = 0.5 + hash(i, 74) * 0.5; ctx.lineWidth = 1 + hash(i, 75) * 1.6;
+        ctx.beginPath(); ctx.moveTo(x, y0 + hash(i, 76) * 8);
+        ctx.lineTo(x + (hash(i, 77) - 0.5) * 7, y0 + len); ctx.stroke();
+      }
+      ctx.globalAlpha = 0.55; ctx.fillStyle = '#3d2c15';
+      ctx.fillRect(0, y0 + sz / 6 - 4, sz, 4); ctx.globalAlpha = 1;
+    }
+  }, 2);
+}
 function initBuildMats() {
   if (BMAT.wall) return;
-  BMAT.wall = new THREE.MeshStandardMaterial({ map: TEX.planks, normalMap: TEX.planksNor,
-    normalScale: new THREE.Vector2(0.55, 0.55), roughness: 0.95 });
-  BMAT.floor = new THREE.MeshStandardMaterial({ map: TEX.planks, normalMap: TEX.planksNor,
+  // Plank orientation: wall boards horizontal (photo texture as-is,
+  // ~9 courses per storey), floorboards along the cell, door boards
+  // vertical (texture rotated 90 degrees).
+  BMAT.wall = new THREE.MeshStandardMaterial({ map: cloneTex(TEX.planks, 1.35, 1.15),
+    normalMap: cloneTex(TEX.planksNor, 1.35, 1.15),
+    normalScale: new THREE.Vector2(0.55, 0.55), color: 0xd8c2a4, roughness: 0.95 });
+  BMAT.floor = new THREE.MeshStandardMaterial({ map: cloneTex(TEX.planks, 1.5, 1.5),
+    normalMap: cloneTex(TEX.planksNor, 1.5, 1.5),
     normalScale: new THREE.Vector2(0.55, 0.55), color: 0xbfae9d, roughness: 0.95 });
-  BMAT.beam = new THREE.MeshStandardMaterial({ color: 0x6e4a2c, roughness: 1 });
-  BMAT.door = new THREE.MeshStandardMaterial({ color: 0x7d5533, roughness: 0.95 });
-  BMAT.stone = new THREE.MeshStandardMaterial({ color: 0x8d9299, roughness: 1 });
-  BMAT.stoneDark = new THREE.MeshStandardMaterial({ color: 0x6f757c, roughness: 1 });
-  BMAT.thatch = new THREE.MeshStandardMaterial({ color: 0xb08d4f, roughness: 1, side: THREE.DoubleSide });
-  BMAT.thatchDark = new THREE.MeshStandardMaterial({ color: 0x8f713c, roughness: 1, side: THREE.DoubleSide });
-  BMAT.glass = new THREE.MeshStandardMaterial({
-    color: 0xbfe0e8, roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.22,
-    side: THREE.DoubleSide, depthWrite: false });
+  BMAT.beam = new THREE.MeshStandardMaterial({ map: cloneTex(TEX.bark, 2.2, 0.55),
+    normalMap: cloneTex(TEX.barkNor, 2.2, 0.55),
+    normalScale: new THREE.Vector2(0.65, 0.65), color: 0xa87c55, roughness: 1 });
+  BMAT.door = new THREE.MeshStandardMaterial({ map: cloneTex(TEX.planks, 0.85, 1.5, Math.PI / 2),
+    normalMap: cloneTex(TEX.planksNor, 0.85, 1.5, Math.PI / 2),
+    normalScale: new THREE.Vector2(0.55, 0.55), color: 0xc4a075, roughness: 0.95 });
+  BMAT.stone = new THREE.MeshStandardMaterial({ map: cloneTex(TEX.rock, 1.6, 1.6),
+    normalMap: cloneTex(TEX.rockNor, 1.6, 1.6),
+    normalScale: new THREE.Vector2(0.8, 0.8), color: 0xbfc3c7, roughness: 1 });
+  BMAT.stoneDark = new THREE.MeshStandardMaterial({ map: cloneTex(TEX.rock, 1.2, 1.2),
+    normalMap: cloneTex(TEX.rockNor, 1.2, 1.2),
+    normalScale: new THREE.Vector2(0.8, 0.8), color: 0x878d94, roughness: 1 });
+  BMAT.thatch = new THREE.MeshStandardMaterial({ map: thatchTexture(false), roughness: 1, side: THREE.DoubleSide });
+  BMAT.thatchDark = new THREE.MeshStandardMaterial({ map: thatchTexture(true), roughness: 1, side: THREE.DoubleSide });
+  BMAT.iron = DETAIL.iron; BMAT.brass = DETAIL.brass; BMAT.rope = DETAIL.rope;
+  BMAT.glass = new THREE.MeshPhysicalMaterial({
+    color: 0xcfe8ee, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.2,
+    clearcoat: 0.7, envMapIntensity: 1.2, side: THREE.DoubleSide, depthWrite: false });
   BMAT.ghostOk = new THREE.MeshBasicMaterial({ color: 0x5fe8b0, transparent: true, opacity: 0.42, depthWrite: false });
   BMAT.ghostBad = new THREE.MeshBasicMaterial({ color: 0xe85f5f, transparent: true, opacity: 0.42, depthWrite: false });
 }
@@ -4752,11 +5095,30 @@ function makePieceMesh(p, ghostMat) {
       g.add(post);
     }
     const rim = bMesh(BOX(CELL + 0.08, 0.16, CELL + 0.08), M.beam, 0, -0.32, 0); g.add(rim);
+    // Rubble-stone courses around the skirt + deck joists under the rim
+    for (let i = 0; i < 5; i++) {
+      const u = -CELL / 2 + 0.32 + i * 0.59, wob = ((i * 37) % 5 - 2) * 0.018;
+      for (const sz of [-1, 1]) {
+        const block = bMesh(BOX(0.52, 0.34, 0.14), i % 2 ? M.stone : M.stoneDark, u + wob, -0.62, sz * (CELL / 2 - 0.02));
+        block.rotation.z = wob * 1.4; g.add(block);
+        const block2 = bMesh(BOX(0.52, 0.3, 0.14), i % 2 ? M.stoneDark : M.stone, u - wob, -1.02, sz * (CELL / 2 - 0.02));
+        g.add(block2);
+      }
+      for (const sx of [-1, 1]) {
+        const block = bMesh(BOX(0.14, 0.34, 0.52), i % 2 ? M.stoneDark : M.stone, sx * (CELL / 2 - 0.02), -0.62, u - wob);
+        g.add(block);
+      }
+      g.add(bMesh(BOX(0.16, 0.2, CELL - 0.1), M.beam, u, -0.38, 0));
+    }
   } else if (p.t === 'floor') {
     if (!opening) {
       g.add(bMesh(BOX(CELL, 0.24, CELL), M.floor, 0, -0.12, 0));
       g.add(bMesh(BOX(CELL, 0.18, 0.22), M.beam, 0, -0.3, CELL / 2 - 0.11));
       g.add(bMesh(BOX(CELL, 0.18, 0.22), M.beam, 0, -0.3, -CELL / 2 + 0.11));
+      for (let i = 0; i < 5; i++)
+        g.add(bMesh(BOX(0.15, 0.2, CELL - 0.16), M.beam, -CELL / 2 + 0.34 + i * 0.58, -0.34, 0));
+      g.add(bMesh(BOX(0.2, 0.2, CELL), M.beam, CELL / 2 - 0.1, -0.32, 0));
+      g.add(bMesh(BOX(0.2, 0.2, CELL), M.beam, -CELL / 2 + 0.1, -0.32, 0));
     } else {
       // hatch variant: side strips + framed opening over the stairs
       const rot = (opening.d === 1 || opening.d === 3) ? Math.PI / 2 : 0;
@@ -4779,6 +5141,11 @@ function makePieceMesh(p, ghostMat) {
     const W = CELL, H = STOREY, T = 0.18;
     if (p.t === 'wall') {
       sub.add(bMesh(BOX(W, H, T), M.wall, 0, H / 2, 0));
+      // Vertical battens over the horizontal boards + diagonal brace
+      for (const bx of [-1.02, -0.34, 0.34, 1.02])
+        sub.add(bMesh(BOX(0.13, H - 0.34, T + 0.07), M.beam, bx, H / 2, 0));
+      const brace = bMesh(BOX(0.14, H * 0.92, T + 0.05), M.beam, 0, H / 2, 0);
+      brace.rotation.z = 0.62; sub.add(brace);
     } else if (p.t === 'window') {
       const ow = 1.15, oh = 1.15, oy = 1.62;   // opening centre height
       const sideW = (W - ow) / 2;
@@ -4794,6 +5161,13 @@ function makePieceMesh(p, ghostMat) {
       sub.add(bMesh(BOX(ft, oh, T + 0.08), M.beam, ow / 2 + ft / 2, oy, 0));
       sub.add(bMesh(BOX(0.055, oh, 0.06), M.beam, 0, oy, 0));
       sub.add(bMesh(BOX(ow, 0.055, 0.06), M.beam, 0, oy, 0));
+      for (const mx of [-ow / 4, ow / 4])
+        sub.add(bMesh(BOX(0.035, oh, 0.045), M.beam, mx, oy, 0));
+      const sill = bMesh(BOX(ow + 0.34, 0.07, T + 0.3), M.beam, 0, oy - oh / 2 - ft - 0.045, 0.05);
+      sill.rotation.x = 0.16; sub.add(sill);
+      const latch = bMesh(BOX(0.16, 0.035, 0.04), M.iron, 0.1, oy - 0.02, T / 2 + 0.05);
+      latch.rotation.z = -0.35; sub.add(latch);
+      sub.add(bMesh(new THREE.SphereGeometry(0.032, 9, 7), M.brass, 0.02, oy, T / 2 + 0.055));
       if (!ghostMat) {
         const glass = new THREE.Mesh(new THREE.PlaneGeometry(ow, oh), BMAT.glass);
         glass.position.set(0, oy, 0); sub.add(glass);
@@ -4808,10 +5182,25 @@ function makePieceMesh(p, ghostMat) {
       pivot.position.set(-ow / 2, 0, 0);
       const panel = bMesh(BOX(ow - 0.04, oh - 0.04, 0.09), M.door, ow / 2, oh / 2, 0);
       pivot.add(panel);
-      for (const yy of [0.45, 1.15, 1.85])
-        pivot.add(bMesh(BOX(ow - 0.1, 0.14, 0.12), M.beam, ow / 2, yy, 0));
-      const knob = bMesh(new THREE.SphereGeometry(0.055, 10, 8), M.beam, ow - 0.16, 1.05, 0.1);
-      pivot.add(knob);
+      // Ledge-and-brace construction: 3 ledges + diagonal, both faces
+      for (const yy of [0.42, 1.14, 1.86])
+        pivot.add(bMesh(BOX(ow - 0.08, 0.15, 0.13), M.beam, ow / 2, yy, 0));
+      const diag = bMesh(BOX(0.14, 1.62, 0.12), M.beam, ow / 2, 1.14, 0);
+      diag.rotation.z = 0.58; pivot.add(diag);
+      // Iron strap hinges from the pivot edge + ring handle both sides
+      for (const yy of [0.42, 1.14, 1.86]) {
+        pivot.add(bMesh(BOX(0.52, 0.07, 0.035), M.iron, 0.28, yy, 0.085));
+        pivot.add(bMesh(BOX(0.52, 0.07, 0.035), M.iron, 0.28, yy, -0.085));
+        const pin = bMesh(new THREE.CylinderGeometry(0.035, 0.035, 0.2, 8), M.iron, 0.02, yy, 0);
+        pivot.add(pin);
+      }
+      for (const sz of [-1, 1]) {
+        pivot.add(bMesh(BOX(0.13, 0.2, 0.03), M.iron, ow - 0.18, 1.08, sz * 0.075));
+        const ring = bMesh(new THREE.TorusGeometry(0.085, 0.016, 7, 16), M.iron, ow - 0.18, 0.97, sz * 0.11);
+        ring.rotation.x = 0.25; pivot.add(ring);
+      }
+      const threshold = bMesh(BOX(ow + 0.24, 0.09, T + 0.34), M.stoneDark, 0, 0.045, 0);
+      sub.add(threshold);
       pivot.rotation.y = p.open ? -1.85 : 0;
       sub.add(pivot);
       p.doorPivot = pivot;
@@ -4831,17 +5220,26 @@ function makePieceMesh(p, ghostMat) {
       const step = bMesh(BOX(2.2, 0.16, CELL / steps + 0.06), M.floor,
         0, t * STOREY - 0.08, -CELL / 2 + t * CELL);
       sub.add(step);
+      // Tread nosing + riser board so each step reads as carpentry
+      sub.add(bMesh(BOX(2.24, 0.055, 0.07), M.beam, 0, t * STOREY - 0.015, -CELL / 2 + t * CELL - CELL / steps / 2));
+      sub.add(bMesh(BOX(2.16, STOREY / steps - 0.05, 0.045), M.beam,
+        0, t * STOREY - STOREY / steps / 2 - 0.06, -CELL / 2 + t * CELL - CELL / steps / 2 + 0.03));
     }
     for (const s of [-1, 1]) {
       const stringer = bMesh(BOX(0.14, 0.3, Math.hypot(CELL, STOREY)), M.beam, s * 1.12, STOREY / 2 - 0.25, 0);
       stringer.rotation.x = -Math.atan2(STOREY, CELL);
       sub.add(stringer);
       // railing posts + handrail on both sides
-      for (let i = 0; i <= 3; i++) {
-        const t = i / 3;
-        const post = bMesh(BOX(0.09, 0.95, 0.09), M.beam, s * 1.12, t * STOREY + 0.45, -CELL / 2 + t * CELL);
+      for (let i = 0; i <= 6; i++) {
+        const t = i / 6;
+        const post = bMesh(BOX(0.075, 0.95, 0.075), M.beam, s * 1.12, t * STOREY + 0.45, -CELL / 2 + t * CELL);
         sub.add(post);
+        if (i === 0 || i === 6)
+          sub.add(bMesh(new THREE.SphereGeometry(0.075, 10, 8), M.beam, s * 1.12, t * STOREY + 0.97, -CELL / 2 + t * CELL));
       }
+      const midRail = bMesh(BOX(0.06, 0.06, Math.hypot(CELL, STOREY)), M.beam, s * 1.12, STOREY / 2 + 0.48, 0);
+      midRail.rotation.x = -Math.atan2(STOREY, CELL);
+      sub.add(midRail);
       const rail = bMesh(BOX(0.09, 0.09, Math.hypot(CELL, STOREY)), M.beam, s * 1.12, STOREY / 2 + 0.95, 0);
       rail.rotation.x = -Math.atan2(STOREY, CELL);
       sub.add(rail);
@@ -4864,7 +5262,23 @@ function makePieceMesh(p, ghostMat) {
         panel.rotation.x = s * ang;
         sub.add(panel);
       }
+      // Layered thatch courses stepping down each slope + ridge roll
+      for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
+        const t = 0.18 + i * 0.22;
+        const course = bMesh(BOX(CELL + 0.14, 0.07, slopeLen * 0.3), i % 2 ? M.thatchDark : M.thatch,
+          0, rise * (1 - t) + 0.075, s * half * t);
+        course.rotation.x = s * ang;
+        sub.add(course);
+      }
+      const ridgeRoll = bMesh(new THREE.CylinderGeometry(0.17, 0.17, CELL + 0.18, 10), M.thatchDark, 0, rise + 0.09, 0);
+      ridgeRoll.rotation.z = Math.PI / 2; sub.add(ridgeRoll);
       sub.add(bMesh(BOX(CELL + 0.16, 0.16, 0.3), M.beam, 0, rise + 0.04, 0)); // ridge beam
+      // Exposed rafter tails under both eaves
+      for (const s of [-1, 1]) for (let i = 0; i < 5; i++) {
+        const rafter = bMesh(BOX(0.11, 0.13, 0.62), M.beam, -CELL / 2 + 0.32 + i * 0.59, 0.02, s * (CELL / 2 + 0.12));
+        rafter.rotation.x = s * ang;
+        sub.add(rafter);
+      }
       // gable end triangles only where no roof continues the ridge
       const endShape = new THREE.Shape();
       endShape.moveTo(-CELL / 2, 0); endShape.lineTo(CELL / 2, 0); endShape.lineTo(0, rise); endShape.closePath();
