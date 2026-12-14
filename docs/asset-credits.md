@@ -94,3 +94,22 @@ blocky "Minecraft" models next to the Ultimate Animated Animals cow
   and in each GLB's `asset.copyright`. Cow/crab remain Quaternius CC0
   as above. Source copies in `assets/animals/` (not pushed — binary);
   shipped base64 in `assets-animals.js`.
+
+## v51 crab replacement (Grab3D, CC0)
+
+Maa asked for a realistic crab. The Quaternius Crab Enemy is replaced
+by the Grab3D red rock crab (Sally Lightfoot), low-poly game version
+derived from their high-detail scan:
+
+- Source: https://grab3d.com/models/animals/low-poly-crab/
+  (high-detail original: https://grab3d.com/models/animals/crab/)
+- Licence: CC0 1.0 public domain, stated on the model page
+  ("Free under CC0 for personal and commercial use, no attribution")
+  and in the GLB node extras (`license: CC0-1.0`, source grab3d.com).
+- 5,994 triangles, palette texture, 0.20 x 0.13 x 0.07 m native;
+  scaled x2.3 in game (~0.46 m across). Static pose, no rig:
+  walk/attack/death are procedural overlays (sideways scuttle rock,
+  claw-raise tilt + lunge, death flip).
+- Optimized with glTF-Transform weld + quantize:
+  613,364 B raw -> ~397 KB; shipped base64 in assets-animals.js,
+  source copy in `assets/animals/crab.glb` (not pushed - binary).
