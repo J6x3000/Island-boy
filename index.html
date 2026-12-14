@@ -193,7 +193,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v53 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v54 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -406,14 +406,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v53 · GLB…</div>
+  <div class="ver" id="titleVer">v54 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=53"></script>
-<script src="assets-animals.js?v=53"></script>
+<script src="assets-textures.js?v=54"></script>
+<script src="assets-animals.js?v=54"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 53;
+const BUILD_VERSION = 54;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -1116,10 +1116,12 @@ const MAT = {
   shroomCap: new THREE.MeshStandardMaterial({ color: 0xd63a2a, roughness: 0.5, emissive: 0x4a0d06, emissiveIntensity: 0.55 }),
   shroomSpot: new THREE.MeshStandardMaterial({ color: 0xfff3dc, roughness: 0.8, emissive: 0x332817, emissiveIntensity: 0.4 }),
   hempLeaf: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }),
-  hempStalk: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.94 })
+  hempStalk: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.94 }),
+  bushLeaf: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }),
+  bushTwig: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.96 })
 };
 
-addTripWobble(MAT.frond, 0.045); addTripWobble(MAT.canopy, 0.028); addTripWobble(MAT.hempStalk, 0.02); addTripWobble(MAT.hempLeaf, 0.03);
+addTripWobble(MAT.frond, 0.045); addTripWobble(MAT.canopy, 0.028); addTripWobble(MAT.hempStalk, 0.02); addTripWobble(MAT.hempLeaf, 0.03); addTripWobble(MAT.bushLeaf, 0.026); addTripWobble(MAT.bushTwig, 0.011);
 // bent palm trunk geometry
 function palmTrunkGeo() {
   const g = new THREE.CylinderGeometry(0.13, 0.24, 5.6, 9, 24);
@@ -1385,6 +1387,131 @@ function hempPlantGeos(seedOff) {
   return { stemGeo: finish(stem), leafGeo: finish(leaf) };
 }
 
+// Realistic bush, merged into two instanced geometries (twiggy branching
+// stems + many small leaves) in three silhouette variants. Maa: the old
+// displaced-icosphere bushes read as green rocks. Now 7-9 woody stems
+// fork twice from the base, every fork carries rosettes of small pointed
+// oval leaves (dark inside, sunlit outside), so the silhouette is an
+// irregular leafy mass with visible twigs, not a solid ball. Origin at
+// the ground, ~1.15 m tall, ~1.7 m across before instance scaling.
+function bushGeos(seedOff) {
+  let seed = 246813579 + seedOff * 1357911;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const rrange = (a, b) => a + rand() * (b - a);
+  const twig = { pos: [], col: [], uv: [] }, leaf = { pos: [], col: [], uv: [] };
+  const C = (h, s2, l) => new THREE.Color().setHSL(h, s2, l);
+  const tri = (g, a, b, c, ca, cb, cc, ua, ub, uc) => {
+    g.pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+    g.col.push(ca.r, ca.g, ca.b, cb.r, cb.g, cb.b, cc.r, cc.g, cc.b);
+    g.uv.push(...ua, ...ub, ...uc);
+  };
+  const quad = (g, a, b, c, d, ca, cb, cc, cd) => {
+    tri(g, a, b, c, ca, cb, cc, [0, 0], [1, 0], [1, 1]);
+    tri(g, a, c, d, ca, cc, cd, [0, 0], [1, 1], [0, 1]);
+  };
+  const tube = (pts, r0, r1, colA, colB, radial = 4) => {
+    const rings = [];
+    for (let i = 0; i < pts.length; i++) {
+      const t = i / (pts.length - 1);
+      const tan = pts[Math.min(i + 1, pts.length - 1)].clone().sub(pts[Math.max(i - 1, 0)]).normalize();
+      const ref = Math.abs(tan.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+      const n = new THREE.Vector3().crossVectors(ref, tan).normalize();
+      const bn = new THREE.Vector3().crossVectors(tan, n);
+      const r = r0 + (r1 - r0) * t, ring = [];
+      for (let k = 0; k < radial; k++) {
+        const a = (k / radial) * Math.PI * 2 + seedOff * 1.7;
+        ring.push(pts[i].clone().addScaledVector(n, Math.cos(a) * r).addScaledVector(bn, Math.sin(a) * r));
+      }
+      rings.push({ ring, col: colA.clone().lerp(colB, t) });
+    }
+    for (let i = 0; i < rings.length - 1; i++)
+      for (let k = 0; k < radial; k++) {
+        const k2 = (k + 1) % radial;
+        quad(twig, rings[i].ring[k], rings[i].ring[k2], rings[i + 1].ring[k2], rings[i + 1].ring[k],
+          rings[i].col, rings[i].col, rings[i + 1].col, rings[i + 1].col);
+      }
+  };
+  // one small pointed-oval leaf, folded along the midrib, drooping tip
+  const oneLeaf = (base, dir, len, wid, colBase, colTip) => {
+    const across = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0));
+    if (across.lengthSq() < 0.05) across.set(1, 0, 0); else across.normalize();
+    const SEG = 1;
+    let prevL = base.clone(), prevR = base.clone(), prevC = colBase;
+    for (let i = 1; i <= SEG; i++) {
+      const t = i / SEG;
+      const centre = base.clone().addScaledVector(dir, len * t);
+      centre.y -= len * 0.22 * t * t;
+      const w = wid * Math.sin(Math.PI * (0.14 + t * 0.6));
+      const L = centre.clone().addScaledVector(across, -w);
+      const R = centre.clone().addScaledVector(across, w);
+      L.y -= w * 0.55; R.y -= w * 0.55;
+      const col = colBase.clone().lerp(colTip, t);
+      tri(leaf, prevL, prevR, R, prevC, prevC, col, [0, (i - 1) / SEG], [1, (i - 1) / SEG], [1, t]);
+      tri(leaf, prevL, R, L, prevC, col, col, [0, (i - 1) / SEG], [1, t], [0, t]);
+      prevL = L; prevR = R; prevC = col;
+    }
+    const tip = base.clone().addScaledVector(dir, len * 1.12);
+    tip.y -= len * 0.26;
+    tri(leaf, prevL, prevR, tip, prevC, prevC, colTip, [0, 1], [1, 1], [0.5, 1]);
+  };
+  // rosette of leaves fanning out of a twig node; outer/higher = lighter
+  const cluster = (centre, outDir, scale, lightBoost) => {
+    const n = 5 + Math.floor(rand() * 3);
+    const hue = 0.3 + rand() * 0.045;
+    for (let i = 0; i < n; i++) {
+      const yaw = rand() * Math.PI * 2;
+      const dir = outDir.clone().multiplyScalar(rrange(0.45, 0.95))
+        .add(new THREE.Vector3(Math.sin(yaw) * 0.75, rrange(-0.12, 0.62), Math.cos(yaw) * 0.75)).normalize();
+      const light = 0.13 + lightBoost + rand() * 0.09;
+      const base = centre.clone().addScaledVector(dir, rrange(0.01, 0.05));
+      oneLeaf(base, dir, rrange(0.17, 0.26) * scale, rrange(0.058, 0.082) * scale,
+        C(hue, 0.5, light), C(hue + 0.02, 0.46, light + 0.1));
+    }
+  };
+  // recursive woody branch: curved tube, leaf clusters along it, forks
+  const branch = (base, dir, len, radius, depth) => {
+    const bend = new THREE.Vector3(rrange(-0.16, 0.16), rrange(-0.05, 0.14), rrange(-0.16, 0.16));
+    const pt = t => base.clone().addScaledVector(dir, len * t)
+      .addScaledVector(bend, len * t * t)
+      .add(new THREE.Vector3(0, -len * 0.1 * t * t * (depth > 0 ? 1 : 0.3), 0));
+    tube([0, 0.35, 0.7, 1].map(pt), radius, radius * 0.45,
+      C(0.08, 0.38, 0.16 + depth * 0.03), C(0.24, 0.36, 0.26), depth === 0 ? 5 : 4);
+    const out = dir.clone(); out.y = Math.max(0.05, out.y * 0.5); out.normalize();
+    const lightBoost = Math.min(0.13, base.y * 0.1 + depth * 0.035);
+    cluster(pt(depth === 0 ? 0.38 : 0.72), out, 0.92 - depth * 0.06, lightBoost);
+    cluster(pt(1), out, 1.06 - depth * 0.06, lightBoost + 0.055);
+    if (depth >= 2) return;
+    const forks = 2;
+    for (let f = 0; f < forks; f++) {
+      const t = [0.55, 0.9][f] + rrange(-0.07, 0.07);
+      const yaw = rand() * Math.PI * 2;
+      const nd = dir.clone().multiplyScalar(rrange(0.55, 0.85))
+        .add(new THREE.Vector3(Math.sin(yaw) * rrange(0.35, 0.7), rrange(0.05, 0.42), Math.cos(yaw) * rrange(0.35, 0.7)))
+        .normalize();
+      branch(pt(Math.min(1, t)), nd, len * rrange(0.46, 0.58), radius * 0.58, depth + 1);
+    }
+  };
+  const STEMS = 7;
+  for (let si = 0; si < STEMS; si++) {
+    const centre = si < 2;
+    const yaw = (si / STEMS) * Math.PI * 2 + rrange(-0.35, 0.35);
+    const lean = centre ? rrange(0.1, 0.24) : rrange(0.42, 0.72);
+    const dir = new THREE.Vector3(Math.sin(yaw) * lean, 1, Math.cos(yaw) * lean).normalize();
+    const base = new THREE.Vector3(Math.sin(yaw) * rrange(0.02, 0.1), -0.03, Math.cos(yaw) * rrange(0.02, 0.1));
+    branch(base, dir, centre ? rrange(0.72, 0.84) : rrange(0.58, 0.74), centre ? 0.021 : 0.017, 0);
+  }
+  const finish = g => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(g.pos, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(g.col, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(g.uv, 2));
+    geo.computeVertexNormals();
+    geo.computeBoundingBox();
+    return geo;
+  };
+  return { twigGeo: finish(twig), leafGeo: finish(leaf) };
+}
+
 const nodes = [];   // gatherables {type,x,z,y,hp,maxHp,alive,respawnT,parts:[{im,idx,pos,quat,scale}],shake}
 function addPart(node, im, idx, pos, quat, scale) {
   node.parts.push({ im, idx, pos: pos.clone(), quat: quat.clone(), scale: scale.clone() });
@@ -1442,8 +1569,15 @@ for (let v = 0; v < HEMP_VARIANTS; v++) {
     leaf: makeIM(geos.leafGeo, MAT.hempLeaf, Math.ceil(FIBER / HEMP_VARIANTS), false)
   });
 }
-const bushIM = makeIM(canopyGeo(), MAT.canopy, BUSH);
-const berryIM = makeIM(new THREE.SphereGeometry(0.09, 7, 5), MAT.berry, BUSH * 11, false);
+MAT.bushLeaf.map = hempLeafTexture();
+const BUSH_VARIANTS = 3;
+const bushGeosList = [];
+for (let v = 0; v < BUSH_VARIANTS; v++) bushGeosList.push(bushGeos(v + 1));
+const berryBushIMs = bushGeosList.map(g => ({
+  twig: makeIM(g.twigGeo, MAT.bushTwig, Math.ceil(BUSH / BUSH_VARIANTS), false),
+  leaf: makeIM(g.leafGeo, MAT.bushLeaf, Math.ceil(BUSH / BUSH_VARIANTS))
+}));
+const berryIM = makeIM(new THREE.SphereGeometry(0.062, 7, 5), MAT.berry, BUSH * 14, false);
 const SHROOM = 18, SHROOM_PER = 9, SHROOM_SPOTS = 4;
 const shroomStemIM = makeIM(new THREE.CylinderGeometry(0.028, 0.042, 0.3, 8), MAT.shroomStem, SHROOM * SHROOM_PER, false);
 const shroomCapIM = makeIM(new THREE.SphereGeometry(0.11, 14, 9, 0, Math.PI * 2, 0, Math.PI / 2), MAT.shroomCap, SHROOM * SHROOM_PER);
@@ -1541,14 +1675,19 @@ for (let i = 0; i < FIBER; i++) {
 for (let i = 0; i < BUSH; i++) {
   const s = scatterPos(0.7, 4.0, 6, 46); if (!s) continue;
   const node = { type: 'berry', name: 'Berry bush', x: s.x, z: s.z, y: s.h, hp: 3, maxHp: 3, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.58 };
-  const sc = rr(0.85, 1.2); node.collR *= sc;
-  addPart(node, bushIM, i, new THREE.Vector3(s.x, s.h + 0.62 * sc, s.z),
-    quatFromEuler(rr(0, 3), rr(0, 3), 0), new THREE.Vector3(sc * 0.58, sc * 0.46, sc * 0.58));
-  for (let b = 0; b < 11; b++) {
-    const a = rr(0, Math.PI * 2), e = rr(-0.2, 1.1), rad = 0.8 * sc;
-    addPart(node, berryIM, i * 11 + b,
-      new THREE.Vector3(s.x + Math.cos(a) * Math.cos(e) * rad, s.h + 0.62 * sc + Math.sin(e) * rad * 0.8, s.z + Math.sin(a) * Math.cos(e) * rad),
-      qIdentity, new THREE.Vector3(1, 1, 1));
+  const sc = rr(0.8, 1.08); node.collR *= sc;
+  const variant = berryBushIMs[i % BUSH_VARIANTS], vidx = Math.floor(i / BUSH_VARIANTS);
+  const bquat = quatFromEuler(rr(-0.04, 0.04), rr(0, Math.PI * 2), rr(-0.04, 0.04));
+  const bpos = new THREE.Vector3(s.x, s.h - 0.02, s.z);
+  const bscale = new THREE.Vector3(sc, sc * rr(0.9, 1.05), sc);
+  addPart(node, variant.twig, vidx, bpos, bquat, bscale);
+  addPart(node, variant.leaf, vidx, bpos, bquat, bscale);
+  // berries in little clusters on the outer leaf shell
+  for (let b = 0; b < 14; b++) {
+    const cl = Math.floor(b / 3), a = cl * 2.4 + rr(-0.35, 0.35), e = rr(0.05, 1.05), rad = rr(0.62, 0.82) * sc;
+    addPart(node, berryIM, i * 14 + b,
+      new THREE.Vector3(s.x + Math.cos(a) * Math.cos(e) * rad, s.h + (0.34 + Math.sin(e) * 0.62) * sc, s.z + Math.sin(a) * Math.cos(e) * rad),
+      qIdentity, new THREE.Vector3(rr(0.8, 1.15), rr(0.8, 1.15), rr(0.8, 1.15)));
   }
   nodes.push(node);
 }
@@ -1585,14 +1724,14 @@ for (let i = 0; i < SHROOM; i++) {
   }
   nodes.push(node);
 }
-for (const im of [palmTrunkIM, frondIM, coconutIM, leafyTrunkIM, branchIM, canopyIM, rockIM, oreIM, oreChunkIM, ...hempIMs.flatMap(h => [h.stem, h.leaf]), bushIM, berryIM, shroomStemIM, shroomCapIM, shroomSpotIM])
+for (const im of [palmTrunkIM, frondIM, coconutIM, leafyTrunkIM, branchIM, canopyIM, rockIM, oreIM, oreChunkIM, ...hempIMs.flatMap(h => [h.stem, h.leaf]), ...berryBushIMs.flatMap(b => [b.twig, b.leaf]), berryIM, shroomStemIM, shroomCapIM, shroomSpotIM])
   im.instanceMatrix.needsUpdate = true;
 // tint variation
 {
   const c = new THREE.Color();
   for (let i = 0; i < canopyIM.count; i++) { c.setRGB(0.78 + hash(i,1)*0.34, 0.88 + hash(i,2)*0.3, 0.72 + hash(i,3)*0.3); canopyIM.setColorAt(i, c); }
   for (let i = 0; i < frondIM.count; i++) { c.setRGB(0.8 + hash(i,4)*0.32, 0.9 + hash(i,5)*0.28, 0.75 + hash(i,6)*0.28); frondIM.setColorAt(i, c); }
-  for (let i = 0; i < bushIM.count; i++) { c.setRGB(0.8 + hash(i,6)*0.3, 0.9 + hash(i,7)*0.26, 0.74 + hash(i,8)*0.26); bushIM.setColorAt(i, c); }
+  for (const b of berryBushIMs) for (let i = 0; i < b.leaf.count; i++) { c.setRGB(0.92 + hash(i,6)*0.2, 0.96 + hash(i,7)*0.16, 0.88 + hash(i,8)*0.18); b.leaf.setColorAt(i, c); b.twig.setColorAt(i, c); }
   for (let i = 0; i < rockIM.count; i++) { const v = 0.85 + hash(i, 7) * 0.3; c.setRGB(v, v, v * 1.02); rockIM.setColorAt(i, c); }
   for (let i = 0; i < oreIM.count; i++) { c.setRGB(0.82 + hash(i, 9) * 0.36, 0.78 + hash(i, 10) * 0.3, 0.74 + hash(i, 11) * 0.26); oreIM.setColorAt(i, c); }
   for (const h of hempIMs) for (let i = 0; i < h.leaf.count; i++) { c.setRGB(0.9 + hash(i, 12) * 0.18, 0.94 + hash(i, 13) * 0.14, 0.88 + hash(i, 14) * 0.16); h.leaf.setColorAt(i, c); h.stem.setColorAt(i, c); }
@@ -1757,19 +1896,11 @@ function setVegetationDensity(tier) {
 
   // --- bushes (darker than berry bushes): real fiber gather nodes ---
   const DECOR_BUSH = 72;
-  const bushGeo = (() => {
-    const g = new THREE.IcosahedronGeometry(1.5, 1);
-    const p = g.attributes.position, v = new THREE.Vector3();
-    for (let i = 0; i < p.count; i++) {
-      v.set(p.getX(i), p.getY(i), p.getZ(i));
-      const d = v.clone().normalize();
-      const n = hash(Math.round(d.x * 6) + 90, Math.round(d.y * 6) * 3 + Math.round(d.z * 6));
-      v.multiplyScalar(0.84 + n * 0.34); v.y *= 0.78;
-      p.setXYZ(i, v.x, v.y, v.z);
-    }
-    g.computeVertexNormals(); return g;
-  })();
-  const decorBushIM = makeIM(bushGeo, MAT.canopy, DECOR_BUSH);
+  const decorBushIMs = bushGeosList.map(g => ({
+    twig: makeIM(g.twigGeo, MAT.bushTwig, Math.ceil(DECOR_BUSH / BUSH_VARIANTS), false),
+    leaf: makeIM(g.leafGeo, MAT.bushLeaf, Math.ceil(DECOR_BUSH / BUSH_VARIANTS))
+  }));
+  const decorBushCounts = [0, 0, 0];
   let bushesPlaced = 0;
   for (let i = 0; i < DECOR_BUSH * 6 && bushesPlaced < DECOR_BUSH; i++) {
     const s = vegSpot(0.3, 0.3); if (!s) continue;
@@ -1780,18 +1911,23 @@ function setVegetationDensity(tier) {
     // hp 1 / +1 fiber with a long regrow keeps 72 bushes from flooding
     // the fiber economy (hemp stays the main fiber source).
     const node = { type: 'fiber', name: 'Bush', x: s.x, z: s.z, y: s.h, hp: 1, maxHp: 1, alive: true, respawnT: 0, respawnSec: 360, parts: [], shake: 0, collR: 0.5 * sc };
-    addPart(node, decorBushIM, bushesPlaced,
-      new THREE.Vector3(s.x, s.h + 0.5 * sc, s.z),
-      quatFromEuler(rr(0, 3), rr(0, 3), 0),
-      new THREE.Vector3(sc * 0.62, sc * 0.48, sc * 0.62));
+    const vi = bushesPlaced % BUSH_VARIANTS, variant = decorBushIMs[vi], vidx = decorBushCounts[vi]++;
+    const bquat = quatFromEuler(rr(-0.05, 0.05), rr(0, Math.PI * 2), rr(-0.05, 0.05));
+    const bpos = new THREE.Vector3(s.x, s.h - 0.02, s.z);
+    const bscale = new THREE.Vector3(sc * 1.12, sc * rr(0.95, 1.12), sc * 1.12);
+    addPart(node, variant.twig, vidx, bpos, bquat, bscale);
+    addPart(node, variant.leaf, vidx, bpos, bquat, bscale);
     nodes.push(node);
-    c.setRGB(0.62 + rnd() * 0.26, 0.78 + rnd() * 0.26, 0.58 + rnd() * 0.24);
-    decorBushIM.setColorAt(bushesPlaced, c);
+    c.setRGB(0.78 + rnd() * 0.24, 0.86 + rnd() * 0.22, 0.74 + rnd() * 0.22);
+    variant.leaf.setColorAt(vidx, c);
+    variant.twig.setColorAt(vidx, c);
     decorSpots.push({ x: s.x, z: s.z, r: 0.5 * sc });
     bushesPlaced++;
   }
-  decorBushIM.count = bushesPlaced;
-  decorBushIM.instanceMatrix.needsUpdate = true;
+  decorBushIMs.forEach((b, vi) => {
+    b.twig.count = decorBushCounts[vi]; b.leaf.count = decorBushCounts[vi];
+    b.twig.instanceMatrix.needsUpdate = true; b.leaf.instanceMatrix.needsUpdate = true;
+  });
 
   // --- grass tufts: cross-plane blades, wind sway ---
   const GRASS = 4600;
