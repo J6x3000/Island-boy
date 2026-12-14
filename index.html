@@ -193,7 +193,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v47 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v48 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -340,7 +340,7 @@
   <p><b>Survive:</b> watch hunger, thirst and warmth. Nights are cold; a torch or campfire keeps you warm.</p>
   <p><b>Mushrooms:</b> red mushroom patches grow in the grass. Swing to gather, tap the mushroom in the top resource bar to eat. Tasty and filling &mdash; but 1 in 4 is psychedelic: colours melt, the world breathes and warps, shamanic psytrance pulses for about 50 seconds — and the animals turn hostile and hunt YOU until it wears off.</p>
   <p><b>Sound:</b> chop, footsteps and other effects toggle with the Sound button. <b>Music</b> toggles the background ambience (birds, crickets, waves, campfire, furnace); it switches off automatically during a mushroom trip so only the psytrance and deep breathing play, and the picture swells with each breath.</p>
-  <p><b>Sound credits:</b> effects and ambience are clean Freesound recordings (CC0) by super8ude, birdswkaren, NoisyRedFox, ecfike, ahriik, nonamethefish, RyanKingArt, HighPeakEmma, BlondPanda, Ali_6868, Luthien22, FaKexxChaos, Benthran, OwlStorm, iwanPlays, GemstoneProductions99, Montacue, j1987, onehugeeye, Artmasterrich, MBPL, JarredGibb, TheKingOfGeeks360 and KL_Falcon, el_boss, BranndyBottle, loganzsound (anvil clangs) and myLoop (furnace fire). Full list with links in docs/sound-credits.md. Ground, bark, rock and plank photo textures are Poly Haven CC0 (Rob Tuytel, Charlotte Baglioni, Dimitrios Savva/Rico Cilliers); animal models are Quaternius CC0. See docs/asset-credits.md.</p>
+  <p><b>Sound credits:</b> effects and ambience are clean Freesound recordings (CC0) by super8ude, birdswkaren, NoisyRedFox, ecfike, ahriik, nonamethefish, RyanKingArt, HighPeakEmma, BlondPanda, Ali_6868, Luthien22, FaKexxChaos, Benthran, OwlStorm, iwanPlays, GemstoneProductions99, Montacue, j1987, onehugeeye, Artmasterrich, MBPL, JarredGibb, TheKingOfGeeks360 and KL_Falcon, el_boss, BranndyBottle, loganzsound (anvil clangs) and myLoop (furnace fire). Full list with links in docs/sound-credits.md. Ground, bark, rock and plank photo textures are Poly Haven CC0 (Rob Tuytel, Charlotte Baglioni, Dimitrios Savva/Rico Cilliers); cow/crab models are Quaternius CC0; pig/chicken by Polyfork (https://polyfork.dev/asset/pig-base, https://polyfork.dev/asset/chicken-base), CC BY 4.0, modified. See docs/asset-credits.md.</p>
   <p><b>Metal:</b> rusty <b>metal ore</b> rocks dot the island, but an axe just bounces off — craft a <b>stone pickaxe (kirka)</b> first (3 stone + 2 wood + 1 fiber, hotbar when equipped) and mine ore with it. Render <b>low-grade fuel</b> from animal fat + fiber, build a <b>furnace</b> (15 stone + 6 wood + 2 fuel) and smelt <b>2 ore + 3 wood into 1 metal bar</b> in 20 seconds — tap USE at the furnace or use the Craft menu to queue more bars. Place a <b>workbench</b> on a foundation and an <b>anvil</b> (5 bars) beside it, then forge a <b>metal axe</b>, <b>metal pickaxe</b> and <b>metal sword</b> (equip it from the hotbar). Tools switch by themselves: sword for animals, axe for wood, pickaxe for stone and ore.</p>
   <p><b>Armor:</b> craft a full set — <b>fiber armor</b> (20 fiber, armor 5), <b>leather armor</b> (8 leather + 6 fiber, armor 12) or <b>metal armor</b> (8 metal bars + 4 leather at a workbench + anvil, armor 20). Each armor point cuts <b>attack</b> damage by 2% (so metal armor takes 40% less from animals), and the set is worn over your clothes with its own helmet, chest plate and leg guards. It does not protect against hunger, thirst, cold or falls. Your armor stays on you when you die, like your clothes.</p>
   <p><b>Healing:</b> food only heals a little, and you cannot eat on a full stomach. Craft <b>bandages</b> from <b>3 fiber</b> and tap the Bandage in your hotbar (it must be on the hotbar to use) to restore <b>+25 health</b> over a few seconds — hunger does not matter. A bandage is never wasted at full health.</p>
@@ -406,14 +406,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v47 · GLB…</div>
+  <div class="ver" id="titleVer">v48 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=47"></script>
-<script src="assets-animals.js?v=47"></script>
+<script src="assets-textures.js?v=48"></script>
+<script src="assets-animals.js?v=48"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 47;
+const BUILD_VERSION = 48;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -6464,19 +6464,20 @@ for (const key of Object.keys(RESPAWN_DEFS))
 $('respawnBtn').addEventListener('click', doRespawn);
 
 
-// ---------- CC0 animal models (Quaternius, via Poly Pizza) ----------
-// Chicken/pig (Farm Animal Pack), cow (Ultimate Animated Animals) and
-// Crab Enemy (Ultimate Monsters), all CC0 1.0, base64 optimized
-// (duplicate/unused clips pruned) in assets-animals.js (split out of
+// ---------- Animal models (Polyfork pig/chicken CC BY 4.0 modified;
+// Quaternius cow/crab CC0 via Poly Pizza) ----------
+// Rounded smooth pig/hen replace the blocky Farm Animal Pack models
+// (Maa playtest v47); cow (Ultimate Animated Animals) and Crab Enemy
+// (Ultimate Monsters) unchanged. Base64 optimized in assets-animals.js (split out of
 // index.html: push tool rejects files over ~5 MB). Parsed once per
 // species, cloned per animal with a manual skeleton rebind; procedural
 // models stay as the instant fallback if the asset script is missing or
 // a parse fails. See docs/asset-credits.md.
 const ANIMAL_GLB_B64 = window.IB_ANIMAL_GLB_B64 || {}; // assets-animals.js (fallback: procedural animals)
-const ANIMAL_GLB_SCALE = { chicken: 1.05, pig: 0.62, cow: 0.38, crab: 0.42 };
+const ANIMAL_GLB_SCALE = { chicken: 0.85, pig: 0.78, cow: 0.38, crab: 0.42 }; // pig ~0.86 m tall, hen ~0.55 m
 const ANIMAL_CLIPS = {
-  chicken: { idle: 'Idle', graze: 'Idle_Peck', walk: 'Run', run: 'Run', attack: 'Attack', death: 'Death' },
-  pig: { idle: 'Idle', graze: 'Idle_Eating', walk: 'Walk', run: 'Run', attack: 'Headbutt', death: 'Death', hit: null },
+  chicken: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: 'Attack', death: 'Death', hit: null },
+  pig: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: 'Attack', death: 'Death', hit: null },
   cow: { idle: 'Idle', graze: 'Eating', walk: 'Walk', run: 'Gallop', attack: 'Attack_Headbutt', death: 'Death', hit: 'Idle_HitReact_Left' },
   crab: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Walk', attack: 'Bite_Front', death: 'Death', hit: 'HitRecieve' }
 };
@@ -6533,10 +6534,10 @@ async function animalAttachGlb(a) {
     for (const part of a.procParts) part.visible = false; // procedural fallback hides
     animalPlay(a, a.alive ? 'idle' : 'death', 0, 1, !a.alive);
     animalGlbStatus[a.type] = 'GLB';
-    console.info('CC0 animal active:', a.type);
+    console.info('Animal GLB active:', a.type);
   } catch (e) {
     animalGlbStatus[a.type] = 'fallback';
-    console.error('CC0 animal failed, keeping procedural:', a.type, e);
+    console.error('Animal GLB failed, keeping procedural:', a.type, e);
   }
 }
 
@@ -6698,7 +6699,7 @@ function spawnAnimal(type) {
   scene.add(built.group);
   // health bar (billboarded planes, shown once hurt)
   const bar = new THREE.Group();
-  const barY = type === 'cow' ? 2.25 : type === 'pig' ? 1.65 : type === 'chicken' ? 1.35 : 0.85;
+  const barY = type === 'cow' ? 2.25 : type === 'pig' ? 1.2 : type === 'chicken' ? 0.9 : 0.85;
   bar.position.y = barY;
   const bg = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.1),
     new THREE.MeshBasicMaterial({ color: 0x14201e, transparent: true, opacity: 0.72, depthWrite: false }));
@@ -6983,7 +6984,7 @@ function updateAnimals(dt) {
       a.hitAnimT = Math.max(0, a.hitAnimT - dt);
       if (a.attackAnimT <= 0 && a.hitAnimT <= 0) {
         if (a.mode === 'flee' || a.mode === 'hostile') animalPlay(a, 'run', 0.14, a.type === 'crab' ? 1.6 : 1.15);
-        else if (moving) animalPlay(a, 'walk', 0.16, a.type === 'chicken' ? 0.75 : 1);
+        else if (moving) animalPlay(a, 'walk', 0.16, 1);
         else if (a.mode === 'graze') animalPlay(a, 'graze', 0.2, 1);
         else animalPlay(a, 'idle', 0.2, 1);
       }
