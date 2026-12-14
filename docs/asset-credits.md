@@ -75,3 +75,22 @@ leafy grass). No new external models were added in v46; the Quaternius /
 Kenney CC0 vegetation packs in docs/model-research.md remain the future
 option. Animal GLBs and textures now ship as assets-animals.js /
 assets-textures.js (same CC0 assets, split for push size).
+
+## v48 pig/chicken replacement (Polyfork, CC BY 4.0)
+
+Maa's v47 playtest: the Quaternius Farm Animal Pack pig/chicken read as
+blocky "Minecraft" models next to the Ultimate Animated Animals cow
+(that pack has no pig/chicken). Replaced with rounded smooth models:
+
+- Pig by Polyfork (https://polyfork.dev/asset/pig-base), CC BY 4.0,
+  modified: keyframes resampled (~120 fps → ~15 fps), vertex attributes
+  quantized/welded, synthesized Death (roll to side) and Attack (lunge)
+  clips added. Raw 1,524,340 B → optimized 432,192 B.
+- Chicken by Polyfork (https://polyfork.dev/asset/chicken-base),
+  CC BY 4.0, modified the same way. Raw 1,184,564 B → 368,936 B.
+- Licence: Polyfork free-model mesh files are CC BY 4.0 (share/modify/
+  re-upload allowed with credit and change note) per
+  https://polyfork.dev/licensing; credit also in the in-game Help panel
+  and in each GLB's `asset.copyright`. Cow/crab remain Quaternius CC0
+  as above. Source copies in `assets/animals/` (not pushed — binary);
+  shipped base64 in `assets-animals.js`.
