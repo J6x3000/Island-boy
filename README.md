@@ -933,3 +933,42 @@ climb further with authored GLTF models later.
   rigged-human route but needs size optimization first — see
   `docs/asset-credits.md`.
 - Version label `v40` on title + HUD.
+
+## Update: v41 — CC0 rigged character, texture fix, auto-update
+
+- **Texture bug fixed (v40 white trunks / pale terrain):** `loadTex`
+  created a `THREE.DataTexture` placeholder and swapped in the decoded
+  image afterwards; three r160 uploads DataTextures from `image.data`,
+  so the photo textures never reached the GPU and the 1×1 neutral
+  placeholder (near-white / beige) stayed on bark, palm, rock, planks
+  and the terrain splat. Now a plain `THREE.Texture` with a canvas
+  placeholder, so the embedded Poly Haven diffuse + normal maps
+  actually display. Terrain splat also tightened (sand only near shore
+  height, finer tiling, contrast curve, gentler vertex-colour multiply)
+  so sand/grass/rock variation reads instead of washed beige.
+- **CC0 rigged character integrated:** male + female MakeHuman bodies
+  generated with Ara 3D Gen (`npx ara3d export`, Athletic man/woman,
+  loincloth, female bikini top, low detail, game-lite rig, no hair —
+  procedural hairstyles ride the Head bone). Clips: Idle, Walk, Run,
+  Jump, Pick up (ground), Sword slash, Lie down. Raw GLBs were
+  4.1/4.7 MB; optimized to **805 KB / 1.06 MB** by dropping loincloth
+  normal maps, downscaling textures (skin 1024, eyes/brows/lashes/
+  garment 256) and pruning unreferenced bufferViews. Both GLBs are
+  embedded base64 in `index.html` (push tool is UTF-8-only) and parsed
+  lazily per gender with the three r160 GLTFLoader bundled inline
+  (MIT). Procedural character is the instant fallback if parsing fails.
+- **Customization/equipment preserved:** gender selects the GLB, skin
+  tone tints the skin material, hair colour tints brows/lashes, body
+  shape scales the root, procedural hair/beard/hat/shirt/pants/armor/
+  backpack/tools re-parent onto skeleton bones (`WeaponR` for tools,
+  LeftHand for torch). Face variants no longer repaint a face texture
+  (real GLB face; brow/eye tint only) and stubble has no geometry yet.
+  Save format unchanged. First person still uses the viewmodel.
+- **Automatic version check:** `version.json` (`{"version": 41}`) is
+  fetched `no-store` on load and every 5 minutes. On the title screen
+  a newer build reloads once to `?v=<new>` (sessionStorage loop guard,
+  save preserved); mid-game it shows a tap-to-reload update button
+  instead of interrupting. **Push list must include `version.json`**
+  alongside `index.html`, `three.module.min.js`, `README.md`,
+  `docs/asset-credits.md`.
+- Version label `v41` on title + HUD; `BUILD_VERSION = 41`.

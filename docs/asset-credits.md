@@ -21,20 +21,31 @@ Source pages: https://polyhaven.com/a/<asset-slug> (e.g.
 https://polyhaven.com/a/coast_sand_01). Downloaded via the Poly Haven
 API (`api.polyhaven.com/files/<slug>`).
 
-## Character model research (not yet integrated)
+## Character model (integrated in v41)
 
 - **Mixamo** characters/animations: royalty-free inside a finished
   game, but Adobe prohibits distributing the raw files — a public
   GitHub repo serving the model file is exactly that. Not usable here.
 - **Ready Player Me**: shut down 31 Jan 2026; avatars were
   CC BY-NC-SA. Not usable.
-- **Ara 3D Gen / MakeHuman**: CC0 character data, rigged (Mixamo bone
-  names, WeaponR socket), GLB export with idle/walk/run. Raw export is
-  ~5–7 MB per character, so it needs an optimization pass (strip morph
-  targets, 512–1024 textures, shared clips) targeting ~1–1.5 MB per
-  sex before it can ship. This is the planned next graphics step;
-  the current procedural character stays until Maa approves the look
-  on the Pixel.
+- **Ara 3D Gen / MakeHuman (integrated v41)**: male + female bodies
+  generated 2026-12-14 with `npx ara3d export` (ara3d 0.28.0,
+  Athletic man/woman presets, loincloth, female bikini top, low
+  detail, game-lite rig, clips Idle/Walk/Run/Jump/Pick up/Sword
+  slash/Lie down). The export ZIP's `LICENSE.txt` states verbatim:
+  "Character assets derive from MakeHuman (makehumancommunity.org),
+  released as CC0 1.0 (public domain) by Data Collection AB, Joel
+  Palmius and Jonas Hauquier. Free for commercial and non-commercial
+  use, no attribution required." Walk/Run/Jump clips are retargeted
+  from the CMU Graphics Lab Motion Capture Database (usable in
+  commercial and non-commercial products; motion data itself may not
+  be resold on its own — embedding in this free game is fine).
+  Ara docs (https://www.ara3dgen.com/docs/cli/) confirm: tool MIT,
+  characters CC0 MakeHuman, animations CMU mocap, commercial use OK.
+  Raw GLBs 4,054,304 / 4,652,668 bytes optimized to 804,872 /
+  1,062,616 bytes (normal maps dropped, textures downscaled,
+  unreferenced bufferViews pruned) and embedded base64 in index.html.
+  GLTFLoader is three.js r160 (MIT, three.js authors), bundled inline.
 - Poly Haven scanned trees are film-scale (hundreds of MB) — not
   shippable raw; procedural trees + CC0 bark stay. A decimated
   CC0 rock set (e.g. Rock Moss Set 01) is a candidate prop upgrade.
