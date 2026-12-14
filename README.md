@@ -1007,3 +1007,38 @@ climb further with authored GLTF models later.
   `version.json` bumped to 42. Push list unchanged (index.html,
   three.module.min.js, README.md, docs/asset-credits.md,
   version.json — push index.html separately if the batch 413s).
+
+## Update: v43 — GLB load robustness + on-screen diagnostic
+
+- **Maa's v42 close-up** still showed the grotesque procedural body
+  (painted googly face, skin-shade chest lines, bust/loin balls), i.e.
+  either the GLB load failed in the phone browser and the procedural
+  fallback was on screen, or procedural parts survived over the GLB.
+  The GLB files themselves are clean (software render + Node skinning:
+  male Idle bbox 0.69 × 1.82 m, female 0.56 × 1.63 m, smooth body).
+- **Robust load path:** embedded GLB bytes now load via a Blob URL
+  (`loader.loadAsync`, 9 s timeout) like a normal .glb fetch. If that
+  fails for any browser reason (ImageBitmap/texture decode is the most
+  browser-dependent step), it retries with a **textureless GLB**
+  stripped in memory (`glbStripTextures`: images/textures/samplers and
+  all material texture refs removed, explicit material colours for
+  skin/eyes/brows/cloth) — that parse has no image decode at all.
+- **No procedural resurrection:** overlays attach to bones first, then
+  every skin/head/shade mesh is swept invisible wherever it was
+  re-parented (headG rides the GLB Head bone, so `hips.visible=false`
+  alone left the painted face over the real head), and `applyLook()`
+  force-hides hips/head/nose/chest/neck/belt whenever the GLB is
+  active. Export smooth normals are kept (recomputing faceted the
+  skin), hair overlay scaled 0.84/0.88/0.84, body-shape root scaling
+  capped at 1.08/1.10 so Heavy cannot squash the model.
+- **Diagnostic:** title + HUD version label now reads
+  `v43 · GLB male/female`, `v43 · GLB … (no tex)`, `v43 · GLB loading`
+  or `v43 · fallback`; Help panel shows the same plus the short error.
+  A screenshot therefore proves which character path is live.
+- Validation: module syntax OK, 190 IDs no duplicates, both stripped
+  GLBs parse with the bundled loader in Node (26 bones, 13/16 meshes,
+  7 clips, no material maps, Idle bbox as above). No in-game
+  screenshot (headless Chrome policy-blocked, not bypassed).
+- `BUILD_VERSION = 43`, labels v43, `version.json` 43. Push list:
+  index.html (separately if batch 413s), three.module.min.js,
+  README.md, docs/asset-credits.md, version.json.
