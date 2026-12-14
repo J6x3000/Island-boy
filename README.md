@@ -1358,3 +1358,45 @@ climb further with authored GLTF models later.
   sway, frame rate, v54 label.
 - `BUILD_VERSION = 54`, labels v54, asset script tags `?v=54`,
   `version.json` 54.
+
+## v55 — realistic house, tools and stations
+
+- Building pieces: plank texture orientation fixed per piece (wall
+  boards horizontal ~9 courses/storey, floorboards along the cell,
+  door boards vertical), bark-textured beams/posts, wall battens +
+  diagonal brace, floor joists/fascia, rubble-stone foundation courses
+  with deck joists, layered thatch roof courses with ridge roll and
+  exposed rafter tails, ledge-and-brace door with iron strap hinges,
+  ring handles both sides and stone threshold, window muntins, sloped
+  sill, iron latch and clearcoat glass, stairs with tread nosings,
+  risers, denser balusters, mid-rail and newel caps.
+- Tools: shared photo-grain wood/bark, leather and rope grip wraps,
+  iron/steel/brass detail materials. Axe curved haft, knob, eye collar
+  and wedge; pickaxe forged eye with curved two-segment spikes; sword
+  fuller, edge strips, curved guard with finials and wrapped grip;
+  spear leaf-shaped knapped blade with midrib, socket lashing, grip
+  wraps and iron butt spike; segmented fishing rod with cork grip,
+  spool reel with wound line, crank and shrinking line guides; torch
+  resin-soaked fiber head with rope bands, charred tip and embers.
+  First-person viewmodels reuse the same detailed builders; grips and
+  orientations unchanged from v44-v47.
+- Stations: campfire ash/char bed, stone ring, teepee logs with pale
+  end grain, glowing coals and a cooking tripod with hanging pot;
+  quilted sleeping bag with baffles, folded lining, zipper, buckled
+  straps and stuff sack; bed with turned posts/finials, spindled head
+  and foot boards, slatted base, striped blanket with fold and drape;
+  furnace stone courses, iron bands, chimney cap, mouth grate and
+  side bellows; anvil polished face, hardy/pritchel holes, banded
+  stump with roots, hammer and tongs; workbench plank top, drawer,
+  pegboard with hanging saw/hammer/wrench, bench vice with screw and
+  tommy bar, slatted crate and firewood stack.
+- Building rules, placement, collision, support, hatch/stair logic,
+  station ranges, crafting costs and save format are unchanged; all
+  detail is visual geometry inside the existing footprints.
+- Validated: module + both asset bundles pass `node --check`; ID and
+  version-reference checks. No in-game screenshot (headless Chrome
+  policy-blocked); Maa's Pixel check: plank direction on walls/floor/
+  door, thatch layers and rafter tails, door hinges/ring, tool grips
+  in hand, station details, frame rate in a built base, v55 label.
+- `BUILD_VERSION = 55`, labels v55, asset script tags `?v=55`,
+  `version.json` 55.
