@@ -907,3 +907,29 @@ climb further with authored GLTF models later.
   Module syntax check passes; no duplicate IDs. No in-game screenshot
   (headless Chrome policy-blocked in this environment) — Maa's Pixel
   playtest is the visual check.
+
+## Update: v40 — more freshwater + CC0 photo textures
+
+- **Freshwater bodies:** west pond, southeast pond and a north spring
+  pond join the northeast lake, plus a stream carved from the north
+  pond down into the lake (water ribbon, reed banks). Drink, fill the
+  waterskin and fish at all of them; sea stays salt. Nodes, animals
+  and foundations respect ponds/stream; all sit away from the home
+  plateau and spawn, original lake carve unchanged, save format
+  unchanged. Help lists the locations.
+- **CC0 photo textures (Poly Haven):** terrain is now a sand / leafy
+  grass / mossy rock splat blended by height and slope over the
+  painted vertex colours; bark, palm bark, rock nodes and building
+  planks use diffuse + normal maps. The 12 JPGs (512 px, ~0.7 MB
+  raw) are embedded as base64 data URIs inside `index.html` (like the
+  sounds), because the GitHub push tool rejects binary JPGs — no
+  external asset files are needed at runtime; source copies remain in
+  `assets/textures/` locally. Placeholder-first loading means a
+  missing/failed texture falls back to a neutral tint instead of
+  black. Credits and license: `docs/asset-credits.md`.
+- **Character models researched, not faked:** Mixamo (raw-file
+  redistribution ban vs public repo) and Ready Player Me (shutdown +
+  CC BY-NC-SA) are disqualified. Ara/MakeHuman CC0 is the viable
+  rigged-human route but needs size optimization first — see
+  `docs/asset-credits.md`.
+- Version label `v40` on title + HUD.
