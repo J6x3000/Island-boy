@@ -193,7 +193,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v50 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v51 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -406,14 +406,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v50 · GLB…</div>
+  <div class="ver" id="titleVer">v51 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=50"></script>
-<script src="assets-animals.js?v=50"></script>
+<script src="assets-textures.js?v=51"></script>
+<script src="assets-animals.js?v=51"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 50;
+const BUILD_VERSION = 51;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -591,6 +591,10 @@ scene.add(sun); scene.add(sun.target);
 // sun is behind the character; intensity driven by updateSky (dusk peak)
 const rim = new THREE.DirectionalLight(0xffc490, 0);
 scene.add(rim); scene.add(rim.target);
+// cool moonlight so nights read blue-silver, never pitch black (no shadow
+// map of its own: the sun shadow + contact blobs carry grounding)
+const moon = new THREE.DirectionalLight(0xa9c4e8, 0);
+scene.add(moon); scene.add(moon.target);
 // procedural sky environment (PMREM) so skin, eyes, metal and water pick
 // up sky/ground reflections instead of flat ambient
 {
@@ -651,26 +655,57 @@ const skyUni = {
   horizonColor: { value: new THREE.Color(0xdfe7e2) },
   sunDir: { value: new THREE.Vector3(0, 1, 0) },
   sunColor: { value: new THREE.Color(0xfff3d0) },
-  sunI: { value: 1.0 }, tripI: { value: 0 }, tripTime: { value: 0 }
+  sunI: { value: 1.0 }, tripI: { value: 0 }, tripTime: { value: 0 },
+  moonDir: { value: new THREE.Vector3(0, 1, 0) }, moonI: { value: 0 },
+  uTime: { value: 0 }, uQuality: { value: 1 }
 };
 const sky = new THREE.Mesh(
   new THREE.SphereGeometry(420, 24, 14),
   new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyUni,
     vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: `varying vec3 vDir; uniform vec3 topColor, horizonColor, sunColor; uniform vec3 sunDir; uniform float sunI, tripI, tripTime;
+    fragmentShader: `varying vec3 vDir;
+      uniform vec3 topColor, horizonColor, sunColor, sunDir, moonDir;
+      uniform float sunI, moonI, tripI, tripTime, uTime, uQuality;
+      float hash21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.0-2.0*f);
+        return mix(mix(hash21(i), hash21(i+vec2(1,0)), u.x),
+                   mix(hash21(i+vec2(0,1)), hash21(i+vec2(1,1)), u.x), u.y); }
       void main(){
-        float h = clamp(vDir.y, -0.12, 1.0);
-        vec3 col = mix(horizonColor, topColor, pow(max(h,0.0), 0.55));
-        float s = max(dot(vDir, sunDir), 0.0);
-        col += sunColor * (pow(s, 350.0) * 1.6 + pow(s, 18.0) * 0.28) * sunI;
+        vec3 d = normalize(vDir);
+        float h = clamp(d.y, -0.12, 1.0);
+        // three-stop gradient: warm horizon haze -> mid sky -> zenith
+        vec3 mid = mix(horizonColor, topColor, 0.55);
+        vec3 col = mix(horizonColor, mid, smoothstep(0.0, 0.22, h));
+        col = mix(col, topColor, smoothstep(0.18, 0.85, h));
+        col += horizonColor * pow(1.0 - max(h, 0.0), 6.0) * 0.35; // aerial haze band
+        // sun: crisp disc + inner glow + wide golden halo
+        float s = max(dot(d, sunDir), 0.0);
+        float disc = smoothstep(0.99982, 0.99994, s);
+        col += sunColor * (disc * 3.2 + pow(s, 700.0) * 1.8 + pow(s, 90.0) * 0.55
+               + pow(s, 8.0) * 0.20) * sunI;
+        // moon: pale disc with maria mottling + silver halo
+        float m = max(dot(d, moonDir), 0.0);
+        float mdisc = smoothstep(0.99986, 0.99996, m);
+        vec2 muv = (d - moonDir * m).xy * 220.0;
+        float maria = 0.72 + 0.28 * vnoise(muv * 1.7) * vnoise(muv * 4.3 + 7.0);
+        col += vec3(0.92, 0.95, 1.0) * (mdisc * maria * 1.35
+               + pow(m, 240.0) * 0.35 + pow(m, 14.0) * 0.10) * moonI;
+        // milky way: soft luminous band with dark dust lanes (night only)
+        if (moonI > 0.01 && uQuality > 0.4) {
+          vec3 bandN = normalize(vec3(0.42, 0.30, -0.86));
+          float bd = dot(d, bandN) * 3.4; float band = exp(-bd * bd);
+          float dust = vnoise(d.xz * 9.0 + d.y * 5.0) * vnoise(d.xy * 17.0 - 3.0);
+          float glow = band * smoothstep(0.02, 0.35, d.y) * (0.35 + 0.65 * dust);
+          col += vec3(0.62, 0.70, 0.92) * glow * 0.16 * moonI;
+        }
         if (tripI > 0.001) {
-          float ang = atan(vDir.z, vDir.x);
-          float wave = sin(ang * 7.0 + tripTime * 1.7 + vDir.y * 11.0) * 0.5 + 0.5;
-          float wave2 = sin(ang * -13.0 - tripTime * 2.3 + vDir.y * 19.0) * 0.5 + 0.5;
+          float ang = atan(d.z, d.x);
+          float wave = sin(ang * 7.0 + tripTime * 1.7 + d.y * 11.0) * 0.5 + 0.5;
+          float wave2 = sin(ang * -13.0 - tripTime * 2.3 + d.y * 19.0) * 0.5 + 0.5;
           vec3 psychedelic = mix(vec3(1.0,0.12,0.72), vec3(0.05,0.85,1.0), wave);
           psychedelic = mix(psychedelic, vec3(0.55,0.15,1.0), wave2 * 0.55);
-          float horizonBand = smoothstep(0.75, 0.05, abs(vDir.y - 0.18));
+          float horizonBand = smoothstep(0.75, 0.05, abs(d.y - 0.18));
           col = mix(col, psychedelic * (0.55 + 0.65 * horizonBand), tripI * (0.22 + 0.48 * horizonBand));
           col += psychedelic * pow(s, 7.0) * tripI * 0.35;
         }
@@ -680,15 +715,53 @@ const sky = new THREE.Mesh(
 );
 scene.add(sky);
 
-// stars
+// stars: coloured, twinkling, denser along the milky-way band
 {
-  const n = 700, pos = new Float32Array(n * 3);
+  const n = 1400, pos = new Float32Array(n * 3), col = new Float32Array(n * 3),
+        siz = new Float32Array(n), pha = new Float32Array(n);
+  const bandN = new THREE.Vector3(0.42, 0.30, -0.86).normalize();
+  const tmp = new THREE.Vector3(), tint = new THREE.Color();
   for (let i = 0; i < n; i++) {
-    const a = rnd() * Math.PI * 2, e = Math.asin(rnd() * 0.95 + 0.05), R = 400;
-    pos[i * 3] = Math.cos(a) * Math.cos(e) * R; pos[i * 3 + 1] = Math.sin(e) * R; pos[i * 3 + 2] = Math.sin(a) * Math.cos(e) * R;
+    if (i % 5 < 2) { // milky-way band members
+      do { tmp.set(rnd()*2-1, rnd()*1.4-0.15, rnd()*2-1); }
+      while (tmp.lengthSq() > 1 || tmp.lengthSq() < 0.05);
+      tmp.normalize();
+      tmp.addScaledVector(bandN, -tmp.dot(bandN) * (0.72 + rnd() * 0.24)).normalize();
+      if (tmp.y < 0.03) tmp.y = 0.03 + rnd() * 0.2;
+      tmp.normalize();
+    } else {
+      const a = rnd() * Math.PI * 2, e = Math.asin(rnd() * 0.96 + 0.04);
+      tmp.set(Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e));
+    }
+    pos.set([tmp.x * 400, tmp.y * 400, tmp.z * 400], i * 3);
+    const warm = rnd();
+    tint.setRGB(1, 0.88 + warm * 0.12, 0.78 + warm * 0.22);
+    if (warm > 0.82) tint.setRGB(0.78, 0.86, 1); // blue-white giants
+    col.set([tint.r, tint.g, tint.b], i * 3);
+    siz[i] = 1 + Math.pow(rnd(), 3) * 2.6;
+    pha[i] = rnd() * Math.PI * 2;
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  window.__stars = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false }));
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('aSize', new THREE.BufferAttribute(siz, 1));
+  g.setAttribute('aPhase', new THREE.BufferAttribute(pha, 1));
+  window.__stars = new THREE.Points(g, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, fog: false,
+    uniforms: { uOpacity: { value: 0 }, uTime: { value: 0 }, uPixelRatio: { value: Math.min(devicePixelRatio, 2) } },
+    vertexShader: `attribute vec3 aColor; attribute float aSize; attribute float aPhase;
+      uniform float uTime, uPixelRatio; varying vec3 vC; varying float vTw;
+      void main(){ vC = aColor;
+        vTw = 0.72 + 0.28 * sin(uTime * (1.4 + aPhase) + aPhase * 7.0);
+        gl_PointSize = aSize * uPixelRatio * vTw;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform float uOpacity; varying vec3 vC; varying float vTw;
+      void main(){ vec2 q = gl_PointCoord - 0.5; float d = length(q) * 2.0;
+        float a = smoothstep(1.0, 0.15, d) * uOpacity * vTw;
+        if (a < 0.004) discard;
+        gl_FragColor = vec4(vC, a); }`
+  }));
+  window.__stars.frustumCulled = false;
   scene.add(window.__stars);
 }
 const stars = window.__stars;
@@ -768,64 +841,159 @@ const waterUni = {
   uSky: { value: new THREE.Color(0xd5e2e0) },
   uSunDir: { value: new THREE.Vector3(0, 1, 0) },
   uSunColor: { value: new THREE.Color(0xfff3d0) },
-  uFogColor: { value: new THREE.Color(0xc3d2d2) }
+  uFogColor: { value: new THREE.Color(0xc3d2d2) },
+  uMoonDir: { value: new THREE.Vector3(0, 1, 0) }, uNight: { value: 0 },
+  uQuality: { value: 1 }
 };
 {
-  const geo = new THREE.CircleGeometry(340, 72);
+  const geo = new THREE.PlaneGeometry(680, 680, 110, 110);
   geo.rotateX(-Math.PI / 2);
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, uniforms: waterUni,
-    vertexShader: `varying vec3 vWorld; uniform float uTime;
+    vertexShader: `varying vec3 vWorld; uniform float uTime, uQuality;
       void main(){
         vec4 wp = modelMatrix * vec4(position, 1.0);
-        wp.y += sin(wp.x * 0.32 + uTime * 1.25) * 0.045 + cos(wp.z * 0.27 + uTime * 0.95) * 0.045;
+        float r = length(wp.xz);
+        float amp = mix(0.35, 1.0, smoothstep(48.0, 90.0, r)); // calm at the shore
+        // three crossing swell trains (Gerstner-lite: vertical + slight xz push)
+        vec2 d1 = normalize(vec2(0.8, 0.6)), d2 = normalize(vec2(-0.5, 0.86)), d3 = normalize(vec2(0.2, -1.0));
+        float p1 = dot(wp.xz, d1) * 0.16 + uTime * 1.05;
+        float p2 = dot(wp.xz, d2) * 0.27 + uTime * 1.45;
+        float p3 = dot(wp.xz, d3) * 0.55 + uTime * 2.1;
+        wp.y += (sin(p1) * 0.085 + sin(p2) * 0.05 + sin(p3) * 0.022 * uQuality) * amp;
+        wp.xz += (d1 * cos(p1) * 0.05 + d2 * cos(p2) * 0.03) * amp;
         vWorld = wp.xyz;
         gl_Position = projectionMatrix * viewMatrix * wp;
       }`,
     fragmentShader: `varying vec3 vWorld;
-      uniform float uTime; uniform vec3 uDeep, uShallow, uSky, uSunDir, uSunColor, uFogColor;
+      uniform float uTime, uNight, uQuality;
+      uniform vec3 uDeep, uShallow, uSky, uSunDir, uSunColor, uFogColor, uMoonDir;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.0-2.0*f);
         return mix(mix(hash(i), hash(i+vec2(1,0)), u.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), u.x), u.y); }
       float shoreR(float a){ return 55.0 + 4.5*sin(a*3.0+1.7) + 3.0*sin(a*5.0+0.4) + 2.0*sin(a*8.0+3.1); }
+      // analytic-ish normal from layered moving noise (finite differences)
+      vec3 waterNormal(vec2 p, float t){
+        float e = 0.55;
+        float h  = noise(p * 0.30 + vec2(t * 0.32, t * 0.20)) * 0.65
+                 + noise(p * 0.85 - vec2(t * 0.26, t * 0.40)) * 0.35
+                 + noise(p * 2.6 + vec2(t * 0.85, -t * 0.6)) * 0.16 * uQuality;
+        float hx = noise((p + vec2(e, 0.0)) * 0.30 + vec2(t * 0.32, t * 0.20)) * 0.65
+                 + noise((p + vec2(e, 0.0)) * 0.85 - vec2(t * 0.26, t * 0.40)) * 0.35
+                 + noise((p + vec2(e, 0.0)) * 2.6 + vec2(t * 0.85, -t * 0.6)) * 0.16 * uQuality;
+        float hz = noise((p + vec2(0.0, e)) * 0.30 + vec2(t * 0.32, t * 0.20)) * 0.65
+                 + noise((p + vec2(0.0, e)) * 0.85 - vec2(t * 0.26, t * 0.40)) * 0.35
+                 + noise((p + vec2(0.0, e)) * 2.6 + vec2(t * 0.85, -t * 0.6)) * 0.16 * uQuality;
+        return normalize(vec3(-(hx - h) / e * 0.55, 1.0, -(hz - h) / e * 0.55));
+      }
       void main(){
         vec2 p = vWorld.xz;
         float r = length(p); float a = atan(p.y, p.x);
         float shore = shoreR(a);
         float depthT = clamp((r - shore * 0.80) / (shore * 0.38), 0.0, 1.0);
+        depthT = pow(depthT, 0.75);
         vec3 col = mix(uShallow, uDeep, depthT);
-        float w1 = noise(p * 0.34 + vec2(uTime * 0.4, uTime * 0.24));
-        float w2 = noise(p * 0.9 - vec2(uTime * 0.3, uTime * 0.45));
-        vec3 N = normalize(vec3((w1 - 0.5) * 0.34, 1.0, (w2 - 0.5) * 0.34));
+        // sunlit shallows glow turquoise over the sand
+        col += vec3(0.05, 0.16, 0.14) * (1.0 - depthT) * (1.0 - uNight);
+        vec3 N = waterNormal(p, uTime);
         vec3 V = normalize(cameraPosition - vWorld);
-        float fres = pow(1.0 - max(dot(V, N), 0.0), 3.0);
-        col = mix(col, uSky, pow(fres, 1.6) * 0.78 + 0.06);
+        float ndv = max(dot(V, N), 0.0);
+        float fres = 0.02 + 0.98 * pow(1.0 - ndv, 5.0); // Schlick
+        col = mix(col, uSky, clamp(fres * 1.15 + 0.05, 0.0, 0.88));
+        // sun glitter: tight sparkle + broad sheen path
         vec3 H = normalize(V + uSunDir);
         float spec = max(dot(N, H), 0.0);
-        col += uSunColor * (pow(spec, 620.0) * 2.6 + pow(spec, 90.0) * 0.22);
-        col += uSunColor * pow(max(dot(N, H), 0.0), 36.0) * 0.07;
-        float foamBand = smoothstep(2.6, 0.4, abs(r - shore * 0.845 + sin(uTime * 0.9 + a * 6.0) * 0.55));
-        float foamTex = noise(p * 2.6 + uTime * 0.7);
-        float foam = foamBand * smoothstep(0.55, 0.85, foamTex + foamBand * 0.3);
-        col = mix(col, vec3(0.96), clamp(foam, 0.0, 0.4));
+        float sparkle = noise(p * 7.0 + uTime * 2.6);
+        col += uSunColor * (pow(spec, 720.0) * (1.6 + sparkle * 2.2)
+               + pow(spec, 120.0) * 0.30 + pow(spec, 24.0) * 0.08);
+        // moon glitter path at night
+        vec3 Hm = normalize(V + uMoonDir);
+        float mspec = max(dot(N, Hm), 0.0);
+        col += vec3(0.75, 0.84, 1.0) * (pow(mspec, 520.0) * 1.5
+               + pow(mspec, 60.0) * 0.14) * uNight;
+        // shoreline foam: two breathing bands + lace noise, stronger in shallows
+        float lap = sin(uTime * 0.85 + a * 6.0) * 0.6 + sin(uTime * 0.53 - a * 3.0) * 0.4;
+        float band1 = smoothstep(2.4, 0.35, abs(r - shore * 0.845 + lap));
+        float band2 = smoothstep(1.5, 0.25, abs(r - shore * 0.885 + lap * 0.7 + 0.9));
+        float lace = noise(p * 3.1 + vec2(uTime * 0.55, -uTime * 0.4));
+        float lace2 = noise(p * 6.5 - uTime * 0.8);
+        float foam = band1 * smoothstep(0.42, 0.82, lace + band1 * 0.35)
+                   + band2 * smoothstep(0.55, 0.9, lace2) * 0.7;
+        foam *= 0.55 + 0.45 * (1.0 - uNight);
+        col = mix(col, vec3(0.97, 0.99, 0.99), clamp(foam, 0.0, 0.62));
         float dist = length(cameraPosition - vWorld);
-        col = mix(col, uFogColor, smoothstep(48.0, 210.0, dist));
-        float alpha = mix(0.82, 0.96, depthT);
+        col = mix(col, uFogColor, smoothstep(52.0, 225.0, dist));
+        float alpha = mix(0.78, 0.97, depthT);
+        alpha = max(alpha, clamp(foam, 0.0, 0.9));
         gl_FragColor = vec4(col, alpha);
       }`
   });
   const water = new THREE.Mesh(geo, mat);
   water.position.y = 0.02;
+  water.renderOrder = 2;
   scene.add(water);
 }
 // freshwater surfaces (greener, calmer than the sea) + reed fringes
-const freshMat = new THREE.MeshStandardMaterial({ color: 0x2e7f86, roughness: 0.08, metalness: 0.0, envMapIntensity: 1.25, transparent: true, opacity: 0.86 });
+const freshUni = {
+  uTime: { value: 0 }, uNight: { value: 0 }, uQuality: { value: 1 },
+  uDeep: { value: new THREE.Color(0x14505c) },
+  uShallow: { value: new THREE.Color(0x4d9a92) },
+  uSky: { value: new THREE.Color(0xd5e2e0) },
+  uSunDir: { value: new THREE.Vector3(0, 1, 0) },
+  uSunColor: { value: new THREE.Color(0xfff3d0) },
+  uMoonDir: { value: new THREE.Vector3(0, 1, 0) },
+  uFogColor: { value: new THREE.Color(0xc3d2d2) }
+};
+const freshMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, uniforms: freshUni,
+  vertexShader: `varying vec3 vWorld; varying vec2 vUv; uniform float uTime;
+    void main(){ vUv = uv;
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      wp.y += sin(wp.x * 1.4 + uTime * 1.6) * 0.008 + cos(wp.z * 1.7 + uTime * 1.3) * 0.008;
+      vWorld = wp.xyz;
+      gl_Position = projectionMatrix * viewMatrix * wp; }`,
+  fragmentShader: `varying vec3 vWorld; varying vec2 vUv;
+    uniform float uTime, uNight, uQuality;
+    uniform vec3 uDeep, uShallow, uSky, uSunDir, uSunColor, uMoonDir, uFogColor;
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.0-2.0*f);
+      return mix(mix(hash(i), hash(i+vec2(1,0)), u.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), u.x), u.y); }
+    void main(){
+      vec2 p = vWorld.xz;
+      // edge factor: 0 centre -> 1 rim (circle uv radial; stream uv.x across)
+      float edge = clamp(length(vUv - 0.5) * 2.0, 0.0, 1.0);
+      float depthT = 1.0 - smoothstep(0.55, 1.0, edge);
+      vec3 col = mix(uShallow, uDeep, depthT * 0.85);
+      float e = 0.4, t = uTime;
+      float h  = noise(p * 0.9 + vec2(t * 0.22, t * 0.15)) + noise(p * 2.8 - t * 0.35) * 0.4 * uQuality;
+      float hx = noise((p + vec2(e,0.0)) * 0.9 + vec2(t * 0.22, t * 0.15)) + noise((p + vec2(e,0.0)) * 2.8 - t * 0.35) * 0.4 * uQuality;
+      float hz = noise((p + vec2(0.0,e)) * 0.9 + vec2(t * 0.22, t * 0.15)) + noise((p + vec2(0.0,e)) * 2.8 - t * 0.35) * 0.4 * uQuality;
+      vec3 N = normalize(vec3(-(hx - h) / e * 0.22, 1.0, -(hz - h) / e * 0.22));
+      vec3 V = normalize(cameraPosition - vWorld);
+      float fres = 0.02 + 0.98 * pow(1.0 - max(dot(V, N), 0.0), 5.0);
+      col = mix(col, uSky, clamp(fres * 1.1 + 0.08, 0.0, 0.85));
+      vec3 H = normalize(V + uSunDir);
+      float spec = max(dot(N, H), 0.0);
+      col += uSunColor * (pow(spec, 640.0) * 2.0 + pow(spec, 80.0) * 0.18);
+      vec3 Hm = normalize(V + uMoonDir);
+      col += vec3(0.75, 0.84, 1.0) * pow(max(dot(N, Hm), 0.0), 480.0) * 1.2 * uNight;
+      // gentle foam kiss at the rim + drifting sparkle flecks
+      float rim = smoothstep(0.86, 0.995, edge + sin(uTime * 1.1 + atan(p.y, p.x) * 5.0) * 0.012);
+      float lace = noise(p * 4.2 + uTime * 0.5);
+      float foam = rim * smoothstep(0.45, 0.85, lace) * 0.55;
+      col = mix(col, vec3(0.95, 0.98, 0.97), foam * (0.5 + 0.5 * (1.0 - uNight)));
+      float dist = length(cameraPosition - vWorld);
+      col = mix(col, uFogColor, smoothstep(52.0, 225.0, dist));
+      float alpha = mix(0.72, 0.94, depthT);
+      gl_FragColor = vec4(col, max(alpha, foam * 0.9));
+    }`
+});
 const freshMeshes = [];
 for (const b of FRESH_BODIES) {
   const m = new THREE.Mesh(new THREE.CircleGeometry(1, 48), freshMat);
   m.rotation.x = -Math.PI / 2;
   m.scale.set(b.rx * 1.02, b.rz * 1.02, 1);
-  m.position.set(b.x, b.y, b.z); m.userData.baseY = b.y;
+  m.position.set(b.x, b.y, b.z); m.userData.baseY = b.y; m.renderOrder = 2;
   scene.add(m); freshMeshes.push(m);
 }
 const lakeMesh = freshMeshes[0];
@@ -838,17 +1006,19 @@ const lakeMesh = freshMeshes[0];
       pts.push([ax + (bx - ax) * t, az + (bz - az) * t, ay + (by - ay) * t]); }
   }
   pts.push(STREAM[STREAM.length - 1].slice());
-  const pos = [], idx = [];
+  const pos = [], idx = [], uvs = [];
   pts.forEach(([x, z, y], i) => {
     const [nx, nz] = pts[Math.min(i + 1, pts.length - 1)], [px, pz] = pts[Math.max(i - 1, 0)];
     let dx = nx - px, dz = nz - pz; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
     pos.push(x - dz * 1.05, y, z + dx * 1.05, x + dz * 1.05, y, z - dx * 1.05);
+    uvs.push(0, i * 0.35, 1, i * 0.35);
     if (i > 0) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   });
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   g.setIndex(idx); g.computeVertexNormals();
-  const streamMesh = new THREE.Mesh(g, freshMat);
+  const streamMesh = new THREE.Mesh(g, freshMat); streamMesh.renderOrder = 2;
   scene.add(streamMesh);
 }
 {
@@ -1454,21 +1624,53 @@ for (const im of [palmTrunkIM, frondIM, coconutIM, leafyTrunkIM, branchIM, canop
   }
   flowIM.count = placed;
 }
-// clouds
+// clouds: layered soft billboard puffs (canvas sprite, tinted by updateSky)
 const cloudGroup = new THREE.Group(); scene.add(cloudGroup);
+const cloudMats = [];
 {
-  const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.72, flatShading: true });
-  for (let i = 0; i < 15; i++) {
-    const cl = new THREE.Group();
-    const puffs = 3 + Math.floor(rnd() * 3);
-    for (let p = 0; p < puffs; p++) {
-      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(rr(2.2, 4.2), 1), cloudMat);
-      m.position.set(p * rr(2.4, 3.4) - puffs * 1.4, rr(-0.5, 0.7), rr(-1.4, 1.4));
-      m.scale.y = 0.45;
-      cl.add(m);
+  const puffTex = seed => {
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128;
+    const ctx = cv.getContext('2d');
+    let sd = seed * 7919 + 13;
+    const srnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+    for (let i = 0; i < 26; i++) {
+      const x = 34 + srnd() * 188, y = 52 + srnd() * 34 - Math.abs(x - 128) * 0.10;
+      const r = 17 + srnd() * 30;
+      const g = ctx.createRadialGradient(x, y, 1, x, y, r);
+      g.addColorStop(0, 'rgba(255,255,255,0.55)');
+      g.addColorStop(0.55, 'rgba(255,255,255,0.26)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
     }
-    const a = rnd() * Math.PI * 2, r = rr(40, 190);
-    cl.position.set(Math.cos(a) * r, rr(42, 66), Math.sin(a) * r);
+    // flatter, slightly shaded base
+    const base = ctx.createLinearGradient(0, 62, 0, 118);
+    base.addColorStop(0, 'rgba(160,175,190,0)');
+    base.addColorStop(1, 'rgba(150,165,185,0.30)');
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.fillStyle = base; ctx.fillRect(0, 0, 256, 128);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
+  const texes = [puffTex(1), puffTex(2), puffTex(3)];
+  for (let i = 0; i < 16; i++) {
+    const cl = new THREE.Group();
+    const layers = 3;
+    for (let l = 0; l < layers; l++) {
+      const mat = new THREE.SpriteMaterial({
+        map: texes[(i + l) % 3], transparent: true, depthWrite: false,
+        opacity: 0.55 - l * 0.1, fog: false });
+      mat.userData.baseOpacity = mat.opacity; cloudMats.push(mat);
+      const sp = new THREE.Sprite(mat);
+      const w = rr(38, 74) * (1 - l * 0.16);
+      sp.scale.set(w, w * rr(0.30, 0.40), 1);
+      sp.position.set(rr(-7, 7), l * rr(1.6, 3.2), rr(-5, 5));
+      cl.add(sp);
+    }
+    const a = rnd() * Math.PI * 2, r = rr(70, 240);
+    cl.position.set(Math.cos(a) * r, rr(52, 86), Math.sin(a) * r);
+    cl.userData.speed = rr(0.5, 1.05);
     cloudGroup.add(cl);
   }
 }
@@ -6613,21 +6815,22 @@ $('respawnBtn').addEventListener('click', doRespawn);
 
 
 // ---------- Animal models (Polyfork pig/chicken CC BY 4.0 modified;
-// Quaternius cow/crab CC0 via Poly Pizza) ----------
+// Quaternius cow CC0 via Poly Pizza; Grab3D red rock crab CC0) ----------
 // Rounded smooth pig/hen replace the blocky Farm Animal Pack models
-// (Maa playtest v47); cow (Ultimate Animated Animals) and Crab Enemy
-// (Ultimate Monsters) unchanged. Base64 optimized in assets-animals.js (split out of
+// (Maa playtest v47); cow (Ultimate Animated Animals) unchanged. Crab is
+// the Grab3D red rock crab (CC0, static pose) with a procedural scuttle /
+// lunge / death-flip overlay. Base64 optimized in assets-animals.js (split out of
 // index.html: push tool rejects files over ~5 MB). Parsed once per
 // species, cloned per animal with a manual skeleton rebind; procedural
 // models stay as the instant fallback if the asset script is missing or
 // a parse fails. See docs/asset-credits.md.
 const ANIMAL_GLB_B64 = window.IB_ANIMAL_GLB_B64 || {}; // assets-animals.js (fallback: procedural animals)
-const ANIMAL_GLB_SCALE = { chicken: 0.85, pig: 0.78, cow: 0.38, crab: 0.42 }; // pig ~0.86 m tall, hen ~0.55 m
+const ANIMAL_GLB_SCALE = { chicken: 0.85, pig: 0.78, cow: 0.38, crab: 2.3 }; // pig ~0.86 m, hen ~0.55 m, crab ~0.46 m across
 const ANIMAL_CLIPS = {
   chicken: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: 'Attack', death: 'Death', hit: null },
   pig: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: 'Attack', death: 'Death', hit: null },
   cow: { idle: 'Idle', graze: 'Eating', walk: 'Walk', run: 'Gallop', attack: 'Attack_Headbutt', death: 'Death', hit: 'Idle_HitReact_Left' },
-  crab: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Walk', attack: 'Bite_Front', death: 'Death', hit: 'HitRecieve' }
+  crab: { idle: null, graze: null, walk: null, run: null, attack: null, death: null, hit: null } // static GLB: procedural overlay below
 };
 const animalGlbCache = {}, animalGlbStatus = {};
 function cloneSkinned(src) {
@@ -7029,13 +7232,18 @@ function updateAnimals(dt) {
       if (a.glbMixer) a.glbMixer.update(dt); // Death clip plays, then clamps
       // procedural fallback topples over; GLB uses its Death clip
       const topple = Math.min(a.deathT / 0.55, 1);
-      g.rotation.z = a.glbRoot ? 0 : topple * Math.PI / 2 * 0.92;
+      g.rotation.z = a.glbRoot && a.type !== 'crab' ? 0 : topple * Math.PI / 2 * 0.92;
+      if (a.glbRoot && a.type === 'crab') { // death flip onto its back
+        a.glbRoot.rotation.z = topple * Math.PI * 0.92;
+        a.glbRoot.position.y = Math.sin(topple * Math.PI) * 0.10;
+      }
       if (a.respawnT < 2.5) g.position.y -= dt * 0.35;
       if (a.respawnT <= 0) {
         const s = animalSpawnPos(a.type, 18);
         g.position.set(s.x, terrainH(s.x, s.z), s.z);
         g.rotation.set(0, a.yaw, 0);
         a.hp = a.maxHp; a.alive = true; a.mode = 'idle'; a.modeT = 2; a.fleeT = 0;
+        if (a.glbRoot) { a.glbRoot.rotation.set(0, 0, 0); a.glbRoot.position.set(0, 0, 0); }
         a.bar.visible = false; a.animCurrent = ''; animalPlay(a, 'idle', 0);
       }
       continue;
@@ -7147,7 +7355,17 @@ function updateAnimals(dt) {
         ? Math.sin(a.phase * 1.6 + i * 1.7) * (moving ? 0.4 : 0.04)
         : sw * amp * diag;
     });
-    const bob = a.glbRoot ? 0 : moving ? Math.abs(Math.sin(a.phase)) * (a.type === 'chicken' ? 0.05 : 0.035) : Math.sin(elapsed * 1.8 + a.phase) * 0.008;
+    const bob = a.glbRoot && a.type !== 'crab' ? 0 : moving ? Math.abs(Math.sin(a.phase)) * (a.type === 'chicken' ? 0.05 : 0.035) : Math.sin(elapsed * 1.8 + a.phase) * 0.008;
+    if (a.glbRoot && a.type === 'crab') {
+      // procedural scuttle: sideways rock, claw-raise tilt, attack lunge
+      const scuttle = moving ? Math.sin(a.phase * 1.6) : Math.sin(elapsed * 2 + a.phase) * 0.25;
+      a.glbRoot.rotation.z = scuttle * (moving ? 0.10 : 0.025);
+      a.glbRoot.rotation.x = (a.mode === 'hostile' ? -0.16 + Math.sin(elapsed * 9) * 0.05 : 0)
+        + (moving ? Math.abs(Math.sin(a.phase * 1.6)) * 0.05 : 0);
+      const lunge = a.attackAnimT > 0 ? Math.sin((0.55 - a.attackAnimT) / 0.55 * Math.PI) * 0.22 : 0;
+      a.glbRoot.position.z = lunge;
+      a.glbRoot.position.y = moving ? Math.abs(Math.sin(a.phase * 1.6)) * 0.02 : 0;
+    }
     g.position.y += bob + a.hitFlash * 0.06;
     if (a.head) {
       const graze = a.mode === 'graze' && !hostile ? 0.55 + Math.sin(elapsed * 2.2 + a.phase) * 0.14 : 0;
@@ -7274,16 +7492,37 @@ function updateSky() {
   skyUni.sunDir.value.copy(sunDir);
   skyUni.sunColor.value.copy(sunWarm).lerp(sunNoon, clamp(elev * 1.6, 0, 1));
   skyUni.sunI.value = sstep(-0.14, 0.05, elev);
+  // moon rides opposite the sun, highest at midnight
+  const moonDir = sunDir.clone().multiplyScalar(-1);
+  moonDir.y = Math.max(0.14, -sunDir.y); moonDir.normalize();
+  const nightT = 1 - sstep(-0.16, 0.05, elev);
+  skyUni.moonDir.value.copy(moonDir);
+  skyUni.moonI.value = nightT;
+  skyUni.uTime.value = elapsed;
   scene.fog.color.copy(fogNight).lerp(fogDay, dayT).lerp(fogDusk, duskT * 0.6);
   waterUni.uFogColor.value.copy(scene.fog.color);
   waterUni.uSunDir.value.copy(sunDir);
   waterUni.uSunColor.value.copy(skyUni.sunColor.value).multiplyScalar(0.25 + dayT * 0.75);
   waterUni.uSky.value.copy(skyUni.horizonColor.value);
+  waterUni.uMoonDir.value.copy(moonDir);
+  waterUni.uNight.value = nightT;
+  freshUni.uFogColor.value.copy(scene.fog.color);
+  freshUni.uSunDir.value.copy(sunDir);
+  freshUni.uSunColor.value.copy(waterUni.uSunColor.value);
+  freshUni.uSky.value.copy(skyUni.horizonColor.value);
+  freshUni.uMoonDir.value.copy(moonDir);
+  freshUni.uNight.value = nightT;
+  // aerial perspective: long clear day view, warm dusk haze, closer night fog
+  scene.fog.near = lerp(38, 62, dayT) - duskT * 10;
+  scene.fog.far = lerp(165, 245, dayT) - duskT * 35;
   sun.position.copy(player.position).addScaledVector(sunDir, 90);
   sun.target.position.copy(player.position);
-  sun.intensity = 2.95 * sstep(-0.03, 0.22, elev);
+  sun.intensity = 3.05 * sstep(-0.03, 0.22, elev) * (1 - duskT * 0.18);
   sun.color.copy(sunWarm).lerp(sunNoon, clamp(elev * 1.7, 0, 1));
-  hemi.intensity = 0.16 + dayT * 0.5;
+  hemi.intensity = 0.30 + dayT * 0.42; // moonlit floor: night stays readable
+  moon.position.copy(player.position).addScaledVector(moonDir, 90);
+  moon.target.position.copy(player.position);
+  moon.intensity = nightT * 0.85;
   // rim/backlight opposite the sun, strongest at golden hour
   rim.position.copy(player.position).addScaledVector(sunDir, -34); rim.position.y += 13;
   rim.target.position.copy(player.position);
@@ -7291,8 +7530,15 @@ function updateSky() {
   rim.color.copy(sunWarm).lerp(sunNoon, clamp(elev * 1.4, 0, 1));
   scaleEnvironment(dayT);
   hemi.color.copy(skyUni.topColor.value).lerp(new THREE.Color(0xffffff), 0.45);
-  stars.material.opacity = (1 - dayT) * 0.9;
-  renderer.toneMappingExposure = 0.86 + dayT * 0.24;
+  stars.material.uniforms.uOpacity.value = nightT * 0.95;
+  stars.material.uniforms.uTime.value = elapsed;
+  stars.position.copy(camera.position);
+  // clouds: white noon, amber dusk, dim blue-grey night
+  const cloudCol = new THREE.Color(0x39465e).lerp(new THREE.Color(0xffffff), dayT)
+    .lerp(new THREE.Color(0xffc9a0), duskT * 0.75);
+  for (const m of cloudMats) { m.color.copy(cloudCol); m.opacity = m.userData.baseOpacity * (0.62 + dayT * 0.55); }
+  // exposure: gentle night lift, golden-hour warmth, bright noon
+  renderer.toneMappingExposure = 0.94 + dayT * 0.20 + duskT * 0.05;
   sunElev = elev;
   airTemp = 15 + dayT * 9 + Math.max(0, elev) * 3.5;
   const label = p < 0.05 ? 'SUNRISE' : p < 0.3 ? 'MORNING' : p < 0.46 ? 'MIDDAY' :
@@ -7439,6 +7685,11 @@ function autoQuality(dt) {
         sun.shadow.mapSize.set(shSize, shSize);
         if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
       }
+      const q = qualityTier >= 2 ? 0 : qualityTier >= 1 ? 0.55 : 1;
+      waterUni.uQuality.value = q; freshUni.uQuality.value = q; skyUni.uQuality.value = q;
+      cloudGroup.children.forEach((cl, i) => { cl.visible = qualityTier < 2 || i % 2 === 0; });
+      stars.geometry.setDrawRange(0, qualityTier >= 2 ? 700 : 1400);
+      stars.material.uniforms.uPixelRatio.value = PR_TIERS[qualityTier];
     }
   }
 }
@@ -7451,10 +7702,11 @@ function animate() {
   elapsed += dt;
   autoQuality(dt);
   waterUni.uTime.value = elapsed;
+  freshUni.uTime.value = elapsed;
   for (const m of freshMeshes) m.position.y = m.userData.baseY + Math.sin(elapsed * 1.3 + m.position.x) * 0.012;
   cloudGroup.children.forEach((cl, i) => {
-    cl.position.x += dt * (0.55 + i * 0.03);
-    if (cl.position.x > 230) cl.position.x = -230;
+    cl.position.x += dt * (cl.userData.speed || 0.7);
+    if (cl.position.x > 270) cl.position.x = -270;
   });
   if (started && !paused && !state.dead) {
     const prevCycle = state.cycle;
@@ -7790,14 +8042,14 @@ function animate() {
       skyUni.topColor.value.offsetHSL(Math.sin(elapsed * 0.4) * 0.035 * ti, 0.20 * ti, 0.015 * ti);
       skyUni.horizonColor.value.offsetHSL(Math.cos(elapsed * 0.33) * 0.045 * ti, 0.22 * ti, 0.02 * ti);
       scene.fog.color.offsetHSL(Math.sin(elapsed * 0.3 + 1) * 0.04 * ti, 0.18 * ti, 0.01 * ti);
-      scene.fog.near = 48 - ti * 20; scene.fog.far = 210 - ti * 70;
+      scene.fog.near = Math.max(14, scene.fog.near - ti * 20); scene.fog.far = Math.max(60, scene.fog.far - ti * 70);
       if (Math.random() < dt * (5 + ti * 22)) {
         const cols = [0xff5fa2, 0x5fd8ff, 0xffe45f, 0x9dff5f, 0xc45fff, 0xff8a3d];
         const a = Math.random() * Math.PI * 2, r = 1.5 + Math.random() * 6;
         burst(player.position.x + Math.cos(a) * r, player.position.y + 0.7 + Math.random() * 3.2,
           player.position.z + Math.sin(a) * r, cols[Math.floor(Math.random() * cols.length)], 8, 0.85);
       }
-    } else { scene.fog.near = 48; scene.fog.far = 210; }
+    }
   }
   updateTripMusic(dt);
   // Torch light + flame: only while the torch is held (equipped slot).
