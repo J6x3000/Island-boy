@@ -1547,3 +1547,49 @@ climb further with authored GLTF models later.
   side/back (drag rotate), beard types distinct, v59 label.
 - `BUILD_VERSION = 59`, labels v59, asset script tags `?v=59`,
   `version.json` 59.
+
+## v60 — hair/beard attachment fit, black-face fix
+- Maa's screenshots: hairstyles and beard floated in air, and
+  changing face away from Classic turned the whole character black.
+  Root cause of the black body: every GLB primitive shares one
+  bind-pose position/normal attribute set (13-16 primitives, same
+  vertices, different index subsets per material). The v59 morph
+  ran per geometry, compounding the deformation once per primitive,
+  and recomputed vertex normals per primitive -- each recompute
+  zeroed the shared normals outside that primitive's index subset,
+  so the last primitive (Briefs) left the whole body with zero
+  normals: a black silhouette. `applyFaceMorph` now morphs each
+  unique position array exactly once, sanitises the shape
+  parameters, and keeps the export's smooth normals (deformation
+  is at most ~16 mm). `glbApplyLook` also range-normalises every
+  material colour (hue-preserving) and clamps roughness/metalness/
+  opacity, so all 3,840 gender x face x skin-tone x hair-colour x
+  cloth-colour combinations end finite in [0,1] (validated
+  mathematically with the real THREE.Color conversions).
+- Hair/beard attachment refit to measured GLB landmarks (rel. Head
+  bone: male crown y0.152, half-width 0.087, back z-0.095, jaw
+  x+-0.063, lips y-0.031, chin front z0.103; female crown y0.140,
+  half-width 0.081, back z-0.088). Strand geometry is authored on
+  the larger procedural head, and headG's GLB scale pushed roots
+  18-24 mm off the skull/jaw. `updateHairBeardClumps` now applies
+  a per-gender counter-fit (also to the crop/buzz/spikes shell
+  underlayer and the spike group) putting the scalp ellipsoid at
+  male centre (0,0.035,0.005) radii (0.089,0.117,0.100) / female
+  centre (0,0.030,0.006) radii (0.083,0.110,0.090) -- crown, sides
+  and back in contact -- and beard roots at jaw x+-0.065, front
+  z0.102, mustache y-0.017 just above the lips. Procedural
+  fallback keeps the identity transform; stubble opacity raised.
+  `glbApplyLook` refreshes the fit when the GLB arrives after
+  `applyLook`.
+- Validated: module + both asset bundles pass `node --check`; 190
+  IDs, no duplicates; colour-combination harness (3,840 combos, 0
+  out of range); landmark transform harness (scalp top = crown,
+  sides/back/front at skull surface, beard/mustache roots on jaw/
+  lips); morph harness on real GLB vertices (all 10 faces finite,
+  max delta 0-15.5 mm, moved 0 / ~1,500-1,641 vertices). No
+  in-game screenshot (headless Chrome policy-blocked); Maa's Pixel
+  check: every face keeps normal skin colour, hair sits on the
+  crown/sides/back with no floating gap, beard/mustache touch the
+  jaw/lips, v60 label, auto-update from fixed link.
+- `BUILD_VERSION = 60`, labels v60, asset script tags `?v=60`,
+  `version.json` 60.
