@@ -1593,3 +1593,29 @@ climb further with authored GLTF models later.
   jaw/lips, v60 label, auto-update from fixed link.
 - `BUILD_VERSION = 60`, labels v60, asset script tags `?v=60`,
   `version.json` 60.
+
+## v61 — old brown hair shell removed
+- Maa's screenshot: some hairstyles (Buzz in the shot) had a weird
+  brown layer underneath -- the old hair shell/base mesh that stayed
+  as a dark underlayer under Crop/Spikes/Buzz since v59. It is now
+  removed entirely for every style: the shell mesh, its alpha-edge
+  material/texture, the shell lift helper and the retired hair-back
+  capsule are deleted from the code, along with every transform,
+  tint and visibility reference.
+- Coverage now comes from the strand clumps alone. Crop, Spikes
+  base, Buzz and the Mohawk buzzed sides use more, thicker locks
+  (Crop 640, Spikes base 560, Buzz 1,150, Mohawk sides 520) with
+  area-uniform root distribution, so roots cover the low sides and
+  back instead of clustering on the crown.
+- Validated: module + both asset bundles pass `node --check`; 190
+  IDs, no duplicates; no `hairCap`/`hairShellMat`/`updateHairShell`/
+  `hairBack` references remain. Geometry harness with bundled
+  Three.js: all 15 styles build with no NaNs, and scalp-surface
+  sampling puts Crop/Mohawk/Spikes/Buzz lock coverage at
+  97.8-98.6% within 4 mm of a lock surface (crown 97-100%, sides
+  97-100%), so no bald gaps where the shell used to be. No in-game
+  screenshot (headless Chrome policy-blocked); Maa's Pixel check:
+  no brown layer under Buzz/Crop/Spikes, scalp covered from front/
+  side/back, v61 label, auto-update from fixed link.
+- `BUILD_VERSION = 61`, labels v61, asset script tags `?v=61`,
+  `version.json` 61.
