@@ -1469,3 +1469,34 @@ climb further with authored GLTF models later.
   v57 label.
 - `BUILD_VERSION = 57`, labels v57, asset script tags `?v=57`,
   `version.json` 57.
+
+## v58 — customization: tint-only faces, jaw beard, face zoom, drag rotate
+- Maa's screenshot: the v57 face detail meshes showed as transparent
+  discs beside the face and faces barely changed; beards did not show
+  normally. The blush/freckle/mole/scar/jaw meshes are removed
+  entirely — faces are material tints only, now stronger and wider
+  apart: iris tint, lip colour, brow/lash darkness, a per-face
+  skin-tone multiplier and skin roughness (all five faces per gender
+  differ in every channel). No floating geometry anywhere.
+- Beard refit to the GLB jaw: an arc of hair masses from sideburn to
+  sideburn following the jaw line (front segments lower at the chin,
+  top edge below the lips), sideburns, chin patch and two mustache
+  wings above the lip. Every style has geometry now, including
+  stubble (thin arc); mustache-only hides the arc, goatee keeps the
+  front segments, full beard grows longer/lower.
+- Picking a face or beard in customization auto-zooms the preview
+  camera in close on the face (animated, ~1.12 m, aim at face height,
+  sway/three-quarter angle fade out); body shape zooms back out,
+  hairstyle zooms part-way. Dragging on the preview area (touch or
+  mouse) orbits the character a full 360 so the back is visible;
+  panel hint updated. Open/close resets orbit and zoom.
+- Validated: module + both asset bundles pass `node --check`; 190
+  IDs, no duplicates; beard bounds vs jaw landmarks (front z extent
+  0.102, top edge below lips, side extent 0.092); face-channel
+  uniqueness harness; zoom/drag arithmetic (~571 px per full turn).
+  No in-game screenshot (headless Chrome policy-blocked); Maa's Pixel
+  check: no discs beside the face, face buttons visibly change
+  eyes/lips/brows/skin at the zoomed view, every beard style shows,
+  drag rotates to the back, v58 label.
+- `BUILD_VERSION = 58`, labels v58, asset script tags `?v=58`,
+  `version.json` 58.
