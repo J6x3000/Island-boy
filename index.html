@@ -193,7 +193,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v59 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v60 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -406,14 +406,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v59 · GLB…</div>
+  <div class="ver" id="titleVer">v60 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=59"></script>
-<script src="assets-animals.js?v=59"></script>
+<script src="assets-textures.js?v=60"></script>
+<script src="assets-animals.js?v=60"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 59;
+const BUILD_VERSION = 60;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -3259,12 +3259,47 @@ function updateHairBeardClumps() {
   beardClumpMesh.geometry = beardGeoCache.get(bs);
   beardClumpMesh.visible = bs >= 1;
   beardStrandMat.transparent = bs === 1;
-  beardStrandMat.opacity = bs === 1 ? 0.62 : 1;
-  // fit beard/hair to the face morph (jaw width, chin, lips)
+  beardStrandMat.opacity = bs === 1 ? 0.85 : 1;
+  // v60 attachment fit. Strand geometry is authored on the larger
+  // procedural head (scalp ellipsoid centre y0.060, radii
+  // 0.099/0.134/0.107; beard roots x+-0.0755, front z0.0875,
+  // mustache y0.013). The GLB heads are smaller: measured bind-pose
+  // landmarks rel. Head bone -- male crown y0.152, half-width 0.087,
+  // back z-0.095, forehead z~0.105, jaw x+-0.063, lips y-0.031,
+  // chin y-0.070/front z0.103; female crown y0.140, half-width
+  // 0.081, back z-0.088. headG itself rides the bone at
+  // pos(0,-0.012,0.010) scale male(1.10,0.94,1.10) /
+  // female(1.03,0.88,1.03), so without this counter-fit every root
+  // floated 18-24 mm off the skull/jaw (Maa's v59 screenshots).
+  // These transforms put the scalp ellipsoid at male centre
+  // (0,0.035,0.005) radii (0.088,0.116,0.099) / female centre
+  // (0,0.030,0.002) radii (0.082,0.109,0.093) -- roots embedded
+  // ~1 mm under the surface, lock radius keeps contact -- and the
+  // beard roots at jaw x+-0.065, front z0.102, mustache y-0.017
+  // (just above the lips). Procedural fallback keeps identity.
   const P = FACE_SHAPE[L.gender ? 1 : 0][Math.max(0, Math.min(4, L.face|0))];
-  beardClumpMesh.scale.set(1 + P[0] * 0.075, 1, 1 + P[6] * 0.03);
-  beardClumpMesh.position.set(0, -P[6] * 0.007, P[5] * 0.004 + P[6] * 0.004);
-  hairClumpMesh.scale.set(1 + P[1] * 0.018, 1, 1);
+  if (glbActive) {
+    if (L.gender) {
+      hairClumpMesh.scale.set(0.814 * (1 + P[1] * 0.018), 0.933, 0.820);
+      hairClumpMesh.position.set(0, -0.008, 0.004);
+      hairCap.scale.set(0.76, 0.90, 0.86); hairCap.position.set(0, -0.004, 0);
+      spikesG.scale.setScalar(0.66); spikesG.position.set(0, -0.038, -0.005);
+    } else {
+      hairClumpMesh.scale.set(0.817 * (1 + P[1] * 0.018), 0.929, 0.850);
+      hairClumpMesh.position.set(0, -0.006, 0.004);
+      hairCap.scale.set(0.78, 0.90, 0.82); hairCap.position.set(0, -0.004, 0.002);
+      spikesG.scale.setScalar(0.68); spikesG.position.set(0, -0.035, -0.005);
+    }
+    beardClumpMesh.scale.set(0.78 * (1 + P[0] * 0.075), 1, 0.92 * (1 + P[6] * 0.03));
+    beardClumpMesh.position.set(0, -0.018 - P[6] * 0.007, 0.003 + P[5] * 0.004 + P[6] * 0.004);
+  } else {
+    hairClumpMesh.scale.set(1 + P[1] * 0.018, 1, 1);
+    hairClumpMesh.position.set(0, 0, 0);
+    hairCap.scale.set(1, 1, 1); hairCap.position.set(0, 0, 0);
+    spikesG.scale.setScalar(0.78); spikesG.position.set(0, -0.012, 0);
+    beardClumpMesh.scale.set(1 + P[0] * 0.075, 1, 1 + P[6] * 0.03);
+    beardClumpMesh.position.set(0, -P[6] * 0.007, P[5] * 0.004 + P[6] * 0.004);
+  }
 }
 // ---- v59 face structure morphs ----
 // The GLB has no morph targets (checked: 0 targets, one Head bone), so
@@ -4101,15 +4136,27 @@ function applyFaceMorph() {
   if (!glbRoot || typeof state === 'undefined') return null;
   const L = state.look, gender = L.gender ? 1 : 0;
   const P = FACE_SHAPE[gender][Math.max(0, Math.min(4, L.face|0))];
-  const [jaw, cheek, brow, noseW, noseLen, lip, chin, eyeGap] = P;
+  const [jaw, cheek, brow, noseW, noseLen, lip, chin, eyeGap] =
+    P.map(v => Number.isFinite(v) ? clamp(v, -1, 1) : 0);
   // landmarks from the GLB bind pose: eye line, face scale, front z
   const eyeY = gender ? 1.522 : 1.702, fScale = gender ? 0.100 : 0.110;
   const g2 = (v, c, w) => Math.exp(-(((v - c) / w) ** 2));
   let moved = 0, maxDelta = 0;
+  // v60 black-character fix: every GLB primitive shares ONE bind-pose
+  // position/normal attribute set (13-16 primitives, same vertices,
+  // different index subsets per material). Morphing per geometry
+  // compounded the deformation once per primitive, and
+  // computeVertexNormals() per primitive zeroed the shared normals
+  // for every vertex outside that primitive's index subset -- the
+  // last primitive (Briefs) left the whole body with zero normals,
+  // i.e. a black silhouette for every non-Classic face. Morph each
+  // unique position array exactly once and keep the export's smooth
+  // normals (deformation is <=16 mm; normals stay valid).
   const seen = new Set();
   glbRoot.traverse(o => {
-    if (!o.isMesh || seen.has(o.geometry)) return;
-    seen.add(o.geometry);
+    if (!o.isMesh || !o.geometry.attributes.position) return;
+    if (seen.has(o.geometry.attributes.position.array)) return;
+    seen.add(o.geometry.attributes.position.array);
     const attr = o.geometry.attributes.position;
     if (!attr) return;
     if (!faceMorphBase.has(attr)) faceMorphBase.set(attr, Float32Array.from(attr.array));
@@ -4157,11 +4204,7 @@ function applyFaceMorph() {
         arr[i * 3] = nx; arr[i * 3 + 1] = ny; arr[i * 3 + 2] = nz; dirty = true;
       }
     }
-    if (dirty) {
-      attr.needsUpdate = true;
-      o.geometry.computeVertexNormals();
-      o.geometry.computeBoundingSphere();
-    }
+    if (dirty) attr.needsUpdate = true; // normals/bounds: see above
   });
   faceMorphStats = { gender, face: L.face, moved, maxDelta };
   return faceMorphStats;
@@ -4175,6 +4218,7 @@ function glbApplyLook() {
   headG.position.set(0, -0.012, 0.010);
   const faceDef = updateFaceDetail();
   applyFaceMorph(); // v59: facial structure, not just skin tone
+  updateHairBeardClumps(); // v60: GLB may have arrived after applyLook
   const B = BODY_DEFS[L.gender][L.body];
   const hScale = L.gender ? 1.07 : 0.99; // female 1.63m -> ~1.74, male 1.81 -> ~1.79
   if (glbRoot) glbRoot.scale.set(Math.min(1.08, 1 + (B[0] - 1) * 0.45), hScale, Math.min(1.10, 1 + (B[1] - 1) * 0.45)); // capped: heavy shape must not squash the GLB into lumps
@@ -4197,7 +4241,7 @@ function glbApplyLook() {
       if (!m.map) { m.transparent = true; m.opacity = 0.75; m.depthWrite = false; }
     } else if (m.name === 'Eyes') {
       // iris tint per face (multiplier over the eye texture)
-      if (m.map && faceDef) m.color.setRGB(faceDef[0][0], faceDef[0][1], faceDef[0][2]);
+      if (m.map && faceDef) m.color.setRGB(faceDef[0][0], faceDef[0][1], faceDef[0][2]); // range-normalised below
       else if (m.map) m.color.set(0xffffff); else m.color.set(0x2a1a12);
       m.roughness = 0.15;
     } else if (/Eyebrows|Eyelashes/.test(m.name)) {
@@ -4212,6 +4256,23 @@ function glbApplyLook() {
       if (m.map) tintMat(m, clothHex, 0x9a7b4f); else m.color.set(clothHex);
       m.metalness = 0; m.roughness = 0.8;
     }
+  }
+  // v60: no face/gender combination may push a material channel out
+  // of range -- every colour/roughness/metalness/opacity ends finite
+  // in [0,1] (iris tints >1 and tint ratios up to 1.9 included).
+  const c01 = v => Number.isFinite(v) ? clamp(v, 0, 1) : 0.5;
+  for (const m of glbMats) {
+    if (m.color) { // normalise >1 multipliers, preserving hue
+      let r = Number.isFinite(m.color.r) ? Math.max(0, m.color.r) : 0.5;
+      let g = Number.isFinite(m.color.g) ? Math.max(0, m.color.g) : 0.5;
+      let b = Number.isFinite(m.color.b) ? Math.max(0, m.color.b) : 0.5;
+      const mx = Math.max(r, g, b, 1); r /= mx; g /= mx; b /= mx;
+      m.color.setRGB(r, g, b);
+    }
+    if ('roughness' in m) m.roughness = c01(m.roughness);
+    if ('metalness' in m) m.metalness = c01(m.metalness);
+    m.opacity = c01(m.opacity);
+    if ('envMapIntensity' in m && !Number.isFinite(m.envMapIntensity)) m.envMapIntensity = 0.35;
   }
 }
 function updateGlb(dt, moving, sprint, groundedNow) {
