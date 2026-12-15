@@ -193,7 +193,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v57 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v58 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -376,7 +376,7 @@
 <div class="panel glass" id="lookPanel">
   <button class="panelX" id="lookX" aria-label="Close character menu">&#10005;</button>
   <h2>Character</h2>
-  <div class="sub">Make your survivor yours. Changes apply live and autosave.</div>
+  <div class="sub">Make your survivor yours. Drag the preview to rotate. Changes apply live and autosave.</div>
   <div class="lookRow"><h3>CHARACTER</h3><div class="swatches" id="lookGender"></div></div>
   <div class="lookRow"><h3>FACE</h3><div class="swatches" id="lookFace"></div></div>
   <div class="lookRow"><h3>BODY SHAPE</h3><div class="swatches" id="lookBody"></div></div>
@@ -406,14 +406,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v57 · GLB…</div>
+  <div class="ver" id="titleVer">v58 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=57"></script>
-<script src="assets-animals.js?v=57"></script>
+<script src="assets-textures.js?v=58"></script>
+<script src="assets-animals.js?v=58"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 57;
+const BUILD_VERSION = 58;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -2946,79 +2946,73 @@ function extraHair(idx) { const g = new THREE.Group(); g.visible = false; headG.
   sweep.position.set(-0.018, 0.168, 0.055); sweep.rotation.set(0.35, 0.2, 1.25); sweep.scale.set(1, 1, 0.55); g.add(sweep);
   const back = capsule(0.09, 0.08, hairMat); back.position.set(0, 0.06, -0.075); back.scale.set(1, 1, 0.6); g.add(back);
 }
-// Beard geometry (subtle volume under the painted hairs): short/full/goatee
+// Beard geometry refit to the GLB jaw (v58): an arc of hair masses
+// following the jaw line from sideburn to sideburn, front segments
+// lower at the chin, plus two mustache wings above the lip. The old
+// single limb hung below the chin and stubble had no geometry at all
+// on the GLB (painted hairs only show on the procedural fallback), so
+// beards were invisible. Landmarks (headG local): lips y~-0.002,
+// chin y~-0.054, jaw half-width ~0.076, face front z~0.085.
 const beardG = new THREE.Group(); beardG.visible = false; headG.add(beardG);
-const beardMesh = limb(0.030, 0.052, 0.15, hairMat, 0.1);
-beardMesh.position.set(0, -0.085, 0.045); beardMesh.scale.set(1.25, 1, 0.72); beardG.add(beardMesh);
-const mustacheMesh = capsule(0.013, 0.055, hairMat);
-mustacheMesh.rotation.z = Math.PI / 2; mustacheMesh.position.set(0, -0.012, 0.088);
-mustacheMesh.scale.set(1, 1, 0.55); beardG.add(mustacheMesh);
-// v57 GLB face variants: the painted face texture only shows on the
-// procedural fallback, so on the GLB a face change did nothing. These
-// flush detail meshes ride headG (Head bone) and, with the material
-// tints in glbApplyLook (iris / lip / brow colour), make each of the
-// 5 male + 5 female faces visibly different from the front: blush,
-// freckles, mole, scar, jaw shade. Shown only when the GLB is active.
-const faceDetailG = new THREE.Group(); faceDetailG.visible = false; headG.add(faceDetailG);
-const faceDetailMats = {
-  blush: new THREE.MeshStandardMaterial({ color: 0xc96a5a, roughness: 0.9, transparent: true, opacity: 0.35, depthWrite: false }),
-  freckle: new THREE.MeshStandardMaterial({ color: 0x6e4226, roughness: 0.95, transparent: true, opacity: 0.75, depthWrite: false }),
-  scar: new THREE.MeshStandardMaterial({ color: 0xd8a488, roughness: 0.85, transparent: true, opacity: 0.85, depthWrite: false }),
-  jaw: new THREE.MeshStandardMaterial({ color: 0x8a5a3a, roughness: 0.95, transparent: true, opacity: 0.30, depthWrite: false })
-};
-const faceDetailParts = { blush: [], freckles: [], mole: null, scar: null, jaw: [] };
+const beardSegs = [], mustacheWings = [];
 {
-  for (const sx of [-1, 1]) {
-    const b = ball(0.026, faceDetailMats.blush, 1.25, 0.72, 0.30);
-    b.position.set(sx * 0.047, 0.018, 0.076); b.rotation.y = sx * 0.45; b.castShadow = false;
-    faceDetailG.add(b); faceDetailParts.blush.push(b);
-    const j = ball(0.030, faceDetailMats.jaw, 0.55, 1.25, 0.85);
-    j.position.set(sx * 0.070, -0.028, 0.040); j.rotation.z = sx * 0.18; j.castShadow = false;
-    faceDetailG.add(j); faceDetailParts.jaw.push(j);
+  for (let i = 0; i <= 10; i++) {
+    const a = (-75 + i * 15) * Math.PI / 180, ca = Math.cos(a);
+    const seg = ball(0.019 + ca * 0.009, hairMat, 1, 1.3, 0.78);
+    seg.position.set(Math.sin(a) * 0.073, -0.026 - ca * 0.024, 0.014 + ca * 0.066);
+    seg.rotation.y = a;
+    seg.userData.front = Math.abs(a) <= 0.55;
+    seg.userData.baseScale = seg.scale.clone();
+    beardG.add(seg); beardSegs.push(seg);
   }
-  for (let i = 0; i < 26; i++) { // freckles across nose + cheeks
-    const fx = (hash(i, 401) - 0.5) * 0.105, fy = 0.030 + (hash(i, 402) - 0.5) * 0.030;
-    const f = ball(0.0016 + hash(i, 403) * 0.0012, faceDetailMats.freckle, 1, 1, 0.4);
-    f.position.set(fx, fy, 0.089 - Math.abs(fx) * 0.42); f.castShadow = false;
-    faceDetailG.add(f); faceDetailParts.freckles.push(f);
+  for (const sx of [-1, 1]) { // sideburns up to the hairline
+    const sb = ball(0.016, hairMat, 0.72, 1.7, 0.85);
+    sb.position.set(sx * 0.079, 0.008, 0.016);
+    sb.userData.front = false; sb.userData.baseScale = sb.scale.clone();
+    beardG.add(sb); beardSegs.push(sb);
+    const wing = capsule(0.0095, 0.034, hairMat); // mustache wing
+    wing.position.set(sx * 0.027, 0.008, 0.087);
+    wing.rotation.set(0.15, sx * 0.35, sx * (Math.PI / 2 - 0.28));
+    wing.scale.set(1, 1, 0.62);
+    beardG.add(wing); mustacheWings.push(wing);
   }
-  const mole = ball(0.0032, faceDetailMats.freckle, 1, 1, 0.45);
-  mole.position.set(0.034, 0.006, 0.086); mole.castShadow = false;
-  faceDetailG.add(mole); faceDetailParts.mole = mole;
-  const scar = capsule(0.0022, 0.030, faceDetailMats.scar);
-  scar.position.set(-0.052, 0.052, 0.080); scar.rotation.set(0.1, -0.4, 0.5); scar.scale.z = 0.4; scar.castShadow = false;
-  faceDetailG.add(scar); faceDetailParts.scar = scar;
+  const chin = ball(0.027, hairMat, 1.15, 1.25, 0.78); // chin patch
+  chin.position.set(0, -0.060, 0.060);
+  chin.userData.front = true; chin.userData.baseScale = chin.scale.clone();
+  beardG.add(chin); beardSegs.push(chin);
 }
-// [irisTint, lipHex, browMul, blush, freckles, mole, scar, jawShade]
+// GLB face variants (v58): material tints only -- iris, lip, brow/lash
+// darkness, a per-face skin-tone multiplier and skin roughness. The
+// v57 flush detail meshes (blush/jaw discs) floated beside the face as
+// transparent circles on Maa's Pixel, so they are gone entirely; no
+// floating geometry. faceDetailG stays as an empty, always-hidden
+// group for the debug exports.
+const faceDetailG = new THREE.Group(); faceDetailG.visible = false; headG.add(faceDetailG);
+const faceDetailParts = { blush: [], freckles: [], mole: null, scar: null, jaw: [] };
+// [irisTint, lipHex, browMul, blush, freckles, mole, scar, jawShade,
+//  skinMul, skinRoughness]  (blush..jawShade kept for save/debug shape,
+//  no longer rendered as meshes)
 const FACE_GLB = [
   [ // male: Classic, Strong jaw, Gentle, Weathered, Youthful
-    [[1.00,0.92,0.82], 0x9a5a4a, 1.00, 0.18, 0.25, 0, 0, 0.35],
-    [[0.72,0.60,0.50], 0x8a4a3e, 0.62, 0.05, 0.10, 0, 0, 0.85],
-    [[0.55,0.95,0.62], 0xa86658, 1.18, 0.38, 0.35, 1, 0, 0.15],
-    [[0.55,0.72,1.15], 0x7e463c, 0.80, 0.10, 0.65, 0, 1, 0.55],
-    [[0.62,0.82,1.30], 0xb06a5c, 1.10, 0.42, 1.00, 1, 0, 0.08]
+    [[1.00,0.88,0.72], 0x9a4a3a, 1.00, 0, 0, 0, 0, 0, [1.00,0.98,0.94], 0.62],
+    [[0.58,0.44,0.34], 0x7e362c, 0.52, 0, 0, 0, 0, 0, [0.94,0.88,0.82], 0.70],
+    [[0.42,0.98,0.55], 0xb05a48, 1.28, 0, 0, 0, 0, 0, [1.04,1.00,0.96], 0.56],
+    [[0.45,0.66,1.25], 0x6e3428, 0.70, 0, 0, 0, 0, 0, [0.90,0.84,0.80], 0.78],
+    [[0.52,0.78,1.45], 0xc06a58, 1.18, 0, 0, 0, 0, 0, [1.07,1.02,0.97], 0.50]
   ],
   [ // female: Classic, Elegant, Bright, Strong, Soft
-    [[1.00,0.92,0.82], 0xb04a52, 0.95, 0.45, 0.20, 1, 0, 0.12],
-    [[0.55,0.95,0.62], 0x9a3a4e, 0.82, 0.55, 0.08, 0, 0, 0.20],
-    [[0.62,0.82,1.30], 0xc25a62, 1.05, 0.65, 0.55, 0, 0, 0.08],
-    [[0.72,0.60,0.50], 0x8e3c46, 0.66, 0.30, 0.15, 0, 1, 0.45],
-    [[1.08,0.85,0.68], 0xc97a72, 1.15, 0.80, 0.40, 1, 0, 0.05]
+    [[1.00,0.88,0.72], 0xb83a48, 0.95, 0, 0, 0, 0, 0, [1.02,0.98,0.94], 0.58],
+    [[0.42,0.98,0.55], 0x9a2440, 0.78, 0, 0, 0, 0, 0, [1.00,0.94,0.92], 0.52],
+    [[0.52,0.78,1.45], 0xd04a58, 1.12, 0, 0, 0, 0, 0, [1.05,1.00,0.96], 0.54],
+    [[0.58,0.44,0.34], 0x7e2a3a, 0.58, 0, 0, 0, 0, 0, [0.94,0.89,0.85], 0.66],
+    [[1.15,0.80,0.58], 0xd87a72, 1.30, 0, 0, 0, 0, 0, [1.08,1.02,0.98], 0.48]
   ]
 ];
 function updateFaceDetail() {
   if (typeof state === 'undefined') return;
-  const L = state.look, F = FACE_GLB[L.gender ? 1 : 0][Math.max(0, Math.min(4, L.face|0))];
-  faceDetailG.visible = !!glbActive;
-  faceDetailMats.blush.opacity = F[3] * 0.55;
-  for (const b of faceDetailParts.blush) b.visible = F[3] > 0.03;
-  faceDetailMats.freckle.opacity = 0.25 + F[4] * 0.6;
-  faceDetailParts.freckles.forEach((f, i) => { f.visible = i < Math.round(F[4] * faceDetailParts.freckles.length); });
-  if (faceDetailParts.mole) faceDetailParts.mole.visible = !!F[5];
-  if (faceDetailParts.scar) faceDetailParts.scar.visible = !!F[6];
-  faceDetailMats.jaw.opacity = F[7] * 0.42;
-  for (const j of faceDetailParts.jaw) j.visible = F[7] > 0.03;
-  return F;
+  const L = state.look;
+  faceDetailG.visible = false; // tint-only since v58, never any discs
+  return FACE_GLB[L.gender ? 1 : 0][Math.max(0, Math.min(4, L.face|0))];
 }
 // Female top: tasteful cloth wrap over the chest, worn under shirt/armor
 const femaleTopG = new THREE.Group(); femaleTopG.visible = false; torso.add(femaleTopG);
@@ -3849,7 +3843,8 @@ function glbApplyLook() {
   for (const m of glbMats) {
     if (m.name === 'Skin') {
       if (m.map) tintMat(m, skinHex, 0xdfa889); else m.color.set(skinHex);
-      m.roughness = 0.62; m.envMapIntensity = 0.35;
+      if (faceDef && faceDef[8]) m.color.multiply(new THREE.Color(...faceDef[8]));
+      m.roughness = faceDef && faceDef[9] ? faceDef[9] : 0.62; m.envMapIntensity = 0.35;
     } else if (m.name === 'Skin details') { // lips/chin overlay = lip colour per face
       if (faceDef) { if (m.map) tintMat(m, faceDef[1], 0xa86a58); else m.color.set(faceDef[1]); }
       else if (m.map) tintMat(m, skinHex, 0xdfa889);
@@ -4366,6 +4361,10 @@ const BODY_DEFS = [
 const BEARD_STYLES = ['None', 'Stubble', 'Short beard', 'Full beard', 'Mustache', 'Goatee'];
 const CLOTH_COLORS = [0x9a7b4f, 0x2e6e6a, 0xd9903a, 0xa84a32, 0x5d7a45, 0x46545e, 0xd8c49a, 0x6e4460];
 let lookPreview = false;
+// v58 customization camera: drag on the preview area orbits the
+// character a full 360 (see the back), picking a face/beard zooms
+// the camera in close on the face (animated 0..1).
+let lookYawOffset = 0, lookFaceZoom = 0, lookFaceZoomTarget = 0;
 function tintMat(mat, hex, baseHex) {
   const c = new THREE.Color(hex), b = new THREE.Color(baseHex);
   mat.color.setRGB(
@@ -4421,12 +4420,19 @@ function applyLook() {
     g.visible = +idx === st && !([10, 12].includes(+idx) && headCovered);
   for (const s of hairStrands) s.visible = st === 0 || st === 1 || st === 4;
   if (fringeMesh) fringeMesh.visible = st === 0 || st === 1 || st === 4;
-  // beard geometry volume (painted hairs do most of the work)
-  beardG.visible = !L.gender && L.beard >= 2;
-  beardMesh.visible = L.beard === 2 || L.beard === 3 || L.beard === 5;
-  beardMesh.scale.set(L.beard === 5 ? 0.72 : 1.25, L.beard === 3 ? 1.45 : 1, 0.72);
-  beardMesh.position.y = L.beard === 3 ? -0.115 : -0.085;
-  mustacheMesh.visible = L.beard >= 2;
+  // beard geometry on the GLB jaw arc (v58): every style incl. stubble
+  // has visible geometry; mustache-only hides the arc, goatee keeps
+  // only the front/chin segments, full beard grows longer and lower.
+  beardG.visible = !L.gender && L.beard >= 1;
+  const beardK = [0, 0.55, 1, 1.38, 0, 1.05][L.beard] || 1;
+  for (const seg of beardSegs) {
+    seg.visible = L.beard !== 4 && (L.beard !== 5 || seg.userData.front);
+    const b = seg.userData.baseScale;
+    seg.scale.set(b.x * beardK, b.y * beardK * (L.beard === 3 ? 1.3 : 1), b.z * beardK);
+  }
+  beardG.position.y = L.beard === 3 ? -0.020 : 0;
+  const musK = L.beard === 1 ? 0.7 : L.beard === 4 ? 1.4 : 1;
+  for (const w of mustacheWings) { w.visible = L.beard >= 1; w.scale.set(musK, musK, 0.62 * musK); }
   // ---- body shape + gender proportions ----
   const B = BODY_DEFS[L.gender][L.body];
   chest.scale.set(1.08 * B[0], 1, 0.74 * B[1]);
@@ -6939,7 +6945,9 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => keys[e.code] = false);
 renderer.domElement.addEventListener('touchstart', e => {
   for (const t of e.changedTouches) {
-    if (t.clientX < innerWidth * 0.45 && joyId === null) {
+    if (lookPreview) { // customization: any preview drag rotates the character
+      if (lookId === null) { lookId = t.identifier; lookLast = { x: t.clientX, y: t.clientY }; }
+    } else if (t.clientX < innerWidth * 0.45 && joyId === null) {
       joyId = t.identifier; joyCenter = { x: t.clientX, y: t.clientY };
       joyBase.style.display = 'block';
       joyBase.style.left = (t.clientX - 64) + 'px'; joyBase.style.top = (t.clientY - 64) + 'px';
@@ -6960,6 +6968,7 @@ renderer.domElement.addEventListener('touchmove', e => {
       joyVec = { x: dx / max, y: dy / max };
       joyKnob.style.left = (36 + dx) + 'px'; joyKnob.style.top = (36 + dy) + 'px';
     } else if (t.identifier === lookId && lookLast) {
+      if (lookPreview) { lookYawOffset += (t.clientX - lookLast.x) * 0.011; lookLast = { x: t.clientX, y: t.clientY }; continue; }
       camYaw -= (t.clientX - lookLast.x) * 0.0052;
       if (state.view === 'first') fpPitch = clamp(fpPitch - (t.clientY - lookLast.y) * 0.0042, -1.15, 1.15);
       else camPitch = clamp(camPitch + (t.clientY - lookLast.y) * 0.004, 0.06, 1.05);
@@ -6981,6 +6990,7 @@ let mouseDrag = null;
 renderer.domElement.addEventListener('mousedown', e => mouseDrag = { x: e.clientX, y: e.clientY });
 addEventListener('mousemove', e => {
   if (!mouseDrag) return;
+  if (lookPreview) { lookYawOffset += (e.clientX - mouseDrag.x) * 0.011; mouseDrag = { x: e.clientX, y: e.clientY }; return; }
   camYaw -= (e.clientX - mouseDrag.x) * 0.005;
   if (state.view === 'first') fpPitch = clamp(fpPitch - (e.clientY - mouseDrag.y) * 0.0042, -1.15, 1.15);
   else camPitch = clamp(camPitch + (e.clientY - mouseDrag.y) * 0.004, 0.06, 1.05);
@@ -7350,9 +7360,9 @@ function buildLookUI() {
     });
   };
   btns('lookGender', GENDERS, 'gender', () => buildLookUI());
-  btns('lookFace', FACE_NAMES[state.look.gender ? 1 : 0], 'face');
-  btns('lookBody', BODY_NAMES[state.look.gender ? 1 : 0], 'body');
-  btns('lookBeard', BEARD_STYLES, 'beard');
+  btns('lookFace', FACE_NAMES[state.look.gender ? 1 : 0], 'face', () => { lookFaceZoomTarget = 1; lookYawOffset = 0; });
+  btns('lookBody', BODY_NAMES[state.look.gender ? 1 : 0], 'body', () => { lookFaceZoomTarget = 0; });
+  btns('lookBeard', BEARD_STYLES, 'beard', () => { lookFaceZoomTarget = 1; lookYawOffset = 0; });
   sw('lookSkin', SKIN_TONES, 'skin');
   sw('lookHairColor', HAIR_COLORS, 'hairColor');
   sw('lookShirt', CLOTH_COLORS, 'shirtColor');
@@ -7362,7 +7372,7 @@ function buildLookUI() {
   HAIR_STYLES.forEach((name, i) => {
     const b = document.createElement('button');
     b.className = 'styleBtn'; b.textContent = name; b.dataset.look = 'hairStyle'; b.dataset.idx = i;
-    b.addEventListener('click', () => { state.look.hairStyle = i; if (i === 6) state.look.hairColor = 4; applyLook(); save(); });
+    b.addEventListener('click', () => { state.look.hairStyle = i; if (i === 6) state.look.hairColor = 4; lookFaceZoomTarget = 0.55; applyLook(); save(); });
     box.appendChild(b);
   });
 }
@@ -7370,11 +7380,13 @@ function openLook() {
   if (state.dead) return;
   $('lookClose').textContent = newGamePending ? 'Start' : 'Done';
   buildLookUI(); applyLook(); lookPreview = true;
+  lookYawOffset = 0; lookFaceZoom = 0; lookFaceZoomTarget = 0;
   document.body.classList.add('preview');
   togglePanel('lookPanel', true);
 }
 function closeLook() {
-  lookPreview = false; document.body.classList.remove('preview');
+  lookPreview = false; lookYawOffset = 0; lookFaceZoomTarget = 0;
+  document.body.classList.remove('preview');
   togglePanel('lookPanel', false); save();
 }
 $('pauseLookBtn').addEventListener('click', () => { togglePause(false); openLook(); });
@@ -9196,17 +9208,20 @@ function animate() {
     // left of the right-side panel on wide screens, above the bottom sheet
     // (max-height:50vh) on narrow ones. Matches the 700px panel breakpoint.
     const narrow = innerWidth <= 700;
-    const dist = narrow ? 6.0 : 4.3;
-    const a = state.yaw + 0.30 + Math.sin(elapsed * 0.35) * 0.20;
+    lookFaceZoom += (lookFaceZoomTarget - lookFaceZoom) * Math.min(1, dt * 5);
+    const fz = lookFaceZoom * lookFaceZoom * (3 - 2 * lookFaceZoom); // smoothstep
+    const dist = (narrow ? 6.0 : 4.3) * (1 - fz) + 1.12 * fz; // face close-up
+    const a = state.yaw + 0.30 * (1 - fz) + Math.sin(elapsed * 0.35) * 0.20 * (1 - fz) + lookYawOffset;
     const cx = player.position.x + Math.sin(a) * dist;
     const cz = player.position.z + Math.cos(a) * dist;
-    const cy = Math.min(Math.max(player.position.y + 1.55, terrainH(cx, cz) + 0.5),
+    const cyFull = Math.min(Math.max(player.position.y + 1.55, terrainH(cx, cz) + 0.5),
       player.position.y + 2.05);
+    const cy = cyFull * (1 - fz) + (player.position.y + 1.66) * fz;
     camera.position.set(cx, cy, cz);
     const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * dist;
-    let aimX = player.position.x, aimY = player.position.y + 1.05, aimZ = player.position.z;
+    let aimX = player.position.x, aimY = player.position.y + 1.05 + 0.58 * fz, aimZ = player.position.z;
     if (narrow) {
-      aimY -= halfH * 0.5; // centre him in the free top half of the screen
+      aimY -= halfH * 0.5 * (1 - fz * 0.55); // centre him in the free top half
     } else {
       const panelFrac = (Math.min(372, innerWidth * 0.94) + 14) / innerWidth;
       const right = panelFrac * halfH * camera.aspect; // aim right, he shifts left
@@ -9255,7 +9270,7 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   inOpening, serializeBuildings, BUILD_DEFS, CELL, STOREY, MAX_STOREY,
   get buildMode() { return buildMode; }, get grounded() { return grounded; }, updateAnimals, hitAnimal, animalTarget, collectLoot, cookMeat, eatMeat, nearestLoot, nearestCampfireDist, spawnLoot, resolveCollisions, cameraBoomLimit, collidersNear, die, damagePlayer, chooseRespawn, doRespawn, placeBed, placeSleepingBag, collectCorpse, nearestCorpse, showDeathOverlay, buildBed, buildSleepingBag, PLAYER_R, scene, renderer,
   vegetationStats, setVegetationDensity, decorColliders,
-  ITEM_DEFS, addItem, canGainItem, canCraftOutput, findItem, inHotbar, freeSlots, ensureItemSlot, syncInventorySlots, migrateInventory, equipItem, selectHotbarIndex, selectSlot, tapInvSlot, renderHotbar, renderInvGrids, craftSpear, craftBackpack, SPEAR_REACH, SPEAR_DAMAGE, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, FRESH_BODIES, freshNorm, streamInfo, isFreshWaterAt, waterYAt, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, get glbActive() { return glbActive; }, FACE_GLB, faceDetailG, faceDetailParts, updateFaceDetail, headG, hairCap, ANIMAL_HOMES, animalSpawnPos, animalResetPose, animalPlay, animalGlbStatus, get glbError() { return glbError; }, get glbGender() { return glbGender; }, get glbCurrent() { return glbCurrent; }, glbEnsure, updateGlb, TEX, HAIR_STYLES, FACE_NAMES, BODY_NAMES, BODY_DEFS, BEARD_STYLES, GENDERS, paintFace, hairExtra, femaleTopG, beardG, clothingWarmth, craftClothing, ARMOR_DEFS, armorValue, reducedAttackDamage, craftArmor, armorParts, craftBandage, useBandage, BANDAGE_COST, BANDAGE_HEAL, BANDAGE_TIME, get bandageHealLeft() { return bandageHealLeft; }, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
+  ITEM_DEFS, addItem, canGainItem, canCraftOutput, findItem, inHotbar, freeSlots, ensureItemSlot, syncInventorySlots, migrateInventory, equipItem, selectHotbarIndex, selectSlot, tapInvSlot, renderHotbar, renderInvGrids, craftSpear, craftBackpack, SPEAR_REACH, SPEAR_DAMAGE, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, FRESH_BODIES, freshNorm, streamInfo, isFreshWaterAt, waterYAt, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, get glbActive() { return glbActive; }, FACE_GLB, faceDetailG, faceDetailParts, updateFaceDetail, headG, hairCap, beardSegs, mustacheWings, get lookYawOffset() { return lookYawOffset; }, get lookFaceZoom() { return lookFaceZoom; }, ANIMAL_HOMES, animalSpawnPos, animalResetPose, animalPlay, animalGlbStatus, get glbError() { return glbError; }, get glbGender() { return glbGender; }, get glbCurrent() { return glbCurrent; }, glbEnsure, updateGlb, TEX, HAIR_STYLES, FACE_NAMES, BODY_NAMES, BODY_DEFS, BEARD_STYLES, GENDERS, paintFace, hairExtra, femaleTopG, beardG, clothingWarmth, craftClothing, ARMOR_DEFS, armorValue, reducedAttackDamage, craftArmor, armorParts, craftBandage, useBandage, BANDAGE_COST, BANDAGE_HEAL, BANDAGE_TIME, get bandageHealLeft() { return bandageHealLeft; }, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
   startGame, beginNewGameCustomization,
   get newGamePending() { return newGamePending; },
   get hadSave() { return hadSave; },
