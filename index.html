@@ -193,7 +193,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v58 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v59 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -406,14 +406,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v58 · GLB…</div>
+  <div class="ver" id="titleVer">v59 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=58"></script>
-<script src="assets-animals.js?v=58"></script>
+<script src="assets-textures.js?v=59"></script>
+<script src="assets-animals.js?v=59"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 58;
+const BUILD_VERSION = 59;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -3014,6 +3014,278 @@ function updateFaceDetail() {
   faceDetailG.visible = false; // tint-only since v58, never any discs
   return FACE_GLB[L.gender ? 1 : 0][Math.max(0, Math.min(4, L.face|0))];
 }
+
+// ---- v59 realistic strand/clump hair + beards ----
+// External CC0/CC-BY hair GLBs checked 2026-12-15 are 1.3-2.1 MB
+// stylized whole-head meshes (or 267 MB MakeHuman packs of low-poly
+// card hair), unusable per-style on this head. Instead every style is
+// rebuilt as merged tapered locks (curved tubes, root-dark to tip-light
+// vertex colour) rooted on the scalp ellipsoid / jaw arc, so volume,
+// hairline and silhouette read as hair, not a blocky cap. One draw
+// call each for hair and beard; geometries cached per style.
+const hairStrandMat = new THREE.MeshPhysicalMaterial({ color: 0x33241a,
+  roughness: 0.52, sheen: 0.95, sheenRoughness: 0.38, sheenColor: 0xa87c50,
+  envMapIntensity: 0.8, vertexColors: true });
+const beardStrandMat = hairStrandMat.clone();
+function mergedLocks(locks) {
+  const pos = [], col = [], idx = [];
+  const up = new THREE.Vector3(0, 1, 0);
+  for (const lk of locks) {
+    const curve = new THREE.CatmullRomCurve3(lk.pts);
+    const SEG = lk.pts.length > 4 ? 10 : 5, RING = 5; // ~50 tris/lock, coils 100
+    const base = pos.length / 3;
+    let n1 = new THREE.Vector3(1, 0, 0);
+    for (let j = 0; j <= SEG; j++) {
+      const t = j / SEG, c = curve.getPoint(t), tan = curve.getTangent(t).normalize();
+      if (Math.abs(tan.dot(n1)) > 0.92) n1 = new THREE.Vector3(0, 0, 1);
+      n1 = n1.clone().sub(tan.clone().multiplyScalar(n1.dot(tan))).normalize();
+      const n2 = new THREE.Vector3().crossVectors(tan, n1);
+      const r = lk.r * (0.72 + 0.5 * Math.sin(Math.min(1, t * 1.15) * Math.PI * 0.62)) * (1 - 0.88 * t * t);
+      const shade = lk.shade * (0.66 + 0.52 * t);
+      for (let k = 0; k < RING; k++) {
+        const a = k / RING * Math.PI * 2;
+        const off = n1.clone().multiplyScalar(Math.cos(a) * r).add(n2.clone().multiplyScalar(Math.sin(a) * r * 0.78));
+        pos.push(c.x + off.x, c.y + off.y, c.z + off.z);
+        col.push(shade, shade, shade);
+      }
+    }
+    for (let j = 0; j < SEG; j++) for (let k = 0; k < RING; k++) {
+      const a = base + j * RING + k, b = base + j * RING + (k + 1) % RING;
+      idx.push(a, b, a + RING, b, b + RING, a + RING);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.setIndex(idx); geo.computeVertexNormals(); geo.computeBoundingSphere();
+  return geo;
+}
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+// one lock: root -> mid (dir1) -> tip (dir2, gravity/flow bend) + wave
+function flowLock(root, dir1, dir2, len, r, shade, wave = 0, seed = 0) {
+  const d1 = dir1.clone().normalize(), d2 = dir2.clone().normalize();
+  const side = V3(d1.z, 0, -d1.x).normalize();
+  const pts = [root.clone()];
+  for (let j = 1; j <= 3; j++) {
+    const t = j / 3;
+    const p = root.clone()
+      .add(d1.clone().multiplyScalar(len * Math.min(t, 0.45)))
+      .add(d2.clone().multiplyScalar(len * Math.max(0, t - 0.45)));
+    if (wave) p.add(side.clone().multiplyScalar(Math.sin(t * 5.2 + seed) * wave * t));
+    pts.push(p);
+  }
+  return { pts, r, shade };
+}
+const SCALP_C = V3(0, 0.060, -0.010), SCALP_R = V3(0.099, 0.134, 0.107);
+function scalpRoot(phi, elev) {
+  const d = V3(Math.sin(phi) * Math.cos(elev), Math.sin(elev), Math.cos(phi) * Math.cos(elev));
+  const root = V3(SCALP_C.x + d.x * SCALP_R.x, SCALP_C.y + d.y * SCALP_R.y, SCALP_C.z + d.z * SCALP_R.z)
+    .add(d.clone().multiplyScalar(0.003));
+  return { root, normal: d, phi, elev };
+}
+function hairlineElev(phi) { // front high, sides mid, back low + temples
+  return -0.04 + 0.66 * Math.cos(phi)
+    - 0.10 * Math.exp(-(((Math.abs(phi) - 0.62) / 0.28) ** 2));
+}
+function scalpLocks(count, seed0, opt) {
+  const locks = [];
+  for (let i = 0; i < count; i++) {
+    const phi = ((i * 0.6180339887 + hash(i, seed0) * 0.35) % 1) * Math.PI * 2 - Math.PI;
+    const minE = Math.max(hairlineElev(phi), opt.minElev ? opt.minElev(phi) : -9);
+    if (opt.skip && opt.skip(phi)) continue;
+    const u = Math.sqrt(hash(i, seed0 + 1));
+    const elev = minE + (1.42 - minE) * u;
+    const { root, normal } = scalpRoot(phi, elev);
+    const sideBack = Math.max(0, -Math.cos(phi) * 0.5 + 0.5); // 0 front, 1 back
+    const len = opt.len(phi, elev, sideBack, i) * (0.82 + hash(i, seed0 + 2) * 0.42);
+    if (len < 0.006) continue;
+    const flow = opt.flow(phi, elev, sideBack, normal, i);
+    const dir1 = normal.clone().multiplyScalar(opt.out ?? 0.42).add(flow.clone().multiplyScalar(0.85));
+    const dir2 = flow.clone().add(V3(0, opt.gravity ?? -0.55, 0));
+    locks.push(flowLock(root, dir1, dir2, len,
+      (opt.r ?? 0.0058) * (0.8 + hash(i, seed0 + 3) * 0.5),
+      0.78 + hash(i, seed0 + 4) * 0.45, opt.wave || 0, hash(i, seed0 + 5) * 6.28));
+  }
+  return locks;
+}
+const backFlow = (phi, elev, sb, n) => V3(Math.sin(phi) * 0.14, elev > 0.75 ? -0.10 : -0.72, -0.62);
+const downFlow = (phi, elev, sb, n) => V3(Math.sin(phi) * 0.15, -1, Math.cos(phi) * 0.10 - 0.14);
+function tailLocks(origin, count, len, spread, r, seed0, wave = 0) {
+  const locks = [];
+  for (let i = 0; i < count; i++) {
+    const a = hash(i, seed0) * Math.PI * 2, rr = Math.sqrt(hash(i, seed0 + 1)) * spread;
+    const root = origin.clone().add(V3(Math.cos(a) * rr, (hash(i, seed0 + 2) - 0.5) * 0.03, Math.sin(a) * rr));
+    locks.push(flowLock(root, V3(Math.cos(a) * 0.25, -0.55, -0.55),
+      V3(Math.cos(a) * 0.16, -1, -0.10), len * (0.85 + hash(i, seed0 + 3) * 0.35),
+      r * (0.8 + hash(i, seed0 + 4) * 0.5), 0.78 + hash(i, seed0 + 5) * 0.45, wave, i));
+  }
+  return locks;
+}
+function makeHairGeometry(style) {
+  let locks = [];
+  const S = style;
+  if (S === 5) return mergedLocks([]);
+  if (S === 0) { // Bun: combed back into a knotted bun
+    locks = scalpLocks(230, 401, { len: () => 0.105, flow: backFlow, r: 0.0056 });
+    for (let i = 0; i < 80; i++) {
+      const a = hash(i, 411) * 6.28, e = (hash(i, 412) - 0.5) * 2.2;
+      const root = V3(Math.cos(a) * Math.cos(e) * 0.052, 0.205 + Math.sin(e) * 0.048, -0.088 + Math.sin(a) * Math.cos(e) * 0.052);
+      locks.push(flowLock(root, V3(-Math.sin(a), 0.35, Math.cos(a) * 0.6),
+        V3(-Math.sin(a), -0.25, Math.cos(a) * 0.6), 0.075, 0.0058, 0.8 + hash(i, 413) * 0.4));
+    }
+  } else if (S === 1 || S === 7) { // Long / Waves
+    locks = scalpLocks(280, 421, { wave: S === 7 ? 0.016 : 0.004, gravity: -1.55,
+      len: (phi, e, sb) => 0.09 + sb * 0.27 + (Math.abs(Math.sin(phi)) > 0.75 ? 0.10 : 0),
+      flow: (phi, e, sb, n) => e > 0.8 ? backFlow(phi, e, sb, n) : downFlow(phi, e, sb, n), r: 0.0062 });
+  } else if (S === 2) { // Crop: short top swept forward, faded sides, fringe
+    locks = scalpLocks(300, 431, { minElev: phi => Math.abs(Math.sin(phi)) > 0.72 ? 0.30 : -9,
+      len: (phi, e) => e > 0.72 ? 0.075 : 0.032,
+      flow: (phi, e) => e > 0.72 ? V3(0.16, -0.18, 0.72) : downFlow(phi, e, 0, null), r: 0.0052, out: 0.30 });
+  } else if (S === 3) { // Mohawk: tall centre crest, buzzed sides
+    locks = scalpLocks(150, 441, { minElev: () => 0.34, len: () => 0.016, flow: downFlow, r: 0.0042, out: 0.8 });
+    for (let i = 0; i < 130; i++) {
+      const z = 0.085 - (i % 26) / 25 * 0.20, x = (hash(i, 442) - 0.5) * 0.036;
+      const y = SCALP_C.y + SCALP_R.y * Math.sqrt(Math.max(0.05, 1 - (x / SCALP_R.x) ** 2 - ((z - SCALP_C.z) / SCALP_R.z) ** 2));
+      locks.push(flowLock(V3(x, y, z), V3(x * 3, 1, -0.22), V3(x * 4, 0.82, -0.48),
+        0.13 + hash(i, 443) * 0.05, 0.0062, 0.8 + hash(i, 444) * 0.45));
+    }
+  } else if (S === 4) { // Ponytail
+    locks = scalpLocks(240, 451, { len: () => 0.11, flow: backFlow, r: 0.0056 })
+      .concat(tailLocks(V3(0, 0.125, -0.112), 95, 0.36, 0.030, 0.0060, 461, 0.006));
+  } else if (S === 6) { // Spikes base: faded short under the spike group
+    locks = scalpLocks(190, 471, { minElev: phi => Math.abs(Math.sin(phi)) > 0.7 ? 0.42 : 0.18,
+      len: () => 0.030, flow: downFlow, r: 0.0048, out: 0.55 });
+  } else if (S === 8) { // Bob: chin-length sides/back, side fringe
+    locks = scalpLocks(280, 481, { gravity: -1.25, len: (phi, e, sb) => 0.075 + sb * 0.10 + (Math.abs(Math.sin(phi)) > 0.72 ? 0.075 : 0),
+      flow: (phi, e, sb, n) => e > 0.85 ? V3(0.18, -0.38, 0.18) : downFlow(phi, e, sb, n), r: 0.0062, wave: 0.004 });
+  } else if (S === 9) { // Braid: combed back + interwoven plait locks
+    locks = scalpLocks(230, 491, { len: () => 0.105, flow: backFlow, r: 0.0056 });
+    for (let i = 0; i < 90; i++) {
+      const t = hash(i, 501), side = i % 2 ? 1 : -1;
+      const root = V3(side * 0.030 * (1 - t * 0.55), 0.115 - t * 0.40, -0.118 - t * 0.030);
+      locks.push(flowLock(root, V3(-side * 0.85, -0.55, -0.10), V3(side * 0.30, -1, -0.05),
+        0.085, 0.0072, 0.8 + hash(i, 502) * 0.4));
+    }
+  } else if (S === 10) { // Curly: helical coils over the whole scalp
+    for (let i = 0; i < 220; i++) {
+      const phi = ((i * 0.6180339887 + hash(i, 511) * 0.3) % 1) * Math.PI * 2 - Math.PI;
+      const minE = hairlineElev(phi) - 0.06;
+      const elev = minE + (1.42 - minE) * Math.sqrt(hash(i, 512));
+      const { root, normal } = scalpRoot(phi, elev);
+      const axis = normal.clone().multiplyScalar(0.34).add(V3(0, -0.62, -0.10)).normalize();
+      const u = V3(axis.z, 0, -axis.x).normalize(), v = V3(0, 0, 0).crossVectors(axis, u);
+      const pts = [], turns = 2.4 + hash(i, 513), len = 0.046 + hash(i, 514) * 0.026;
+      for (let j = 0; j <= 6; j++) {
+        const t = j / 6, a = t * turns * Math.PI * 2 + i;
+        pts.push(root.clone().add(axis.clone().multiplyScalar(len * t))
+          .add(u.clone().multiplyScalar(Math.cos(a) * 0.011 * (1 - t * 0.4)))
+          .add(v.clone().multiplyScalar(Math.sin(a) * 0.011 * (1 - t * 0.4))));
+      }
+      locks.push({ pts, r: 0.0048, shade: 0.78 + hash(i, 515) * 0.45 });
+    }
+  } else if (S === 11) { // Buzz: dense stubble following the hairline
+    locks = scalpLocks(340, 521, { len: () => 0.013, flow: (phi, e, sb, n) => n.clone(),
+      r: 0.0040, out: 1.0, gravity: 0 });
+  } else if (S === 12) { // Pigtails
+    locks = scalpLocks(230, 531, { len: () => 0.10,
+      flow: phi => V3(Math.sign(Math.sin(phi) || 1) * 0.75, -0.30, -0.30), r: 0.0056 });
+    for (const sx of [-1, 1])
+      locks = locks.concat(tailLocks(V3(sx * 0.108, 0.118, -0.035), 70, 0.33, 0.026, 0.0058, sx > 0 ? 541 : 551, 0.008));
+  } else if (S === 13) { // Dreads: thick long locks, face clear
+    locks = scalpLocks(150, 561, { skip: phi => Math.cos(phi) > 0.62 && hash(phi * 91, 562) > 0.25,
+      len: (phi, e, sb) => 0.14 + sb * 0.19, flow: downFlow, r: 0.0105, out: 0.22, wave: 0.003, gravity: -1.35 });
+  } else { // 14 Side sweep: diagonal fringe, short sides, medium back
+    locks = scalpLocks(280, 571, { len: (phi, e, sb) => e > 0.78 ? 0.115 : 0.045 + sb * 0.07,
+      flow: (phi, e, sb, n) => e > 0.72 ? V3(0.58, -0.38, 0.30) : downFlow(phi, e, sb, n), r: 0.0058, out: 0.30 });
+  }
+  const geo = mergedLocks(locks);
+  geo.userData.lockCount = locks.length;
+  return geo;
+}
+const hairGeoCache = new Map(), beardGeoCache = new Map();
+const hairClumpMesh = new THREE.Mesh(new THREE.BufferGeometry(), hairStrandMat);
+hairClumpMesh.castShadow = true; hairClumpMesh.frustumCulled = false; headG.add(hairClumpMesh);
+const beardClumpMesh = new THREE.Mesh(new THREE.BufferGeometry(), beardStrandMat);
+beardClumpMesh.castShadow = true; beardClumpMesh.frustumCulled = false; headG.add(beardClumpMesh);
+function makeBeardGeometry(style) {
+  // jaw-arc roots; styles differ in coverage rows, length, thickness
+  const cfg = [null,
+    { n: 220, len: 0.010, r: 0.0027, cheek: 0.016, rows: 1, arc: 82, mus: 0.012 },  // stubble
+    { n: 210, len: 0.038, r: 0.0050, cheek: 0.002, rows: 2, arc: 80, mus: 0.030 },  // short
+    { n: 260, len: 0.092, r: 0.0066, cheek: 0.030, rows: 3, arc: 84, mus: 0.042 },  // full
+    { n: 0,   len: 0,     r: 0.0056, cheek: 0,     rows: 0, arc: 0,  mus: 0.052 },  // mustache
+    { n: 150, len: 0.068, r: 0.0060, cheek: -0.010, rows: 2, arc: 40, mus: 0.040 }][style]; // goatee
+  if (!cfg) return mergedLocks([]);
+  const locks = [];
+  for (let i = 0; i < cfg.n; i++) {
+    const a = (hash(i, 601) * 2 - 1) * cfg.arc * Math.PI / 180;
+    const row = cfg.rows > 1 ? Math.floor(hash(i, 602) * cfg.rows) / (cfg.rows - 1) : hash(i, 602);
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const topY = -0.020 - ca * 0.012 + cfg.cheek * Math.abs(sa) - (style === 5 ? 0.012 : 0);
+    const root = V3(sa * 0.0755, topY - row * 0.030, 0.020 + ca * 0.0675);
+    const len = cfg.len * (0.80 + hash(i, 603) * 0.38) * (style === 3 ? 0.82 + ca * 0.30 : 1);
+    locks.push(flowLock(root, V3(sa * 0.38, -0.72, ca * 0.34), V3(sa * 0.20, -1, ca * 0.14),
+      len, cfg.r * (0.8 + hash(i, 604) * 0.5),
+      (hash(i, 605) > 0.93 ? 1.55 : 0.78 + hash(i, 606) * 0.42))); // a few grey strands
+  }
+  // mustache wings above the lip (all styles), drooping past the corners
+  const musN = style === 4 ? 130 : 70;
+  for (let i = 0; i < musN; i++) {
+    const sx = i % 2 ? 1 : -1, u = hash(i, 611);
+    const root = V3(sx * (0.004 + u * 0.040), 0.013 - u * 0.006, 0.0895 - u * 0.010);
+    locks.push(flowLock(root, V3(sx * (0.55 + u * 0.5), -0.28, 0.30),
+      V3(sx * 0.42, -1, 0.10), cfg.mus * (0.8 + hash(i, 612) * 0.5),
+      (style === 1 ? 0.0027 : 0.0052) * (0.8 + hash(i, 613) * 0.5), 0.78 + hash(i, 614) * 0.42));
+  }
+  if (style === 5) { // soul patch linking mustache to chin beard
+    for (let i = 0; i < 36; i++) {
+      const root = V3((hash(i, 621) - 0.5) * 0.020, -0.016 - hash(i, 622) * 0.014, 0.086);
+      locks.push(flowLock(root, V3(0, -0.8, 0.35), V3(0, -1, 0.12), 0.040, 0.0052, 0.8 + hash(i, 623) * 0.4));
+    }
+  }
+  const geo = mergedLocks(locks);
+  geo.userData.lockCount = locks.length;
+  return geo;
+}
+function updateHairBeardClumps() {
+  if (typeof state === 'undefined') return;
+  const L = state.look, st = L.hairStyle;
+  if (!hairGeoCache.has(st)) hairGeoCache.set(st, makeHairGeometry(st));
+  hairClumpMesh.geometry = hairGeoCache.get(st);
+  const covered = state.clothes.hat || !!state.armor;
+  hairClumpMesh.visible = st !== 5 && !(covered && [0, 3, 6, 10].includes(st));
+  const bs = L.gender ? 0 : L.beard;
+  if (!beardGeoCache.has(bs)) beardGeoCache.set(bs, makeBeardGeometry(bs));
+  beardClumpMesh.geometry = beardGeoCache.get(bs);
+  beardClumpMesh.visible = bs >= 1;
+  beardStrandMat.transparent = bs === 1;
+  beardStrandMat.opacity = bs === 1 ? 0.62 : 1;
+  // fit beard/hair to the face morph (jaw width, chin, lips)
+  const P = FACE_SHAPE[L.gender ? 1 : 0][Math.max(0, Math.min(4, L.face|0))];
+  beardClumpMesh.scale.set(1 + P[0] * 0.075, 1, 1 + P[6] * 0.03);
+  beardClumpMesh.position.set(0, -P[6] * 0.007, P[5] * 0.004 + P[6] * 0.004);
+  hairClumpMesh.scale.set(1 + P[1] * 0.018, 1, 1);
+}
+// ---- v59 face structure morphs ----
+// The GLB has no morph targets (checked: 0 targets, one Head bone), so
+// faces are vertex deformations of the head region in bind pose,
+// gaussian-weighted by landmark: [jaw, cheek, brow, noseW, noseLen,
+// lip, chin, eyeGap], each -1..1. Applied from stored base positions
+// in glbApplyLook; eyes/brows/lashes/lips move with the skin because
+// every primitive shares the same bind-pose coordinates.
+const FACE_SHAPE = [
+  [ // male: Classic, Strong jaw, Gentle, Weathered, Youthful
+    [0, 0, 0, 0, 0, 0, 0, 0],
+    [1.0, 0.4, 0.7, 0.5, 0.2, -0.5, 0.8, 0.4],
+    [-0.7, -0.2, -0.5, -0.6, -0.3, 0.6, -0.6, -0.3],
+    [0.5, 0.85, 1.0, 0.8, 0.7, -0.8, 0.4, 0.8],
+    [-1.0, 0.3, -0.7, -0.8, -0.6, 0.9, -0.9, -0.7]],
+  [ // female: Classic, Elegant, Bright, Strong, Soft
+    [0, 0, 0, 0, 0, 0, 0, 0],
+    [-0.8, 0.9, 0.3, -0.7, 0.2, 0.4, -0.4, 0.5],
+    [-0.4, 0.5, -0.4, -0.4, -0.4, 0.8, -0.7, -0.5],
+    [0.8, 0.7, 0.8, 0.5, 0.4, -0.2, 0.7, 0.3],
+    [-1.0, -0.3, -0.8, -0.9, -0.7, 1.0, -1.0, -0.8]]];
 // Female top: tasteful cloth wrap over the chest, worn under shirt/armor
 const femaleTopG = new THREE.Group(); femaleTopG.visible = false; torso.add(femaleTopG);
 {
@@ -3822,6 +4094,78 @@ function strikeCurve(p) {
   if (p < 0.55) { const u = (p - 0.3) / 0.25; return -0.35 + 1.35 * (1 - (1 - u) * (1 - u)); } // thrust/strike
   const u = (p - 0.55) / 0.45; return 1 - u * u * (3 - 2 * u);                      // recover
 }
+
+const faceMorphBase = new WeakMap(); // position attribute -> base copy
+let faceMorphStats = null;
+function applyFaceMorph() {
+  if (!glbRoot || typeof state === 'undefined') return null;
+  const L = state.look, gender = L.gender ? 1 : 0;
+  const P = FACE_SHAPE[gender][Math.max(0, Math.min(4, L.face|0))];
+  const [jaw, cheek, brow, noseW, noseLen, lip, chin, eyeGap] = P;
+  // landmarks from the GLB bind pose: eye line, face scale, front z
+  const eyeY = gender ? 1.522 : 1.702, fScale = gender ? 0.100 : 0.110;
+  const g2 = (v, c, w) => Math.exp(-(((v - c) / w) ** 2));
+  let moved = 0, maxDelta = 0;
+  const seen = new Set();
+  glbRoot.traverse(o => {
+    if (!o.isMesh || seen.has(o.geometry)) return;
+    seen.add(o.geometry);
+    const attr = o.geometry.attributes.position;
+    if (!attr) return;
+    if (!faceMorphBase.has(attr)) faceMorphBase.set(attr, Float32Array.from(attr.array));
+    const base = faceMorphBase.get(attr), arr = attr.array;
+    let dirty = false;
+    for (let i = 0; i < attr.count; i++) {
+      const x = base[i * 3], y = base[i * 3 + 1], z = base[i * 3 + 2];
+      const u = (y - eyeY) / fScale; // chin ~-1, lips ~-0.63, nose ~-0.3, brow ~0.1, crown ~1
+      if (u < -1.35 || u > 1.25 || Math.abs(x) > 0.11) {
+        if (arr[i * 3] !== x || arr[i * 3 + 1] !== y || arr[i * 3 + 2] !== z) {
+          arr[i * 3] = x; arr[i * 3 + 1] = y; arr[i * 3 + 2] = z; dirty = true;
+        }
+        continue;
+      }
+      const ax = Math.abs(x), sx = x < 0 ? -1 : 1;
+      const front = Math.max(0, Math.min(1, (z - 0.01) / 0.09)); // face plane weight
+      let nx = x, ny = y, nz = z;
+      // silhouette: jaw + cheekbone + temple width by height band
+      nx *= 1 + jaw * 0.115 * g2(u, -0.78, 0.34)
+              + cheek * 0.085 * g2(u, -0.28, 0.27)
+              - cheek * 0.030 * g2(u, 0.42, 0.30);
+      // chin projection + length
+      const chinM = g2(u, -1.0, 0.26) * g2(ax, 0, 0.045);
+      ny -= chin * 0.011 * chinM; nz += chin * 0.011 * chinM * front;
+      // brow ridge projection + slight brow height
+      const browM = g2(u, 0.10, 0.15) * g2(ax, 0.033, 0.036) * front;
+      nz += brow * 0.0085 * browM; ny += brow * 0.0035 * browM;
+      // eye spacing: shift eye/socket band sideways
+      nx += sx * eyeGap * 0.0075 * g2(u, 0.0, 0.17) * g2(ax, 0.032, 0.030) * (0.35 + 0.65 * front);
+      // nose width + length/projection (tip band u~-0.3)
+      const noseM = g2(u, -0.30, 0.24) * g2(ax, 0, 0.034) * front;
+      nx *= 1 + noseW * 0.30 * noseM;
+      nz += noseLen * 0.013 * g2(u, -0.32, 0.16) * g2(ax, 0, 0.026) * front;
+      ny -= noseLen * 0.007 * noseM;
+      // lip fullness: projection, width, vertical fullness
+      const lipM = g2(u, -0.63, 0.15) * g2(ax, 0, 0.042) * front;
+      nz += lip * 0.0085 * lipM;
+      nx *= 1 + lip * 0.10 * lipM;
+      ny += Math.sign(u + 0.63) * lip * 0.0045 * lipM;
+      // cheek plane fullness (front only, keeps silhouette honest)
+      nz += cheek * 0.006 * g2(u, -0.30, 0.26) * g2(ax, 0.052, 0.030) * front;
+      const d = Math.hypot(nx - x, ny - y, nz - z);
+      if (d > 0.0004) { moved++; if (d > maxDelta) maxDelta = d; }
+      if (arr[i * 3] !== nx || arr[i * 3 + 1] !== ny || arr[i * 3 + 2] !== nz) {
+        arr[i * 3] = nx; arr[i * 3 + 1] = ny; arr[i * 3 + 2] = nz; dirty = true;
+      }
+    }
+    if (dirty) {
+      attr.needsUpdate = true;
+      o.geometry.computeVertexNormals();
+      o.geometry.computeBoundingSphere();
+    }
+  });
+  faceMorphStats = { gender, face: L.face, moved, maxDelta };
+  return faceMorphStats;
+}
 function glbApplyLook() {
   if (!glbActive || typeof state === 'undefined') return;
   const L = state.look;
@@ -3830,6 +4174,7 @@ function glbApplyLook() {
   if (L.gender) headG.scale.set(1.03, 0.88, 1.03); else headG.scale.set(1.10, 0.94, 1.10);
   headG.position.set(0, -0.012, 0.010);
   const faceDef = updateFaceDetail();
+  applyFaceMorph(); // v59: facial structure, not just skin tone
   const B = BODY_DEFS[L.gender][L.body];
   const hScale = L.gender ? 1.07 : 0.99; // female 1.63m -> ~1.74, male 1.81 -> ~1.79
   if (glbRoot) glbRoot.scale.set(Math.min(1.08, 1 + (B[0] - 1) * 0.45), hScale, Math.min(1.10, 1 + (B[1] - 1) * 0.45)); // capped: heavy shape must not squash the GLB into lumps
@@ -3843,7 +4188,8 @@ function glbApplyLook() {
   for (const m of glbMats) {
     if (m.name === 'Skin') {
       if (m.map) tintMat(m, skinHex, 0xdfa889); else m.color.set(skinHex);
-      if (faceDef && faceDef[8]) m.color.multiply(new THREE.Color(...faceDef[8]));
+      if (faceDef && faceDef[8]) m.color.multiply(new THREE.Color(
+        1 + (faceDef[8][0] - 1) * 0.25, 1 + (faceDef[8][1] - 1) * 0.25, 1 + (faceDef[8][2] - 1) * 0.25)); // v59: tone is a whisper now, structure carries the face
       m.roughness = faceDef && faceDef[9] ? faceDef[9] : 0.62; m.envMapIntensity = 0.35;
     } else if (m.name === 'Skin details') { // lips/chin overlay = lip colour per face
       if (faceDef) { if (m.map) tintMat(m, faceDef[1], 0xa86a58); else m.color.set(faceDef[1]); }
@@ -4399,6 +4745,8 @@ function applyLook() {
   tintMat(skinShadeMat, new THREE.Color(SKIN_TONES[L.skin] ?? SKIN_TONES[2]).multiplyScalar(0.82).getHex(), 0xbd8660);
   tintMat(hairMat, HAIR_COLORS[L.hairColor] ?? HAIR_COLORS[1], 0x33241a);
   tintMat(hairShellMat, HAIR_COLORS[L.hairColor] ?? HAIR_COLORS[1], 0x33241a);
+  hairStrandMat.color.set(HAIR_COLORS[L.hairColor] ?? HAIR_COLORS[1]);
+  beardStrandMat.color.set(HAIR_COLORS[L.hairColor] ?? HAIR_COLORS[1]);
   paintFace(SKIN_TONES[L.skin] ?? SKIN_TONES[2], HAIR_COLORS[L.hairColor] ?? HAIR_COLORS[1], L.hairStyle, L.gender, L.face, L.beard);
   spikeBaseMat.color.set(HAIR_COLORS[L.hairColor] ?? HAIR_COLORS[4]);
   tintMat(shirtMat, CLOTH_COLORS[L.shirtColor] ?? CLOTH_COLORS[0], 0x9a7b4f);
@@ -4406,24 +4754,22 @@ function applyLook() {
   tintMat(hatMat, CLOTH_COLORS[L.hatColor] ?? CLOTH_COLORS[0], 0x9a7b4f);
   const st = L.hairStyle, hat = state.clothes.hat && !state.armor; // helmet replaces the hat
   const headCovered = hat || !!state.armor;
-  hairCap.visible = st !== 3 && st !== 5 && st !== 10;
-  // Spikes/crop/buzz: shell edge lifts to a faded/shaved-sides crop
+  // v59: strand/clump hair carries every style; the old shell stays
+  // only as a dark underlayer under buzz/crop/spikes so no scalp gaps
+  // show, and the old capsule extras are retired (blocky cap look).
+  hairCap.visible = [2, 6, 11].includes(st);
   updateHairShell(st === 6 ? 0.070 : st === 11 ? 0.085 : st === 2 ? 0.034 : 0);
-  hairBack.visible = st === 0 || st === 1;
-  hairBack.scale.set(0.9, st === 1 ? 1.7 : 1, 0.5);
-  hairBack.position.y = st === 1 ? -0.130 : -0.030;
-  bun.visible = st === 0 && !headCovered;
-  mohawk.visible = st === 3 && !headCovered;
-  ponytail.visible = st === 4;
+  hairBack.visible = false; bun.visible = false; mohawk.visible = false;
+  ponytail.visible = false;
   spikesG.visible = st === 6 && !headCovered;
-  for (const [idx, g] of Object.entries(hairExtra))
-    g.visible = +idx === st && !([10, 12].includes(+idx) && headCovered);
-  for (const s of hairStrands) s.visible = st === 0 || st === 1 || st === 4;
-  if (fringeMesh) fringeMesh.visible = st === 0 || st === 1 || st === 4;
+  for (const g of Object.values(hairExtra)) g.visible = false;
+  for (const s of hairStrands) s.visible = false;
+  if (fringeMesh) fringeMesh.visible = false;
+  updateHairBeardClumps();
   // beard geometry on the GLB jaw arc (v58): every style incl. stubble
   // has visible geometry; mustache-only hides the arc, goatee keeps
   // only the front/chin segments, full beard grows longer and lower.
-  beardG.visible = !L.gender && L.beard >= 1;
+  beardG.visible = false; // v59: strand beard (beardClumpMesh) replaces the ball arc
   const beardK = [0, 0.55, 1, 1.38, 0, 1.05][L.beard] || 1;
   for (const seg of beardSegs) {
     seg.visible = L.beard !== 4 && (L.beard !== 5 || seg.userData.front);
@@ -9270,7 +9616,7 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   inOpening, serializeBuildings, BUILD_DEFS, CELL, STOREY, MAX_STOREY,
   get buildMode() { return buildMode; }, get grounded() { return grounded; }, updateAnimals, hitAnimal, animalTarget, collectLoot, cookMeat, eatMeat, nearestLoot, nearestCampfireDist, spawnLoot, resolveCollisions, cameraBoomLimit, collidersNear, die, damagePlayer, chooseRespawn, doRespawn, placeBed, placeSleepingBag, collectCorpse, nearestCorpse, showDeathOverlay, buildBed, buildSleepingBag, PLAYER_R, scene, renderer,
   vegetationStats, setVegetationDensity, decorColliders,
-  ITEM_DEFS, addItem, canGainItem, canCraftOutput, findItem, inHotbar, freeSlots, ensureItemSlot, syncInventorySlots, migrateInventory, equipItem, selectHotbarIndex, selectSlot, tapInvSlot, renderHotbar, renderInvGrids, craftSpear, craftBackpack, SPEAR_REACH, SPEAR_DAMAGE, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, FRESH_BODIES, freshNorm, streamInfo, isFreshWaterAt, waterYAt, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, get glbActive() { return glbActive; }, FACE_GLB, faceDetailG, faceDetailParts, updateFaceDetail, headG, hairCap, beardSegs, mustacheWings, get lookYawOffset() { return lookYawOffset; }, get lookFaceZoom() { return lookFaceZoom; }, ANIMAL_HOMES, animalSpawnPos, animalResetPose, animalPlay, animalGlbStatus, get glbError() { return glbError; }, get glbGender() { return glbGender; }, get glbCurrent() { return glbCurrent; }, glbEnsure, updateGlb, TEX, HAIR_STYLES, FACE_NAMES, BODY_NAMES, BODY_DEFS, BEARD_STYLES, GENDERS, paintFace, hairExtra, femaleTopG, beardG, clothingWarmth, craftClothing, ARMOR_DEFS, armorValue, reducedAttackDamage, craftArmor, armorParts, craftBandage, useBandage, BANDAGE_COST, BANDAGE_HEAL, BANDAGE_TIME, get bandageHealLeft() { return bandageHealLeft; }, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
+  ITEM_DEFS, addItem, canGainItem, canCraftOutput, findItem, inHotbar, freeSlots, ensureItemSlot, syncInventorySlots, migrateInventory, equipItem, selectHotbarIndex, selectSlot, tapInvSlot, renderHotbar, renderInvGrids, craftSpear, craftBackpack, SPEAR_REACH, SPEAR_DAMAGE, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, FRESH_BODIES, freshNorm, streamInfo, isFreshWaterAt, waterYAt, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, get glbActive() { return glbActive; }, FACE_GLB, FACE_SHAPE, applyFaceMorph, get faceMorphStats() { return faceMorphStats; }, hairClumpMesh, beardClumpMesh, makeHairGeometry, makeBeardGeometry, updateHairBeardClumps, faceDetailG, faceDetailParts, updateFaceDetail, headG, hairCap, beardSegs, mustacheWings, get lookYawOffset() { return lookYawOffset; }, get lookFaceZoom() { return lookFaceZoom; }, ANIMAL_HOMES, animalSpawnPos, animalResetPose, animalPlay, animalGlbStatus, get glbError() { return glbError; }, get glbGender() { return glbGender; }, get glbCurrent() { return glbCurrent; }, glbEnsure, updateGlb, TEX, HAIR_STYLES, FACE_NAMES, BODY_NAMES, BODY_DEFS, BEARD_STYLES, GENDERS, paintFace, hairExtra, femaleTopG, beardG, clothingWarmth, craftClothing, ARMOR_DEFS, armorValue, reducedAttackDamage, craftArmor, armorParts, craftBandage, useBandage, BANDAGE_COST, BANDAGE_HEAL, BANDAGE_TIME, get bandageHealLeft() { return bandageHealLeft; }, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
   startGame, beginNewGameCustomization,
   get newGamePending() { return newGamePending; },
   get hadSave() { return hadSave; },
