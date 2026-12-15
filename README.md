@@ -1431,3 +1431,41 @@ climb further with authored GLTF models later.
   patchiness, night/trip not neon, v56 label.
 - `BUILD_VERSION = 56`, labels v56, asset script tags `?v=56`,
   `version.json` 56.
+
+## v57 — sideways cows, missing pigs/crabs, GLB faces + hair fit
+
+- Maa's screenshot: cows sometimes spawned and walked rolled sideways,
+  no pigs or crabs were visible, face choice did nothing in character
+  creation, and hairstyles left the crown bald on the GLB model.
+- Sideways animals: respawn cleared `animCurrent` before playing Idle,
+  so the clamped Death clip kept weight 1 and blended with Walk/Idle.
+  `animalPlay` now fades/stops every other action, respawn/attach run
+  `animalResetPose` (upright group + GLB root, Death stopped), and
+  living animals have group roll forced to zero each frame.
+- Pigs/crabs: each animal now owns a home habitat (pigs on grass near
+  beach/plateau at (18,24), (-24,18), (14,30); crabs on the shoreline
+  at (12,40), (-8,42) near the south spawn beach and (38,10); chickens
+  and cows likewise), spawns/respawns there with height/freshwater
+  validation, and wanders back if it strays over 26 m. Still 3 of each.
+- Faces: the painted face texture only shows on the procedural
+  fallback. On the GLB each of the 5 male + 5 female faces now changes
+  iris tint, lip colour (Skin details), brow/lash darkness, plus flush
+  detail meshes on the Head bone: blush, freckles, mole, scar and jaw
+  shade in per-face amounts (`FACE_GLB` / `updateFaceDetail`).
+- Hair: `applyLook` scaled headG to 0.84, sinking the hair shell
+  inside the GLB skull (half-width 0.087, crown 0.15 above the Head
+  bone) so every style read bald on top. Refit to male
+  (1.10, 0.94, 1.10) / female (1.03, 0.88, 1.03) with headG at
+  (0, -0.012, 0.010): ~25 mm width and ~22 mm crown clearance, applied
+  in overlay registration, `applyLook` and `glbApplyLook` (first load).
+- Validated: module + both asset bundles pass `node --check`; 190 IDs,
+  no duplicates; Death->Idle reset harness with bundled Three.js
+  (roll 1.50 -> 0.000, Death weight 0); home-zone terrain harness
+  (all centres in species height range, jitter acceptance 66-100%);
+  hair clearance arithmetic above. No in-game screenshot (headless
+  Chrome policy-blocked); Maa's Pixel check: cows upright after
+  respawn, pigs/crabs findable near beach/grass, face buttons change
+  eyes/lips/blush from the front, crown covered in every hairstyle,
+  v57 label.
+- `BUILD_VERSION = 57`, labels v57, asset script tags `?v=57`,
+  `version.json` 57.
