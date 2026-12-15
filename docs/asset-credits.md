@@ -113,3 +113,11 @@ derived from their high-detail scan:
 - Optimized with glTF-Transform weld + quantize:
   613,364 B raw -> ~397 KB; shipped base64 in assets-animals.js,
   source copy in `assets/animals/crab.glb` (not pushed - binary).
+
+## Hair/beards (v59): procedural, no external model
+CC0/CC-BY hair GLBs checked 2026-12-15 (Mint CC0 hair library,
+1.3-2.1 MB stylized whole-head meshes; MakeHuman system assets,
+267 MB pack of low-poly card hair, CC0) do not fit per-style on
+the character head, so hairstyles and beards are original
+procedural strand/clump geometry generated in code. No external
+hair asset is shipped; nothing to credit.
