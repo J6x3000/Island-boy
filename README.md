@@ -1500,3 +1500,50 @@ climb further with authored GLTF models later.
   drag rotates to the back, v58 label.
 - `BUILD_VERSION = 58`, labels v58, asset script tags `?v=58`,
   `version.json` 58.
+
+## v59 — facial structure morphs, strand hair, strand beards
+- Maa's screenshot: changing face only changed skin tone, hairstyles
+  read as a blocky cap, beard types needed the same treatment. The
+  GLB has no morph targets (checked: 0 targets, one Head bone), so
+  the 5 male + 5 female faces are now vertex deformations of the
+  head region in bind pose, gaussian-weighted by landmark (jaw,
+  cheekbones, brow ridge, nose width/length, lip fullness, chin,
+  eye spacing; `FACE_SHAPE`/`applyFaceMorph`, applied from stored
+  base positions in `glbApplyLook`, eyes/brows/lashes/lips move
+  with the skin). The per-face skin-tone multiplier is reduced to
+  a whisper (25%) so structure carries the face. Measured on the
+  real GLB vertices: male jaw width 106-130 mm, cheek width
+  171-186 mm, nose projection 173-186 mm across faces; female jaw
+  98-118 mm, cheek 157-172 mm; ~1,500 head vertices move, max
+  delta 9-16 mm per non-classic face.
+- Hair: external CC0/CC-BY hair GLBs checked 2026-12-15 are
+  1.3-2.1 MB stylized whole-head meshes (Mint CC0 library) or a
+  267 MB MakeHuman pack of low-poly card hair — neither fits
+  per-style on this head. All 15 styles are rebuilt procedurally
+  as merged tapered locks (curved tubes, root-dark to tip-light
+  vertex colour, sheen material) rooted on the scalp ellipsoid
+  with a natural hairline: combed-back bun, long/waves with
+  gravity bend, crop with faded sides + fringe, mohawk crest,
+  ponytail, spikes base, bob, interwoven braid, helical curly
+  coils, buzz stubble, pigtails, thick dreads, diagonal side
+  sweep. The old shell remains only as a dark underlayer under
+  crop/spikes/buzz; capsule extras retired. One draw call,
+  ~6-22k triangles per style, cached per style, fitted to both
+  GLB heads via the existing headG scale.
+- Beards rebuilt the same way as jaw-arc strand locks, clearly
+  distinct: stubble (short, semi-transparent, cheek coverage),
+  short beard (neat, ~4 cm), full beard (cheek rows, ~9 cm,
+  a few grey strands), mustache only (drooping wings, clean jaw),
+  goatee (front arc + soul patch, clean cheeks). Hair colour
+  follows the chosen hair colour; beard scale/offset follows the
+  face morph (jaw width, chin, lips).
+- Validated: module syntax `node --check`; geometry harness with
+  bundled Three.js (all 15 hair + 6 beard styles: lock counts,
+  bounds, no NaNs); morph harness on the real GLB bind-pose
+  vertices (widths/projections above). No in-game screenshot
+  (headless Chrome policy-blocked); Maa's Pixel check: face
+  buttons visibly change jaw/cheeks/brow/nose/lips from the
+  front at zoom, hairstyles read as locks not a cap from front/
+  side/back (drag rotate), beard types distinct, v59 label.
+- `BUILD_VERSION = 59`, labels v59, asset script tags `?v=59`,
+  `version.json` 59.
