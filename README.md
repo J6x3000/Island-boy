@@ -1400,3 +1400,34 @@ climb further with authored GLTF models later.
   in hand, station details, frame rate in a built base, v55 label.
 - `BUILD_VERSION = 55`, labels v55, asset script tags `?v=55`,
   `version.json` 55.
+
+## v56 — plant colour variation
+
+- Maa asked for different plants in slightly different tones so the
+  landscape varies and grass, bushes and hemp are easier to tell apart.
+  Each species now owns a natural tone family, with per-instance
+  variation inside it (no neon; multipliers stay moderate so night and
+  the mushroom trip stay readable):
+  - Grass/terrain: yellow-green meadow patches, deeper green moist
+    hollows and dry straw crests, driven by broad spatial noise so the
+    meadow varies in patches; grass tufts follow the same patch map.
+  - Fiber bushes: deep emerald to olive per bush; berry bushes warmer
+    reddish-olive with ripe red-to-purple berries, so the two bush
+    types separate at a glance. Twigs keep a neutral woody tint.
+  - Hemp: brightest plant on the island — vivid blue-green leaves with
+    lime tips and buds, clearly apart from grass and bushes.
+  - Ferns dark teal; shoreline reeds olive to yellow-green in beds;
+    palms blue-green crowns coherent per palm; leafy trees one crown
+    family per tree (olive / yellow-green / deep green).
+  - Flowers slightly richer natural accents on yellow-green stems;
+    leaf litter warmer olive-brown.
+- Gather, collision, respawn, density scaling and save format are
+  unchanged; `vegetationStats.plantPalette` records the tone families.
+- Validated: module + both asset bundles pass `node --check`; 190 IDs,
+  no duplicates; geometry colour harness on hemp/bush/fern builders
+  (average leaf hue hemp ~130 degrees, bush ~100, fern ~141; no NaNs).
+  No in-game screenshot (headless Chrome policy-blocked); Maa's Pixel
+  check: hemp pops against grass/bushes, berry vs fiber bushes, meadow
+  patchiness, night/trip not neon, v56 label.
+- `BUILD_VERSION = 56`, labels v56, asset script tags `?v=56`,
+  `version.json` 56.
