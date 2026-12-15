@@ -193,7 +193,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v55 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v56 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -406,14 +406,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v55 · GLB…</div>
+  <div class="ver" id="titleVer">v56 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=55"></script>
-<script src="assets-animals.js?v=55"></script>
+<script src="assets-textures.js?v=56"></script>
+<script src="assets-animals.js?v=56"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 55;
+const BUILD_VERSION = 56;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -784,8 +784,9 @@ const stars = window.__stars;
   const p = geo.attributes.position;
   const colors = new Float32Array(p.count * 3);
   const cSand = new THREE.Color(0xdcc69c), cSandWet = new THREE.Color(0xc3ab7e),
-        cGrassA = new THREE.Color(0x5d8a4c), cGrassB = new THREE.Color(0x7fa05e),
-        cDry = new THREE.Color(0xa9a26b), cRock = new THREE.Color(0x82888d),
+        cGrassA = new THREE.Color(0x4f7d43), cGrassB = new THREE.Color(0x7fa05a),
+        cMeadow = new THREE.Color(0x9db368), cMoist = new THREE.Color(0x406f47),
+        cDry = new THREE.Color(0xb0a468), cRock = new THREE.Color(0x82888d),
         cDeep = new THREE.Color(0x9a8a68), tmp = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), h = terrainH(x, z);
@@ -797,11 +798,14 @@ const stars = window.__stars;
     const x = p.getX(i), z = p.getZ(i), h = p.getY(i);
     const slope = 1 - nrm.getY(i);
     const n = fbm(x * 0.09 + 7, z * 0.09 + 7);
+    const patch = fbm(x * 0.045 + 31, z * 0.045 - 17); // broad meadow/hollow patches
     if ((freshNorm(x, z) < 1.08 && h < 1.45) || (streamInfo(x, z).d < 1.7 && h < 1.3)) tmp.set(0x8a7a56).lerp(cSandWet, clamp((h + 1) / 1.5, 0, 1));
     else if (h < -0.7) tmp.copy(cDeep).lerp(cSandWet, clamp((h + 2.4) / 1.7, 0, 1));
     else if (h < 0.38) tmp.copy(cSandWet).lerp(cSand, clamp((h + 0.2) / 0.58, 0, 1));
     else {
       tmp.copy(cGrassA).lerp(cGrassB, n);
+      tmp.lerp(cMeadow, sstep(0.58, 0.82, patch) * 0.55);      // sunlit yellow-green meadow
+      tmp.lerp(cMoist, sstep(0.42, 0.2, patch) * 0.5);          // deeper green in moist hollows
       if (n > 0.68) tmp.lerp(cDry, (n - 0.68) * 1.8);
       tmp.lerp(cSand, 1 - sstep(0.32, 0.82, h));
     }
@@ -1033,7 +1037,7 @@ const lakeMesh = freshMeshes[0];
 }
 {
   // shoreline reeds, instanced (was ~270 individual meshes/draw calls)
-  const reedMat = addTripWobble(new THREE.MeshStandardMaterial({ color: 0x5d8a4c, roughness: 0.95 }), 0.035);
+  const reedMat = addTripWobble(new THREE.MeshStandardMaterial({ color: 0x71894a, roughness: 0.95 }), 0.035);
   const headMat = addTripWobble(new THREE.MeshStandardMaterial({ color: 0x7d5533, roughness: 0.9 }), 0.035);
   let seedI = 0;
   const reedXf = [], headXf = [];
@@ -1064,16 +1068,25 @@ const lakeMesh = freshMeshes[0];
   const dummyR = new THREE.Object3D();
   const reedGeo = new THREE.CylinderGeometry(0.016, 0.026, 1, 5); reedGeo.translate(0, 0.5, 0);
   const reedIM = new THREE.InstancedMesh(reedGeo, reedMat, Math.max(1, reedXf.length));
+  const reedC = new THREE.Color();
   reedXf.forEach((r, i) => {
     dummyR.position.set(r.x, r.y, r.z); dummyR.rotation.set(r.rx, 0, r.rz);
     dummyR.scale.set(1, r.tall, 1); dummyR.updateMatrix(); reedIM.setMatrixAt(i, dummyR.matrix);
+    // olive to yellow-green, clumped by position so reed beds vary in patches
+    const bed = fbm(r.x * 0.16 + 9, r.z * 0.16 - 4);
+    reedC.setRGB(0.86 + bed * 0.28 + hash(i, 83) * 0.1, 0.98 + hash(i, 84) * 0.16, 0.66 + hash(i, 85) * 0.18);
+    reedIM.setColorAt(i, reedC);
   });
+  if (reedIM.instanceColor) reedIM.instanceColor.needsUpdate = true;
   reedIM.count = reedXf.length; reedIM.instanceMatrix.needsUpdate = true; scene.add(reedIM);
   const headIM = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.035, 0.16, 3, 7), headMat, Math.max(1, headXf.length));
   headXf.forEach((r, i) => {
     dummyR.position.set(r.x, r.y, r.z); dummyR.rotation.set(0, 0, 0);
     dummyR.scale.set(1, 1, 1); dummyR.updateMatrix(); headIM.setMatrixAt(i, dummyR.matrix);
+    reedC.setRGB(0.88 + hash(i, 86) * 0.3, 0.8 + hash(i, 87) * 0.22, 0.72 + hash(i, 88) * 0.18);
+    headIM.setColorAt(i, reedC);
   });
+  if (headIM.instanceColor) headIM.instanceColor.needsUpdate = true;
   headIM.count = headXf.length; headIM.instanceMatrix.needsUpdate = true; scene.add(headIM);
 }
 // ---------- instanced nature ----------
@@ -1115,13 +1128,13 @@ function addTripWobble(mat, amp) {
 const MAT = {
   trunk: new THREE.MeshStandardMaterial({ color: 0x8a6844, roughness: 1 }),
   palmTrunk: new THREE.MeshStandardMaterial({ color: 0xa0825a, roughness: 1 }),
-  frond: new THREE.MeshStandardMaterial({ color: 0x4d7d45, roughness: 0.9, side: THREE.DoubleSide }),
-  canopy: new THREE.MeshStandardMaterial({ color: 0x5b8a4c, roughness: 0.95, flatShading: true }),
+  frond: new THREE.MeshStandardMaterial({ color: 0x447a42, roughness: 0.9, side: THREE.DoubleSide }),
+  canopy: new THREE.MeshStandardMaterial({ color: 0x64884a, roughness: 0.95, flatShading: true }),
   rock: new THREE.MeshStandardMaterial({ color: 0x9299a1, roughness: 1, flatShading: true }),
   oreRock: new THREE.MeshStandardMaterial({ color: 0x7a4a38, roughness: 0.82, metalness: 0.35, flatShading: true }),
   oreChunk: new THREE.MeshStandardMaterial({ color: 0xc96a3a, roughness: 0.42, metalness: 0.75, flatShading: true, emissive: 0x2a1206 }),
-  coconut: new THREE.MeshStandardMaterial({ color: 0x6e8f3a, roughness: 0.9 }),
-  berry: new THREE.MeshStandardMaterial({ color: 0xb8454f, roughness: 0.45 }),
+  coconut: new THREE.MeshStandardMaterial({ color: 0x7d9a3d, roughness: 0.9 }),
+  berry: new THREE.MeshStandardMaterial({ color: 0xc24a55, roughness: 0.42 }),
   shroomStem: new THREE.MeshStandardMaterial({ color: 0xf3e7cf, roughness: 0.85, emissive: 0x2a2114, emissiveIntensity: 0.35 }),
   shroomCap: new THREE.MeshStandardMaterial({ color: 0xd63a2a, roughness: 0.5, emissive: 0x4a0d06, emissiveIntensity: 0.55 }),
   shroomSpot: new THREE.MeshStandardMaterial({ color: 0xfff3dc, roughness: 0.8, emissive: 0x332817, emissiveIntensity: 0.4 }),
@@ -1290,7 +1303,7 @@ function hempPlantGeos(seedOff) {
     const pts = [], prof = [0.35, 1, 0.92, 0.45, 0.05];
     for (let i = 0; i < prof.length; i++)
       pts.push(base.clone().addScaledVector(dir, len * i / (prof.length - 1)));
-    const colA = C(0.27 + rand() * 0.03, 0.45, 0.27), colB = C(0.22 + rand() * 0.04, 0.48, 0.42);
+    const colA = C(0.34 + rand() * 0.03, 0.5, 0.3), colB = C(0.29 + rand() * 0.04, 0.52, 0.45); // vivid lime-blue-green buds
     // reuse tube with a bulging radius profile via segmented radii
     for (let i = 0; i < pts.length - 1; i++)
       tube([pts[i], pts[i + 1]], rad * prof[i], rad * prof[i + 1],
@@ -1302,7 +1315,7 @@ function hempPlantGeos(seedOff) {
     const out = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
     const side = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
     const count = [5, 7, 7, 9][Math.floor(rand() * 4)];
-    const hue = 0.3 + rand() * 0.04, light = 0.15 + rand() * 0.07;
+    const hue = 0.355 + rand() * 0.04, light = 0.19 + rand() * 0.07; // blue-green, brighter than bushes/grass
     const roll = rrange(-0.42, 0.42), pitchBase = rrange(0.02, 0.34);
     for (let li = 0; li < count; li++) {
       const f = count === 1 ? 0 : (li / (count - 1)) * 2 - 1; // -1..1 across the fan
@@ -1313,7 +1326,7 @@ function hempPlantGeos(seedOff) {
         .add(new THREE.Vector3(0, pitchBase - droop * 0.38 + f * roll - Math.abs(f) * 0.08, 0)).normalize();
       const across = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
       if (across.lengthSq() < 0.1) across.copy(side);
-      const colBase = C(hue, 0.48, light), colTip = C(hue + 0.015, 0.44, light + 0.1);
+      const colBase = C(hue, 0.56, light), colTip = C(hue - 0.02, 0.52, light + 0.11); // tips lean lime
       const SEG = 4;
       let prevL = base.clone(), prevR = base.clone(), prevC = colBase;
       for (let i = 1; i <= SEG; i++) {
@@ -1342,7 +1355,7 @@ function hempPlantGeos(seedOff) {
     const end = node.clone().addScaledVector(out, len);
     end.y += len * rrange(0.25, 0.55);
     const mid = node.clone().lerp(end, 0.5); mid.y += 0.02;
-    tube([node, mid, end], 0.008, 0.005, C(0.26, 0.4, 0.3), C(0.27, 0.42, 0.36), 3);
+    tube([node, mid, end], 0.008, 0.005, C(0.34, 0.44, 0.32), C(0.35, 0.46, 0.4), 3);
     fanLeaf(end, yaw + rrange(-0.25, 0.25), scale, droop);
   };
   const STEMS = 5;
@@ -1359,7 +1372,7 @@ function hempPlantGeos(seedOff) {
       base.y + height * t,
       base.z + Math.cos(yaw0) * lean * t * t - Math.sin(yaw0) * sway * Math.sin(t * 2.4));
     tube([0, 0.25, 0.5, 0.75, 1].map(stemPt), centre ? 0.034 : 0.027, 0.01,
-      C(0.29, 0.42, 0.24), C(0.3, 0.46, 0.34), 5);
+      C(0.34, 0.46, 0.27), C(0.35, 0.5, 0.38), 5);
     const nodesAt = [0.22, 0.4, 0.58, 0.76, 0.9].map(t => Math.min(0.94, Math.max(0.16, t + rrange(-0.055, 0.055))));
     nodesAt.forEach((t, ni) => {
       const node = stemPt(t);
@@ -1371,7 +1384,7 @@ function hempPlantGeos(seedOff) {
       const bPt = bt => node.clone()
         .addScaledVector(bOut, bLen * bt)
         .add(new THREE.Vector3(0, bLen * (0.52 * bt - 0.34 * bt * bt), 0));
-      tube([0, 0.4, 0.75, 1].map(bPt), 0.013, 0.005, C(0.26, 0.4, 0.3), C(0.27, 0.44, 0.4), 4);
+      tube([0, 0.4, 0.75, 1].map(bPt), 0.013, 0.005, C(0.34, 0.44, 0.33), C(0.35, 0.48, 0.43), 4);
       const leafScale = rrange(0.92, 1.14) * (1 - up * 0.3);
       petioleLeaf(bPt(0.55), bYaw + rrange(-0.5, 0.5), leafScale, rrange(0.25, 0.5));
       petioleLeaf(bPt(1), bYaw + rrange(-0.35, 0.35), leafScale * 0.85, rrange(0.35, 0.6));
@@ -1467,15 +1480,16 @@ function bushGeos(seedOff) {
   // rosette of leaves fanning out of a twig node; outer/higher = lighter
   const cluster = (centre, outDir, scale, lightBoost) => {
     const n = 5 + Math.floor(rand() * 3);
-    const hue = 0.3 + rand() * 0.045;
+    // deep emerald leaning olive in patches -- clearly darker/warmer than hemp
+    const hue = 0.27 + rand() * 0.05;
     for (let i = 0; i < n; i++) {
       const yaw = rand() * Math.PI * 2;
       const dir = outDir.clone().multiplyScalar(rrange(0.45, 0.95))
         .add(new THREE.Vector3(Math.sin(yaw) * 0.75, rrange(-0.12, 0.62), Math.cos(yaw) * 0.75)).normalize();
-      const light = 0.13 + lightBoost + rand() * 0.09;
+      const light = 0.11 + lightBoost + rand() * 0.08;
       const base = centre.clone().addScaledVector(dir, rrange(0.01, 0.05));
       oneLeaf(base, dir, rrange(0.17, 0.26) * scale, rrange(0.058, 0.082) * scale,
-        C(hue, 0.5, light), C(hue + 0.02, 0.46, light + 0.1));
+        C(hue, 0.54, light), C(hue - 0.025, 0.48, light + 0.09)); // sunlit tips lean olive
     }
   };
   // recursive woody branch: curved tube, leaf clusters along it, forks
@@ -1736,16 +1750,62 @@ for (let i = 0; i < SHROOM; i++) {
 }
 for (const im of [palmTrunkIM, frondIM, coconutIM, leafyTrunkIM, branchIM, canopyIM, rockIM, oreIM, oreChunkIM, ...hempIMs.flatMap(h => [h.stem, h.leaf]), ...berryBushIMs.flatMap(b => [b.twig, b.leaf]), berryIM, shroomStemIM, shroomCapIM, shroomSpotIM])
   im.instanceMatrix.needsUpdate = true;
-// tint variation
+// v56 plant colour language: each species owns a natural tone family so
+// the landscape varies and gatherables read at a glance -- grass
+// yellow-green, bushes deep emerald/olive (berry bushes warmer/redder),
+// hemp brighter vivid blue-green, ferns dark teal, palms blue-green,
+// leafy trees olive-to-yellow-green. Multipliers stay moderate so night
+// and the mushroom trip never turn neon.
 {
   const c = new THREE.Color();
-  for (let i = 0; i < canopyIM.count; i++) { c.setRGB(0.78 + hash(i,1)*0.34, 0.88 + hash(i,2)*0.3, 0.72 + hash(i,3)*0.3); canopyIM.setColorAt(i, c); }
-  for (let i = 0; i < frondIM.count; i++) { c.setRGB(0.8 + hash(i,4)*0.32, 0.9 + hash(i,5)*0.28, 0.75 + hash(i,6)*0.28); frondIM.setColorAt(i, c); }
-  for (const b of berryBushIMs) for (let i = 0; i < b.leaf.count; i++) { c.setRGB(0.92 + hash(i,6)*0.2, 0.96 + hash(i,7)*0.16, 0.88 + hash(i,8)*0.18); b.leaf.setColorAt(i, c); b.twig.setColorAt(i, c); }
+  // leafy trees: one coherent crown tone per tree (olive / yellow-green /
+  // deep green), blobs only nudged around it
+  for (let i = 0; i < canopyIM.count; i++) {
+    const tree = Math.floor(i / 4), fam = hash(tree, 201);
+    const base = fam < 0.38 ? [0.92, 1.0, 0.68]        // olive
+      : fam < 0.72 ? [1.08, 1.1, 0.72]                  // yellow-green
+      : [0.72, 0.94, 0.7];                              // deep green
+    c.setRGB(base[0] * (0.92 + hash(i, 1) * 0.16), base[1] * (0.94 + hash(i, 2) * 0.14), base[2] * (0.92 + hash(i, 3) * 0.16));
+    canopyIM.setColorAt(i, c);
+  }
+  // palms: blue-green crowns, coherent per palm, fronds vary a little
+  for (let i = 0; i < frondIM.count; i++) {
+    const palm = Math.floor(i / 13), warm = hash(palm, 202);
+    c.setRGB(0.74 + warm * 0.2 + hash(i, 4) * 0.1, 0.98 + hash(i, 5) * 0.16, 0.84 + (1 - warm) * 0.22 + hash(i, 6) * 0.1);
+    frondIM.setColorAt(i, c);
+  }
+  for (let i = 0; i < coconutIM.count; i++) { c.setRGB(0.9 + hash(i, 203) * 0.25, 0.95 + hash(i, 204) * 0.2, 0.7 + hash(i, 205) * 0.2); coconutIM.setColorAt(i, c); }
+  // berry bushes: warm reddish-olive leaves so they stand apart from the
+  // deep-emerald fiber bushes; twigs keep a neutral woody tint
+  berryBushIMs.forEach((b, vi) => {
+    for (let i = 0; i < b.leaf.count; i++) {
+      const id = vi * 31 + i;
+      c.setRGB(1.08 + hash(id, 6) * 0.22, 0.9 + hash(id, 7) * 0.16, 0.7 + hash(id, 8) * 0.16);
+      b.leaf.setColorAt(i, c);
+      c.setRGB(0.95 + hash(id, 206) * 0.18, 0.88 + hash(id, 207) * 0.14, 0.8 + hash(id, 208) * 0.14);
+      b.twig.setColorAt(i, c);
+    }
+  });
+  // berries: ripe red to dusky purple-red
+  for (let i = 0; i < berryIM.count; i++) {
+    c.setRGB(0.92 + hash(i, 209) * 0.3, 0.72 + hash(i, 210) * 0.3, 0.78 + hash(i, 211) * 0.34);
+    berryIM.setColorAt(i, c);
+  }
   for (let i = 0; i < rockIM.count; i++) { const v = 0.85 + hash(i, 7) * 0.3; c.setRGB(v, v, v * 1.02); rockIM.setColorAt(i, c); }
   for (let i = 0; i < oreIM.count; i++) { c.setRGB(0.82 + hash(i, 9) * 0.36, 0.78 + hash(i, 10) * 0.3, 0.74 + hash(i, 11) * 0.26); oreIM.setColorAt(i, c); }
-  for (const h of hempIMs) for (let i = 0; i < h.leaf.count; i++) { c.setRGB(0.9 + hash(i, 12) * 0.18, 0.94 + hash(i, 13) * 0.14, 0.88 + hash(i, 14) * 0.16); h.leaf.setColorAt(i, c); h.stem.setColorAt(i, c); }
+  // hemp: brightest plant on the island, vivid blue-green with lime lift
+  hempIMs.forEach((h, vi) => {
+    for (let i = 0; i < h.leaf.count; i++) {
+      const id = vi * 37 + i;
+      c.setRGB(0.78 + hash(id, 12) * 0.16, 1.1 + hash(id, 13) * 0.16, 0.94 + hash(id, 14) * 0.18);
+      h.leaf.setColorAt(i, c);
+      c.setRGB(0.84 + hash(id, 212) * 0.14, 1.04 + hash(id, 213) * 0.14, 0.9 + hash(id, 214) * 0.16);
+      h.stem.setColorAt(i, c);
+    }
+  });
   for (let i = 0; i < oreChunkIM.count; i++) { c.setRGB(0.9 + hash(i, 15) * 0.35, 0.8 + hash(i, 16) * 0.3, 0.7 + hash(i, 17) * 0.25); oreChunkIM.setColorAt(i, c); }
+  for (const im of [canopyIM, frondIM, coconutIM, berryIM, ...berryBushIMs.flatMap(b => [b.twig, b.leaf]), ...hempIMs.flatMap(h => [h.stem, h.leaf])])
+    if (im.instanceColor) im.instanceColor.needsUpdate = true;
 }
 
 const decorColliders = []; // legacy export; v53 decor trees/bushes are gather nodes, so this stays empty
@@ -1855,7 +1915,7 @@ function setVegetationDensity(tier) {
   let decorPalmsPlaced = 0;
   for (let i = 0; i < DECOR_PALMS; i++) {
     const s = decorSpot(0.25, 3.2); if (!s) continue;
-    const lean = rr(0, Math.PI * 2), sc = rr(0.8, 1.25);
+    const lean = rr(0, Math.PI * 2), sc = rr(0.8, 1.25), palmWarm = rnd();
     const baseQ = quatFromEuler(0, lean, 0);
     const node = { type: 'wood', name: 'Palm tree', x: s.x, z: s.z, y: s.h, hp: 4, maxHp: 4, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.42 * sc };
     addPart(node, decorPalmTrunkIM, i, new THREE.Vector3(s.x, s.h - 0.1, s.z), baseQ, new THREE.Vector3(sc, sc, sc));
@@ -1867,7 +1927,7 @@ function setVegetationDensity(tier) {
       const qq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0))
         .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, 0, 0)));
       addPart(node, decorFrondIM, i * 13 + f, top, qq, new THREE.Vector3(sc, sc * rr(0.9, 1.08), sc));
-      c.setRGB(0.8 + rnd() * 0.32, 0.9 + rnd() * 0.28, 0.75 + rnd() * 0.28);
+      c.setRGB(0.74 + palmWarm * 0.2 + rnd() * 0.1, 0.98 + rnd() * 0.16, 0.84 + (1 - palmWarm) * 0.22 + rnd() * 0.1);
       decorFrondIM.setColorAt(i * 13 + f, c);
     }
     nodes.push(node);
@@ -1878,6 +1938,8 @@ function setVegetationDensity(tier) {
   for (let i = 0; i < DECOR_LEAFY; i++) {
     const s = decorSpot(0.8, 4.6); if (!s) continue;
     const sc = rr(0.85, 1.4);
+    const crownFam = rnd();
+    const crownBase = crownFam < 0.38 ? [0.92, 1.0, 0.68] : crownFam < 0.72 ? [1.08, 1.1, 0.72] : [0.72, 0.94, 0.7];
     const node = { type: 'wood', name: 'Tree', x: s.x, z: s.z, y: s.h, hp: 5, maxHp: 5, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.4 * sc };
     addPart(node, decorLeafyTrunkIM, i, new THREE.Vector3(s.x, s.h + 1.6 * sc, s.z),
       quatFromEuler(rr(-0.06, 0.06), rr(0, 6.3), rr(-0.06, 0.06)), new THREE.Vector3(sc, sc, sc));
@@ -1894,17 +1956,19 @@ function setVegetationDensity(tier) {
         new THREE.Vector3(s.x + b[0] * sc, s.h + b[1] * sc, s.z + b[2] * sc),
         quatFromEuler(rr(0, 3), rr(0, 3), rr(0, 3)),
         new THREE.Vector3(b[3] * sc, b[3] * sc * 0.88, b[3] * sc));
-      c.setRGB(0.78 + rnd() * 0.34, 0.88 + rnd() * 0.3, 0.72 + rnd() * 0.3);
+      c.setRGB(crownBase[0] * (0.92 + rnd() * 0.16), crownBase[1] * (0.94 + rnd() * 0.14), crownBase[2] * (0.92 + rnd() * 0.16));
       decorCanopyIM.setColorAt(i * 4 + bi, c);
     });
     nodes.push(node);
     decorSpots.push({ x: s.x, z: s.z, r: 0.4 * sc });
     decorLeafyPlaced++;
   }
-  for (const im of [decorPalmTrunkIM, decorFrondIM, decorLeafyTrunkIM, decorBranchIM, decorCanopyIM])
+  for (const im of [decorPalmTrunkIM, decorFrondIM, decorLeafyTrunkIM, decorBranchIM, decorCanopyIM]) {
     im.instanceMatrix.needsUpdate = true;
+    if (im.instanceColor) im.instanceColor.needsUpdate = true;
+  }
 
-  // --- bushes (darker than berry bushes): real fiber gather nodes ---
+  // --- bushes (deep emerald/olive, darker than berry bushes): fiber nodes ---
   const DECOR_BUSH = 72;
   const decorBushIMs = bushGeosList.map(g => ({
     twig: makeIM(g.twigGeo, MAT.bushTwig, Math.ceil(DECOR_BUSH / BUSH_VARIANTS), false),
@@ -1928,8 +1992,10 @@ function setVegetationDensity(tier) {
     addPart(node, variant.twig, vidx, bpos, bquat, bscale);
     addPart(node, variant.leaf, vidx, bpos, bquat, bscale);
     nodes.push(node);
-    c.setRGB(0.78 + rnd() * 0.24, 0.86 + rnd() * 0.22, 0.74 + rnd() * 0.22);
+    const olive = rnd(); // 0 = deep emerald, 1 = olive
+    c.setRGB(0.68 + olive * 0.34 + rnd() * 0.1, 0.94 + rnd() * 0.16, 0.7 + (1 - olive) * 0.18 + rnd() * 0.1);
     variant.leaf.setColorAt(vidx, c);
+    c.setRGB(0.95 + rnd() * 0.18, 0.88 + rnd() * 0.14, 0.8 + rnd() * 0.14);
     variant.twig.setColorAt(vidx, c);
     decorSpots.push({ x: s.x, z: s.z, r: 0.5 * sc });
     bushesPlaced++;
@@ -1937,6 +2003,8 @@ function setVegetationDensity(tier) {
   decorBushIMs.forEach((b, vi) => {
     b.twig.count = decorBushCounts[vi]; b.leaf.count = decorBushCounts[vi];
     b.twig.instanceMatrix.needsUpdate = true; b.leaf.instanceMatrix.needsUpdate = true;
+    if (b.twig.instanceColor) b.twig.instanceColor.needsUpdate = true;
+    if (b.leaf.instanceColor) b.leaf.instanceColor.needsUpdate = true;
   });
 
   // --- grass tufts: cross-plane blades, wind sway ---
@@ -1946,7 +2014,7 @@ function setVegetationDensity(tier) {
     const ctx = cv.getContext('2d');
     for (let i = 0; i < 34; i++) {
       const x = 10 + hash(i, 31) * 108, bend = (hash(i, 32) - 0.5) * 46, h = 78 + hash(i, 33) * 48;
-      ctx.strokeStyle = ['#7ba068', '#8cae76', '#6b905c', '#9cba84', '#5d8452'][i % 5];
+      ctx.strokeStyle = ['#8aa860', '#a4bc72', '#77985a', '#b7c47e', '#6b905c', '#c2b878'][i % 6];
       ctx.lineWidth = 5; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(x, 128);
       ctx.quadraticCurveTo(x + bend * 0.3, 128 - h * 0.6, x + bend, 128 - h); ctx.stroke();
@@ -1966,10 +2034,17 @@ function setVegetationDensity(tier) {
     dummy.rotation.set(rr(-0.14, 0.14), rr(0, 6.3), rr(-0.14, 0.14));
     const sc = rr(0.7, 1.25); dummy.scale.set(sc, sc * rr(0.65, 1.05), sc);
     dummy.updateMatrix(); grassIM.setMatrixAt(i, dummy.matrix);
-    c.setRGB(0.8 + rnd() * 0.32, 0.9 + rnd() * 0.28, 0.76 + rnd() * 0.28);
+    // broad spatial patches: lush green hollows -> yellow-green -> dry straw,
+    // so the meadow itself varies instead of one flat green
+    const patch = fbm(s.x * 0.045 + 31, s.z * 0.045 - 17);
+    const dry = fbm(s.x * 0.11 - 13, s.z * 0.11 + 23);
+    c.setRGB(0.8 + patch * 0.34 + Math.max(0, dry - 0.62) * 0.4 + rnd() * 0.08,
+             0.96 + patch * 0.16 + rnd() * 0.1,
+             0.72 + (1 - patch) * 0.18 + rnd() * 0.1);
     grassIM.setColorAt(i, c);
   });
   grassIM.instanceMatrix.needsUpdate = true;
+  if (grassIM.instanceColor) grassIM.instanceColor.needsUpdate = true;
   registerVegDensity(grassIM, grassSpots.length);
 
   // --- ferns: arcing serrated fronds, denser near freshwater ---
@@ -1984,9 +2059,9 @@ function setVegetationDensity(tier) {
       const out = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
       const side = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
       const len = 0.62 + frnd() * 0.3, lift = 0.42 + frnd() * 0.22;
-      const hue = 0.31 + frnd() * 0.03;
+      const hue = 0.385 + frnd() * 0.035; // dark teal, distinct from hemp/grass
       let prevL = new THREE.Vector3(0, 0.02, 0), prevR = prevL.clone();
-      let prevC = new THREE.Color().setHSL(hue, 0.5, 0.16);
+      let prevC = new THREE.Color().setHSL(hue, 0.52, 0.14);
       for (let i = 1; i <= SEG; i++) {
         const t = i / SEG;
         const centre = out.clone().multiplyScalar(len * t);
@@ -1995,7 +2070,7 @@ function setVegetationDensity(tier) {
         const L = centre.clone().addScaledVector(side, -w);
         const R = centre.clone().addScaledVector(side, w);
         L.y -= w * 0.35; R.y -= w * 0.35;
-        const cc = new THREE.Color().setHSL(hue, 0.48, 0.16 + t * 0.1);
+        const cc = new THREE.Color().setHSL(hue - t * 0.02, 0.5, 0.14 + t * 0.1);
         for (const v of [prevL, prevR, R, prevL, R, L]) pos.push(v.x, v.y, v.z);
         for (const cc2 of [prevC, prevC, cc, prevC, cc, cc]) col.push(cc2.r, cc2.g, cc2.b);
         uv.push(0, t - 1 / SEG, 1, t - 1 / SEG, 1, t, 0, t - 1 / SEG, 1, t, 0, t);
@@ -2020,20 +2095,21 @@ function setVegetationDensity(tier) {
     dummy.rotation.set(0, rr(0, 6.3), 0);
     const sc = rr(0.75, 1.35); dummy.scale.set(sc, sc * rr(0.8, 1.1), sc);
     dummy.updateMatrix(); fernIM.setMatrixAt(i, dummy.matrix);
-    c.setRGB(0.85 + rnd() * 0.28, 0.92 + rnd() * 0.22, 0.82 + rnd() * 0.24);
+    c.setRGB(0.7 + rnd() * 0.18, 0.98 + rnd() * 0.16, 0.96 + rnd() * 0.2); // teal lift
     fernIM.setColorAt(i, c);
   });
   fernIM.instanceMatrix.needsUpdate = true;
+  if (fernIM.instanceColor) fernIM.instanceColor.needsUpdate = true;
   registerVegDensity(fernIM, fernSpots.length);
 
   // --- flowers on stems ---
   const FLOW = 360;
   const stemGeo = new THREE.CylinderGeometry(0.011, 0.017, 0.36, 5); stemGeo.translate(0, 0.18, 0);
   const flowStemIM = makeIM(stemGeo,
-    addTripWobble(new THREE.MeshStandardMaterial({ color: 0x5d8452, roughness: 0.95 }), 0.03), FLOW, false);
+    addTripWobble(new THREE.MeshStandardMaterial({ color: 0x6f9450, roughness: 0.95 }), 0.03), FLOW, false);
   const flowHeadIM = makeIM(new THREE.IcosahedronGeometry(0.085, 0),
     addTripWobble(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, flatShading: true }), 0.03), FLOW, false);
-  const palette = [0xd8a7b0, 0xe3cf8f, 0xf2efe4, 0xb9a8c9, 0xd9a37e, 0xc96a7a];
+  const palette = [0xd98aa0, 0xe8c96a, 0xf4f0e2, 0xa98fc4, 0xe09a5e, 0xc65a72, 0xe8e2f0];
   const flowSpots = [];
   for (let i = 0; i < FLOW * 2 && flowSpots.length < FLOW; i++) {
     const s = vegSpot(0.18, 0.2); if (s) flowSpots.push(s);
@@ -2044,13 +2120,19 @@ function setVegetationDensity(tier) {
     dummy.rotation.set(rr(-0.1, 0.1), yaw, rr(-0.1, 0.1));
     dummy.scale.set(sc, sc, sc); dummy.updateMatrix();
     flowStemIM.setMatrixAt(i, dummy.matrix);
+    c.setRGB(0.9 + rnd() * 0.25, 1.0 + rnd() * 0.15, 0.75 + rnd() * 0.18);
+    flowStemIM.setColorAt(i, c);
     dummy.position.y = s.h + 0.37 * sc;
     dummy.scale.set(sc, sc * 0.72, sc); dummy.updateMatrix();
     flowHeadIM.setMatrixAt(i, dummy.matrix);
-    c.set(palette[Math.floor(rnd() * palette.length)]); flowHeadIM.setColorAt(i, c);
+    c.set(palette[Math.floor(rnd() * palette.length)]);
+    const fv = 0.9 + rnd() * 0.2; c.r *= fv; c.g *= fv; c.b *= fv;
+    flowHeadIM.setColorAt(i, c);
   });
   flowStemIM.instanceMatrix.needsUpdate = true;
   flowHeadIM.instanceMatrix.needsUpdate = true;
+  if (flowStemIM.instanceColor) flowStemIM.instanceColor.needsUpdate = true;
+  if (flowHeadIM.instanceColor) flowHeadIM.instanceColor.needsUpdate = true;
   registerVegDensity(flowStemIM, flowSpots.length);
   registerVegDensity(flowHeadIM, flowSpots.length);
 
@@ -2081,10 +2163,11 @@ function setVegetationDensity(tier) {
     dummy.rotation.set(0, rr(0, 6.3), 0);
     const sc = rr(0.8, 1.7); dummy.scale.set(sc, 1, sc * rr(0.7, 1.1));
     dummy.updateMatrix(); litterIM.setMatrixAt(i, dummy.matrix);
-    c.setRGB(0.85 + rnd() * 0.3, 0.82 + rnd() * 0.26, 0.78 + rnd() * 0.24);
+    c.setRGB(0.9 + rnd() * 0.35, 0.8 + rnd() * 0.26, 0.66 + rnd() * 0.2);
     litterIM.setColorAt(i, c);
   });
   litterIM.instanceMatrix.needsUpdate = true;
+  if (litterIM.instanceColor) litterIM.instanceColor.needsUpdate = true;
   litterIM.renderOrder = 1;
   registerVegDensity(litterIM, litterSpots.length);
 
@@ -2092,7 +2175,8 @@ function setVegetationDensity(tier) {
     grass: grassSpots.length, ferns: fernSpots.length, flowers: flowSpots.length,
     litter: litterSpots.length, decorBushes: bushesPlaced,
     decorPalms: decorPalmsPlaced, decorLeafy: decorLeafyPlaced,
-    decorColliders: decorColliders.length, gatherTrees: decorPalmsPlaced + decorLeafyPlaced, gatherBushes: bushesPlaced, densityFactor: 1
+    decorColliders: decorColliders.length, gatherTrees: decorPalmsPlaced + decorLeafyPlaced, gatherBushes: bushesPlaced, densityFactor: 1,
+    plantPalette: 'grass yellow-green patches / bushes deep emerald-olive / berry warm reddish-olive / hemp vivid blue-green / ferns dark teal / palms blue-green / leafy olive-yellow-green'
   });
 }
 // clouds: layered soft billboard puffs (canvas sprite, tinted by updateSky)
@@ -4009,7 +4093,7 @@ function roughnessTexture(size, painter, repeat = 1) {
   MAT.palmTrunk.normalScale = new THREE.Vector2(0.7, 0.7);
   MAT.rock.map = TEX.rock; MAT.rock.color.set(0xdfe4da); MAT.rock.normalMap = TEX.rockNor; MAT.rock.bumpMap = null;
   MAT.rock.normalScale = new THREE.Vector2(0.8, 0.8);
-  MAT.canopy.map = TEX.grass; MAT.canopy.color.set(0xb9d2a4); MAT.canopy.flatShading = false;
+  MAT.canopy.map = TEX.grass; MAT.canopy.color.set(0xafc98f); MAT.canopy.flatShading = false;
   MAT.oreRock.map = TEX.rock; MAT.oreRock.color.set(0xc98a68); MAT.oreRock.normalMap = TEX.rockNor;
   MAT.oreRock.normalScale = new THREE.Vector2(0.8, 0.8);
   for (const m of [MAT.trunk, MAT.palmTrunk, MAT.rock, MAT.canopy, MAT.frond, MAT.oreRock]) m.needsUpdate = true;
