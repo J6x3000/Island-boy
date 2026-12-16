@@ -196,7 +196,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v64 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v65 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -419,14 +419,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v64 · GLB…</div>
+  <div class="ver" id="titleVer">v65 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=64"></script>
-<script src="assets-animals.js?v=64"></script>
+<script src="assets-textures.js?v=65"></script>
+<script src="assets-animals.js?v=65"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 64;
+const BUILD_VERSION = 65;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -7852,12 +7852,14 @@ function openLook() {
   $('lookClose').textContent = newGamePending ? 'Start' : 'Done';
   buildLookUI(); applyLook(); lookPreview = true;
   lookYawOffset = 0; lookFaceZoom = 0; lookFaceZoomTarget = 0;
+  placePetPreview(); // v65: visible beside the survivor immediately
   document.body.classList.add('preview');
   togglePanel('lookPanel', true);
 }
 function closeLook() {
   state.pet.chosen = true;
   lookPreview = false; lookYawOffset = 0; lookFaceZoomTarget = 0;
+  pet.mode = 'follow'; pet.modeT = 0; // start gameplay at the player's heel
   document.body.classList.remove('preview');
   togglePanel('lookPanel', false); save();
 }
@@ -8648,7 +8650,7 @@ function spawnAnimal(type) {
 for (const t of ['crab', 'crab', 'crab', 'chicken', 'chicken', 'chicken', 'pig', 'pig', 'pig', 'cow', 'cow', 'cow'])
   spawnAnimal(t);
 
-// ---------- companion pet (v63, coat fix v64): dog/cat, breeds, house ----------
+// ---------- companion pet (v63, coat v64, preview v65): dog/cat, breeds, house ----------
 // Models: Quaternius dog + cat, CC0 via Poly Pizza (see
 // docs/asset-credits.md), animated Idle/Walk/Run/Eating. No free
 // photorealistic rigged dog/cat with a redistribution-safe licence
@@ -8857,7 +8859,9 @@ async function petAttachGlb() {
     for (const clip of gltf.animations) pet.glbActions[clip.name] = pet.glbMixer.clipAction(clip);
     pet.animCurrent = '';
     if (pet.proc) pet.proc.group.visible = false;
+    root.visible = true; pet.group.visible = true;
     applyPetLook(); petPlay('idle', 0);
+    if (lookPreview) placePetPreview();
     animalGlbStatus[type] = 'GLB';
   } catch (e) {
     animalGlbStatus[type] = 'fallback';
@@ -8885,7 +8889,10 @@ function rebuildPet() {
   pet.proc = makePetFallback(state.pet.species ? 1 : 0);
   pet.group.add(pet.proc.group);
   pet.proc.group.visible = !pet.glbRoot;
+  if (pet.glbRoot) pet.glbRoot.visible = true;
+  pet.group.visible = true;
   applyPetLook();
+  if (lookPreview) placePetPreview();
   if (!pet.glbRoot) petAttachGlb();
   refreshHUD();
 }
@@ -8972,6 +8979,43 @@ function buildPetHouse() {
   refreshHUD(); save();
   return true;
 }
+// v65: Maa's screenshot had no pet in customization at all. Root
+// cause: updatePet only runs inside animate's started&&!paused
+// block, so on a new game (started=false) the preview placement
+// never ran and the pet stayed at its spawn offset, off-camera.
+// This placement is therefore callable on its own: openLook,
+// rebuildPet, GLB attach and animate's preview path all call it,
+// independent of started/paused. The pet stands screen-left of the
+// survivor (panel covers the right on wide screens), slightly
+// toward the camera, snapped onto the ground with its name above.
+function placePetPreview() {
+  const a = state.yaw + 0.30 + lookYawOffset; // matches preview camera (minus sway)
+  const camX = Math.sin(a), camZ = Math.cos(a); // player -> camera
+  const leftX = -Math.cos(a), leftZ = Math.sin(a); // screen left
+  let tx = null, tz = null;
+  for (const [side, fwd] of [[1.05, 0.55], [1.25, 0.35], [0.9, 0.85], [1.45, 0.75], [1.15, -0.15], [1.65, 0.1], [0.8, 1.1]]) {
+    const cx = player.position.x + leftX * side + camX * fwd;
+    const cz = player.position.z + leftZ * side + camZ * fwd;
+    if (terrainH(cx, cz) < -0.25) continue; // not in the sea
+    const blocked = collidersNear(cx, cz, 1.6).some(c =>
+      Math.hypot(c.x - cx, c.z - cz) < c.r + 0.4);
+    if (!blocked) { tx = cx; tz = cz; break; }
+  }
+  if (tx === null) { // every candidate blocked/wet: closest spot anyway
+    tx = player.position.x + leftX * 1.05 + camX * 0.55;
+    tz = player.position.z + leftZ * 1.05 + camZ * 0.55;
+  }
+  pet.group.visible = true;
+  if (pet.glbRoot) pet.glbRoot.visible = true;
+  if (pet.proc) pet.proc.group.visible = !pet.glbRoot;
+  pet.label.visible = true;
+  if (pet.nameSprite) pet.nameSprite.visible = true;
+  pet.group.position.set(tx, groundHeightAt(tx, tz, player.position.y + 0.8), tz);
+  pet.yaw = a; // face the preview camera, like the survivor
+  pet.group.rotation.set(0, pet.yaw, 0);
+  pet.mode = 'preview';
+  return { x: tx, z: tz, y: pet.group.position.y, yaw: pet.yaw };
+}
 function updatePet(dt) {
   sanitizePet();
   state.pet.hunger = clamp(state.pet.hunger - dt * (100 / 900), 0, 100);
@@ -8980,27 +9024,9 @@ function updatePet(dt) {
   const night = sunElev < -0.02;
   const playerNearHouse = house && Math.hypot(house[0] - player.position.x, house[1] - player.position.z) < 26;
   let tx, tz, arrive = 1.6, speed = 3.4;
-  if (lookPreview) { // stand beside the survivor in customization (v64)
-    // Screen-left of the player (the panel covers the right on wide
-    // screens, the bottom on narrow ones), slightly toward the camera,
-    // snapped into place so it never walks through a tree trunk to get
-    // there. Candidates step outward/forward until one is clear of
-    // trunks/rocks/bushes; the camera angle matches the preview camera.
-    const a = state.yaw + 0.30 + Math.sin(elapsed * 0.35) * 0.20 + lookYawOffset;
-    const camX = Math.sin(a), camZ = Math.cos(a); // player -> camera
-    const leftX = -Math.cos(a), leftZ = Math.sin(a); // screen left
-    let placed = false;
-    for (const [side, fwd] of [[1.3, 0.3], [1.7, 0.15], [1.15, 0.8], [2.05, 0.55], [1.45, -0.55], [2.3, -0.2], [0.95, 1.15]]) {
-      const cx = player.position.x + leftX * side + camX * fwd;
-      const cz = player.position.z + leftZ * side + camZ * fwd;
-      const blocked = collidersNear(cx, cz, 1.6).some(c =>
-        Math.hypot(c.x - cx, c.z - cz) < c.r + 0.45);
-      if (!blocked) { tx = cx; tz = cz; placed = true; break; }
-    }
-    if (!placed) { tx = player.position.x + leftX * 1.3 + camX * 0.3; tz = player.position.z + leftZ * 1.3 + camZ * 0.3; }
-    g.position.x = tx; g.position.z = tz; // snap: preview, not a walk
-    arrive = 0.25; speed = 0;
-    pet.mode = 'preview';
+  if (lookPreview) { // stand beside the survivor in customization
+    const spot = placePetPreview();
+    tx = spot.x; tz = spot.z; arrive = 0.25; speed = 0;
   } else if (pet.eatT > 0) {
     pet.eatT -= dt; tx = g.position.x; tz = g.position.z; arrive = 0.1; speed = 0;
     petPlay('graze', 0.15, 1.2);
@@ -9050,7 +9076,8 @@ function updatePet(dt) {
     pet.yaw += dy * Math.min(1, dt * 5);
   }
   const groundY = groundHeightAt(g.position.x, g.position.z, g.position.y + 0.8);
-  g.position.y += (groundY - g.position.y) * Math.min(1, dt * 10);
+  if (lookPreview) g.position.y = groundY; // snapped on the ground, never sunk
+  else g.position.y += (groundY - g.position.y) * Math.min(1, dt * 10);
   g.rotation.y = pet.yaw;
   pet.phase += dt * (moving ? speed * 2.6 : 2);
   const sitting = !moving && (pet.mode === 'sit' || lookPreview);
@@ -10124,6 +10151,15 @@ function animate() {
       viewmodel.rotation.set(rx, -0.18, rz);
     }
   }
+  // v65: customization can be open before the game starts (new game)
+  // or while paused, when the started-block above (and updatePet in
+  // it) never runs. Keep the pet placed, visible and idling anyway.
+  if (lookPreview && !(started && !paused && !state.dead)) {
+    placePetPreview();
+    if (pet.glbMixer) { petPlay('idle', 0.18, 1); pet.glbMixer.update(dt); }
+    if (pet.proc && pet.proc.group.visible && pet.proc.tail)
+      pet.proc.tail.rotation.z = Math.sin(elapsed * 2.2) * 0.3;
+  }
   // camera: customization preview, else first person or third person
   if (lookPreview) {
     // Front three-quarter preview, snapped into place: lerping here from the
@@ -10136,7 +10172,7 @@ function animate() {
     const narrow = innerWidth <= 700;
     lookFaceZoom += (lookFaceZoomTarget - lookFaceZoom) * Math.min(1, dt * 5);
     const fz = lookFaceZoom * lookFaceZoom * (3 - 2 * lookFaceZoom); // smoothstep
-    const dist = (narrow ? 6.0 : 4.3) * (1 - fz) + 1.12 * fz; // face close-up
+    const dist = (narrow ? 6.4 : 4.9) * (1 - fz) + 1.12 * fz; // body + pet, face close-up
     const a = state.yaw + 0.30 * (1 - fz) + Math.sin(elapsed * 0.35) * 0.20 * (1 - fz) + lookYawOffset;
     const cx = player.position.x + Math.sin(a) * dist;
     const cz = player.position.z + Math.cos(a) * dist;
@@ -10198,7 +10234,7 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   vegetationStats, setVegetationDensity, decorColliders,
   ITEM_DEFS, addItem, canGainItem, canCraftOutput, findItem, inHotbar, freeSlots, ensureItemSlot, syncInventorySlots, migrateInventory, equipItem, selectHotbarIndex, selectSlot, tapInvSlot, renderHotbar, renderInvGrids, craftSpear, craftBackpack, SPEAR_REACH, SPEAR_DAMAGE, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, FRESH_BODIES, freshNorm, streamInfo, isFreshWaterAt, waterYAt, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, get glbActive() { return glbActive; }, FACE_GLB, FACE_SHAPE, applyFaceMorph, get faceMorphStats() { return faceMorphStats; }, hairClumpMesh, beardClumpMesh, makeHairGeometry, makeBeardGeometry, updateHairBeardClumps, faceDetailG, faceDetailParts, updateFaceDetail, headG, beardSegs, mustacheWings, get lookYawOffset() { return lookYawOffset; }, get lookFaceZoom() { return lookFaceZoom; }, ANIMAL_HOMES, animalSpawnPos, animalResetPose, animalPlay, animalGlbStatus, get glbError() { return glbError; }, get glbGender() { return glbGender; }, get glbCurrent() { return glbCurrent; }, glbEnsure, updateGlb, TEX, HAIR_STYLES, FACE_NAMES, BODY_NAMES, BODY_DEFS, BEARD_STYLES, GENDERS, paintFace, hairExtra, femaleTopG, beardG, clothingWarmth, craftClothing, ARMOR_DEFS, armorValue, reducedAttackDamage, craftArmor, armorParts, craftBandage, useBandage, BANDAGE_COST, BANDAGE_HEAL, BANDAGE_TIME, get bandageHealLeft() { return bandageHealLeft; }, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
   startGame, beginNewGameCustomization,
-  get newGamePending() { return newGamePending; }, pet, PET_BREEDS, PET_MODEL_BOUNDS, petPatternMix, applyPetLook, PET_HOUSE_COST, feedPet, buildPetHouse, placePetHouse, rebuildPet, updatePet, petDistToPlayer, get petHouseMesh() { return petHouseMesh; },
+  get newGamePending() { return newGamePending; }, pet, PET_BREEDS, PET_MODEL_BOUNDS, petPatternMix, applyPetLook, PET_HOUSE_COST, feedPet, buildPetHouse, placePetHouse, rebuildPet, updatePet, placePetPreview, petDistToPlayer, get petHouseMesh() { return petHouseMesh; },
   get hadSave() { return hadSave; },
   start: () => { started = true; document.body.classList.add('started'); $('title').style.display = 'none'; } };
 
