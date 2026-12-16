@@ -1705,3 +1705,42 @@ climb further with authored GLTF models later.
   companion prompt, v63 label, auto-update from fixed link.
 - `BUILD_VERSION = 63`, labels v63, asset script tags `?v=63`,
   `version.json` 63.
+
+## v64 — companion coat fix (overlay meshes removed)
+- Maa's v63 screenshots showed the breed overlay meshes (saddle/mask/
+  stripes/ears/tail/collar) as giant detached discs: the sit pitch
+  rotated the GLB but not the overlay, and the patches were far
+  larger than the model. All overlay helper meshes are deleted, along
+  with the collar/ears/tail customization rows (old saves keep those
+  fields, unused). The only non-model piece left is the name label.
+- Breeds now differ by modest model proportions (scale 0.78–1.14,
+  size Small/Medium/Large 0.88/1/1.12) and a coat pattern painted as
+  vertex colours flush on the model surface (`petPatternMix` over
+  bind-pose head→tail / feet→top coordinates): saddle, chest, mask,
+  spots, stripes, points, solid. The dog's atlas texture stays under
+  the vertex colours for eyes/nose/tongue; the cat's own ear material
+  is tinted and its eye materials are untouched. The procedural
+  fallback takes the same two-tone coat on its built-in parts.
+- The pet stays upright in every state: sit/sleep pitch and roll are
+  removed (idle pose + stillness instead). Cat model scale 0.30 →
+  0.24 (about 0.46 m tall) so it reads as a cat beside the dog.
+- Customization preview: the pet stands screen-left of the survivor
+  (clear of the right-side panel), snapped to the first candidate
+  spot clear of trunks/rocks/bushes instead of walking through them;
+  picking a companion option zooms the camera back out to frame both.
+  The name label sits above the pet at constant size.
+- Validated: module + both asset bundles pass `node --check`; 200
+  IDs, no duplicates; no `pet.overlay`/ear/tail/collar code remains.
+  Breed harness on the real GLB vertices (dog 3,002, cat 834): all
+  10 breeds' pattern mixes finite in [0,1] with distinct coverage
+  (saddle 25%, spots 8%, stripes 18% of vertices over half mix;
+  solid black 0%), scales within 0.78–1.14. Software-rendered side
+  views of all 10 breeds inspected (bind pose) — patterns lie on the
+  surface, no detached pieces. No in-game screenshot obtained
+  (headless Chrome policy-blocked); Maa's Pixel check: every breed in
+  customization upright beside the survivor with name above, no
+  discs/saddle/tongue pieces floating, coat patterns on the body,
+  follow/sit/sleep upright in game, v64 label, auto-update from the
+  fixed link.
+- `BUILD_VERSION = 64`, labels v64, asset script tags `?v=64`,
+  `version.json` 64.
