@@ -122,20 +122,30 @@ the character head, so hairstyles and beards are original
 procedural strand/clump geometry generated in code. No external
 hair asset is shipped; nothing to credit.
 
-## v63 companion pet models (Quaternius, CC0)
+## v63 companion pet models (superseded in v66)
 
-- Dog by Quaternius, CC0 1.0, via Poly Pizza
-  https://poly.pizza/m/2kUk0QqpCg (licence stated on the model page),
-  animated Idle/Walk/Run/Idle_Eating/Headbutt/Jump/Death,
-  296,880 B, embedded base64 in assets-animals.js.
-- Cat by Quaternius, CC0 1.0, via Poly Pizza
-  https://poly.pizza/m/2f54vbV0In, animated Idle/Walk/Jump/Dance/
-  Bite_Front/Death, 111,948 B, embedded the same way.
-- Source copies in `assets/pets/` (not pushed — binary). Breeds
-  (German Shepherd/Labrador/Husky/Corgi/Dalmatian;
-  Tabby/Siamese/Maine Coon/British Shorthair/Black Cat) are original
-  in-code shape/coat/pattern/ear/tail morphs over these base models;
-  no external breed assets. No free photorealistic rigged dog/cat
-  with a redistribution-safe licence was found (same verdict as the
-  v45/v48 animal research), so these smooth stylized CC0 models are
-  the shippable choice, consistent with the cow.
+The Quaternius CC0 dog/cat integrated in v63 were replaced in v66
+(see below) after Maa's playtest showed the dog as a blocky
+"Minecraft" model. They are no longer shipped.
+
+## v66 companion pet models (Polyfork, CC BY 4.0)
+
+- Dog by Polyfork (https://polyfork.dev/asset/dog-base), CC BY 4.0,
+  modified: welded, smooth normals recomputed, keyframes resampled
+  (~120 fps -> ~15 fps), vertex attributes quantized. Rigged
+  Idle/Walk/Run, 2,204 triangles. Raw 1,386,132 B -> optimized
+  146,860 B.
+- Cat by Polyfork (https://polyfork.dev/asset/cat-option-b-base),
+  CC BY 4.0, modified the same way. Rigged Idle/Walk/Run,
+  3,176 triangles. Raw 1,536,956 B -> optimized 177,252 B.
+- Licence: Polyfork free-model mesh files are CC BY 4.0 (share/
+  modify/re-upload allowed with credit and change note) per
+  https://polyfork.dev/licensing; credit also in the in-game Help
+  panel and in each GLB's `asset.copyright`.
+- Source copies in `assets/pets/` (not pushed - binary); shipped
+  base64 in `assets-animals.js`. Breeds (German Shepherd/Labrador/
+  Husky/Corgi/Dalmatian; Tabby/Siamese/Maine Coon/British
+  Shorthair/Black Cat) are original in-code proportions and coat
+  patterns painted as vertex colours over these base models, with
+  the models' eye/nose/tongue detail colours preserved; no external
+  breed assets.
