@@ -1619,3 +1619,37 @@ climb further with authored GLTF models later.
   side/back, v61 label, auto-update from fixed link.
 - `BUILD_VERSION = 61`, labels v61, asset script tags `?v=61`,
   `version.json` 61.
+
+## v62 — shirt covers the torso again
+- Maa's screenshot: the fiber shirt showed only as small shoulder
+  caps, torso bare. Cause: the shirt body was the procedural torso
+  surface (centred z=0) shrunk by the GLB overlay fit (0.94/0.86),
+  putting its front at z ~0.123 while the posed GLB chest/belly
+  front reaches z 0.148 (male) / 0.158 (female bust) and the back
+  only -0.09 -- the front sank inside the body. The sleeves were
+  attach-preserved vertical while the GLB upper arm angles down-out,
+  leaving them behind as caps.
+- Fix: a measured garment surface (elliptical rings with forward
+  centre offset, profile from posed idle skin cross-sections of both
+  GLBs) for the GLB shirt, hem band and collar at the GLB neck, no
+  shrink fit. The armor cuirass (fiber/leather/metal) uses the same
+  garment inflated 20 mm -- its front had the same sink -- with
+  chest band/fauld refitted to the forward centre. The procedural
+  fallback keeps its own shirt/cuirass; exactly one torso layer
+  renders per body type (`updateGarmentLayers`, refreshed in
+  `applyLook` and `glbApplyLook`). Sleeves are longer/wider and
+  bone-aligned (+Y toward the elbow, span -0.06..0.26 m, cuff above
+  the elbow); pauldrons/vambraces align to the arm/forearm bones the
+  same way. Backpack front (z -0.115) stays behind the shirt back
+  (z -0.104); hat rides headG unchanged. Save format untouched.
+- Validated: module + both asset bundles pass `node --check`; 190
+  IDs, no duplicates. Coverage harness against the measured posed
+  envelopes (body-shape root scaling applies to garment and body
+  alike): shirt min margins male side/front/back 21/16/9 mm, female
+  32/6/37 mm; armor 41/36/29 mm and 52/26/57 mm. No in-game
+  screenshot obtained (headless Chrome policy-blocked); Maa's Pixel
+  check: shirt covers shoulders/chest/back/upper arms from front,
+  side and back on male and female, armor tiers over it, backpack
+  and hat still sit right, v62 label, auto-update from fixed link.
+- `BUILD_VERSION = 62`, labels v62, asset script tags `?v=62`,
+  `version.json` 62.
