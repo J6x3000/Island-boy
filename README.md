@@ -1653,3 +1653,55 @@ climb further with authored GLTF models later.
   and hat still sit right, v62 label, auto-update from fixed link.
 - `BUILD_VERSION = 62`, labels v62, asset script tags `?v=62`,
   `version.json` 62.
+
+## v63 — companion pet: dog or cat, breeds, feeding, pet house
+- Maa's design: a companion for the survivor, chosen and customized
+  at game start (same Character panel, also from pause): species
+  (dog/cat), breed, name, coat colour, size, collar colour, ears and
+  tail. The pet sits beside the survivor in the customization
+  preview, follows/heel-wanders/sits in game, runs to catch up, and
+  teleports back if left across the island. Old saves get the
+  Character panel opened once on Continue to choose a companion;
+  species/breed/name/coat/size/collar/ears/tail/hunger/house all
+  autosave.
+- Breeds (distinct scale proportions, coat, pattern markings, ear
+  and tail shape per breed, shaped in code over the base model):
+  dog — German Shepherd (saddle, pointy ears), Labrador (golden,
+  floppy ears, otter tail), Husky (grey mask, curled tail), Corgi
+  (short legs/long body, big ears, stub tail), Dalmatian (white
+  with spots); cat — Tabby (stripes), Siamese (cream with dark
+  points, slim), Maine Coon (large, ear tufts, fluffy tail),
+  British Shorthair (chunky grey, folded ears), Black Cat (sleek
+  black). Coat/collar swatches, size and ear/tail overrides apply
+  on top of the breed.
+- Models: Quaternius animated Dog (https://poly.pizza/m/2kUk0QqpCg,
+  Idle/Walk/Run/Idle_Eating) and Cat (https://poly.pizza/m/2f54vbV0In,
+  Idle/Walk), CC0 1.0 via Poly Pizza, embedded base64 in
+  assets-animals.js (296,880 + 111,948 B; source copies in
+  assets/pets/, not pushed). Honest limit: no free photorealistic
+  rigged dog/cat with a redistribution-safe licence exists, so
+  these are smooth stylized CC0 models like the cow; sit/sleep are
+  procedural poses (no sit clip in either model), and a procedural
+  fallback pet shows if the bundle fails. See docs/asset-credits.md.
+- Feeding: hunger bar in the status panel (pink, under ARMOR),
+  decays over ~15 minutes; feed raw meat (chicken/pig/cow drops are
+  the existing generic raw meat) with USE when close — eating
+  animation, hearts, +45 hunger. The pet never dies; hungry
+  (<25) it slows and sits often. Prompt shows feeding when close
+  and hungry, without blocking drinking/cooking/hunting.
+- Pet house: Craft or Build menu, 12 wood + 6 fiber + 2 leather,
+  placed in front of the player (rebuild to move). Dog house with
+  water bowl / cat house with scratching post and perch, cushion,
+  shingled roof, paw sign. At night, when the player is near home,
+  the pet returns to the house and sleeps there.
+- Validated: module + both asset bundles pass `node --check`; 203
+  IDs, no duplicates; bundle harness decodes all six animal GLBs
+  (dog/cat byte-identical to source, clips as listed); breed table
+  harness (10 distinct breeds with distinct scale/coat/pattern/
+  ears/tail). No in-game screenshot obtained (headless Chrome
+  policy-blocked); Maa's Pixel check: companion choice + breed
+  looks in customization, pet follows/sits/runs, feeding prompt and
+  hearts, hunger bar, dog/cat house build and night sleep, old-save
+  companion prompt, v63 label, auto-update from fixed link.
+- `BUILD_VERSION = 63`, labels v63, asset script tags `?v=63`,
+  `version.json` 63.
