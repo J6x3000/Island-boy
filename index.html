@@ -196,7 +196,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v65 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v66 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -351,7 +351,7 @@
   <p><b>Armor:</b> craft a full set — <b>fiber armor</b> (20 fiber, armor 5), <b>leather armor</b> (8 leather + 6 fiber, armor 12) or <b>metal armor</b> (8 metal bars + 4 leather at a workbench + anvil, armor 20). Each armor point cuts <b>attack</b> damage by 2% (so metal armor takes 40% less from animals), and the set is worn over your clothes with its own helmet, chest plate and leg guards. It does not protect against hunger, thirst, cold or falls. Your armor stays on you when you die, like your clothes.</p>
   <p><b>Healing:</b> food only heals a little, and you cannot eat on a full stomach. Craft <b>bandages</b> from <b>3 fiber</b> and tap the Bandage in your hotbar (it must be on the hotbar to use) to restore <b>+25 health</b> over a few seconds — hunger does not matter. A bandage is never wasted at full health.</p>
   <p><b>Companion:</b> your dog or cat follows you around the island. Feed it <b>raw meat</b> (chicken, pig or cow) with <b>USE</b> when it is close — watch its pink hunger bar under ARMOR. It never dies, but a hungry pet slows down and sits. Build it a <b>dog house / cat house</b> (12 wood + 6 fiber + 2 leather, Craft or Build menu) and it will return there to sleep at night. Change species, breed, name, coat and size any time from the pause menu (Character).</p>
-  <p><b>Pet models:</b> dog and cat by Quaternius, CC0, via Poly Pizza; breed coats are painted onto the model surface in code.</p>
+  <p><b>Pet models:</b> Dog by Polyfork (https://polyfork.dev/asset/dog-base) and Cat by Polyfork (https://polyfork.dev/asset/cat-option-b-base), CC BY 4.0, modified (welded, smooth normals, keyframe resample, attribute quantization); breed coats are painted onto the model surface in code.</p>
   <p><b>Craft &amp; build:</b> stone axe, torch, campfire, fiber clothing (shirt, pants, hat — each piece keeps you warmer at night), and a sleeping bag or bed to set your respawn point. Starting a new game opens character customization automatically; change your look later from the pause menu (Character). Your island autosaves as you play.</p>
   <p><b>Building:</b> Build menu (B) — foundation, wall, window wall, door, floor, stairs and roof, up to <b>10 storeys</b> tall. A ghost preview shows where the piece goes (green = can place); press <b>Place</b> to confirm. The arrow pad nudges the ghost one grid step, Rotate turns walls/stairs, Level +/- aims at higher storeys, and you keep moving, turning and sprinting normally while building. Walls stand on foundation/floor edges, floors and roofs need walls below, and adjacent roofs join into one unified roof. Stairs climb through a <b>stair opening</b> that automatically appears in the floor or roof above them (and closes again if you demolish the stairs). Doors open/close with USE — a closed door keeps animals, even trip-hostile ones, outside. Demolish refunds half the materials but refuses to remove pieces that hold others up.</p>
   <p><b>Death &amp; respawn:</b> if your health hits zero you die — there is no auto-respawn. Choose where to wake: your bed (10 s, keep items), your sleeping bag (30 s, keep items), or the beach (20 s, but everything you carried stays on your corpse where you fell — walk back and loot it with USE). Your look, worn clothes and armor stay with you either way.</p>
@@ -419,14 +419,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v65 · GLB…</div>
+  <div class="ver" id="titleVer">v66 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=65"></script>
-<script src="assets-animals.js?v=65"></script>
+<script src="assets-textures.js?v=66"></script>
+<script src="assets-animals.js?v=66"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 65;
+const BUILD_VERSION = 66;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -8348,8 +8348,8 @@ for (const key of Object.keys(RESPAWN_DEFS))
 $('respawnBtn').addEventListener('click', doRespawn);
 
 
-// ---------- Animal models (Polyfork pig/chicken CC BY 4.0 modified;
-// Quaternius cow CC0 via Poly Pizza; Grab3D red rock crab CC0) ----------
+// ---------- Animal models (Polyfork pig/chicken/dog/cat CC BY 4.0
+// modified; Quaternius cow CC0 via Poly Pizza; Grab3D crab CC0) ----------
 // Rounded smooth pig/hen replace the blocky Farm Animal Pack models
 // (Maa playtest v47); cow (Ultimate Animated Animals) unchanged. Crab is
 // the Grab3D red rock crab (CC0, static pose) with a procedural scuttle /
@@ -8359,14 +8359,14 @@ $('respawnBtn').addEventListener('click', doRespawn);
 // models stay as the instant fallback if the asset script is missing or
 // a parse fails. See docs/asset-credits.md.
 const ANIMAL_GLB_B64 = window.IB_ANIMAL_GLB_B64 || {}; // assets-animals.js (fallback: procedural animals)
-const ANIMAL_GLB_SCALE = { chicken: 0.85, pig: 0.78, cow: 0.38, crab: 2.3, dog: 0.40, cat: 0.24 }; // pig ~0.86 m, hen ~0.55 m, crab ~0.46 m across
+const ANIMAL_GLB_SCALE = { chicken: 0.85, pig: 0.78, cow: 0.38, crab: 2.3, dog: 0.92, cat: 1.12 }; // pig ~0.86 m, hen ~0.55 m, crab ~0.46 m, dog ~0.72 m high, cat ~0.37 m
 const ANIMAL_CLIPS = {
   chicken: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: 'Attack', death: 'Death', hit: null },
   pig: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: 'Attack', death: 'Death', hit: null },
   cow: { idle: 'Idle', graze: 'Eating', walk: 'Walk', run: 'Gallop', attack: 'Attack_Headbutt', death: 'Death', hit: 'Idle_HitReact_Left' },
   crab: { idle: null, graze: null, walk: null, run: null, attack: null, death: null, hit: null }, // static GLB: procedural overlay below
-  dog: { idle: 'AnimalArmature|AnimalArmature|AnimalArmature|Idle', graze: 'AnimalArmature|AnimalArmature|AnimalArmature|Idle_Eating', walk: 'AnimalArmature|AnimalArmature|AnimalArmature|Walk', run: 'AnimalArmature|AnimalArmature|AnimalArmature|Run', attack: 'AnimalArmature|AnimalArmature|AnimalArmature|Headbutt', death: null, hit: null },
-  cat: { idle: 'CharacterArmature|Idle', graze: 'CharacterArmature|Idle', walk: 'CharacterArmature|Walk', run: 'CharacterArmature|Walk', attack: 'CharacterArmature|Bite_Front', death: null, hit: null }
+  dog: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: null, death: null, hit: null },
+  cat: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: null, death: null, hit: null }
 };
 const animalGlbCache = {}, animalGlbStatus = {};
 function cloneSkinned(src) {
@@ -8650,40 +8650,42 @@ function spawnAnimal(type) {
 for (const t of ['crab', 'crab', 'crab', 'chicken', 'chicken', 'chicken', 'pig', 'pig', 'pig', 'cow', 'cow', 'cow'])
   spawnAnimal(t);
 
-// ---------- companion pet (v63, coat v64, preview v65): dog/cat, breeds, house ----------
-// Models: Quaternius dog + cat, CC0 via Poly Pizza (see
-// docs/asset-credits.md), animated Idle/Walk/Run/Eating. No free
-// photorealistic rigged dog/cat with a redistribution-safe licence
-// exists. v64: Maa's screenshots showed the v63 breed overlay meshes
-// (saddle/mask/stripes/ears/tail/collar) as giant detached discs --
-// the sitting pitch rotated the GLB but not the overlay. All overlay
-// helper meshes are deleted. Breeds now differ only by modest model
-// proportions and a coat pattern painted as vertex colours flush on
-// the model surface; the pet stays upright (no sit/sleep pitch/roll).
-// The only non-model piece left is the floating name label.
+// ---------- companion pet (v63, coat v64, preview v65, models v66) ----------
+// Models: Polyfork Dog + Cat, CC BY 4.0 modified (see
+// docs/asset-credits.md), rigged/animated Idle/Walk/Run, welded with
+// smooth normals so they read as rounded animals like the Polyfork
+// pig/chicken. Maa's v65 screenshot showed the Quaternius dog as a
+// blocky "Minecraft" model, so it and the matching cat are replaced.
+// Breeds differ by modest model proportions and a coat pattern
+// painted as vertex colours flush on the model surface; the model's
+// own eye/nose/tongue detail colours are preserved. The pet stays
+// upright (no sit/sleep pitch/roll). The only non-model piece is
+// the floating name label; the rounded procedural fallback only
+// shows if the GLB bundle fails to load.
 const PET_SPECIES = ['Dog', 'Cat'];
 const PET_BREEDS = [
   [ // dog: name, modest scale[x,y,z], coat, secondary, surface pattern
-    { name: 'German Shepherd', scale: [0.98, 1.04, 1.04], coat: 0xb98a56, second: 0x2e2620, pattern: 'saddle' },
-    { name: 'Labrador', scale: [1.04, 0.98, 1.0], coat: 0xd9b878, second: 0xf0dfba, pattern: 'chest' },
-    { name: 'Husky', scale: [0.96, 1.0, 1.0], coat: 0x8d99a6, second: 0xf2f4f6, pattern: 'mask' },
-    { name: 'Corgi', scale: [1.0, 0.78, 1.12], coat: 0xd9903a, second: 0xf6ead8, pattern: 'chest' },
-    { name: 'Dalmatian', scale: [0.94, 1.0, 1.0], coat: 0xf4f1ea, second: 0x2a2a2e, pattern: 'spots' }
+    { name: 'German Shepherd', scale: [1.0, 1.02, 1.02], coat: 0xb98a56, second: 0x2e2620, pattern: 'saddle' },
+    { name: 'Labrador', scale: [1.08, 0.96, 0.96], coat: 0xd9b878, second: 0xf0dfba, pattern: 'chest' },
+    { name: 'Husky', scale: [1.0, 1.0, 1.0], coat: 0xf2f4f6, second: 0x6e7a88, pattern: 'mask' },
+    { name: 'Corgi', scale: [1.05, 0.72, 1.08], coat: 0xd9903a, second: 0xf6ead8, pattern: 'chest' },
+    { name: 'Dalmatian', scale: [0.96, 1.0, 1.0], coat: 0xf4f1ea, second: 0x2a2a2e, pattern: 'spots' }
   ],
   [ // cat
     { name: 'Tabby', scale: [1.0, 1.0, 1.0], coat: 0xc98a4a, second: 0x7d4f26, pattern: 'stripes' },
     { name: 'Siamese', scale: [0.90, 0.98, 1.05], coat: 0xe8dcc4, second: 0x4a3428, pattern: 'points' },
-    { name: 'Maine Coon', scale: [1.14, 1.10, 1.08], coat: 0x8a6a4a, second: 0x5a4230, pattern: 'stripes' },
-    { name: 'British Shorthair', scale: [1.12, 0.94, 0.98], coat: 0x8d99a6, second: 0xb8c2cc, pattern: 'chest' },
+    { name: 'Maine Coon', scale: [1.16, 1.12, 1.08], coat: 0x8a6a4a, second: 0x5a4230, pattern: 'stripes' },
+    { name: 'British Shorthair', scale: [1.14, 0.94, 0.96], coat: 0x8d99a6, second: 0xb8c2cc, pattern: 'chest' },
     { name: 'Black Cat', scale: [0.92, 0.98, 1.02], coat: 0x232326, second: 0x3a3a40, pattern: 'none' }
   ]
 ];
-// Bind-pose bounds of the two GLBs (local units, x=width, y=head(-)
-// to tail(+), z=height). Coat patterns are computed in this space so
-// markings lie flush on the surface wherever the rig moves it.
+// Bind-pose bounds of the Polyfork GLBs (metres, x=width,
+// y=height, z=head(+) to tail(-)). Coat patterns are computed in
+// this space so markings lie flush on the surface wherever the rig
+// moves it. height is the in-game height after ANIMAL_GLB_SCALE.
 const PET_MODEL_BOUNDS = [
-  { x: 0.0048, y0: -0.0133, y1: 0.0077, z0: 0, z1: 0.0188, height: 0.75 },
-  { x: 0.0105, y0: -0.0091, y1: 0.0082, z0: 0, z1: 0.0193, height: 0.46 }
+  { x: 0.1636, z0: -0.5995, z1: 0.5995, y1: 0.7866, height: 0.72 },
+  { x: 0.0615, z0: -0.2302, z1: 0.2302, y1: 0.3314, height: 0.37 }
 ];
 const PET_COATS = [0xffffff, 0xd9b878, 0x8a5a33, 0x4a3428, 0x232326, 0xf4f1ea, 0xb5522e, 0x8d99a6];
 const PET_SIZES = ['Small', 'Medium', 'Large'];
@@ -8741,18 +8743,17 @@ function petNameTexture() {
 // Pure function so the breed matrix can be harness-tested in Node.
 function petPatternMix(pattern, u, v, side) {
   switch (pattern) {
-    case 'saddle': // dark blanket over the torso back (the torso top
-      // sits at v~0.58 in bind pose; head/tail reach v~1), tan elsewhere
-      return sstep(0.26, 0.36, v) * sstep(0.30, 0.42, u) * (1 - sstep(0.80, 0.92, u));
+    case 'saddle': // dark blanket over the torso back, tan elsewhere
+      return sstep(0.50, 0.66, v) * sstep(0.30, 0.42, u) * (1 - sstep(0.82, 0.94, u));
     case 'mask': // grey cap/back/tail, pale face, chest and belly (husky)
-      return Math.max(sstep(0.26, 0.38, v) * sstep(0.26, 0.40, u),
-        sstep(0.68, 0.86, v) * (1 - sstep(0.20, 0.34, u)) * 0.9);
+      return Math.max(sstep(0.56, 0.70, v) * sstep(0.22, 0.38, u),
+        sstep(0.78, 0.90, v) * (1 - sstep(0.18, 0.32, u)) * 0.9);
     case 'chest': // pale chest, muzzle and underside
-      return Math.max((1 - sstep(0.18, 0.40, u)) * (1 - sstep(0.55, 0.80, v)),
-        (1 - sstep(0.16, 0.34, v)) * 0.8);
-    case 'points': // dark face, ears, legs and tail (siamese)
-      return Math.max(1 - sstep(0.07, 0.18, u), sstep(0.90, 0.98, u),
-        (1 - sstep(0.06, 0.20, v)) * sstep(0.18, 0.34, u));
+      return Math.max((1 - sstep(0.16, 0.34, u)) * (1 - sstep(0.62, 0.82, v)),
+        (1 - sstep(0.14, 0.34, v)) * 0.8);
+    case 'points': // dark face, ears, lower legs and tail (siamese)
+      return Math.max(1 - sstep(0.06, 0.17, u), sstep(0.90, 0.98, u),
+        (1 - sstep(0.05, 0.20, v)) * sstep(0.16, 0.30, u));
     case 'spots': { // dalmatian blotches, stable per surface cell
       const cell = hash(Math.floor(u * 10) * 3.1 + Math.floor(v * 7) * 7.7,
         Math.floor(side * 3) * 5.3 + Math.floor(u * 10));
@@ -8761,10 +8762,19 @@ function petPatternMix(pattern, u, v, side) {
     }
     case 'stripes': { // tabby bands along the body and tail
       const band = Math.sin(u * Math.PI * 11 + v * 1.5);
-      return sstep(0.25, 0.75, band) * (0.35 + 0.65 * sstep(0.25, 0.55, v));
+      return sstep(0.25, 0.75, band) * (0.35 + 0.65 * sstep(0.30, 0.58, v));
     }
     default: return 0; // solid coat (black cat)
   }
+}
+// The Polyfork models carry their detail (eyes, nose, tongue, inner
+// ears, mouth) as vertex colours. Those vertices keep their own
+// colour; every other vertex is repainted with the breed coat.
+function petIsDetailColour(r, g, b) {
+  if (Math.max(r, g, b) < 0.016) return true; // pupils / nose leather
+  if (r > 0.45 && g < 0.36 && b > 0.18 && r > b * 1.35) return true; // tongue / inner ear / nose pink
+  if (r > 0.10 && r < 0.22 && r > g * 3 && r > b * 3) return true; // mouth interior
+  return false;
 }
 function applyPetLook() {
   sanitizePet();
@@ -8775,47 +8785,36 @@ function applyPetLook() {
   const sizeK = [0.88, 1, 1.12][state.pet.size];
   pet.group.scale.set(breed.scale[0] * sizeK, breed.scale[1] * sizeK, breed.scale[2] * sizeK);
   pet.group.rotation.set(0, pet.yaw, 0); // upright, always
-  // coat pattern as vertex colours on the model surface (v64). The
-  // dog's atlas texture stays underneath for eyes/nose/tongue detail,
-  // so its vertex colours are ratios against the atlas base tone;
-  // the cat has plain materials, so its vertex colours are the coat.
+  // Coat pattern as vertex colours on the smooth Polyfork surface
+  // (v66). Original colours are stashed once per geometry so breed
+  // switches recompute from the model, never accumulate, and the
+  // eye/nose/tongue detail vertices keep their authored colour.
   if (pet.glbRoot) {
     const b = PET_MODEL_BOUNDS[species];
-    const coatC = new THREE.Color(coatHex), secondC = new THREE.Color(breed.second);
-    const atlas = new THREE.Color(0xad885e); // dog atlas base tone
-    const ratio = c => species ? c.clone() : new THREE.Color(
-      clamp(c.r / Math.max(atlas.r, 0.01), 0.04, 2.6),
-      clamp(c.g / Math.max(atlas.g, 0.01), 0.04, 2.6),
-      clamp(c.b / Math.max(atlas.b, 0.01), 0.04, 2.6));
-    const coatV = ratio(coatC), secondV = ratio(secondC), tmp = new THREE.Color();
+    const coatC = new THREE.Color(coatHex), secondC = new THREE.Color(breed.second), tmp = new THREE.Color();
     pet.glbRoot.traverse(o => {
       if (!o.isMesh || !o.geometry) return;
       const mats = Array.isArray(o.material) ? o.material : [o.material];
-      const isEye = mats.some(m => /eye/i.test(m.name || ''));
-      const isEar = mats.some(m => /ear/i.test(m.name || ''));
-      for (const m of mats) {
-        if (isEye) { m.vertexColors = false; continue; }
-        if (isEar) { // the model's own ears, tinted, nothing added
-          m.vertexColors = false;
-          m.color.copy(coatC).lerp(secondC, 0.55);
-          continue;
-        }
-        m.vertexColors = true;
-        m.color.setRGB(1, 1, 1);
-        m.needsUpdate = true;
-      }
-      if (isEye || isEar) return;
+      for (const m of mats) { m.vertexColors = true; m.color.setRGB(1, 1, 1); m.roughness = 0.9; m.needsUpdate = true; }
       const pos = o.geometry.attributes.position;
       let col = o.geometry.attributes.color;
       if (!col || col.count !== pos.count) {
         col = new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3);
         o.geometry.setAttribute('color', col);
       }
+      if (!o.geometry.userData.petBaseColors)
+        o.geometry.userData.petBaseColors = Float32Array.from(col.array);
+      const base = o.geometry.userData.petBaseColors;
       for (let i = 0; i < pos.count; i++) {
-        const u = clamp((pos.getY(i) - b.y0) / (b.y1 - b.y0), 0, 1);
-        const v = clamp((pos.getZ(i) - b.z0) / (b.z1 - b.z0), 0, 1);
+        const br = base[i * 3], bg = base[i * 3 + 1], bb = base[i * 3 + 2];
+        // cat iris (amber, on the side of the head) is detail too
+        const u = clamp((b.z1 - pos.getZ(i)) / (b.z1 - b.z0), 0, 1);
+        const v = clamp(pos.getY(i) / b.y1, 0, 1);
         const side = clamp(Math.abs(pos.getX(i)) / b.x, 0, 1);
-        tmp.copy(coatV).lerp(secondV, petPatternMix(breed.pattern, u, v, side));
+        const iris = species === 1 && u < 0.22 && v > 0.62 && side > 0.35 &&
+          br > 0.42 && br < 0.62 && bg > 0.16 && bg < 0.30 && bb < 0.09;
+        if (iris || petIsDetailColour(br, bg, bb)) { col.setXYZ(i, br, bg, bb); continue; }
+        tmp.copy(coatC).lerp(secondC, petPatternMix(breed.pattern, u, v, side));
         col.setXYZ(i, tmp.r, tmp.g, tmp.b);
       }
       col.needsUpdate = true;
@@ -8865,6 +8864,7 @@ async function petAttachGlb() {
     animalGlbStatus[type] = 'GLB';
   } catch (e) {
     animalGlbStatus[type] = 'fallback';
+    if (pet.proc) pet.proc.group.visible = true; // rounded fallback only if the GLB truly fails
     console.error('Pet GLB failed, keeping procedural:', type, e);
   }
 }
@@ -8888,7 +8888,7 @@ function rebuildPet() {
   pet.type = type;
   pet.proc = makePetFallback(state.pet.species ? 1 : 0);
   pet.group.add(pet.proc.group);
-  pet.proc.group.visible = !pet.glbRoot;
+  pet.proc.group.visible = false; // v66: no fallback model on show while the smooth GLB loads
   if (pet.glbRoot) pet.glbRoot.visible = true;
   pet.group.visible = true;
   applyPetLook();
@@ -9007,7 +9007,7 @@ function placePetPreview() {
   }
   pet.group.visible = true;
   if (pet.glbRoot) pet.glbRoot.visible = true;
-  if (pet.proc) pet.proc.group.visible = !pet.glbRoot;
+  if (pet.proc) pet.proc.group.visible = animalGlbStatus[petType()] === 'fallback';
   pet.label.visible = true;
   if (pet.nameSprite) pet.nameSprite.visible = true;
   pet.group.position.set(tx, groundHeightAt(tx, tz, player.position.y + 0.8), tz);
@@ -10234,7 +10234,7 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   vegetationStats, setVegetationDensity, decorColliders,
   ITEM_DEFS, addItem, canGainItem, canCraftOutput, findItem, inHotbar, freeSlots, ensureItemSlot, syncInventorySlots, migrateInventory, equipItem, selectHotbarIndex, selectSlot, tapInvSlot, renderHotbar, renderInvGrids, craftSpear, craftBackpack, SPEAR_REACH, SPEAR_DAMAGE, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, FRESH_BODIES, freshNorm, streamInfo, isFreshWaterAt, waterYAt, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, get glbActive() { return glbActive; }, FACE_GLB, FACE_SHAPE, applyFaceMorph, get faceMorphStats() { return faceMorphStats; }, hairClumpMesh, beardClumpMesh, makeHairGeometry, makeBeardGeometry, updateHairBeardClumps, faceDetailG, faceDetailParts, updateFaceDetail, headG, beardSegs, mustacheWings, get lookYawOffset() { return lookYawOffset; }, get lookFaceZoom() { return lookFaceZoom; }, ANIMAL_HOMES, animalSpawnPos, animalResetPose, animalPlay, animalGlbStatus, get glbError() { return glbError; }, get glbGender() { return glbGender; }, get glbCurrent() { return glbCurrent; }, glbEnsure, updateGlb, TEX, HAIR_STYLES, FACE_NAMES, BODY_NAMES, BODY_DEFS, BEARD_STYLES, GENDERS, paintFace, hairExtra, femaleTopG, beardG, clothingWarmth, craftClothing, ARMOR_DEFS, armorValue, reducedAttackDamage, craftArmor, armorParts, craftBandage, useBandage, BANDAGE_COST, BANDAGE_HEAL, BANDAGE_TIME, get bandageHealLeft() { return bandageHealLeft; }, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
   startGame, beginNewGameCustomization,
-  get newGamePending() { return newGamePending; }, pet, PET_BREEDS, PET_MODEL_BOUNDS, petPatternMix, applyPetLook, PET_HOUSE_COST, feedPet, buildPetHouse, placePetHouse, rebuildPet, updatePet, placePetPreview, petDistToPlayer, get petHouseMesh() { return petHouseMesh; },
+  get newGamePending() { return newGamePending; }, pet, PET_BREEDS, PET_MODEL_BOUNDS, petPatternMix, petIsDetailColour, applyPetLook, PET_HOUSE_COST, feedPet, buildPetHouse, placePetHouse, rebuildPet, updatePet, placePetPreview, petDistToPlayer, get petHouseMesh() { return petHouseMesh; },
   get hadSave() { return hadSave; },
   start: () => { started = true; document.body.classList.add('started'); $('title').style.display = 'none'; } };
 
