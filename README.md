@@ -1776,3 +1776,23 @@ climb further with authored GLTF models later.
   ground with name above, every breed, follow after Done, v65 label.
 - `BUILD_VERSION = 65`, labels v65, asset script tags `?v=65`,
   `version.json` 65.
+
+## v66 — smooth companion dog/cat models
+- Maa's v65 screenshot: the Quaternius companion dog read as a
+  blocky "Minecraft" model. Dog and cat are replaced with the
+  rounded Polyfork models (same family as the v48 pig/chicken):
+  Dog by Polyfork (https://polyfork.dev/asset/dog-base) and Cat by
+  Polyfork (https://polyfork.dev/asset/cat-option-b-base), CC BY 4.0,
+  modified (welded, smooth normals, keyframe resample ~120 -> ~15 fps,
+  attribute quantization). Rigged Idle/Walk/Run; raw 1,386,132 /
+  1,536,956 B -> optimized 146,860 / 177,252 B, shipped base64 in
+  assets-animals.js, source copies in assets/pets/ (not pushed).
+- Breeds keep their names and differ by modest proportions plus the
+  coat pattern painted as vertex colours on the new surface
+  (head-to-tail / feet-to-back coordinates); the models' own
+  eye/nose/tongue detail colours are preserved, and breed switches
+  recompute from the stashed original colours. Dog ~0.72 m high,
+  cat ~0.37 m at medium size. The rounded procedural fallback now
+  only shows if the GLB bundle actually fails to load.
+- `BUILD_VERSION = 66`, labels v66, asset script tags `?v=66`,
+  `version.json` 66.
