@@ -32,6 +32,9 @@
   #thirstFill { background:linear-gradient(90deg,#3d8fb5,#63b8cf); width:100%; }
   #warmthFill { background:linear-gradient(90deg,#5b7fa6,#d9903a); width:80%; }
   #armorFill { background:linear-gradient(90deg,#8d959d,#d7dee4); width:0%; }
+  #petFill { background:linear-gradient(90deg,#e07a9a,#f0b4c8); width:80%; }
+  #petNameInput { width:100%; padding:11px 13px; border-radius:13px; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.09); color:#eef3f1; font-family:inherit; font-size:15px; font-weight:700; outline:none; }
+  #petNameInput:focus { border-color:#e8b45a; }
   #actions { top:calc(56px + env(safe-area-inset-top)); right:14px; display:flex; gap:8px; }
   .pill { border-radius:24px; padding:11px 18px; font-family:inherit; font-size:14px; font-weight:700; color:#eef3f1; cursor:pointer; }
   .pill:active { transform:scale(.95); background:rgba(87,200,180,.35); }
@@ -193,7 +196,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v62 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v63 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -202,6 +205,7 @@
   <div class="stat"><span>THIRST</span><div class="track"><div class="fill" id="thirstFill"></div></div><span class="val" id="thirstVal">100</span></div>
   <div class="stat"><span>WARMTH</span><div class="track"><div class="fill" id="warmthFill"></div></div><span class="val" id="warmthVal">36.8&deg;</span></div>
   <div class="stat"><span>ARMOR</span><div class="track"><div class="fill" id="armorFill"></div></div><span class="val" id="armorVal">0</span></div>
+  <div class="stat"><span id="petLabel">PET</span><div class="track"><div class="fill" id="petFill"></div></div><span class="val" id="petVal">80</span></div>
 </div>
 
 <div class="hud" id="actions">
@@ -289,6 +293,7 @@
   <button class="recipe" id="craftArmorMetal"><svg viewBox="0 0 24 24"><path d="M12 2 L20 5 V12 C20 17 16.5 20.5 12 22 C7.5 20.5 4 17 4 12 V5Z" fill="#8d959d"/><path d="M12 4.5 L17.5 6.6 V12 C17.5 15.8 15 18.6 12 19.8 C9 18.6 6.5 15.8 6.5 12 V6.6Z" fill="#d7dee4"/><path d="M12 6 V18" stroke="#8d959d" stroke-width="1.8"/></svg><span><b>Metal Armor</b><small>8 metal bars + 4 leather at workbench + anvil — armor 20 (attack damage -40%)</small></span></button>
   <button class="recipe" id="craftBag"><svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="8" rx="4" fill="#2e6e6a"/><rect x="3" y="10" width="7" height="8" rx="3.5" fill="#d8c49a"/><path d="M12 10 V18 M16 10 V18" stroke="#1d4a47" stroke-width="1.6"/></svg><span><b>Sleeping Bag</b><small>10 fiber — place it to respawn there (30 s, keep items)</small></span></button>
   <button class="recipe" id="craftBed"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="3" height="11" rx="1" fill="#8a5a33"/><rect x="2" y="13" width="20" height="4" rx="1.5" fill="#a9743f"/><rect x="5" y="11" width="6" height="3.4" rx="1.6" fill="#eef3f1"/><path d="M11 13 L22 13 L22 17 L11 17Z" fill="#d9903a"/><rect x="19" y="17" width="2.6" height="4" fill="#8a5a33"/></svg><span><b>Bed</b><small>12 wood + 8 fiber — place it to respawn there (10 s, keep items)</small></span></button>
+  <button class="recipe" id="craftPetHouse"><svg viewBox="0 0 24 24"><path d="M3 11 L12 4 L21 11 L19 11 L19 20 L5 20 L5 11Z" fill="#9a7448"/><path d="M9 20 V14 a3 3 0 0 1 6 0 V20Z" fill="#3a2a1c"/><circle cx="12" cy="9" r="1.6" fill="#e8b45a"/></svg><span><b>Pet House</b><small>12 wood + 6 fiber + 2 leather — a home your companion returns to at night</small></span></button>
   <button class="closeBtn" id="craftClose">Close</button>
 </div>
 
@@ -310,6 +315,7 @@
   <button class="recipe" id="buildWorkbench"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="3.4" rx="1" fill="#a9743f"/><rect x="4" y="11.4" width="3" height="9" fill="#7d5533"/><rect x="17" y="11.4" width="3" height="9" fill="#7d5533"/></svg><span><b>Workbench</b><small>10 wood + 4 stone — must be placed on a foundation</small></span></button>
   <button class="recipe" id="buildFurnace"><svg viewBox="0 0 24 24"><path d="M6 21 L7.5 8 a4.5 4.5 0 0 1 9 0 L18 21Z" fill="#8d9299"/><rect x="14.5" y="2" width="3.4" height="7" fill="#6f757c"/><path d="M9.5 21 v-5 a2.5 2.5 0 0 1 5 0 v5Z" fill="#3a2c22"/><path d="M12 13.5 C13.2 15.5 13.8 16.4 13.8 17.8 a1.8 1.8 0 1 1 -3.6 0 C10.2 16.4 10.8 15.5 12 13.5Z" fill="#e07f2e"/></svg><span><b>Furnace</b><small>15 stone + 6 wood + 2 fuel — smelts metal ore into bars</small></span></button>
   <button class="recipe" id="buildAnvil"><svg viewBox="0 0 24 24"><path d="M3 8 h13 l5 2.4 -5 1.6 h-4 v3 h3 v5 h-8 v-5 h3 v-3 H5Z" fill="#5d666e"/><rect x="6" y="20" width="10" height="2" fill="#454d54"/></svg><span><b>Anvil</b><small>5 metal bars — forge metal tools at a workbench + anvil</small></span></button>
+  <button class="recipe" id="buildPetHouse"><svg viewBox="0 0 24 24"><path d="M3 11 L12 4 L21 11 L19 11 L19 20 L5 20 L5 11Z" fill="#9a7448"/><path d="M9 20 V14 a3 3 0 0 1 6 0 V20Z" fill="#3a2a1c"/><circle cx="12" cy="9" r="1.6" fill="#e8b45a"/></svg><span><b>Pet House</b><small>12 wood + 6 fiber + 2 leather — a home your companion returns to at night</small></span></button>
   <button class="closeBtn" id="buildClose">Close</button>
 </div>
 
@@ -344,6 +350,8 @@
   <p><b>Metal:</b> rusty <b>metal ore</b> rocks dot the island, but an axe just bounces off — craft a <b>stone pickaxe (kirka)</b> first (3 stone + 2 wood + 1 fiber, hotbar when equipped) and mine ore with it. Render <b>low-grade fuel</b> from animal fat + fiber, build a <b>furnace</b> (15 stone + 6 wood + 2 fuel) and smelt <b>2 ore + 3 wood into 1 metal bar</b> in 20 seconds — tap USE at the furnace or use the Craft menu to queue more bars. Place a <b>workbench</b> on a foundation and an <b>anvil</b> (5 bars) beside it, then forge a <b>metal axe</b>, <b>metal pickaxe</b> and <b>metal sword</b> (equip it from the hotbar). Tools switch by themselves: sword for animals, axe for wood, pickaxe for stone and ore.</p>
   <p><b>Armor:</b> craft a full set — <b>fiber armor</b> (20 fiber, armor 5), <b>leather armor</b> (8 leather + 6 fiber, armor 12) or <b>metal armor</b> (8 metal bars + 4 leather at a workbench + anvil, armor 20). Each armor point cuts <b>attack</b> damage by 2% (so metal armor takes 40% less from animals), and the set is worn over your clothes with its own helmet, chest plate and leg guards. It does not protect against hunger, thirst, cold or falls. Your armor stays on you when you die, like your clothes.</p>
   <p><b>Healing:</b> food only heals a little, and you cannot eat on a full stomach. Craft <b>bandages</b> from <b>3 fiber</b> and tap the Bandage in your hotbar (it must be on the hotbar to use) to restore <b>+25 health</b> over a few seconds — hunger does not matter. A bandage is never wasted at full health.</p>
+  <p><b>Companion:</b> your dog or cat follows you around the island. Feed it <b>raw meat</b> (chicken, pig or cow) with <b>USE</b> when it is close — watch its pink hunger bar under ARMOR. It never dies, but a hungry pet slows down and sits. Build it a <b>dog house / cat house</b> (12 wood + 6 fiber + 2 leather, Craft or Build menu) and it will return there to sleep at night. Change species, breed, name, coat, size, collar, ears and tail any time from the pause menu (Character).</p>
+  <p><b>Pet models:</b> dog and cat by Quaternius, CC0, via Poly Pizza; breeds are shaped and coloured in code.</p>
   <p><b>Craft &amp; build:</b> stone axe, torch, campfire, fiber clothing (shirt, pants, hat — each piece keeps you warmer at night), and a sleeping bag or bed to set your respawn point. Starting a new game opens character customization automatically; change your look later from the pause menu (Character). Your island autosaves as you play.</p>
   <p><b>Building:</b> Build menu (B) — foundation, wall, window wall, door, floor, stairs and roof, up to <b>10 storeys</b> tall. A ghost preview shows where the piece goes (green = can place); press <b>Place</b> to confirm. The arrow pad nudges the ghost one grid step, Rotate turns walls/stairs, Level +/- aims at higher storeys, and you keep moving, turning and sprinting normally while building. Walls stand on foundation/floor edges, floors and roofs need walls below, and adjacent roofs join into one unified roof. Stairs climb through a <b>stair opening</b> that automatically appears in the floor or roof above them (and closes again if you demolish the stairs). Doors open/close with USE — a closed door keeps animals, even trip-hostile ones, outside. Demolish refunds half the materials but refuses to remove pieces that hold others up.</p>
   <p><b>Death &amp; respawn:</b> if your health hits zero you die — there is no auto-respawn. Choose where to wake: your bed (10 s, keep items), your sleeping bag (30 s, keep items), or the beach (20 s, but everything you carried stays on your corpse where you fell — walk back and loot it with USE). Your look, worn clothes and armor stay with you either way.</p>
@@ -387,6 +395,14 @@
   <div class="lookRow"><h3>SHIRT COLOUR</h3><div class="swatches" id="lookShirt"></div></div>
   <div class="lookRow"><h3>PANTS COLOUR</h3><div class="swatches" id="lookPants"></div></div>
   <div class="lookRow"><h3>HAT COLOUR</h3><div class="swatches" id="lookHat"></div></div>
+  <div class="lookRow"><h3>COMPANION</h3><div class="swatches" id="petSpecies"></div></div>
+  <div class="lookRow"><h3>BREED</h3><div class="swatches" id="petBreed"></div></div>
+  <div class="lookRow"><h3>PET NAME</h3><input id="petNameInput" maxlength="12" autocomplete="off" aria-label="Pet name"></div>
+  <div class="lookRow"><h3>COAT COLOUR</h3><div class="swatches" id="petCoat"></div></div>
+  <div class="lookRow"><h3>SIZE</h3><div class="swatches" id="petSize"></div></div>
+  <div class="lookRow"><h3>COLLAR</h3><div class="swatches" id="petCollar"></div></div>
+  <div class="lookRow"><h3>EARS</h3><div class="swatches" id="petEars"></div></div>
+  <div class="lookRow"><h3>TAIL</h3><div class="swatches" id="petTail"></div></div>
   <div class="lookBtns"><button class="closeBtn" id="lookRandom">Random look</button><button class="closeBtn" id="lookClose">Done</button></div>
 </div>
 
@@ -406,14 +422,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v62 · GLB…</div>
+  <div class="ver" id="titleVer">v63 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=62"></script>
-<script src="assets-animals.js?v=62"></script>
+<script src="assets-textures.js?v=63"></script>
+<script src="assets-animals.js?v=63"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 62;
+const BUILD_VERSION = 63;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -4611,7 +4627,8 @@ const state = {
   clothes: { shirt: false, pants: false, hat: false }, armor: 0, // 0 none, 1 fiber, 2 leather, 3 metal
   pos: null, yaw: Math.PI, cycle: 0.08, campfires: [],
   dead: false, deathCause: '', respawnChoice: null, respawnT: 0,
-  sleepingBag: null, bed: null, corpse: null
+  sleepingBag: null, bed: null, corpse: null,
+  pet: { species: 0, breed: 0, name: 'Buddy', coat: 0, size: 1, collar: 0, ears: 0, tail: 0, hunger: 80, chosen: false, house: null }
 };
 let airTemp = 21, sunElev = 0.5, paused = false;
 const BANDAGE_COST = 3, BANDAGE_HEAL = 25, BANDAGE_TIME = 4; // 3 fiber, +25 health over 4 s
@@ -4933,7 +4950,7 @@ function save() {
       furnaces: furnaces.map(f => [f.x, f.z, f.yaw, f.y, f.queue, Math.round(f.progress * 10) / 10]),
       anvils: anvils.map(a => [a.x, a.z, a.yaw, a.y]),
       workbenches: workbenches.map(w => [w.x, w.z, w.yaw, w.y]), look: state.look, clothes: state.clothes, armor: state.armor,
-      sleepingBag: state.sleepingBag, bed: state.bed, corpse: state.corpse,
+      sleepingBag: state.sleepingBag, bed: state.bed, corpse: state.corpse, pet: state.pet,
       dead: state.dead, deathCause: state.deathCause,
       respawnChoice: state.respawnChoice, respawnT: state.respawnT
     }));
@@ -4973,6 +4990,9 @@ function load() {
     (d.furnaces || []).forEach(p => placeFurnace(p[0], p[1], p[2] || 0, p[3], p[4] || 0, p[5] || 0));
     (d.anvils || []).forEach(p => placeAnvil(p[0], p[1], p[2] || 0, p[3]));
     (d.workbenches || []).forEach(p => placeWorkbench(p[0], p[1], p[2] || 0, p[3]));
+    if (d.pet) Object.assign(state.pet, d.pet);
+    sanitizePet();
+    if (state.pet.house) placePetHouse(state.pet.house[0], state.pet.house[1], state.pet.house[2] || 0, state.pet.house[3]);
     if (d.corpse) { state.corpse = d.corpse; spawnCorpseMesh(); }
     // death persists across reloads: health 0 in an old save means dead too
     state.dead = !!d.dead || state.health <= 0;
@@ -7302,6 +7322,12 @@ function refreshHUD(popType) {
   $('craftBed').disabled = $('buildBed').disabled = state.inv.wood < 12 || state.inv.fiber < 8;
   $('craftBed').querySelector('b').textContent = $('buildBed').querySelector('b').textContent =
     state.bed ? 'Bed (move respawn point)' : 'Bed';
+  $('petLabel').textContent = state.pet.name.toUpperCase().slice(0, 7);
+  $('petFill').style.width = clamp(state.pet.hunger, 0, 100) + '%';
+  $('petVal').textContent = Math.round(state.pet.hunger);
+  $('craftPetHouse').disabled = $('buildPetHouse').disabled = !canAfford(PET_HOUSE_COST);
+  $('craftPetHouse').querySelector('b').textContent = $('buildPetHouse').querySelector('b').textContent =
+    (state.pet.species ? 'Cat House' : 'Dog House') + (state.pet.house ? ' (move)' : '');
   $('btnTorch').classList.toggle('on', torchHeldLit());
   renderHotbar();
   if ($('backpackPanel').style.display === 'block') renderInvGrids();
@@ -7791,6 +7817,41 @@ function buildLookUI() {
     b.addEventListener('click', () => { state.look.hairStyle = i; if (i === 6) state.look.hairColor = 4; lookFaceZoomTarget = 0.55; applyLook(); save(); });
     box.appendChild(b);
   });
+  // companion customization (v63)
+  const petBtns = (id, names, get, set) => {
+    const el = $(id); if (!el) return; el.innerHTML = '';
+    names.forEach((name, i) => {
+      const b = document.createElement('button');
+      b.className = 'styleBtn' + (get() === i ? ' sel' : ''); b.textContent = name;
+      b.addEventListener('click', () => { set(i); state.pet.chosen = true; rebuildPet(); buildLookUI(); save(); });
+      el.appendChild(b);
+    });
+  };
+  petBtns('petSpecies', PET_SPECIES, () => state.pet.species, i => {
+    if (state.pet.species !== i && ['Buddy', 'Milo'].includes(state.pet.name)) state.pet.name = i ? 'Milo' : 'Buddy';
+    state.pet.species = i; state.pet.breed = 0;
+    if (state.pet.house) placePetHouse(state.pet.house[0], state.pet.house[1], state.pet.house[2] || 0, state.pet.house[3]);
+  });
+  petBtns('petBreed', PET_BREEDS[state.pet.species ? 1 : 0].map(b => b.name),
+    () => state.pet.breed, i => { state.pet.breed = i; });
+  petBtns('petSize', PET_SIZES, () => state.pet.size, i => { state.pet.size = i; });
+  petBtns('petEars', PET_EARS, () => state.pet.ears, i => { state.pet.ears = i; });
+  petBtns('petTail', PET_TAILS, () => state.pet.tail, i => { state.pet.tail = i; });
+  const petSw = (id, colors, get, set) => {
+    const el = $(id); if (!el) return; el.innerHTML = '';
+    colors.forEach((hex, i) => {
+      const b = document.createElement('button');
+      b.className = 'swatch' + (get() === i ? ' sel' : '');
+      b.style.background = '#' + hex.toString(16).padStart(6, '0');
+      b.setAttribute('aria-label', id + ' ' + (i + 1));
+      b.addEventListener('click', () => { set(i); state.pet.chosen = true; rebuildPet(); buildLookUI(); save(); });
+      el.appendChild(b);
+    });
+  };
+  petSw('petCoat', PET_COATS, () => state.pet.coat, i => { state.pet.coat = i; });
+  petSw('petCollar', PET_COLLARS, () => state.pet.collar, i => { state.pet.collar = i; });
+  const nameInput = $('petNameInput');
+  if (nameInput && document.activeElement !== nameInput) nameInput.value = state.pet.name;
 }
 function openLook() {
   if (state.dead) return;
@@ -7801,6 +7862,7 @@ function openLook() {
   togglePanel('lookPanel', true);
 }
 function closeLook() {
+  state.pet.chosen = true;
   lookPreview = false; lookYawOffset = 0; lookFaceZoomTarget = 0;
   document.body.classList.remove('preview');
   togglePanel('lookPanel', false); save();
@@ -7823,6 +7885,12 @@ $('lookRandom').addEventListener('click', () => {
   buildLookUI();
   applyLook(); save();
 });
+$('petNameInput').addEventListener('input', e => {
+  state.pet.name = e.target.value.slice(0, 12) || (state.pet.species ? 'Milo' : 'Buddy');
+  state.pet.chosen = true; rebuildPetOverlay(); refreshHUD(); save();
+});
+$('craftPetHouse').addEventListener('click', buildPetHouse);
+$('buildPetHouse').addEventListener('click', buildPetHouse);
 function fullStomachToast() {
   if (state.health < 100 && (state.inv.bandage || 0) > 0)
     toast('You are full — tap a bandage in your hotbar to heal');
@@ -7899,6 +7967,7 @@ function doUse() {
   if (doorNear) { toggleDoor(doorNear); return; }
   if (nearestCorpse()) { collectCorpse(); return; }
   if (nearestLoot()) { collectLoot(); return; }
+  if (petDistToPlayer() < 3.0 && state.pet.hunger < 72 && feedPet()) return;
   const furnNear = nearestFurnace();
   if (furnNear && canAfford(METAL_COSTS.smelt)) { queueSmelt(furnNear); return; }
   if ((state.inv.rawMeat || 0) > 0 && nearestCampfireDist() <= 3.4) { cookMeat(); return; }
@@ -8294,12 +8363,14 @@ $('respawnBtn').addEventListener('click', doRespawn);
 // models stay as the instant fallback if the asset script is missing or
 // a parse fails. See docs/asset-credits.md.
 const ANIMAL_GLB_B64 = window.IB_ANIMAL_GLB_B64 || {}; // assets-animals.js (fallback: procedural animals)
-const ANIMAL_GLB_SCALE = { chicken: 0.85, pig: 0.78, cow: 0.38, crab: 2.3 }; // pig ~0.86 m, hen ~0.55 m, crab ~0.46 m across
+const ANIMAL_GLB_SCALE = { chicken: 0.85, pig: 0.78, cow: 0.38, crab: 2.3, dog: 0.40, cat: 0.30 }; // pig ~0.86 m, hen ~0.55 m, crab ~0.46 m across
 const ANIMAL_CLIPS = {
   chicken: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: 'Attack', death: 'Death', hit: null },
   pig: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: 'Attack', death: 'Death', hit: null },
   cow: { idle: 'Idle', graze: 'Eating', walk: 'Walk', run: 'Gallop', attack: 'Attack_Headbutt', death: 'Death', hit: 'Idle_HitReact_Left' },
-  crab: { idle: null, graze: null, walk: null, run: null, attack: null, death: null, hit: null } // static GLB: procedural overlay below
+  crab: { idle: null, graze: null, walk: null, run: null, attack: null, death: null, hit: null }, // static GLB: procedural overlay below
+  dog: { idle: 'AnimalArmature|AnimalArmature|AnimalArmature|Idle', graze: 'AnimalArmature|AnimalArmature|AnimalArmature|Idle_Eating', walk: 'AnimalArmature|AnimalArmature|AnimalArmature|Walk', run: 'AnimalArmature|AnimalArmature|AnimalArmature|Run', attack: 'AnimalArmature|AnimalArmature|AnimalArmature|Headbutt', death: null, hit: null },
+  cat: { idle: 'CharacterArmature|Idle', graze: 'CharacterArmature|Idle', walk: 'CharacterArmature|Walk', run: 'CharacterArmature|Walk', attack: 'CharacterArmature|Bite_Front', death: null, hit: null }
 };
 const animalGlbCache = {}, animalGlbStatus = {};
 function cloneSkinned(src) {
@@ -8582,6 +8653,407 @@ function spawnAnimal(type) {
 }
 for (const t of ['crab', 'crab', 'crab', 'chicken', 'chicken', 'chicken', 'pig', 'pig', 'pig', 'cow', 'cow', 'cow'])
   spawnAnimal(t);
+
+// ---------- companion pet (v63): dog or cat, breeds, feeding, house ----------
+// Models: Quaternius dog + cat, CC0 via Poly Pizza (see
+// docs/asset-credits.md), animated Idle/Walk/Run/Eating. No free
+// photorealistic rigged dog/cat with a redistribution-safe licence
+// exists, so breeds are distinct shape/coat/ear/tail morphs over the
+// smooth CC0 models, with a procedural fallback if the bundle fails.
+const PET_SPECIES = ['Dog', 'Cat'];
+const PET_BREEDS = [
+  [ // dog: name, scale[x,y,z], coat, secondary, pattern, ears, tail, bulk
+    { name: 'German Shepherd', scale: [0.95, 1.06, 1.06], coat: 0xb98a56, second: 0x2e2620, pattern: 'saddle', ears: 'pointy', tail: 'bushy' },
+    { name: 'Labrador', scale: [1.06, 0.96, 1.0], coat: 0xd9b878, second: 0xf0dfba, pattern: 'chest', ears: 'floppy', tail: 'otter' },
+    { name: 'Husky', scale: [0.94, 1.0, 1.0], coat: 0x8d99a6, second: 0xf2f4f6, pattern: 'mask', ears: 'pointy', tail: 'curled' },
+    { name: 'Corgi', scale: [0.98, 0.60, 1.18], coat: 0xd9903a, second: 0xf6ead8, pattern: 'chest', ears: 'big', tail: 'stub' },
+    { name: 'Dalmatian', scale: [0.92, 1.0, 1.0], coat: 0xf4f1ea, second: 0x2a2a2e, pattern: 'spots', ears: 'floppy', tail: 'long' }
+  ],
+  [ // cat
+    { name: 'Tabby', scale: [1.0, 1.0, 1.0], coat: 0xc98a4a, second: 0x7d4f26, pattern: 'stripes', ears: 'pointy', tail: 'long' },
+    { name: 'Siamese', scale: [0.86, 0.98, 1.08], coat: 0xe8dcc4, second: 0x4a3428, pattern: 'points', ears: 'big', tail: 'long' },
+    { name: 'Maine Coon', scale: [1.22, 1.18, 1.14], coat: 0x8a6a4a, second: 0x5a4230, pattern: 'stripes', ears: 'tufted', tail: 'fluffy' },
+    { name: 'British Shorthair', scale: [1.18, 0.92, 0.96], coat: 0x8d99a6, second: 0xb8c2cc, pattern: 'chest', ears: 'folded', tail: 'thick' },
+    { name: 'Black Cat', scale: [0.9, 0.98, 1.04], coat: 0x232326, second: 0x3a3a40, pattern: 'none', ears: 'pointy', tail: 'long' }
+  ]
+];
+const PET_COATS = [0xffffff, 0xd9b878, 0x8a5a33, 0x4a3428, 0x232326, 0xf4f1ea, 0xb5522e, 0x8d99a6];
+const PET_COLLARS = [0xc23b2e, 0x2e6e6a, 0xe8b45a, 0x3d6e8a, 0x6e4460, 0x5d7a45];
+const PET_SIZES = ['Small', 'Medium', 'Large'];
+const PET_EARS = ['Breed ears', 'Pointy', 'Floppy', 'Folded'];
+const PET_TAILS = ['Breed tail', 'Long', 'Curled', 'Fluffy', 'Stub'];
+const PET_HOUSE_COST = { wood: 12, fiber: 6, leather: 2 };
+function petBreed() { return PET_BREEDS[state.pet.species ? 1 : 0][clamp(state.pet.breed|0, 0, 4)]; }
+function petType() { return state.pet.species ? 'cat' : 'dog'; }
+function sanitizePet() {
+  const p = state.pet;
+  p.species = p.species ? 1 : 0; p.breed = clamp(p.breed|0, 0, 4);
+  p.coat = clamp(p.coat|0, 0, PET_COATS.length - 1); p.size = clamp(p.size|0, 0, 2);
+  p.collar = clamp(p.collar|0, 0, PET_COLLARS.length - 1);
+  p.ears = clamp(p.ears|0, 0, 3); p.tail = clamp(p.tail|0, 0, 4);
+  p.hunger = clamp(+p.hunger || 80, 0, 100);
+  p.name = String(p.name || (p.species ? 'Milo' : 'Buddy')).slice(0, 12) || 'Buddy';
+  if (!Array.isArray(p.house) || p.house.length < 2) p.house = null;
+}
+function makePetFallback(species) {
+  const g = new THREE.Group(), legs = [];
+  const coat = aMat(0xb98a56, 0.95), cream = aMat(0xf0e6d2, 0.95), dark = aMat(0x2a211a, 0.6);
+  const body = aBall(coat, 0.30, 0.92, 0.88, species ? 1.25 : 1.45); body.position.y = species ? 0.34 : 0.48; g.add(body);
+  const chest = aBall(cream, 0.22, 0.9, 0.95, 0.9); chest.position.set(0, species ? 0.32 : 0.46, 0.28); g.add(chest);
+  const headG = new THREE.Group(); headG.position.set(0, species ? 0.52 : 0.68, species ? 0.38 : 0.5); g.add(headG);
+  headG.add(aBall(coat, species ? 0.19 : 0.21, 0.95, 0.92, 1));
+  const muzzle = aBall(cream, 0.11, 0.9, 0.75, 1.15); muzzle.position.set(0, -0.05, 0.17); headG.add(muzzle);
+  const nose = aBall(dark, 0.04); nose.position.set(0, -0.02, 0.3); headG.add(nose);
+  for (const sx of [-1, 1]) {
+    const eye = aBall(dark, 0.032); eye.position.set(sx * 0.1, 0.06, 0.16); headG.add(eye);
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.2, 8), coat);
+    ear.position.set(sx * 0.12, 0.22, -0.02); ear.rotation.z = sx * -0.25; ear.castShadow = true; headG.add(ear);
+  }
+  const tail = aCapsule(coat, 0.045, species ? 0.42 : 0.3);
+  tail.position.set(0, species ? 0.48 : 0.58, species ? -0.48 : -0.52); tail.rotation.x = species ? -0.5 : -0.9; g.add(tail);
+  for (const [lx, lz] of [[-0.16, 0.26], [0.16, 0.26], [-0.16, -0.3], [0.16, -0.3]]) {
+    const leg = aLeg(coat, 0.055, species ? 0.2 : 0.3); leg.position.set(lx, species ? 0.26 : 0.4, lz); g.add(leg); legs.push(leg);
+  }
+  return { group: g, legs, head: headG, tail };
+}
+const pet = {
+  group: new THREE.Group(), proc: null, glbRoot: null, glbMixer: null, glbActions: {},
+  animCurrent: '', type: 'dog', yaw: 0, mode: 'follow', modeT: 2, wander: null,
+  phase: Math.random() * 10, eatT: 0, happyT: 0, overlay: new THREE.Group(), nameSprite: null
+};
+pet.group.add(pet.overlay); scene.add(pet.group);
+function petNameTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+  const x = c.getContext('2d');
+  x.font = '800 34px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.shadowColor = 'rgba(0,0,0,.65)'; x.shadowBlur = 7;
+  x.fillStyle = '#fff'; x.fillText(state.pet.name, 128, 32);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function rebuildPetOverlay() {
+  sanitizePet();
+  const breed = petBreed(), species = state.pet.species ? 1 : 0;
+  while (pet.overlay.children.length) pet.overlay.remove(pet.overlay.children[0]);
+  const coatHex = state.pet.coat === 0 ? breed.coat : PET_COATS[state.pet.coat];
+  const coat = aMat(coatHex, 0.95), second = aMat(breed.second, 0.95);
+  const H = species ? 0.52 : 0.72, headZ = species ? 0.40 : 0.52, headY = species ? 0.54 : 0.72;
+  // pattern markings lying on the body surface
+  const patch = (mat, r, sx, sy, sz, x, y, z, rz = 0) => {
+    const m = aBall(mat, r, sx, sy, sz); m.position.set(x, y, z); m.rotation.z = rz; pet.overlay.add(m); return m;
+  };
+  if (breed.pattern === 'saddle') patch(second, 0.30, 0.96, 0.62, 1.5, 0, H + 0.10, -0.08);
+  if (breed.pattern === 'mask') { patch(second, 0.20, 1.0, 0.55, 1.35, 0, H + 0.13, -0.05); patch(coat, 0.15, 0.9, 0.8, 0.7, 0, headY + 0.03, headZ + 0.05); }
+  if (breed.pattern === 'chest') patch(second, 0.20, 0.92, 1.0, 0.85, 0, H - 0.10, 0.30);
+  if (breed.pattern === 'points') {
+    patch(second, 0.15, 0.95, 0.9, 0.8, 0, headY - 0.02, headZ + 0.08);
+    for (const sx of [-1, 1]) patch(second, 0.09, 0.8, 1.5, 0.8, sx * 0.17, 0.16, 0.28);
+  }
+  if (breed.pattern === 'spots') {
+    const spots = [[-0.24,0.62,0.18],[0.25,0.55,-0.12],[-0.25,0.48,-0.34],[0.24,0.68,0.34],[0,0.78,-0.2],[-0.14,0.72,0.42],[0.16,0.44,-0.46]];
+    for (const [x,y,z] of spots) patch(second, 0.085, Math.abs(x) > 0.2 ? 0.45 : 1, 0.8, 1.1, x, y, z);
+  }
+  if (breed.pattern === 'stripes') {
+    for (let i = 0; i < 5; i++) patch(second, 0.26, 1.02, 0.75, 0.22, 0, H + 0.04, 0.28 - i * 0.17);
+    for (const sx of [-1, 1]) patch(second, 0.07, 0.5, 1.4, 0.8, sx * 0.2, 0.2, 0.3);
+  }
+  // ears (breed default or player override)
+  const earKind = state.pet.ears === 1 ? 'pointy' : state.pet.ears === 2 ? 'floppy'
+    : state.pet.ears === 3 ? 'folded' : breed.ears;
+  for (const sx of [-1, 1]) {
+    let ear;
+    if (earKind === 'floppy') {
+      ear = aCapsule(coat, 0.065, 0.16); ear.position.set(sx * 0.20, headY + 0.02, headZ - 0.03);
+      ear.rotation.z = sx * 0.35;
+    } else if (earKind === 'folded') {
+      ear = aBall(coat, 0.085, 1, 0.55, 0.8); ear.position.set(sx * 0.14, headY + 0.17, headZ - 0.02);
+    } else {
+      const big = earKind === 'big';
+      ear = new THREE.Mesh(new THREE.ConeGeometry(big ? 0.10 : 0.075, big ? 0.30 : 0.22, 9), coat);
+      ear.castShadow = true; ear.position.set(sx * (big ? 0.15 : 0.13), headY + (big ? 0.24 : 0.20), headZ - 0.02);
+      ear.rotation.z = sx * -0.22;
+      const inner = aBall(aMat(0xd99a92, 0.9), big ? 0.055 : 0.04, 0.8, 1.3, 0.4);
+      inner.position.set(sx * (big ? 0.15 : 0.13), headY + (big ? 0.22 : 0.18), headZ + 0.045); pet.overlay.add(inner);
+      if (earKind === 'tufted') {
+        const tuft = aCapsule(second, 0.016, 0.09);
+        tuft.position.set(sx * 0.17, headY + 0.36, headZ - 0.02); tuft.rotation.z = sx * -0.3; pet.overlay.add(tuft);
+      }
+    }
+    pet.overlay.add(ear);
+  }
+  // tail overlay (breed default or override) over the model's own tail
+  const tailKind = state.pet.tail === 1 ? 'long' : state.pet.tail === 2 ? 'curled'
+    : state.pet.tail === 3 ? 'fluffy' : state.pet.tail === 4 ? 'stub' : breed.tail;
+  const rearZ = species ? -0.46 : -0.52, rearY = species ? 0.44 : 0.60;
+  if (tailKind === 'curled') {
+    const t = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.055, 8, 16, Math.PI * 1.55), coat);
+    t.position.set(0, rearY + 0.12, rearZ - 0.08); t.rotation.y = Math.PI / 2; t.castShadow = true; pet.overlay.add(t);
+  } else if (tailKind === 'stub') {
+    patch(coat, 0.09, 0.9, 0.9, 1.1, 0, rearY, rearZ - 0.04);
+  } else {
+    const thick = tailKind === 'fluffy' ? 0.085 : tailKind === 'thick' || tailKind === 'otter' ? 0.06 : 0.042;
+    const len = tailKind === 'fluffy' ? 0.5 : 0.42;
+    const t = aCapsule(coat, thick, len);
+    t.position.set(0, rearY + (species ? 0.14 : 0.05), rearZ - 0.16);
+    t.rotation.x = species ? -0.45 : -1.05; pet.overlay.add(t);
+    if (tailKind === 'fluffy') patch(second, 0.11, 0.9, 1.2, 1.4, 0, rearY + 0.28, rearZ - 0.3);
+  }
+  // collar + tag
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(species ? 0.17 : 0.20, 0.028, 8, 20),
+    aMat(PET_COLLARS[state.pet.collar], 0.7));
+  collar.position.set(0, headY - 0.14, headZ - 0.10); collar.rotation.x = Math.PI / 2 - 0.35;
+  collar.castShadow = true; pet.overlay.add(collar);
+  const tag = aBall(aMat(0xe8b45a, 0.35), 0.045, 1, 1.15, 0.35);
+  tag.position.set(0, headY - 0.30, headZ + 0.06); pet.overlay.add(tag);
+  // name sprite
+  if (pet.nameSprite) { pet.overlay.remove(pet.nameSprite); pet.nameSprite.material.map.dispose(); pet.nameSprite.material.dispose(); }
+  pet.nameSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: petNameTexture(), transparent: true, depthWrite: false }));
+  pet.nameSprite.scale.set(0.85, 0.21, 1); pet.nameSprite.position.y = (species ? 0.95 : 1.15);
+  pet.overlay.add(pet.nameSprite);
+  // breed proportions + size
+  const sizeK = [0.85, 1, 1.16][state.pet.size];
+  pet.group.scale.set(breed.scale[0] * sizeK, breed.scale[1] * sizeK, breed.scale[2] * sizeK);
+  // coat tint on the GLB / fallback materials
+  const tint = new THREE.Color(coatHex);
+  if (pet.glbRoot) pet.glbRoot.traverse(o => {
+    if (!o.isMesh || !o.material) return;
+    for (const m of (Array.isArray(o.material) ? o.material : [o.material])) {
+      if (!m.userData.petBase) m.userData.petBase = m.color.clone();
+      if (/eye|ear/i.test(m.name || '')) continue;
+      // dog atlas / cat main+secondary: tint toward the breed coat
+      m.color.copy(m.userData.petBase).lerp(tint, state.pet.species ? 0.55 : 0.45);
+    }
+  });
+  if (pet.proc) pet.proc.group.traverse(o => {
+    if (o.isMesh && o.material && o.material.color && o.material.color.getHex() !== 0x2a211a)
+      o.material = o.material; // fallback keeps its own palette; overlay carries the breed
+  });
+}
+async function petAttachGlb() {
+  const type = petType(); pet.type = type;
+  try {
+    const gltf = await animalGlbLoad(type);
+    if (petType() !== type) return; // species switched while loading
+    if (pet.glbRoot) pet.group.remove(pet.glbRoot);
+    const root = cloneSkinned(gltf.scene);
+    root.scale.setScalar(ANIMAL_GLB_SCALE[type]);
+    root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false;
+      if (o.material) o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone(); } });
+    pet.group.add(root); pet.glbRoot = root;
+    pet.glbMixer = new THREE.AnimationMixer(root); pet.glbActions = {};
+    for (const clip of gltf.animations) pet.glbActions[clip.name] = pet.glbMixer.clipAction(clip);
+    pet.animCurrent = '';
+    if (pet.proc) pet.proc.group.visible = false;
+    rebuildPetOverlay(); petPlay('idle', 0);
+    animalGlbStatus[type] = 'GLB';
+  } catch (e) {
+    animalGlbStatus[type] = 'fallback';
+    console.error('Pet GLB failed, keeping procedural:', type, e);
+  }
+}
+function petPlay(key, fade = 0.18, timeScale = 1) {
+  if (!pet.glbMixer) return;
+  const name = (ANIMAL_CLIPS[pet.type] || {})[key];
+  if (!name || !pet.glbActions[name]) return;
+  if (pet.animCurrent === name) { pet.glbActions[name].timeScale = timeScale; return; }
+  const next = pet.glbActions[name];
+  next.reset(); next.enabled = true; next.timeScale = timeScale;
+  next.setLoop(THREE.LoopRepeat, Infinity); next.setEffectiveWeight(1);
+  next.fadeIn(fade); next.play();
+  for (const [n, act] of Object.entries(pet.glbActions)) if (n !== name) act.fadeOut(fade);
+  pet.animCurrent = name;
+}
+function rebuildPet() {
+  sanitizePet();
+  const type = petType();
+  if (pet.proc) { pet.group.remove(pet.proc.group); pet.proc = null; }
+  if (pet.glbRoot && pet.type !== type) { pet.group.remove(pet.glbRoot); pet.glbRoot = null; pet.glbMixer = null; }
+  pet.type = type;
+  pet.proc = makePetFallback(state.pet.species ? 1 : 0);
+  pet.group.add(pet.proc.group);
+  pet.proc.group.visible = !pet.glbRoot;
+  rebuildPetOverlay();
+  if (!pet.glbRoot) petAttachGlb();
+  refreshHUD();
+}
+function petDistToPlayer() {
+  return Math.hypot(pet.group.position.x - player.position.x, pet.group.position.z - player.position.z);
+}
+function feedPet() {
+  if (state.dead) return false;
+  if (petDistToPlayer() > 3.0) return false;
+  if ((state.inv.rawMeat || 0) <= 0) { toast(state.pet.name + ' is hungry — hunt chicken, pig or cow for raw meat'); return true; }
+  if (state.pet.hunger > 94) { toast(state.pet.name + ' is full and happy'); return true; }
+  state.inv.rawMeat--; syncInventorySlots();
+  state.pet.hunger = clamp(state.pet.hunger + 45, 0, 100);
+  pet.eatT = 2.2; pet.happyT = 2.5; pet.mode = 'eat'; pet.modeT = 2.2;
+  SFX.eat();
+  burst(pet.group.position.x, pet.group.position.y + 0.8, pet.group.position.z, 0xe07a9a, 16, 1.7);
+  toast(state.pet.name + ' ate the raw meat — hunger ' + Math.round(state.pet.hunger));
+  refreshHUD(); save();
+  return true;
+}
+let petHouseMesh = null;
+function placePetHouse(x, z, yaw, y) {
+  if (petHouseMesh) scene.remove(petHouseMesh);
+  const g = new THREE.Group();
+  if (y === undefined) y = groundHeightAt(x, z, player.position.y + 0.6);
+  g.position.set(x, y, z); g.rotation.y = yaw;
+  const cat = state.pet.species === 1;
+  const W = cat ? 1.05 : 1.35, D = cat ? 1.05 : 1.45, H = cat ? 0.95 : 1.15;
+  const wall = DETAIL.plank, roofMat = bMat(cat ? 0x6e4460 : 0xa84a32, 0.95);
+  const floor = bBox(wall, W, 0.09, D); floor.position.y = 0.05; g.add(floor);
+  const cushion = bCapsule(bMat(cat ? 0xd9903a : 0x2e6e6a, 1), 0.34, 0.4);
+  cushion.rotation.x = Math.PI / 2; cushion.scale.set(1.15, 1, 0.32); cushion.position.set(0, 0.16, 0.05); g.add(cushion);
+  for (const sx of [-1, 1]) {
+    const side = bBox(wall, 0.08, H * 0.72, D); side.position.set(sx * W / 2, H * 0.42, 0); g.add(side);
+  }
+  const back = bBox(wall, W, H * 0.72, 0.08); back.position.set(0, H * 0.42, -D / 2); g.add(back);
+  // front wall with an arched doorway (two cheeks + lintel)
+  for (const sx of [-1, 1]) {
+    const cheek = bBox(wall, W * 0.28, H * 0.72, 0.08);
+    cheek.position.set(sx * W * 0.36, H * 0.42, D / 2); g.add(cheek);
+  }
+  const lintel = bBox(wall, W, H * 0.3, 0.08); lintel.position.set(0, H * 0.86, D / 2); g.add(lintel);
+  for (const sx of [-1, 1]) {
+    const roof = bBox(roofMat, W * 0.72, 0.07, D + 0.3);
+    roof.position.set(sx * W * 0.27, H + 0.12, 0); roof.rotation.z = sx * -0.62; g.add(roof);
+    for (let i = 0; i < 3; i++) {
+      const shingle = bBox(bMat(cat ? 0x7d5270 : 0xb85a3a, 0.95), W * 0.7, 0.03, 0.12);
+      shingle.position.set(sx * W * 0.27, H + 0.16 - i * 0.02, -D / 2 + 0.25 + i * (D / 3));
+      shingle.rotation.z = sx * -0.62; g.add(shingle);
+    }
+  }
+  const ridge = bCapsule(DETAIL.woodDark, 0.055, D * 0.8);
+  ridge.rotation.x = Math.PI / 2; ridge.position.y = H + 0.34; g.add(ridge);
+  // name sign over the door + paw print
+  const sign = bBox(DETAIL.wood, 0.62, 0.2, 0.045); sign.position.set(0, H * 0.88, D / 2 + 0.07); g.add(sign);
+  const paw = aBall(bMat(0xe8b45a, 0.8), 0.055, 1, 0.85, 0.35); paw.position.set(0, H * 0.88, D / 2 + 0.11); g.add(paw);
+  for (const [px, py] of [[-0.09, 0.07], [0, 0.1], [0.09, 0.07]]) {
+    const toe = aBall(bMat(0xe8b45a, 0.8), 0.028, 1, 1, 0.35);
+    toe.position.set(px, H * 0.88 + py, D / 2 + 0.11); g.add(toe);
+  }
+  if (cat) { // scratching post beside the cat house
+    const post = detailMesh(new THREE.CylinderGeometry(0.07, 0.08, 0.85, 10), DETAIL.rope, W * 0.85, 0.43, D * 0.3);
+    g.add(post);
+    const perch = bBox(wall, 0.42, 0.06, 0.42); perch.position.set(W * 0.85, 0.9, D * 0.3); g.add(perch);
+  } else { // water bowl by the dog house
+    const bowl = detailMesh(new THREE.CylinderGeometry(0.2, 0.14, 0.11, 14), bMat(0x3d6e8a, 0.6), W * 0.8, 0.06, D * 0.42);
+    g.add(bowl);
+    const water = detailMesh(new THREE.CylinderGeometry(0.17, 0.17, 0.02, 14), bMat(0x63b8cf, 0.25), W * 0.8, 0.115, D * 0.42);
+    g.add(water);
+  }
+  scene.add(g); petHouseMesh = g;
+  state.pet.house = [x, z, yaw, y];
+}
+function buildPetHouse() {
+  if (state.dead || !canAfford(PET_HOUSE_COST)) return false;
+  payCost(PET_HOUSE_COST, -1);
+  const fx = player.position.x + Math.sin(state.yaw) * 2.6;
+  const fz = player.position.z + Math.cos(state.yaw) * 2.6;
+  const moved = !!state.pet.house;
+  placePetHouse(fx, fz, state.yaw + Math.PI);
+  SFX.firePlace();
+  togglePanel('craftPanel', false); togglePanel('buildPanel', false);
+  toast((moved ? 'Moved ' : 'Built ') + state.pet.name + "'s " + (state.pet.species ? 'cat house' : 'dog house') + ' — it will sleep there at night');
+  refreshHUD(); save();
+  return true;
+}
+function updatePet(dt) {
+  sanitizePet();
+  state.pet.hunger = clamp(state.pet.hunger - dt * (100 / 900), 0, 100);
+  const g = pet.group, hungry = state.pet.hunger < 25;
+  const house = state.pet.house;
+  const night = sunElev < -0.02;
+  const playerNearHouse = house && Math.hypot(house[0] - player.position.x, house[1] - player.position.z) < 26;
+  let tx, tz, arrive = 1.6, speed = 3.4;
+  if (lookPreview) { // sit beside the survivor in customization
+    tx = player.position.x + Math.cos(state.yaw) * 1.15;
+    tz = player.position.z - Math.sin(state.yaw) * 1.15;
+    arrive = 0.25; speed = 5;
+    pet.mode = 'preview';
+  } else if (pet.eatT > 0) {
+    pet.eatT -= dt; tx = g.position.x; tz = g.position.z; arrive = 0.1; speed = 0;
+    petPlay('graze', 0.15, 1.2);
+  } else if (night && house && playerNearHouse && !state.dead) {
+    tx = house[0]; tz = house[1]; arrive = 0.35; speed = 4.2;
+    pet.mode = Math.hypot(tx - g.position.x, tz - g.position.z) < 0.6 ? 'sleep' : 'home';
+  } else {
+    const dP = petDistToPlayer();
+    pet.modeT -= dt;
+    if (dP > 9 || pet.mode === 'follow' && dP > 3.2) pet.mode = 'follow';
+    else if (pet.mode === 'follow' && dP <= 2.4) { pet.mode = hungry ? 'sit' : 'wander'; pet.modeT = 2 + Math.random() * 3; }
+    else if (pet.modeT <= 0) {
+      pet.mode = hungry && Math.random() < 0.7 ? 'sit' : (Math.random() < 0.45 ? 'sit' : 'wander');
+      pet.modeT = 2.5 + Math.random() * 4;
+      const a = Math.random() * Math.PI * 2, r = 1.5 + Math.random() * 3.5;
+      pet.wander = [player.position.x + Math.sin(a) * r, player.position.z + Math.cos(a) * r];
+    }
+    if (pet.mode === 'wander' && pet.wander) { tx = pet.wander[0]; tz = pet.wander[1]; arrive = 0.4; speed = hungry ? 1.1 : 1.9; }
+    else if (pet.mode === 'sit') { tx = g.position.x; tz = g.position.z; arrive = 0.1; speed = 0; }
+    else { // follow: heel at the player's side
+      tx = player.position.x - Math.sin(state.yaw) * 1.7 + Math.cos(state.yaw) * 0.9;
+      tz = player.position.z - Math.cos(state.yaw) * 1.7 - Math.sin(state.yaw) * 0.9;
+      arrive = 0.7; speed = dP > 7 ? 7.4 : dP > 4 ? 5.2 : 3.6;
+      if (hungry) speed *= 0.55;
+    }
+    if (dP > 38) { // never lose the pet across the island
+      g.position.set(player.position.x + 2, player.position.y, player.position.z + 2);
+    }
+  }
+  const dx = tx - g.position.x, dz = tz - g.position.z;
+  const dist = Math.hypot(dx, dz);
+  let moving = false;
+  if (dist > arrive && speed > 0) {
+    moving = true;
+    const step = Math.min(dist - arrive * 0.6, speed * dt);
+    g.position.x += dx / dist * step; g.position.z += dz / dist * step;
+    const targetYaw = Math.atan2(dx, dz);
+    let dy = targetYaw - pet.yaw;
+    while (dy > Math.PI) dy -= Math.PI * 2;
+    while (dy < -Math.PI) dy += Math.PI * 2;
+    pet.yaw += dy * Math.min(1, dt * 7);
+  } else if (lookPreview || pet.mode === 'sit' || pet.mode === 'sleep') {
+    const targetYaw = lookPreview ? state.yaw : pet.yaw;
+    let dy = targetYaw - pet.yaw;
+    while (dy > Math.PI) dy -= Math.PI * 2;
+    while (dy < -Math.PI) dy += Math.PI * 2;
+    pet.yaw += dy * Math.min(1, dt * 5);
+  }
+  const groundY = groundHeightAt(g.position.x, g.position.z, g.position.y + 0.8);
+  g.position.y += (groundY - g.position.y) * Math.min(1, dt * 10);
+  g.rotation.y = pet.yaw;
+  pet.phase += dt * (moving ? speed * 2.6 : 2);
+  const sitting = !moving && (pet.mode === 'sit' || lookPreview);
+  const sleeping = pet.mode === 'sleep' && !moving;
+  if (pet.glbRoot) {
+    pet.glbRoot.rotation.x += ((sitting ? -0.38 : 0) - pet.glbRoot.rotation.x) * Math.min(1, dt * 6);
+    pet.glbRoot.rotation.z += ((sleeping ? 1.25 : 0) - pet.glbRoot.rotation.z) * Math.min(1, dt * 4);
+    pet.glbRoot.position.y = sleeping ? 0.16 : sitting ? -0.05 : Math.abs(Math.sin(pet.phase)) * (moving ? 0.03 : 0.008);
+  }
+  if (pet.proc && pet.proc.group.visible) {
+    pet.proc.group.rotation.x = sitting ? -0.32 : 0;
+    pet.proc.group.rotation.z = sleeping ? 1.2 : 0;
+    pet.proc.group.position.y = sleeping ? 0.14 : 0;
+    pet.proc.legs.forEach((leg, i) => { leg.rotation.x = moving ? Math.sin(pet.phase + (i % 2) * Math.PI) * 0.65 : 0; });
+    if (pet.proc.tail) pet.proc.tail.rotation.z = Math.sin(pet.phase * (pet.happyT > 0 ? 3.2 : 1.1)) * (pet.happyT > 0 ? 0.55 : 0.25);
+    if (pet.proc.head) pet.proc.head.rotation.x = pet.eatT > 0 ? 0.55 + Math.sin(elapsed * 9) * 0.12 : Math.sin(elapsed * 0.9) * 0.06;
+  }
+  pet.overlay.rotation.z = sleeping ? 0.9 : 0;
+  pet.overlay.position.y = (sitting ? -0.06 : 0) + (sleeping ? -0.12 : 0);
+  if (pet.glbMixer) {
+    if (pet.eatT <= 0) petPlay(moving ? (speed > 4.6 ? 'run' : 'walk') : 'idle', 0.18,
+      moving ? clamp(speed / 3.2, 0.7, 1.9) : 1);
+    pet.glbMixer.update(dt);
+  }
+  if (pet.happyT > 0) {
+    pet.happyT -= dt;
+    if (Math.random() < dt * 6)
+      burst(g.position.x, g.position.y + 0.85, g.position.z, 0xe07a9a, 3, 1.1);
+  }
+}
+rebuildPet();
+pet.group.position.set(player.position.x + 2, player.position.y, player.position.z + 2);
+
 
 const LOOT_DEFS = {
   rawMeat: { label: 'Raw meat', color: 0xb8454f },
@@ -9145,6 +9617,7 @@ function startGame(fresh) {
   const t = $('title'); t.style.opacity = 0;
   setTimeout(() => t.style.display = 'none', 650);
   if (fresh || !hadSave) setTimeout(() => toast('Gather wood, stone and fiber'), 700);
+  else if (!state.pet.chosen) setTimeout(() => { toast('Meet your companion — choose a dog or cat'); openLook(); }, 900);
 }
 function beginNewGameCustomization() {
   // world is already fresh (no save, or just reset + reloaded)
@@ -9393,6 +9866,11 @@ function animate() {
     } else if ((state.inv.rawFish || 0) > 0 && nearestCampfireDist() <= 3.4) {
       prompt.innerHTML = 'Cook raw fish &mdash; <b>USE</b>';
       prompt.style.display = 'block';
+    } else if (petDistToPlayer() < 3.0 && state.pet.hunger < 80) {
+      prompt.innerHTML = (state.inv.rawMeat || 0) > 0
+        ? 'Feed ' + state.pet.name + ' raw meat (' + Math.round(state.pet.hunger) + ') &mdash; <b>USE</b>'
+        : state.pet.name + ' is hungry (' + Math.round(state.pet.hunger) + ') &mdash; hunt chicken, pig or cow for raw meat';
+      prompt.style.display = 'block';
     } else if (animalNear && (!nearNode || animalNear.dist < 2.2)) {
       prompt.innerHTML = (state.tripT > 0 ? 'Fight the ' : 'Hunt ') +
         animalNear.animal.def.name.toLowerCase() + ' &mdash; <b>SWING</b>';
@@ -9426,6 +9904,7 @@ function animate() {
       }
     }
     updateAnimals(dt);
+    updatePet(dt);
     updateFishing(dt);
     updateFurnaces(dt, true);
     // survival: hunger, thirst, warmth
@@ -9688,7 +10167,7 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   vegetationStats, setVegetationDensity, decorColliders,
   ITEM_DEFS, addItem, canGainItem, canCraftOutput, findItem, inHotbar, freeSlots, ensureItemSlot, syncInventorySlots, migrateInventory, equipItem, selectHotbarIndex, selectSlot, tapInvSlot, renderHotbar, renderInvGrids, craftSpear, craftBackpack, SPEAR_REACH, SPEAR_DAMAGE, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, FRESH_BODIES, freshNorm, streamInfo, isFreshWaterAt, waterYAt, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, get glbActive() { return glbActive; }, FACE_GLB, FACE_SHAPE, applyFaceMorph, get faceMorphStats() { return faceMorphStats; }, hairClumpMesh, beardClumpMesh, makeHairGeometry, makeBeardGeometry, updateHairBeardClumps, faceDetailG, faceDetailParts, updateFaceDetail, headG, beardSegs, mustacheWings, get lookYawOffset() { return lookYawOffset; }, get lookFaceZoom() { return lookFaceZoom; }, ANIMAL_HOMES, animalSpawnPos, animalResetPose, animalPlay, animalGlbStatus, get glbError() { return glbError; }, get glbGender() { return glbGender; }, get glbCurrent() { return glbCurrent; }, glbEnsure, updateGlb, TEX, HAIR_STYLES, FACE_NAMES, BODY_NAMES, BODY_DEFS, BEARD_STYLES, GENDERS, paintFace, hairExtra, femaleTopG, beardG, clothingWarmth, craftClothing, ARMOR_DEFS, armorValue, reducedAttackDamage, craftArmor, armorParts, craftBandage, useBandage, BANDAGE_COST, BANDAGE_HEAL, BANDAGE_TIME, get bandageHealLeft() { return bandageHealLeft; }, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
   startGame, beginNewGameCustomization,
-  get newGamePending() { return newGamePending; },
+  get newGamePending() { return newGamePending; }, pet, PET_BREEDS, PET_HOUSE_COST, feedPet, buildPetHouse, placePetHouse, rebuildPet, updatePet, petDistToPlayer, get petHouseMesh() { return petHouseMesh; },
   get hadSave() { return hadSave; },
   start: () => { started = true; document.body.classList.add('started'); $('title').style.display = 'none'; } };
 
