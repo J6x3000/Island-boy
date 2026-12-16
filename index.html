@@ -193,7 +193,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v61 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v62 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -406,14 +406,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v61 · GLB…</div>
+  <div class="ver" id="titleVer">v62 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=61"></script>
-<script src="assets-animals.js?v=61"></script>
+<script src="assets-textures.js?v=62"></script>
+<script src="assets-animals.js?v=62"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 61;
+const BUILD_VERSION = 62;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -3314,19 +3314,79 @@ function makeLeg(side) {
 }
 const armL = makeArm(-1), armR = makeArm(1), legL = makeLeg(-1), legR = makeLeg(1);
 // craftable fiber clothing (hidden until crafted, colours from customization)
+// v62 garment surface measured on the posed GLB bodies (idle skin
+// cross-sections, both genders): the old procedural torsoSurface was
+// centred z=0 with z-half ~0.123 after the overlay fit shrink, while
+// the GLB chest/belly front reaches z 0.148-0.158 and the back only
+// -0.09 -- so the shirt front sank inside the torso and only the
+// shoulder sleeves showed (Maa's screenshot). Rings below are
+// [localY, xHalf, zHalf, zCentre] in procedural torso space
+// (world y = localY + 1.0) and clear the measured envelope on the
+// front, back and sides; the procedural fallback keeps its own body
+// (shirtBodyProc) and the two never render together.
+const GARMENT_PROFILE = [
+  [-0.06, 0.188, 0.128, 0.028], [0.00, 0.185, 0.127, 0.030],
+  [0.10, 0.174, 0.122, 0.032], [0.20, 0.176, 0.126, 0.034],
+  [0.30, 0.186, 0.138, 0.034], [0.38, 0.194, 0.134, 0.032],
+  [0.45, 0.190, 0.122, 0.028], [0.51, 0.156, 0.104, 0.022],
+  [0.555, 0.108, 0.084, 0.016]];
+function garmentSurface(mat, inflate = 0) {
+  const seg = 36, pos = [], uv = [], idx = [];
+  GARMENT_PROFILE.forEach(([y, xh, zh, zc], r) => {
+    for (let i = 0; i <= seg; i++) {
+      const a = i / seg * Math.PI * 2;
+      pos.push(Math.sin(a) * (xh + inflate), y, zc + Math.cos(a) * (zh + inflate));
+      uv.push(i / seg * 3, r * 0.55);
+    }
+  });
+  for (let r = 0; r < GARMENT_PROFILE.length - 1; r++)
+    for (let i = 0; i < seg; i++) {
+      const a = r * (seg + 1) + i, b = a + seg + 1;
+      idx.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, mat); m.castShadow = true;
+  return m;
+}
+shirtMat.side = THREE.DoubleSide;
 const shirtG = new THREE.Group(); shirtG.visible = false; torso.add(shirtG);
+const shirtBodyProc = new THREE.Group(); shirtG.add(shirtBodyProc);
+const shirtBodyGlb = new THREE.Group(); shirtBodyGlb.visible = false; shirtG.add(shirtBodyGlb);
 {
-  const body = torsoSurface(shirtMat, 0.013, -0.03, 0.588); shirtG.add(body);
+  const body = torsoSurface(shirtMat, 0.013, -0.03, 0.588); shirtBodyProc.add(body);
   const hem = new THREE.Mesh(new THREE.CylinderGeometry(0.168, 0.178, 0.07, 20, 1, true), shirtMat);
-  hem.position.y = -0.015; hem.scale.set(1.08, 1, 0.76); hem.castShadow = true; shirtG.add(hem);
+  hem.position.y = -0.015; hem.scale.set(1.08, 1, 0.76); hem.castShadow = true; shirtBodyProc.add(hem);
   const collar = new THREE.Mesh(new THREE.TorusGeometry(0.064, 0.016, 7, 18), shirtMat);
-  collar.rotation.x = Math.PI / 2 - 0.22; collar.position.y = 0.588; collar.scale.set(1, 0.82, 1); shirtG.add(collar);
+  collar.rotation.x = Math.PI / 2 - 0.22; collar.position.y = 0.588; collar.scale.set(1, 0.82, 1); shirtBodyProc.add(collar);
+  // GLB body: measured garment + hem band + collar at the GLB neck
+  shirtBodyGlb.add(garmentSurface(shirtMat));
+  const hemG = new THREE.Mesh(new THREE.CylinderGeometry(0.190, 0.198, 0.075, 28, 1, true), shirtMat);
+  hemG.position.set(0, -0.045, 0.028); hemG.scale.set(1, 1, 0.68); hemG.castShadow = true; shirtBodyGlb.add(hemG);
+  const collarG = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.019, 8, 22), shirtMat);
+  collarG.rotation.x = Math.PI / 2 - 0.18; collarG.position.set(0, 0.548, 0.018);
+  collarG.scale.set(1.18, 0.88, 1); collarG.castShadow = true; shirtBodyGlb.add(collarG);
   for (const arm of [armL, armR]) {
-    // one smooth sleeve over shoulder + upper arm, covering the shoulder
-    const sleeve = tapered(0.088, 0.080, 0.068, 0.060, 0.28, shirtMat);
-    sleeve.position.y = -0.1;
+    // one smooth sleeve over shoulder + upper arm, covering the
+    // shoulder and reaching toward the elbow (v62: longer/wider, and
+    // bone-aligned on the GLB -- see glbRegisterOverlays)
+    const sleeve = tapered(0.094, 0.086, 0.072, 0.064, 0.32, shirtMat);
+    sleeve.position.y = -0.10;
     arm.sh.add(sleeve); sleeve.visible = false;
     shirtG.userData['sleeve' + (arm === armL ? 'L' : 'R')] = [sleeve];
+  }
+}
+// Exactly one shirt/armor torso layer per body type; called from
+// applyLook and glbApplyLook so a late GLB arrival swaps the layer.
+function updateGarmentLayers() {
+  const glb = typeof glbActive !== 'undefined' && glbActive;
+  shirtBodyProc.visible = !glb; shirtBodyGlb.visible = glb;
+  if (typeof armorCuirassProc !== 'undefined') {
+    const worn = typeof state !== 'undefined' && state.armor > 0;
+    armorCuirassProc.visible = worn && !glb;
+    armorCuirassGlb.visible = worn && glb;
   }
 }
 const pantsG = new THREE.Group(); pantsG.visible = false; hips.add(pantsG);
@@ -3367,21 +3427,25 @@ function armorMesh(mesh, parent) { mesh.visible = false; mesh.castShadow = true;
   }
   const nape = ball(0.096, armorMat, 1.0, 1.0, 0.45); nape.position.set(0, -0.020, -0.102); armorMesh(nape, headG);
 }
-{ // chest plate: the torso surface inflated, trim bands flush
-  const cuirass = torsoSurface(armorMat, 0.03, -0.05, 0.585); armorMesh(cuirass, torso);
-  const chestBand = new THREE.Mesh(new THREE.TorusGeometry(0.196, 0.012, 7, 24), armorTrimMat);
-  chestBand.rotation.x = Math.PI / 2; chestBand.position.y = 0.47; chestBand.scale.set(1.08, 0.74, 1); armorMesh(chestBand, torso);
+{ // chest plate: measured garment inflated over the shirt (v62:
+  // the old cuirass front also sank into the GLB chest); procedural
+  // fallback keeps its own cuirass, never both at once.
+  armorMat.side = THREE.DoubleSide;
+  var armorCuirassProc = torsoSurface(armorMat, 0.03, -0.05, 0.585); armorMesh(armorCuirassProc, torso);
+  var armorCuirassGlb = garmentSurface(armorMat, 0.020); armorMesh(armorCuirassGlb, torso);
+  const chestBand = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.013, 7, 28), armorTrimMat);
+  chestBand.rotation.x = Math.PI / 2; chestBand.position.set(0, 0.44, 0.030); chestBand.scale.set(1.0, 0.68, 1); armorMesh(chestBand, torso);
   for (const sx of [-1, 1]) {
-    const pauldron = ball(0.092, armorMat, 1.0, 0.88, 1.05);
+    const pauldron = ball(0.102, armorMat, 1.0, 0.9, 1.05);
     pauldron.position.set(0, 0.025, 0); armorMesh(pauldron, (sx < 0 ? armL : armR).sh);
-    const vambrace = tapered(0.058, 0.056, 0.047, 0.04, 0.25, armorMat);
+    const vambrace = tapered(0.064, 0.060, 0.050, 0.043, 0.27, armorMat);
     vambrace.position.y = -0.125;
     armorMesh(vambrace, (sx < 0 ? armL : armR).el);
   }
-  const fauld = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.215, 0.15, 20, 1, true), armorMat);
-  fauld.position.y = -0.02; fauld.scale.set(1.06, 1, 0.78); armorMesh(fauld, torso);
-  const fauldTrim = new THREE.Mesh(new THREE.TorusGeometry(0.212, 0.014, 7, 22), armorTrimMat);
-  fauldTrim.rotation.x = Math.PI / 2; fauldTrim.position.y = -0.09; fauldTrim.scale.set(1.06, 0.78, 1); armorMesh(fauldTrim, torso);
+  const fauld = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.228, 0.15, 24, 1, true), armorMat);
+  fauld.position.set(0, -0.02, 0.026); fauld.scale.set(1, 1, 0.70); armorMesh(fauld, torso);
+  const fauldTrim = new THREE.Mesh(new THREE.TorusGeometry(0.226, 0.014, 7, 26), armorTrimMat);
+  fauldTrim.rotation.x = Math.PI / 2; fauldTrim.position.set(0, -0.09, 0.026); fauldTrim.scale.set(1, 0.70, 1); armorMesh(fauldTrim, torso);
 }
 for (const leg of [legL, legR]) { // thigh + shin guards over pants/skin
   const cuisse = tapered(0.108, 0.1, 0.084, 0.072, 0.44, armorMat); cuisse.position.y = -0.21; armorMesh(cuisse, leg.hip);
@@ -3771,6 +3835,7 @@ function refreshViewmodel() {
   pickG.visible = state.pickaxe > 0 && state.slot === 10;
   swordG.visible = state.sword && state.slot === 11;
   spearG.visible = state.spear && state.slot === 14;
+  updateGarmentLayers(); // v62: one shirt/cuirass layer per body type
   backpackG.visible = !!state.backpack;
   rodG.visible = state.rod && state.slot === 9;
   $('viewLabel').textContent = fp ? 'First person' : 'Third person';
@@ -3855,11 +3920,14 @@ function glbRegisterOverlays() {
   // NOT 4.7cm behind it (attach-preserved transform put the hair shell
   // inside the forehead with the bun floating at the back of the skull).
   glbOverlay(headG, 'Head', [1.10, 0.94, 1.10], { pos: [0, -0.012, 0.010], rot: [0, 0, 0] }); // v57: shell must clear the GLB crown (was 0.84 scale in applyLook, inside the skull = bald top)
-  glbOverlay(shirtG, 'Spine2', [0.94, 1, 0.86]); // shirt hugs the GLB torso instead of the barrel procedural one
+  glbOverlay(shirtG, 'Spine2'); // v62: measured GLB garment, no shrink fit (the 0.94/0.86 fit sank the front into the chest)
   glbOverlay(backpackG, 'Spine2', [0.92, 0.96, 0.92]);
   glbOverlay(pantsG, 'Hips', [0.96, 1, 0.88]);
-  for (const s of shirtG.userData.sleeveL || []) glbOverlay(s, 'LeftArm', [0.90, 1, 0.90]);
-  for (const s of shirtG.userData.sleeveR || []) glbOverlay(s, 'RightArm', [0.90, 1, 0.90]);
+  // Sleeves align to the arm bone axis (+Y toward the elbow), not the
+  // attach-preserved vertical: the GLB upper arm angles down-out, so a
+  // vertical sleeve was left behind as a shoulder cap (Maa's shot).
+  for (const s of shirtG.userData.sleeveL || []) glbOverlay(s, 'LeftArm', null, { pos: [0, 0.10, 0], rot: [Math.PI, 0, 0] });
+  for (const s of shirtG.userData.sleeveR || []) glbOverlay(s, 'RightArm', null, { pos: [0, 0.10, 0], rot: [Math.PI, 0, 0] });
   for (const s of pantsG.userData.L || []) glbOverlay(s, s === (pantsG.userData.L || [])[0] ? 'LeftUpLeg' : 'LeftLeg');
   for (const s of pantsG.userData.R || []) glbOverlay(s, s === (pantsG.userData.R || [])[0] ? 'RightUpLeg' : 'RightLeg');
   for (const m of armorParts) {
@@ -3869,7 +3937,11 @@ function glbRegisterOverlays() {
       : m.parent === armL.el ? 'LeftForeArm' : m.parent === armR.el ? 'RightForeArm'
       : m.parent === legL.hip ? 'LeftUpLeg' : m.parent === legR.hip ? 'RightUpLeg'
       : m.parent === legL.knee ? 'LeftLeg' : 'RightLeg';
-    glbOverlay(m, bone, [0.94, 1, 0.88]); // armor plates hug the GLB body
+    // pauldrons/vambraces align to the arm/forearm bone axis like the
+    // sleeves; torso/leg plates keep their measured size (no shrink)
+    const local = m.parent === armL.sh || m.parent === armR.sh ? { pos: [0, 0.01, 0], rot: [0, 0, 0] }
+      : m.parent === armL.el || m.parent === armR.el ? { pos: [0, 0.115, 0], rot: [Math.PI, 0, 0] } : null;
+    glbOverlay(m, bone, null, local);
   }
   // WeaponR socket: +Y points forward/up in Idle (world ~[0.06,0.26,0.96]),
   // i.e. a tool built grip-at-origin extending +Y sits in the fist with its
@@ -4160,6 +4232,7 @@ function glbApplyLook() {
   const faceDef = updateFaceDetail();
   applyFaceMorph(); // v59: facial structure, not just skin tone
   updateHairBeardClumps(); // v60: GLB may have arrived after applyLook
+  updateGarmentLayers(); // v62: swap to the measured GLB shirt/cuirass
   const B = BODY_DEFS[L.gender][L.body];
   const hScale = L.gender ? 1.07 : 0.99; // female 1.63m -> ~1.74, male 1.81 -> ~1.79
   if (glbRoot) glbRoot.scale.set(Math.min(1.08, 1 + (B[0] - 1) * 0.45), hScale, Math.min(1.10, 1 + (B[1] - 1) * 0.45)); // capped: heavy shape must not squash the GLB into lumps
