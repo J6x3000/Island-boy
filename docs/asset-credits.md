@@ -121,3 +121,21 @@ CC0/CC-BY hair GLBs checked 2026-12-15 (Mint CC0 hair library,
 the character head, so hairstyles and beards are original
 procedural strand/clump geometry generated in code. No external
 hair asset is shipped; nothing to credit.
+
+## v63 companion pet models (Quaternius, CC0)
+
+- Dog by Quaternius, CC0 1.0, via Poly Pizza
+  https://poly.pizza/m/2kUk0QqpCg (licence stated on the model page),
+  animated Idle/Walk/Run/Idle_Eating/Headbutt/Jump/Death,
+  296,880 B, embedded base64 in assets-animals.js.
+- Cat by Quaternius, CC0 1.0, via Poly Pizza
+  https://poly.pizza/m/2f54vbV0In, animated Idle/Walk/Jump/Dance/
+  Bite_Front/Death, 111,948 B, embedded the same way.
+- Source copies in `assets/pets/` (not pushed — binary). Breeds
+  (German Shepherd/Labrador/Husky/Corgi/Dalmatian;
+  Tabby/Siamese/Maine Coon/British Shorthair/Black Cat) are original
+  in-code shape/coat/pattern/ear/tail morphs over these base models;
+  no external breed assets. No free photorealistic rigged dog/cat
+  with a redistribution-safe licence was found (same verdict as the
+  v45/v48 animal research), so these smooth stylized CC0 models are
+  the shippable choice, consistent with the cow.
