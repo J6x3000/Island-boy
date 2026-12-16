@@ -196,7 +196,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v66 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v67 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -350,7 +350,7 @@
   <p><b>Metal:</b> rusty <b>metal ore</b> rocks dot the island, but an axe just bounces off — craft a <b>stone pickaxe (kirka)</b> first (3 stone + 2 wood + 1 fiber, hotbar when equipped) and mine ore with it. Render <b>low-grade fuel</b> from animal fat + fiber, build a <b>furnace</b> (15 stone + 6 wood + 2 fuel) and smelt <b>2 ore + 3 wood into 1 metal bar</b> in 20 seconds — tap USE at the furnace or use the Craft menu to queue more bars. Place a <b>workbench</b> on a foundation and an <b>anvil</b> (5 bars) beside it, then forge a <b>metal axe</b>, <b>metal pickaxe</b> and <b>metal sword</b> (equip it from the hotbar). Tools switch by themselves: sword for animals, axe for wood, pickaxe for stone and ore.</p>
   <p><b>Armor:</b> craft a full set — <b>fiber armor</b> (20 fiber, armor 5), <b>leather armor</b> (8 leather + 6 fiber, armor 12) or <b>metal armor</b> (8 metal bars + 4 leather at a workbench + anvil, armor 20). Each armor point cuts <b>attack</b> damage by 2% (so metal armor takes 40% less from animals), and the set is worn over your clothes with its own helmet, chest plate and leg guards. It does not protect against hunger, thirst, cold or falls. Your armor stays on you when you die, like your clothes.</p>
   <p><b>Healing:</b> food only heals a little, and you cannot eat on a full stomach. Craft <b>bandages</b> from <b>3 fiber</b> and tap the Bandage in your hotbar (it must be on the hotbar to use) to restore <b>+25 health</b> over a few seconds — hunger does not matter. A bandage is never wasted at full health.</p>
-  <p><b>Companion:</b> your dog or cat follows you around the island. Feed it <b>raw meat</b> (chicken, pig or cow) with <b>USE</b> when it is close — watch its pink hunger bar under ARMOR. It never dies, but a hungry pet slows down and sits. Build it a <b>dog house / cat house</b> (12 wood + 6 fiber + 2 leather, Craft or Build menu) and it will return there to sleep at night. Change species, breed, name, coat and size any time from the pause menu (Character).</p>
+  <p><b>Companion:</b> your dog or cat follows you around the island. Feed it <b>raw meat</b> (chicken, pig or cow) with <b>USE</b> when it is close — watch its pink hunger bar under ARMOR. It fights beside you: when you attack an animal, or one attacks you, your companion rushes in to bite or scratch the same target. It has no health of its own and cannot be killed separately — it only falls when you die, and revives beside you when you respawn. A hungry pet slows down and sits. Build it a <b>dog house / cat house</b> (12 wood + 6 fiber + 2 leather, Craft or Build menu) and it will return there to sleep at night. Change species, breed, name, coat and size any time from the pause menu (Character).</p>
   <p><b>Pet models:</b> Dog by Polyfork (https://polyfork.dev/asset/dog-base) and Cat by Polyfork (https://polyfork.dev/asset/cat-option-b-base), CC BY 4.0, modified (welded, smooth normals, keyframe resample, attribute quantization); breed coats are painted onto the model surface in code.</p>
   <p><b>Craft &amp; build:</b> stone axe, torch, campfire, fiber clothing (shirt, pants, hat — each piece keeps you warmer at night), and a sleeping bag or bed to set your respawn point. Starting a new game opens character customization automatically; change your look later from the pause menu (Character). Your island autosaves as you play.</p>
   <p><b>Building:</b> Build menu (B) — foundation, wall, window wall, door, floor, stairs and roof, up to <b>10 storeys</b> tall. A ghost preview shows where the piece goes (green = can place); press <b>Place</b> to confirm. The arrow pad nudges the ghost one grid step, Rotate turns walls/stairs, Level +/- aims at higher storeys, and you keep moving, turning and sprinting normally while building. Walls stand on foundation/floor edges, floors and roofs need walls below, and adjacent roofs join into one unified roof. Stairs climb through a <b>stair opening</b> that automatically appears in the floor or roof above them (and closes again if you demolish the stairs). Doors open/close with USE — a closed door keeps animals, even trip-hostile ones, outside. Demolish refunds half the materials but refuses to remove pieces that hold others up.</p>
@@ -419,14 +419,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v66 · GLB…</div>
+  <div class="ver" id="titleVer">v67 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=66"></script>
-<script src="assets-animals.js?v=66"></script>
+<script src="assets-textures.js?v=67"></script>
+<script src="assets-animals.js?v=67"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 66;
+const BUILD_VERSION = 67;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -6926,6 +6926,20 @@ const SFX = {
     noiseLayer({ out, dur: 0.08, ff: 900, ff1: 350, vol: 0.16, attack: 0.002 });
     this.animalCall(type, x, z, false);
   },
+  petCall(species, x, z) { // procedural bark / meow-hiss (no pet samples shipped)
+    if (!AC || !state.sound) return;
+    const out = sfxOut(x, z);
+    if (species === 0) { // two short barks
+      for (let i = 0; i < 2; i++) {
+        oscLayer({ out, f0: ar(210, 250), f1: 95, dur: 0.13, type: 'sawtooth', vol: 0.15, delay: i * 0.17, filter: 'lowpass', ff: 950, attack: 0.004 });
+        noiseLayer({ out, dur: 0.07, ff: 1300, ff1: 500, vol: 0.10, delay: i * 0.17, attack: 0.002 });
+      }
+    } else { // rising meow with a hiss edge
+      oscLayer({ out, f0: ar(640, 720), f1: 980, dur: 0.16, type: 'triangle', vol: 0.11, filter: 'bandpass', ff: 1200, q: 1.6, attack: 0.02 });
+      oscLayer({ out, f0: 980, f1: 610, dur: 0.22, type: 'triangle', vol: 0.10, delay: 0.15, filter: 'bandpass', ff: 1100, q: 1.6, attack: 0.015 });
+      noiseLayer({ out, dur: 0.24, ff: 5200, ff1: 3600, vol: 0.035, filter: 'highpass', white: true, delay: 0.03, attack: 0.02 });
+    }
+  },
   cook() { // sizzle burst over the fire
     noiseLayer({ dur: 0.85, ff: 5200, ff1: 3800, vol: 0.13, filter: 'highpass', white: true, attack: 0.03 });
     for (let i = 0; i < 7; i++)
@@ -8248,6 +8262,7 @@ function die(cause) {
   $('tripFx').style.opacity = 0;
   if (Math.abs(camera.fov - 55) > 0.01) { camera.fov = 55; camera.updateProjectionMatrix(); }
   for (const a of animals) if (a.alive) { a.mode = 'idle'; a.fleeT = 0; a.modeT = 2 + Math.random() * 3; }
+  petDieWithPlayer(); // v67: no separate pet health -- it falls only with you
   // lock controls, close everything
   joyVec = { x: 0, y: 0 }; joyId = null; joyBase.style.display = 'none';
   for (const k in keys) keys[k] = false;
@@ -8341,6 +8356,7 @@ function doRespawn() {
   camYaw = state.yaw + Math.PI;
   document.body.classList.remove('dead');
   $('deathPanel').style.display = 'none';
+  revivePet(); // v67: companion wakes beside you, upright and following
   refreshViewmodel(); refreshHUD(); save();
 }
 for (const key of Object.keys(RESPAWN_DEFS))
@@ -8650,7 +8666,7 @@ function spawnAnimal(type) {
 for (const t of ['crab', 'crab', 'crab', 'chicken', 'chicken', 'chicken', 'pig', 'pig', 'pig', 'cow', 'cow', 'cow'])
   spawnAnimal(t);
 
-// ---------- companion pet (v63, coat v64, preview v65, models v66) ----------
+// ---------- companion pet (v63, coat v64, preview v65, models v66, combat v67) ----------
 // Models: Polyfork Dog + Cat, CC BY 4.0 modified (see
 // docs/asset-credits.md), rigged/animated Idle/Walk/Run, welded with
 // smooth normals so they read as rounded animals like the Polyfork
@@ -8726,7 +8742,8 @@ function makePetFallback(species) {
 const pet = {
   group: new THREE.Group(), proc: null, glbRoot: null, glbMixer: null, glbActions: {},
   animCurrent: '', type: 'dog', yaw: 0, mode: 'follow', modeT: 2, wander: null,
-  phase: Math.random() * 10, eatT: 0, happyT: 0, label: new THREE.Group(), nameSprite: null
+  phase: Math.random() * 10, eatT: 0, happyT: 0, label: new THREE.Group(), nameSprite: null,
+  combatTarget: null, combatT: 0, attackCd: 0, lungeT: 0, callCd: 0, toastCd: 0
 };
 pet.group.add(pet.label); scene.add(pet.group);
 function petNameTexture() {
@@ -8881,6 +8898,7 @@ function petPlay(key, fade = 0.18, timeScale = 1) {
   pet.animCurrent = name;
 }
 function rebuildPet() {
+  clearPetCombat();
   sanitizePet();
   const type = petType();
   if (pet.proc) { pet.group.remove(pet.proc.group); pet.proc = null; }
@@ -8912,6 +8930,94 @@ function feedPet() {
   toast(state.pet.name + ' ate the raw meat — hunger ' + Math.round(state.pet.hunger));
   refreshHUD(); save();
   return true;
+}
+
+// ---------- v67: Buddy fights beside you ----------
+// No pet health anywhere: animals never target or damage the pet, and
+// nothing in this section reads or writes a pet hp. The only way the
+// companion falls is petDieWithPlayer() from die(); revivePet() runs
+// on respawn. Combat target is always one object from `animals`, so
+// friendly fire on the player (or the pet itself) is impossible.
+function clearPetCombat() {
+  pet.combatTarget = null; pet.combatT = 0; pet.attackCd = 0; pet.lungeT = 0;
+  if (pet.mode === 'combat') { pet.mode = 'follow'; pet.modeT = 0; }
+}
+function petAggro(a, reason) {
+  if (!a || !a.alive || state.dead || lookPreview) return false;
+  const current = pet.combatTarget;
+  // A merely-threatening animal does not steal the target mid-fight;
+  // the animal the player just hit, or that just hit the player, does.
+  if (current && current.alive && current !== a && reason === 'threat') {
+    pet.combatT = Math.max(pet.combatT, 4);
+    return false;
+  }
+  const changed = current !== a;
+  pet.combatTarget = a; pet.combatT = 9; pet.mode = 'combat'; pet.eatT = 0;
+  if (changed) {
+    if (pet.callCd <= 0) {
+      SFX.petCall(state.pet.species, pet.group.position.x, pet.group.position.z);
+      pet.callCd = 2.6;
+    }
+    if (pet.toastCd <= 0) { toast(state.pet.name + ' rushes to help you!'); pet.toastCd = 14; }
+  }
+  return true;
+}
+function petHitAnimal(a) {
+  if (!a || !a.alive || state.dead) return false;
+  const dmg = state.pet.species ? 1 : 2; // cat scratches faster, dog bites harder
+  a.hp -= dmg; a.hitFlash = 1; a.hitAnimT = 0.45;
+  if (a.hp > 0 && (ANIMAL_CLIPS[a.type] || {}).hit) animalPlay(a, 'hit', 0.05, 1.6, true);
+  const dx = a.group.position.x - pet.group.position.x, dz = a.group.position.z - pet.group.position.z;
+  const d = Math.max(Math.hypot(dx, dz), 0.001);
+  a.group.position.x += dx / d * 0.22; a.group.position.z += dz / d * 0.22;
+  a.yaw = Math.atan2(dx, dz);
+  a.fleeT = a.type === 'crab' ? 1.6 : 3.2;
+  a.mode = 'flee'; // hostile trip animals override this back to hostile
+  SFX.animalHit(a.type, a.group.position.x, a.group.position.z);
+  burst(a.group.position.x, a.group.position.y + 0.55, a.group.position.z, 0xc94f4f, 10, 1.9);
+  if (a.hp <= 0) {
+    killAnimal(a);
+    clearPetCombat();
+    pet.happyT = Math.max(pet.happyT, 1.4);
+  } else {
+    a.bar.visible = true;
+    a.barFg.scale.x = Math.max(a.hp / a.maxHp, 0.02);
+    a.barFg.position.x = -0.34 * (1 - a.hp / a.maxHp);
+  }
+  return true;
+}
+function petDieWithPlayer() {
+  clearPetCombat();
+  pet.mode = 'dead'; pet.eatT = 0; pet.happyT = 0;
+  // lie beside the corpse, on the ground, name label still showing
+  const x = player.position.x + Math.cos(state.yaw) * 1.05;
+  const z = player.position.z - Math.sin(state.yaw) * 1.05;
+  pet.group.visible = true; pet.label.visible = true;
+  if (pet.nameSprite) pet.nameSprite.visible = true;
+  pet.group.position.set(x, groundHeightAt(x, z, player.position.y + 0.8), z);
+  pet.yaw = state.yaw + 0.35;
+  pet.group.rotation.set(0, pet.yaw, 0);
+  const roll = 1.42, lift = state.pet.species ? 0.10 : 0.17;
+  if (pet.glbRoot) { pet.glbRoot.visible = true; pet.glbRoot.rotation.set(0, 0, roll); pet.glbRoot.position.set(0, lift, 0); }
+  if (pet.proc && pet.proc.group.visible) { pet.proc.group.rotation.set(0, 0, roll); pet.proc.group.position.set(0, lift, 0); }
+}
+function updatePetDeath(dt) {
+  // Runs from animate's death block (updatePet is skipped while dead).
+  // Re-asserts the fallen pose so a GLB attaching after death, or a
+  // loaded dead save, still ends up lying beside the player.
+  petDieWithPlayer();
+}
+function revivePet() {
+  clearPetCombat();
+  pet.mode = 'follow'; pet.modeT = 0; pet.eatT = 0; pet.happyT = 1.2;
+  if (pet.glbRoot) { pet.glbRoot.rotation.set(0, 0, 0); pet.glbRoot.position.set(0, 0, 0); }
+  if (pet.proc) { pet.proc.group.rotation.set(0, 0, 0); pet.proc.group.position.set(0, 0, 0); }
+  const x = player.position.x + Math.cos(state.yaw) * 1.35;
+  const z = player.position.z - Math.sin(state.yaw) * 1.35;
+  pet.group.visible = true; pet.label.visible = true;
+  pet.group.position.set(x, groundHeightAt(x, z, player.position.y + 0.8), z);
+  pet.yaw = state.yaw;
+  pet.group.rotation.set(0, pet.yaw, 0);
 }
 let petHouseMesh = null;
 function placePetHouse(x, z, yaw, y) {
@@ -9011,6 +9117,8 @@ function placePetPreview() {
   pet.label.visible = true;
   if (pet.nameSprite) pet.nameSprite.visible = true;
   pet.group.position.set(tx, groundHeightAt(tx, tz, player.position.y + 0.8), tz);
+  if (pet.glbRoot) { pet.glbRoot.rotation.set(0, 0, 0); pet.glbRoot.position.set(0, 0, 0); }
+  if (pet.proc) { pet.proc.group.rotation.set(0, 0, 0); pet.proc.group.position.set(0, 0, 0); }
   pet.yaw = a; // face the preview camera, like the survivor
   pet.group.rotation.set(0, pet.yaw, 0);
   pet.mode = 'preview';
@@ -9019,6 +9127,9 @@ function placePetPreview() {
 function updatePet(dt) {
   sanitizePet();
   state.pet.hunger = clamp(state.pet.hunger - dt * (100 / 900), 0, 100);
+  pet.callCd = Math.max(0, pet.callCd - dt);
+  pet.toastCd = Math.max(0, pet.toastCd - dt);
+  pet.lungeT = Math.max(0, pet.lungeT - dt);
   const g = pet.group, hungry = state.pet.hunger < 25;
   const house = state.pet.house;
   const night = sunElev < -0.02;
@@ -9027,6 +9138,40 @@ function updatePet(dt) {
   if (lookPreview) { // stand beside the survivor in customization
     const spot = placePetPreview();
     tx = spot.x; tz = spot.z; arrive = 0.25; speed = 0;
+  } else if (pet.combatTarget) {
+    // v67 combat: chase the same animal the player hit / that hit the
+    // player, lunge-bite or scratch on a cooldown, then fall back to
+    // follow. Hunger only slows the rush a little; it never stops help.
+    const a = pet.combatTarget;
+    pet.combatT -= dt; pet.attackCd -= dt;
+    const dTargetPlayer = a && a.alive
+      ? Math.hypot(a.group.position.x - player.position.x, a.group.position.z - player.position.z) : 1e9;
+    if (!a || !a.alive || pet.combatT <= 0 || dTargetPlayer > 55 || state.dead) {
+      clearPetCombat();
+      tx = player.position.x; tz = player.position.z; arrive = 1.6; speed = 4.2;
+    } else {
+      pet.mode = 'combat';
+      tx = a.group.position.x; tz = a.group.position.z;
+      const reach = (a.def.r || 0.5) + (state.pet.species ? 0.62 : 0.78);
+      arrive = reach * 0.82;
+      speed = (state.pet.species ? 6.3 : 6.9) * (hungry ? 0.82 : 1);
+      const dT = Math.hypot(tx - g.position.x, tz - g.position.z);
+      if (dT <= reach + 0.18) {
+        speed = 0;
+        if (pet.attackCd <= 0) {
+          pet.attackCd = state.pet.species ? 0.78 : 0.98;
+          pet.lungeT = 0.34;
+          pet.combatT = Math.max(pet.combatT, 5);
+          if (pet.callCd <= 0) {
+            SFX.petCall(state.pet.species, g.position.x, g.position.z);
+            pet.callCd = 3.2;
+          }
+          petHitAnimal(a);
+        }
+      }
+      if (petDistToPlayer() > 38) // never lose the pet across the island
+        g.position.set(player.position.x + 2, player.position.y, player.position.z + 2);
+    }
   } else if (pet.eatT > 0) {
     pet.eatT -= dt; tx = g.position.x; tz = g.position.z; arrive = 0.1; speed = 0;
     petPlay('graze', 0.15, 1.2);
@@ -9068,8 +9213,9 @@ function updatePet(dt) {
     while (dy > Math.PI) dy -= Math.PI * 2;
     while (dy < -Math.PI) dy += Math.PI * 2;
     pet.yaw += dy * Math.min(1, dt * 7);
-  } else if (lookPreview || pet.mode === 'sit' || pet.mode === 'sleep') {
-    const targetYaw = lookPreview ? state.yaw : pet.yaw;
+  } else if (lookPreview || pet.mode === 'sit' || pet.mode === 'sleep' || pet.mode === 'combat') {
+    const targetYaw = lookPreview ? state.yaw
+      : pet.mode === 'combat' ? Math.atan2(tx - g.position.x, tz - g.position.z) : pet.yaw;
     let dy = targetYaw - pet.yaw;
     while (dy > Math.PI) dy -= Math.PI * 2;
     while (dy < -Math.PI) dy += Math.PI * 2;
@@ -9085,21 +9231,22 @@ function updatePet(dt) {
   // v64: upright in every state. The v63 sit pitch / sleep roll
   // rotated the model away from its markings and read as grotesque
   // in Maa's screenshots; sit/sleep are idle pose + stillness now.
+  const lunge = pet.lungeT > 0 ? Math.sin((1 - pet.lungeT / 0.34) * Math.PI) : 0;
   if (pet.glbRoot) {
     pet.glbRoot.rotation.set(0, 0, 0);
-    pet.glbRoot.position.y = moving ? Math.abs(Math.sin(pet.phase)) * 0.03 : 0;
+    pet.glbRoot.position.set(0, (moving ? Math.abs(Math.sin(pet.phase)) * 0.03 : 0) + lunge * 0.08, lunge * 0.30);
   }
   if (pet.proc && pet.proc.group.visible) {
     pet.proc.group.rotation.set(0, 0, 0);
-    pet.proc.group.position.y = 0;
+    pet.proc.group.position.set(0, lunge * 0.06, lunge * 0.26);
     pet.proc.legs.forEach((leg, i) => { leg.rotation.x = moving ? Math.sin(pet.phase + (i % 2) * Math.PI) * 0.65 : 0; });
     if (pet.proc.tail) pet.proc.tail.rotation.z = Math.sin(pet.phase * (pet.happyT > 0 ? 3.2 : 1.1)) * (pet.happyT > 0 ? 0.55 : 0.25);
-    if (pet.proc.head) pet.proc.head.rotation.x = pet.eatT > 0 ? 0.55 + Math.sin(elapsed * 9) * 0.12 : Math.sin(elapsed * 0.9) * 0.06;
+    if (pet.proc.head) pet.proc.head.rotation.x = pet.eatT > 0 ? 0.55 + Math.sin(elapsed * 9) * 0.12 : lunge * 0.35 + Math.sin(elapsed * 0.9) * 0.06;
   }
   pet.label.rotation.set(0, 0, 0);
   pet.label.position.set(0, 0, 0);
   if (pet.glbMixer) {
-    if (pet.eatT <= 0) petPlay(moving ? (speed > 4.6 ? 'run' : 'walk') : 'idle', 0.18,
+    if (pet.eatT <= 0) petPlay(moving || pet.lungeT > 0 ? (speed > 4.6 || pet.lungeT > 0 ? 'run' : 'walk') : 'idle', 0.18,
       moving ? clamp(speed / 3.2, 0.7, 1.9) : 1);
     pet.glbMixer.update(dt);
   }
@@ -9218,6 +9365,7 @@ function hitAnimal(a) {
     a.bar.visible = true;
     a.barFg.scale.x = Math.max(a.hp / a.maxHp, 0.02);
     a.barFg.position.x = -0.34 * (1 - a.hp / a.maxHp);
+    petAggro(a, 'playerHit'); // v67: Buddy joins the fight you started
   }
 }
 function nearestCampfireDist() {
@@ -9297,6 +9445,7 @@ function updateAnimals(dt) {
     if (hostile && distP < 30) {
       // mushroom trip: the island turns on you
       a.mode = 'hostile';
+      if (distP < 10) petAggro(a, 'threat'); // v67: Buddy intercepts attackers
       a.yaw = Math.atan2(dxp, dzp);
       const reach = a.def.r + 0.95;
       const elevated = player.position.y - g.position.y > 1.35;
@@ -9307,6 +9456,7 @@ function updateAnimals(dt) {
         a.attackCd = 1.15; a.attackAnimT = 0.55;
         animalPlay(a, 'attack', 0.06, 1.5, true);
         damagePlayer(a.def.dmg, 'The ' + a.def.name.toLowerCase() + ' got you during the trip.', true);
+        if (!state.dead) petAggro(a, 'attackedPlayer'); // v67: defend the player
         SFX.animalHit(a.type, g.position.x, g.position.z);
         burst(player.position.x, player.position.y + 1.1, player.position.z, 0xc94f4f, 14, 2.2);
         if (elapsed > hurtToastT) { hurtToastT = elapsed + 3.5; toast('The ' + a.def.name.toLowerCase() + ' attacks you!'); }
@@ -10004,6 +10154,7 @@ function animate() {
   }
   // death: body topples, respawn countdown ticks, overlay stays current
   if (state.dead && started) {
+    updatePetDeath(dt); // v67: companion lies beside you until respawn
     deathAnim = Math.min(1, deathAnim + dt / 0.8);
     const topple = deathAnim * deathAnim * (3 - 2 * deathAnim);
     if (glbActive) { player.rotation.x = 0; updateGlb(dt, false, false, true); }
@@ -10234,7 +10385,7 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   vegetationStats, setVegetationDensity, decorColliders,
   ITEM_DEFS, addItem, canGainItem, canCraftOutput, findItem, inHotbar, freeSlots, ensureItemSlot, syncInventorySlots, migrateInventory, equipItem, selectHotbarIndex, selectSlot, tapInvSlot, renderHotbar, renderInvGrids, craftSpear, craftBackpack, SPEAR_REACH, SPEAR_DAMAGE, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, FRESH_BODIES, freshNorm, streamInfo, isFreshWaterAt, waterYAt, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, get glbActive() { return glbActive; }, FACE_GLB, FACE_SHAPE, applyFaceMorph, get faceMorphStats() { return faceMorphStats; }, hairClumpMesh, beardClumpMesh, makeHairGeometry, makeBeardGeometry, updateHairBeardClumps, faceDetailG, faceDetailParts, updateFaceDetail, headG, beardSegs, mustacheWings, get lookYawOffset() { return lookYawOffset; }, get lookFaceZoom() { return lookFaceZoom; }, ANIMAL_HOMES, animalSpawnPos, animalResetPose, animalPlay, animalGlbStatus, get glbError() { return glbError; }, get glbGender() { return glbGender; }, get glbCurrent() { return glbCurrent; }, glbEnsure, updateGlb, TEX, HAIR_STYLES, FACE_NAMES, BODY_NAMES, BODY_DEFS, BEARD_STYLES, GENDERS, paintFace, hairExtra, femaleTopG, beardG, clothingWarmth, craftClothing, ARMOR_DEFS, armorValue, reducedAttackDamage, craftArmor, armorParts, craftBandage, useBandage, BANDAGE_COST, BANDAGE_HEAL, BANDAGE_TIME, get bandageHealLeft() { return bandageHealLeft; }, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
   startGame, beginNewGameCustomization,
-  get newGamePending() { return newGamePending; }, pet, PET_BREEDS, PET_MODEL_BOUNDS, petPatternMix, petIsDetailColour, applyPetLook, PET_HOUSE_COST, feedPet, buildPetHouse, placePetHouse, rebuildPet, updatePet, placePetPreview, petDistToPlayer, get petHouseMesh() { return petHouseMesh; },
+  get newGamePending() { return newGamePending; }, pet, PET_BREEDS, PET_MODEL_BOUNDS, petPatternMix, petIsDetailColour, applyPetLook, PET_HOUSE_COST, feedPet, buildPetHouse, placePetHouse, rebuildPet, updatePet, placePetPreview, petDistToPlayer, petAggro, clearPetCombat, petHitAnimal, petDieWithPlayer, revivePet, get petHouseMesh() { return petHouseMesh; },
   get hadSave() { return hadSave; },
   start: () => { started = true; document.body.classList.add('started'); $('title').style.display = 'none'; } };
 
