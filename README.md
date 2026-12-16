@@ -1744,3 +1744,35 @@ climb further with authored GLTF models later.
   fixed link.
 - `BUILD_VERSION = 64`, labels v64, asset script tags `?v=64`,
   `version.json` 64.
+
+## v65 — companion visible in customization preview
+- Maa's v64 screenshot showed no pet at all in customization. Root
+  cause: `updatePet` only ran inside animate's `started && !paused`
+  block, so on a new game (`started=false`, customization opens
+  before play) the preview placement never ran and the pet stayed at
+  its spawn offset, off-camera.
+- Preview placement is now `placePetPreview()`, callable on its own:
+  `openLook`, `rebuildPet`, GLB attach and animate's preview path all
+  call it, independent of `started`/`paused`. The pet stands
+  screen-left of the survivor (1.05 m left, 0.55 m toward the camera,
+  first candidate clear of trunks/rocks/bushes and out of the sea),
+  snapped exactly onto `groundHeightAt` (no smoothing lag that could
+  sink it), facing the preview camera, group/model/label forced
+  visible, name label above it. While customization is open before
+  start or paused, animate keeps it placed and idling (GLB mixer or
+  fallback tail). Preview camera distance 4.3 → 4.9 m (narrow
+  6.0 → 6.4) so survivor + pet frame left of the panel.
+- Closing customization sets the pet to follow mode, so gameplay
+  starts with it at the player's heel as before.
+- Validated: module + both asset bundles pass `node --check`; 200
+  IDs, no duplicates; version refs all v65. Projection harness
+  (fov 55, dist 4.9): pet screen-x 0.15–0.32 across 800×360 to
+  2400×1080, always left of the panel start; on a Pixel-class
+  915×412 viewport player x≈0.29, pet x≈0.19, panel starts ≈0.56.
+  All 10 breeds' heights 0.38–0.87 m across sizes, name label
+  0.22 m above the head. No in-game screenshot obtained (headless
+  Chrome policy-blocked); Maa's Pixel check: pet visible beside the
+  survivor in customization on a new game and from pause, on the
+  ground with name above, every breed, follow after Done, v65 label.
+- `BUILD_VERSION = 65`, labels v65, asset script tags `?v=65`,
+  `version.json` 65.
