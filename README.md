@@ -1796,3 +1796,44 @@ climb further with authored GLTF models later.
   only shows if the GLB bundle actually fails to load.
 - `BUILD_VERSION = 66`, labels v66, asset script tags `?v=66`,
   `version.json` 66.
+
+## v67 — Buddy fights beside you
+- Maa's design: the companion now has a purpose beyond trotting
+  along. When the player hits an animal (and it survives), or a
+  hostile animal closes in / lands a hit on the player (mushroom
+  trip), the pet aggros that same animal: bark (dog) or meow-hiss
+  (cat, procedural WebAudio — no pet samples shipped), a throttled
+  "rushes to help you" toast, a fast chase (6.9 / 6.3 m/s, hunger
+  only slows it to 82%), and periodic lunge attacks in reach —
+  dog bite 2 damage every 0.98 s, cat scratch 1 damage every
+  0.78 s — with a forward lunge overlay, hit flash, knockback,
+  health bar and loot on the kill, exactly like a player hit.
+  A merely threatening animal does not steal the target mid-fight;
+  the animal the player just hit, or that just hit the player,
+  does. Combat ends on target death, a 9 s timer (refreshed by
+  landed bites), the target straying >55 m from the player, or
+  player death; the pet then returns to follow/wander/sit and the
+  night house routine. Feeding and hunger are unchanged.
+- No separate pet health, per Maa: there is no pet hp field,
+  animals never target or damage the companion, and the combat
+  target is always one object from the animals list, so friendly
+  fire is impossible. The pet falls only in `die()` — lying on
+  its side beside the corpse with its name label showing, kept
+  there by animate's death block (also covers a loaded dead
+  save) — and `revivePet()` wakes it upright beside the player
+  in follow mode on respawn, hunger untouched.
+- Help text updated to match. Validated: module + both asset
+  bundles pass `node --check`; 200 IDs, no duplicates; static
+  harness confirms v67 labels/tags/`version.json`, all three
+  aggro paths (playerHit / threat / attackedPlayer), dog/cat
+  damage + cooldown constants, no `pet.hp`/`pet.health` anywhere,
+  die/respawn/death-animate hooks and `__game` exports
+  (`petAggro`, `clearPetCombat`, `petHitAnimal`,
+  `petDieWithPlayer`, `revivePet`). No in-game screenshot
+  obtained (headless Chrome policy-blocked); Maa's Pixel check:
+  hit a pig/cow and watch Buddy rush in and bite it down, trip
+  hostility defence, bark/meow, return to heel after the kill,
+  pet lying beside the corpse on death and reviving on respawn,
+  v67 label, auto-update from the fixed link.
+- `BUILD_VERSION = 67`, labels v67, asset script tags `?v=67`,
+  `version.json` 67.
