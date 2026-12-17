@@ -157,3 +157,24 @@ code (low-segment smooth capsules/spheres/cones, dark shadow
 materials, emissive red eyes) with procedural WebAudio
 growl/hiss sounds. No external model or sound asset is shipped;
 nothing to credit.
+
+## v84 sea turtle (Polyfork, CC BY 4.0)
+
+- Sea turtle by Polyfork (https://polyfork.dev/asset/sea-turtle-base),
+  CC BY 4.0, modified: welded by position/colour/joints/weights,
+  smooth normals recomputed (shell plate seams stay crisp via vertex
+  colours), animations resampled to 12 fps with constant channels
+  dropped, hips grounded per clip so the swim model crawls on the
+  beach, vertex attributes quantized. Rigged Idle/Swim/Swim fast,
+  3,998 triangles. Raw 1,419,752 B -> optimized 156,908 B.
+- Licence: Polyfork free-model mesh files are CC BY 4.0 (share/
+  modify/re-upload allowed with credit and change note) per
+  https://polyfork.dev/licensing; credit also in the in-game Help
+  panel and in the GLB's `asset.copyright`.
+- Source copy in `assets/animals/turtle.glb` (not pushed - binary);
+  shipped base64 in `assets-animals.js`. Honest limit: smooth
+  stylized low-poly like the other Polyfork animals, not
+  photorealistic; no free photorealistic rigged turtle with a
+  redistribution-safe licence was found.
+- Weather (rain/wind/thunder/lightning) and the rainwater collector
+  are original procedural code/audio -- no external asset or credit.
