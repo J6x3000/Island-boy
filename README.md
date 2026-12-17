@@ -1837,3 +1837,37 @@ climb further with authored GLTF models later.
   v67 label, auto-update from the fixed link.
 - `BUILD_VERSION = 67`, labels v67, asset script tags `?v=67`,
   `version.json` 67.
+
+## v68 — companion actually joins the fight
+- Maa playtest v67: she hit a pig and her cat just sat there. Root
+  causes found in the v67 aggro path: `petAggro` refused outright
+  while `lookPreview` was set, and a stale preview flag (panel closed
+  without `closeLook`) pinned the pet in preview idle forever; aggro
+  also fired only in the survive-branch at the end of `hitAnimal`,
+  with no fallback if that hook was missed, and the cat's chase
+  (6.3 m/s, small reach) was marginal against a fleeing pig.
+- Fix, dog and cat alike: `hitAnimal` stamps `lastPlayerHitAt` and
+  aggros the pet before damage lands (cleared if the hit kills);
+  an animal that hits the player stamps `lastAttackedPlayerAt`;
+  `updatePet` scans every frame for a recently-hit / recently-
+  attacking / hostile-near animal and aggros it even if a hook was
+  missed; a stale `lookPreview` with the panel actually closed
+  self-clears in both `petAggro` and `updatePet`; combat chase is
+  faster (dog 7.6, cat 7.4 m/s, hunger floor 90%), reach wider,
+  attack cooldown starts at zero on a new target, combat timer
+  12 s, and a pet more than 25 m away (e.g. asleep at its house)
+  is brought to the player's side instead of watching.
+- Invariants unchanged: no pet health, animals never target the
+  pet, it falls only when the player dies and revives on respawn,
+  save format untouched.
+- Validated: module + both bundles `node --check`; 200 IDs, no
+  duplicates; harness extracting the real `hitAnimal`/`petAggro`/
+  `updatePet`/`petHitAnimal` code — dog and cat × pig/cow/chicken/
+  crab × playerHit / attackedPlayer / stalePreview / scanOnly
+  (32 cases, pet sitting 4 m behind, animal fleeing at full flee
+  speed): pet deals first damage in 0.78–1.37 s in every case.
+  No in-game screenshot obtained (headless Chrome policy-blocked);
+  Maa's Pixel check: hit a pig with the cat out and watch her rush
+  in and scratch, same with the dog, v68 label.
+- `BUILD_VERSION = 68`, labels v68, asset script tags `?v=68`,
+  `version.json` 68.
