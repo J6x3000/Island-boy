@@ -196,7 +196,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v73 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v74 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -419,14 +419,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v73 · GLB…</div>
+  <div class="ver" id="titleVer">v74 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=73"></script>
-<script src="assets-animals.js?v=73"></script>
+<script src="assets-textures.js?v=74"></script>
+<script src="assets-animals.js?v=74"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 73;
+const BUILD_VERSION = 74;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -6177,6 +6177,24 @@ function groundHeightAt(x, z, maxY) {
   }
   return best;
 }
+// v74: player support is sampled under the feet (centre + ring at
+// 0.28 m, inside PLAYER_R 0.36), not only at the exact centre point.
+// A floor/roof edge or the 0.5 m side strip beside a stair hatch now
+// carries the player while part of the body is over it, instead of
+// dropping him the moment his centre crosses the opening. The hatch
+// itself (2.0 m wide) still lets him fall through when he walks into
+// its middle. Other callers (pet, animals, placement) keep the plain
+// centre-point groundHeightAt.
+function playerGroundHeightAt(x, z, maxY) {
+  let best = groundHeightAt(x, z, maxY);
+  const R = 0.28, D = R * Math.SQRT1_2;
+  for (const [ox, oz] of [[R, 0], [-R, 0], [0, R], [0, -R],
+                          [D, D], [D, -D], [-D, D], [-D, -D]]) {
+    const h = groundHeightAt(x + ox, z + oz, maxY);
+    if (h > best) best = h;
+  }
+  return best;
+}
 function playerStorey() {
   // storey the player is standing on, for default build level
   const gx = Math.round(player.position.x / CELL), gz = Math.round(player.position.z / CELL);
@@ -10290,13 +10308,28 @@ function animate() {
         camYaw += cy * Math.min(1, dt * 1.6);
       }
     }
-    const groundY = groundHeightAt(player.position.x, player.position.z,
+    const groundY = playerGroundHeightAt(player.position.x, player.position.z,
       player.position.y + (grounded ? 0.65 : 0.05));
     if (!grounded) {
+      // v74 swept landing: Maa jumped from the stairs onto the second
+      // floor and fell through it. The old check queried the ground
+      // with maxY = newY + 0.05 AFTER integrating, so a fall step
+      // bigger than 0.05 m (jump landing vy ~ -5.4 m/s, dt up to
+      // 0.05 s -> up to 0.27 m/frame) overshot the slab top, the slab
+      // was excluded as "above maxY", and the fall continued through
+      // the floor. Query from the PREVIOUS feet height instead, so
+      // every surface crossed this frame can catch the landing, with
+      // the same 0.65 m step-up allowance grounded walking uses, for
+      // jumping from the stairs with feet just below the floor top
+      // (at coarse dt the discrete jump apex can sit ~0.4 m under it;
+      // without this the body slips over the slab edge and falls
+      // inside the house). Rising (vy > 0) never lands,
+      // so jumping up through the hatch is unaffected.
+      const prevY = player.position.y;
       vy -= 15 * dt;
       player.position.y += vy * dt;
-      const landY = groundHeightAt(player.position.x, player.position.z, player.position.y + 0.05);
-      if (player.position.y <= landY) {
+      const landY = playerGroundHeightAt(player.position.x, player.position.z, prevY + 0.65);
+      if (vy <= 0 && player.position.y <= landY) {
         if (vy < -2.5) SFX.land(landY <= terrainH(player.position.x, player.position.z) + 0.05 &&
           terrainH(player.position.x, player.position.z) < 0.75);
         if (vy < -10.5) damagePlayer(Math.round((-vy - 10.5) * 2.2), 'The fall broke you.');
@@ -10720,7 +10753,7 @@ updateSky(); refreshHUD();
 animate();
 window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches, torchLight, handTorch, vmTorch, torchHeldLit, torchEquipped, equippedItem, shirtG, METAL_COSTS, SMELT_TIME, placeFurnace, placeAnvil, placeWorkbench, queueSmelt, updateFurnaces, nearestFurnace, nearestStation, atMetalStation, foundationUnder, buildFurnace, buildAnvil, buildWorkbench, craftStonePickaxe, craftFuel, craftMetalTool, save, load, refreshHUD, refreshViewmodel, animals, lootDrops, buildings, buildMap,
   startBuild, cancelBuild, confirmBuild, nudgeBuild, nudgeBuildScreen, buildNudgeDelta, rotateBuild, levelBuild, updateBuildGhost,
-  validatePlacement, addPiece, removePiece, canDemolish, groundHeightAt, playerStorey,
+  validatePlacement, addPiece, removePiece, canDemolish, groundHeightAt, playerGroundHeightAt, playerStorey,
   nearestDoor, toggleDoor, lineBlockedByBuilding, resolveBuildingCollisions, openingBelow,
   inOpening, serializeBuildings, BUILD_DEFS, CELL, STOREY, MAX_STOREY,
   get buildMode() { return buildMode; }, get grounded() { return grounded; }, updateAnimals, hitAnimal, animalTarget, collectLoot, cookMeat, eatMeat, nearestLoot, nearestCampfireDist, spawnLoot, resolveCollisions, cameraBoomLimit, buildingCameraHit, thirdPersonCamDist, updateCameraOcclusion, pieceCamBounds, camFadedPieces, collidersNear, die, damagePlayer, chooseRespawn, doRespawn, placeBed, placeSleepingBag, collectCorpse, nearestCorpse, showDeathOverlay, buildBed, buildSleepingBag, PLAYER_R, scene, renderer,
