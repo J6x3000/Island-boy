@@ -165,6 +165,15 @@
   #playBtn { align-self:flex-start; font-size:18px; font-weight:800; letter-spacing:.1em; padding:16px 58px; border-radius:40px; border:1px solid rgba(143,216,200,.8); background:linear-gradient(160deg,rgba(87,200,180,.5),rgba(38,110,102,.65)); backdrop-filter:blur(10px); color:#fff; font-family:inherit; cursor:pointer; box-shadow:0 14px 36px rgba(0,0,0,.45); }
   #playBtn:active { transform:scale(.96); }
   #vignette { position:fixed; inset:0; z-index:5; pointer-events:none; background:radial-gradient(ellipse at center, transparent 56%, rgba(8,18,18,.42) 100%); }
+  #sunFlare { position:fixed; left:0; top:0; width:340px; height:340px; margin:-170px 0 0 -170px; z-index:7; pointer-events:none; opacity:0; mix-blend-mode:screen; will-change:transform,opacity;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255,252,235,.95) 0 2.2%, rgba(255,214,140,.55) 5%, rgba(255,166,88,.20) 13%, transparent 34%),
+      radial-gradient(circle at 50% 50%, transparent 17%, rgba(255,190,120,.20) 18.5%, transparent 21%),
+      radial-gradient(circle at 50% 50%, transparent 30%, rgba(255,150,170,.13) 32%, transparent 36%),
+      linear-gradient(90deg, transparent 4%, rgba(255,205,140,.20) 42%, rgba(255,240,210,.5) 50%, rgba(255,205,140,.20) 58%, transparent 96%) center/100% 3px no-repeat,
+      linear-gradient(0deg, transparent 12%, rgba(255,190,130,.13) 45%, rgba(255,235,200,.34) 50%, rgba(255,190,130,.13) 55%, transparent 88%) center/3px 100% no-repeat; }
+  #sunGhosts { position:fixed; inset:0; z-index:7; pointer-events:none; opacity:0; mix-blend-mode:screen; will-change:opacity; }
+  #sunGhosts i { position:absolute; border-radius:50%; border:1.5px solid rgba(255,205,160,.5); background:radial-gradient(circle, rgba(255,180,150,.14), rgba(150,200,255,.08) 62%, transparent 72%); transform:translate(-50%,-50%); }
   #tripFx { position:fixed; inset:-18%; z-index:6; pointer-events:none; opacity:0; mix-blend-mode:screen; background:repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,0,170,.16) 0deg 10deg, transparent 10deg 24deg, rgba(0,220,255,.15) 24deg 34deg, transparent 34deg 48deg), radial-gradient(circle at 50% 50%, transparent 34%, rgba(120,0,255,.22) 72%, rgba(255,0,140,.30) 100%); will-change:transform,opacity; }
   body:not(.started) .hud, body:not(.started) .round, body:not(.started) #joyBase { display:none !important; }
   @media (max-width:1100px) {
@@ -197,8 +206,10 @@
 <div id="vignette"></div>
 <div id="deathShade"></div>
 <div id="tripFx"></div>
+<div id="sunFlare"></div>
+<div id="sunGhosts"><i></i><i></i><i></i></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v81 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v82 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -423,14 +434,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v81 · GLB…</div>
+  <div class="ver" id="titleVer">v82 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=81"></script>
-<script src="assets-animals.js?v=81"></script>
+<script src="assets-textures.js?v=82"></script>
+<script src="assets-animals.js?v=82"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 81;
+const BUILD_VERSION = 82;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -484,7 +495,26 @@ function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483
 function rr(a, b) { return a + rnd() * (b - a); }
 
 // ---------- island shape ----------
-function shoreR(a) { return 55 + 4.5 * Math.sin(a * 3 + 1.7) + 3 * Math.sin(a * 5 + 0.4) + 2 * Math.sin(a * 8 + 3.1); }
+// v82 bigger island: the old shore (r~55 nominal, dry land to ~52) is
+// kept byte-for-byte inside r<=50 so Maa's base, spawn, freshwater and
+// every existing node stay exactly where they were; a new outer ring of
+// land grows beyond it to a nominal shore of ~76 (dry land to ~83 in
+// the headlands), roughly doubling the dry-land area. Terrain blends
+// old -> outer across r 50..64, so the ring joins the old island with
+// beaches and slopes instead of a cliff seam.
+function oldShoreR(a) { return 55 + 4.5 * Math.sin(a * 3 + 1.7) + 3 * Math.sin(a * 5 + 0.4) + 2 * Math.sin(a * 8 + 3.1); }
+function shoreR(a) { return 76 + 5 * Math.sin(a * 3 + 1.7) + 4 * Math.sin(a * 5 + 0.4) + 2.5 * Math.sin(a * 8 + 3.1); }
+const gauss2 = (x, z, cx, cz, s) => Math.exp(-(((x - cx) / s) ** 2 + ((z - cz) / s) ** 2));
+// v82 biome weights for the outer ring (0..1): NW/W forest highlands,
+// E/SE sunlit meadow, rocky NW/NE/W headlands, SW sheltered valley.
+function biomeAt(x, z) {
+  return {
+    forest: clamp(gauss2(x, z, -48, -34, 30) + gauss2(x, z, -58, 22, 24) * 0.8, 0, 1),
+    meadow: clamp(gauss2(x, z, 56, 26, 30) + gauss2(x, z, 42, 56, 24) * 0.85, 0, 1),
+    rocky: clamp(gauss2(x, z, -50, -44, 24) + gauss2(x, z, 52, -48, 22) + gauss2(x, z, -68, -4, 18), 0, 1),
+    valley: clamp(gauss2(x, z, -54, 36, 22) + gauss2(x, z, 16, 58, 22) * 0.7, 0, 1)
+  };
+}
 // Freshwater lake in the low northeast, away from spawn (south beach)
 // and the central home plateau, so existing bases are not flooded. The
 // basin is carved into the heightfield with a low berm separating it from
@@ -497,8 +527,17 @@ const LAKE = { x: 28, z: -14, rx: 8, rz: 6.5, y: 0.32, name: 'northeast lake' };
 const FRESH_BODIES = [LAKE,
   { x: -33, z: 13, rx: 6, rz: 5, y: 0.72, name: 'west pond' },
   { x: 31, z: 19, rx: 6.5, rz: 5, y: 0.55, name: 'southeast pond' },
-  { x: -19, z: -31, rx: 5.5, rz: 4.6, y: 1.05, name: 'north pond' }];
+  { x: -19, z: -31, rx: 5.5, rz: 4.6, y: 1.05, name: 'north pond' },
+  // v82 outer-ring freshwater, all beyond r=60 so nothing old floods
+  { x: 58, z: -30, rx: 7, rz: 5.5, y: 1.15, name: 'east pond' },
+  { x: -52, z: -48, rx: 6, rz: 5, y: 1.7, name: 'highland tarn' },
+  { x: -58, z: 38, rx: 6.5, rz: 5.2, y: 0.85, name: 'valley pond' },
+  { x: 42, z: 58, rx: 7, rz: 5.5, y: 0.75, name: 'meadow pond' }];
 const STREAM = [[-14.5, -30, 1.0], [-6, -25, 0.82], [4, -21, 0.62], [13, -18, 0.45], [21.5, -15, 0.34]];
+// v82 second stream: east pond down into the northeast lake, same
+// below-sea-level bed rules as the north stream.
+const STREAM2 = [[52, -28, 1.05], [44, -23, 0.72], [36, -18, 0.45]];
+const STREAMS = [STREAM, STREAM2];
 function bodyNorm(b, x, z) { return Math.hypot((x - b.x) / b.rx, (z - b.z) / b.rz); }
 function freshNorm(x, z) { let m = 99; for (const b of FRESH_BODIES) m = Math.min(m, bodyNorm(b, x, z)); return m; }
 function lakeNorm(x, z) { return freshNorm(x, z); } // compat: all freshwater bodies
@@ -508,23 +547,49 @@ function nearestFreshBody(x, z) {
   return { body: best, norm: bn };
 }
 function streamInfo(x, z) {
-  let bd = 1e9, by = 0.34;
-  for (let i = 0; i < STREAM.length - 1; i++) {
-    const [ax, az, ay] = STREAM[i], [bx, bz, byy] = STREAM[i + 1];
+  let bd = 1e9, by = 0.34, bs = 0;
+  for (let si2 = 0; si2 < STREAMS.length; si2++) { const S = STREAMS[si2];
+  for (let i = 0; i < S.length - 1; i++) {
+    const [ax, az, ay] = S[i], [bx, bz, byy] = S[i + 1];
     const dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz;
     const t = clamp(((x - ax) * dx + (z - az) * dz) / L2, 0, 1);
     const d = Math.hypot(x - (ax + dx * t), z - (az + dz * t));
-    if (d < bd) { bd = d; by = ay + (byy - ay) * t; }
-  }
-  return { d: bd, y: by };
+    if (d < bd) { bd = d; by = ay + (byy - ay) * t; bs = si2; }
+  } }
+  return { d: bd, y: by, s: bs };
 }
-function terrainH(x, z) {
-  const r = Math.hypot(x, z), a = Math.atan2(z, x), R = shoreR(a), d = r / R;
+function oldTerrainBase(x, z) {
+  const r = Math.hypot(x, z), a = Math.atan2(z, x), R = oldShoreR(a), d = r / R;
   const land = Math.pow(Math.max(0, 1 - d), 0.62) * 7.2;
   const hills = (fbm(x * 0.028 + 3, z * 0.028 + 3) - 0.5) * 7.6 * sstep(12, 36, r) * clamp(1.25 - d, 0, 1);
   const ridge = Math.pow(Math.max(0, fbm(x * 0.016 + 11, z * 0.016 + 11) - 0.5), 1.5) * 22 * sstep(18, 40, r) * clamp(1.2 - d, 0, 1);
   let h = land + hills + ridge - 2.3;
-  h = lerp(0.65, h, sstep(7, 21, r));           // flat home plateau
+  return lerp(0.65, h, sstep(7, 21, r));           // flat home plateau
+}
+function outerTerrainBase(x, z) {
+  // v82 outer ring: varied country, not a scaled copy -- rocky NW/NE
+  // highlands with ridged crests, a west headland, north hills, an
+  // east meadow plateau, SE rolling hills, a sheltered SW valley and
+  // a low south beach shelf, all falling to sand at the new shore.
+  const r = Math.hypot(x, z), a = Math.atan2(z, x), R = shoreR(a), d = r / R;
+  let h = Math.pow(Math.max(0, 1 - d), 0.55) * 8.7 - 2.2;
+  h += (fbm(x * 0.022 + 23, z * 0.022 - 7) - 0.5) * 5.4 * clamp(1.18 - d, 0, 1);
+  const ridged = Math.pow(1 - Math.abs(2 * fbm(x * 0.03 - 31, z * 0.03 + 17) - 1), 3);
+  h += ridged * 3.1 * (gauss2(x, z, -48, -42, 24) + gauss2(x, z, 52, -48, 22));
+  h += 3.9 * gauss2(x, z, -48, -42, 19) + 3.2 * gauss2(x, z, 52, -48, 18)
+     + 2.6 * gauss2(x, z, -68, -4, 17) + 2.3 * gauss2(x, z, -8, -64, 20)
+     + 2.0 * gauss2(x, z, 48, 52, 22)
+     - 1.5 * gauss2(x, z, -54, 36, 20) - 1.1 * gauss2(x, z, 18, 58, 20);
+  h = lerp(h, 2.35, gauss2(x, z, 56, 24, 24) * 0.72); // east meadow plateau
+  h = lerp(h, 0.75, gauss2(x, z, 2, 70, 24) * 0.65);  // south beach shelf
+  return h;
+}
+function terrainH(x, z) {
+  const r = Math.hypot(x, z);
+  // exact old island inside r<=50 (base/save/spawn untouched), full
+  // outer country beyond r=64, smooth join between
+  let h = r <= 50 ? oldTerrainBase(x, z)
+    : lerp(oldTerrainBase(x, z), outerTerrainBase(x, z), sstep(50, 64, r));
   for (const b of FRESH_BODIES) {
     const ln = bodyNorm(b, x, z);
     if (ln < 1.7) {
@@ -542,7 +607,10 @@ function terrainH(x, z) {
     // banks climb back to the surrounding terrain. No part of the
     // channel bed is above sea level any more.
     const bed = -0.78 + 0.35 * sstep(0.75, 1.35, si.d);
-    h = lerp(Math.min(h, bed), h, sstep(1.0, 2.9, si.d));
+    const carved = lerp(Math.min(h, bed), h, sstep(1.0, 2.9, si.d));
+    // second stream fades in only outside the preserved old island,
+    // so terrain inside r<=50 stays exactly as Maa left it
+    h = si.s === 1 ? lerp(h, carved, sstep(47, 54, r)) : carved;
   }
   return h;
 }
@@ -559,7 +627,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.getElementById('game').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xc3d2d2, 48, 210); // aerial perspective
+scene.fog = new THREE.Fog(0xc3d2d2, 55, 260); // v82 bigger island // aerial perspective
 const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 600);
 
 // CC0 PBR textures (Poly Haven, downscaled to 512) as base64 data URIs in
@@ -688,7 +756,7 @@ const skyUni = {
   horizonColor: { value: new THREE.Color(0xdfe7e2) },
   sunDir: { value: new THREE.Vector3(0, 1, 0) },
   sunColor: { value: new THREE.Color(0xfff3d0) },
-  sunI: { value: 1.0 }, tripI: { value: 0 }, tripTime: { value: 0 },
+  sunI: { value: 1.0 }, duskI: { value: 0 }, dawnT: { value: 1 }, tripI: { value: 0 }, tripTime: { value: 0 },
   moonDir: { value: new THREE.Vector3(0, 1, 0) }, moonI: { value: 0 },
   uTime: { value: 0 }, uQuality: { value: 1 }
 };
@@ -699,7 +767,7 @@ const sky = new THREE.Mesh(
     vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
     fragmentShader: `varying vec3 vDir;
       uniform vec3 topColor, horizonColor, sunColor, sunDir, moonDir;
-      uniform float sunI, moonI, tripI, tripTime, uTime, uQuality;
+      uniform float sunI, moonI, duskI, dawnT, tripI, tripTime, uTime, uQuality;
       float hash21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.0-2.0*f);
         return mix(mix(hash21(i), hash21(i+vec2(1,0)), u.x),
@@ -712,11 +780,31 @@ const sky = new THREE.Mesh(
         vec3 col = mix(horizonColor, mid, smoothstep(0.0, 0.22, h));
         col = mix(col, topColor, smoothstep(0.18, 0.85, h));
         col += horizonColor * pow(1.0 - max(h, 0.0), 6.0) * 0.35; // aerial haze band
-        // sun: crisp disc + inner glow + wide golden halo
+        // v82 sun: clearly visible disc (Maa: sunrise/sunset must read),
+        // hot core + corona + wide halo; at low sun the whole horizon
+        // around its azimuth catches fire -- orange at sunrise, pink/
+        // red at sunset (dawnT 1 -> 0), with a violet band above and a
+        // soft counter-glow opposite. All smooth in duskI.
         float s = max(dot(d, sunDir), 0.0);
-        float disc = smoothstep(0.99982, 0.99994, s);
-        col += sunColor * (disc * 3.2 + pow(s, 700.0) * 1.8 + pow(s, 90.0) * 0.55
-               + pow(s, 8.0) * 0.20) * sunI;
+        float disc = smoothstep(0.99925, 0.99962, s);
+        float core = smoothstep(0.99972, 0.99990, s);
+        col += sunColor * (core * 3.6 + disc * 1.9 + pow(s, 420.0) * 1.7
+               + pow(s, 60.0) * 0.62 + pow(s, 7.0) * 0.22) * sunI;
+        vec2 dh = normalize(d.xz + vec2(1e-5));
+        vec2 sh = normalize(sunDir.xz + vec2(1e-5));
+        float az = max(dot(dh, sh), 0.0);
+        float azOpp = max(dot(dh, -sh), 0.0);
+        vec3 dawnGlow = vec3(1.0, 0.52, 0.16);   // sunrise: orange
+        vec3 duskGlow = vec3(1.0, 0.36, 0.42);   // sunset: pink-red
+        vec3 glowCol = mix(duskGlow, dawnGlow, dawnT);
+        vec3 pinkBand = mix(vec3(0.92, 0.42, 0.62), vec3(1.0, 0.62, 0.42), dawnT);
+        float horizonFire = pow(az, 3.0) * exp(-max(d.y, 0.0) * 5.2);
+        float pinkShelf = pow(az, 1.6) * exp(-abs(d.y - 0.16) * 6.5);
+        float violetTop = pow(az, 1.2) * exp(-abs(d.y - 0.42) * 4.2);
+        col += glowCol * horizonFire * 1.25 * duskI;
+        col += pinkBand * pinkShelf * 0.55 * duskI;
+        col += vec3(0.42, 0.30, 0.62) * violetTop * 0.34 * duskI;
+        col += pinkBand * pow(azOpp, 2.0) * exp(-max(d.y, 0.0) * 4.0) * 0.20 * duskI;
         // moon: pale disc with maria mottling + silver halo
         float m = max(dot(d, moonDir), 0.0);
         float mdisc = smoothstep(0.99986, 0.99996, m);
@@ -801,7 +889,7 @@ const stars = window.__stars;
 
 // ---------- terrain ----------
 {
-  const SIZE = 210, SEG = 190;
+  const SIZE = 264, SEG = 216; // v82: covers the outer ring, ~1.2 m cells
   const geo = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG);
   geo.rotateX(-Math.PI / 2);
   const p = geo.attributes.position;
@@ -810,6 +898,8 @@ const stars = window.__stars;
         cGrassA = new THREE.Color(0x4f7d43), cGrassB = new THREE.Color(0x7fa05a),
         cMeadow = new THREE.Color(0x9db368), cMoist = new THREE.Color(0x406f47),
         cDry = new THREE.Color(0xb0a468), cRock = new THREE.Color(0x82888d),
+        cForest = new THREE.Color(0x33543a), cMeadowDry = new THREE.Color(0xb5ad6d),
+        cCliff = new THREE.Color(0x6e7278),
         cDeep = new THREE.Color(0x9a8a68), tmp = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), h = terrainH(x, z);
@@ -831,9 +921,16 @@ const stars = window.__stars;
       tmp.lerp(cMoist, sstep(0.42, 0.2, patch) * 0.5);          // deeper green in moist hollows
       if (n > 0.68) tmp.lerp(cDry, (n - 0.68) * 1.8);
       tmp.lerp(cSand, 1 - sstep(0.32, 0.82, h));
+      if (Math.hypot(x, z) > 48) { // v82 outer biomes read from afar
+        const bio = biomeAt(x, z);
+        tmp.lerp(cForest, bio.forest * 0.55);
+        tmp.lerp(cMeadowDry, bio.meadow * 0.45);
+        tmp.lerp(cMoist, bio.valley * 0.4);
+        tmp.lerp(cCliff, bio.rocky * sstep(2.6, 5.2, h) * 0.5);
+      }
     }
     tmp.lerp(cRock, sstep(0.16, 0.42, slope) * 0.9);
-    tmp.lerp(cRock, sstep(5.4, 7.5, h) * 0.55);
+    tmp.lerp(cRock, sstep(5.4, 8.2, h) * 0.55);
     const shade = 0.94 + hash(i, 3) * 0.1;
     colors[i * 3] = tmp.r * shade; colors[i * 3 + 1] = tmp.g * shade; colors[i * 3 + 2] = tmp.b * shade;
   }
@@ -858,7 +955,7 @@ const stars = window.__stars;
         vec3 rockC = texture2D(uRock, tuv * 0.8).rgb;
         float slopeT = 1.0 - normalize(vTerrN).y;
         float sandW = 1.0 - smoothstep(0.22, 0.58, vWorldPos.y);
-        float rockW = smoothstep(0.14, 0.4, slopeT) + smoothstep(5.2, 7.4, vWorldPos.y) * 0.55;
+        float rockW = smoothstep(0.14, 0.4, slopeT) + smoothstep(5.2, 8.2, vWorldPos.y) * 0.55;
         rockW = clamp(rockW, 0.0, 1.0) * (1.0 - sandW * 0.55);
         vec3 splat = mix(grassC, sandC, sandW);
         splat = mix(splat, rockC, rockW);
@@ -880,7 +977,7 @@ const waterUni = {
   uSunColor: { value: new THREE.Color(0xfff3d0) },
   uFogColor: { value: new THREE.Color(0xc3d2d2) },
   uMoonDir: { value: new THREE.Vector3(0, 1, 0) }, uNight: { value: 0 },
-  uQuality: { value: 1 }
+  uDusk: { value: 0 }, uQuality: { value: 1 }
 };
 {
   const geo = new THREE.PlaneGeometry(680, 680, 110, 110);
@@ -891,7 +988,7 @@ const waterUni = {
       void main(){
         vec4 wp = modelMatrix * vec4(position, 1.0);
         float r = length(wp.xz);
-        float amp = mix(0.35, 1.0, smoothstep(48.0, 90.0, r)); // calm at the shore
+        float amp = mix(0.35, 1.0, smoothstep(66.0, 112.0, r)); // v82 calm at the new shore // calm at the shore
         // three crossing swell trains (Gerstner-lite: vertical + slight xz push)
         vec2 d1 = normalize(vec2(0.8, 0.6)), d2 = normalize(vec2(-0.5, 0.86)), d3 = normalize(vec2(0.2, -1.0));
         float p1 = dot(wp.xz, d1) * 0.16 + uTime * 1.05;
@@ -905,10 +1002,11 @@ const waterUni = {
     fragmentShader: `varying vec3 vWorld;
       uniform float uTime, uNight, uQuality;
       uniform vec3 uDeep, uShallow, uSky, uSunDir, uSunColor, uFogColor, uMoonDir;
+      uniform float uDusk;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.0-2.0*f);
         return mix(mix(hash(i), hash(i+vec2(1,0)), u.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), u.x), u.y); }
-      float shoreR(float a){ return 55.0 + 4.5*sin(a*3.0+1.7) + 3.0*sin(a*5.0+0.4) + 2.0*sin(a*8.0+3.1); }
+      float shoreR(float a){ return 76.0 + 5.0*sin(a*3.0+1.7) + 4.0*sin(a*5.0+0.4) + 2.5*sin(a*8.0+3.1); }
       // analytic-ish normal from layered moving noise (finite differences)
       vec3 waterNormal(vec2 p, float t){
         float e = 0.55;
@@ -927,7 +1025,7 @@ const waterUni = {
         vec2 p = vWorld.xz;
         float r = length(p); float a = atan(p.y, p.x);
         float shore = shoreR(a);
-        float depthT = clamp((r - shore * 0.80) / (shore * 0.38), 0.0, 1.0);
+        float depthT = clamp((r - shore * 0.86) / (shore * 0.34), 0.0, 1.0);
         depthT = pow(depthT, 0.75);
         vec3 col = mix(uShallow, uDeep, depthT);
         // sunlit shallows glow turquoise over the sand
@@ -941,8 +1039,12 @@ const waterUni = {
         vec3 H = normalize(V + uSunDir);
         float spec = max(dot(N, H), 0.0);
         float sparkle = noise(p * 7.0 + uTime * 2.6);
+        // v82 sunrise/sunset glitter path: at low sun the sparkle
+        // broadens into a molten reflection streak toward the viewer
         col += uSunColor * (pow(spec, 720.0) * (1.6 + sparkle * 2.2)
-               + pow(spec, 120.0) * 0.30 + pow(spec, 24.0) * 0.08);
+               + pow(spec, 120.0) * (0.30 + uDusk * 0.85)
+               + pow(spec, 24.0) * (0.08 + uDusk * 0.38)
+               + pow(spec, 6.0) * uDusk * 0.16);
         // moon glitter path at night
         vec3 Hm = normalize(V + uMoonDir);
         float mspec = max(dot(N, Hm), 0.0);
@@ -950,8 +1052,8 @@ const waterUni = {
                + pow(mspec, 60.0) * 0.14) * uNight;
         // shoreline foam: two breathing bands + lace noise, stronger in shallows
         float lap = sin(uTime * 0.85 + a * 6.0) * 0.6 + sin(uTime * 0.53 - a * 3.0) * 0.4;
-        float band1 = smoothstep(2.4, 0.35, abs(r - shore * 0.845 + lap));
-        float band2 = smoothstep(1.5, 0.25, abs(r - shore * 0.885 + lap * 0.7 + 0.9));
+        float band1 = smoothstep(2.4, 0.35, abs(r - shore * 0.905 + lap));
+        float band2 = smoothstep(1.5, 0.25, abs(r - shore * 0.935 + lap * 0.7 + 0.9));
         float lace = noise(p * 3.1 + vec2(uTime * 0.55, -uTime * 0.4));
         float lace2 = noise(p * 6.5 - uTime * 0.8);
         float foam = band1 * smoothstep(0.42, 0.82, lace + band1 * 0.35)
@@ -959,7 +1061,7 @@ const waterUni = {
         foam *= 0.55 + 0.45 * (1.0 - uNight);
         col = mix(col, vec3(0.97, 0.99, 0.99), clamp(foam, 0.0, 0.62));
         float dist = length(cameraPosition - vWorld);
-        col = mix(col, uFogColor, smoothstep(52.0, 225.0, dist));
+        col = mix(col, uFogColor, smoothstep(62.0, 270.0, dist));
         float alpha = mix(0.78, 0.97, depthT);
         alpha = max(alpha, clamp(foam, 0.0, 0.9));
         gl_FragColor = vec4(col, alpha);
@@ -979,7 +1081,7 @@ const freshUni = {
   uSunDir: { value: new THREE.Vector3(0, 1, 0) },
   uSunColor: { value: new THREE.Color(0xfff3d0) },
   uMoonDir: { value: new THREE.Vector3(0, 1, 0) },
-  uFogColor: { value: new THREE.Color(0xc3d2d2) }
+  uFogColor: { value: new THREE.Color(0xc3d2d2) }, uDusk: { value: 0 }
 };
 const freshMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, uniforms: freshUni,
@@ -990,7 +1092,7 @@ const freshMat = new THREE.ShaderMaterial({
       vWorld = wp.xyz;
       gl_Position = projectionMatrix * viewMatrix * wp; }`,
   fragmentShader: `varying vec3 vWorld; varying vec2 vUv;
-    uniform float uTime, uNight, uQuality;
+    uniform float uTime, uNight, uQuality, uDusk;
     uniform vec3 uDeep, uShallow, uSky, uSunDir, uSunColor, uMoonDir, uFogColor;
     float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.0-2.0*f);
@@ -1011,7 +1113,7 @@ const freshMat = new THREE.ShaderMaterial({
       col = mix(col, uSky, clamp(fres * 1.1 + 0.08, 0.0, 0.85));
       vec3 H = normalize(V + uSunDir);
       float spec = max(dot(N, H), 0.0);
-      col += uSunColor * (pow(spec, 640.0) * 2.0 + pow(spec, 80.0) * 0.18);
+      col += uSunColor * (pow(spec, 640.0) * (2.0 + uDusk * 1.6) + pow(spec, 80.0) * (0.18 + uDusk * 0.55) + pow(spec, 14.0) * uDusk * 0.20);
       vec3 Hm = normalize(V + uMoonDir);
       col += vec3(0.75, 0.84, 1.0) * pow(max(dot(N, Hm), 0.0), 480.0) * 1.2 * uNight;
       // gentle foam kiss at the rim + drifting sparkle flecks
@@ -1020,7 +1122,7 @@ const freshMat = new THREE.ShaderMaterial({
       float foam = rim * smoothstep(0.45, 0.85, lace) * 0.55;
       col = mix(col, vec3(0.95, 0.98, 0.97), foam * (0.5 + 0.5 * (1.0 - uNight)));
       float dist = length(cameraPosition - vWorld);
-      col = mix(col, uFogColor, smoothstep(52.0, 225.0, dist));
+      col = mix(col, uFogColor, smoothstep(62.0, 270.0, dist));
       float alpha = mix(0.72, 0.94, depthT);
       gl_FragColor = vec4(col, max(alpha, foam * 0.9));
     }`
@@ -1034,15 +1136,15 @@ for (const b of FRESH_BODIES) {
   scene.add(m); freshMeshes.push(m);
 }
 const lakeMesh = freshMeshes[0];
-{ // stream ribbon following the carved channel, north pond -> lake
+for (const S of STREAMS) { // stream ribbons following the carved channels
   const pts = [];
-  for (let i = 0; i < STREAM.length - 1; i++) {
-    const [ax, az, ay] = STREAM[i], [bx, bz, by] = STREAM[i + 1];
+  for (let i = 0; i < S.length - 1; i++) {
+    const [ax, az, ay] = S[i], [bx, bz, by] = S[i + 1];
     const steps = Math.max(2, Math.round(Math.hypot(bx - ax, bz - az) / 1.2));
     for (let j = 0; j < steps; j++) { const t = j / steps;
       pts.push([ax + (bx - ax) * t, az + (bz - az) * t, ay + (by - ay) * t]); }
   }
-  pts.push(STREAM[STREAM.length - 1].slice());
+  pts.push(S[S.length - 1].slice());
   const pos = [], idx = [], uvs = [];
   pts.forEach(([x, z, y], i) => {
     const [nx, nz] = pts[Math.min(i + 1, pts.length - 1)], [px, pz] = pts[Math.max(i - 1, 0)];
@@ -1081,9 +1183,10 @@ const lakeMesh = freshMeshes[0];
       reedAt(b.x + Math.cos(a) * b.rx * ln, b.z + Math.sin(a) * b.rz * ln, b.y);
     }
   }
-  for (let i = 0; i < 52; i++) { // reeds along the stream banks
-    const t = hash(i, 91) * (STREAM.length - 1), seg = Math.min(STREAM.length - 2, Math.floor(t)), f = t - seg;
-    const [ax, az, ay] = STREAM[seg], [bx, bz, by] = STREAM[seg + 1];
+  for (let i = 0; i < 84; i++) { // reeds along both stream banks
+    const S = STREAMS[i % STREAMS.length];
+    const t = hash(i, 91) * (S.length - 1), seg = Math.min(S.length - 2, Math.floor(t)), f = t - seg;
+    const [ax, az, ay] = S[seg], [bx, bz, by] = S[seg + 1];
     const side = i % 2 ? 1 : -1, off = 1.45 + hash(i, 92) * 0.55; // v80: on the wider channel banks
     let dx = bx - ax, dz = bz - az; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
     reedAt(ax + (bx - ax) * f - dz * off * side, az + (bz - az) * f + dx * off * side, ay + (by - ay) * f);
@@ -1840,6 +1943,209 @@ function setVegetationDensity(tier) {
   for (const v of vegDensityIMs) v.im.count = Math.max(1, Math.floor(v.full * f));
   vegetationStats.densityFactor = f;
 }
+
+// ---------- v82 outer-ring gather nodes ----------
+// Extra real gather nodes for the new land only (r>48), placed after
+// every old node so the seeded old-island layout is untouched. Biome-
+// weighted: leafy forest NW/W, palms on the warm coasts, ore/rocks in
+// the rocky highlands, hemp/berries in meadow and valley, mushrooms
+// in the forest. Same hp/loot/respawn/collision rules as old nodes.
+const outerNodeStats = {};
+{
+  const slopeAt2 = (x, z) => Math.hypot(
+    terrainH(x + 0.7, z) - terrainH(x - 0.7, z),
+    terrainH(x, z + 0.7) - terrainH(x, z - 0.7)) / 1.4;
+  function outerSpot(minH, maxH, prefer, spacing = 3.2) {
+    for (let tries = 0; tries < 320; tries++) {
+      const a = rnd() * Math.PI * 2, r = 48 + Math.sqrt(rnd()) * 28;
+      const x = Math.cos(a) * r, z = Math.sin(a) * r, h = terrainH(x, z);
+      if (h < minH || h > maxH) continue;
+      if (freshNorm(x, z) < 1.3 || streamInfo(x, z).d < 2.8) continue;
+      if (slopeAt2(x, z) > 0.85) continue;
+      if (nodes.some(n => (n.x - x) ** 2 + (n.z - z) ** 2 < spacing * spacing)) continue;
+      const bio = biomeAt(x, z);
+      const w = prefer === 'forest' ? bio.forest : prefer === 'meadow' ? bio.meadow
+        : prefer === 'rocky' ? bio.rocky : prefer === 'valley' ? bio.valley
+        : prefer === 'coast' ? clamp(1.15 - h / 2.6, 0, 1) : 0.5;
+      if (rnd() > 0.22 + w * 0.78) continue;
+      return { x, z, h };
+    }
+    return null;
+  }
+  const c = new THREE.Color();
+  const hideIM = im => { dummy.position.set(0, -60, 0); dummy.quaternion.identity();
+    dummy.scale.set(0, 0, 0); dummy.updateMatrix();
+    for (let i = 0; i < im.count; i++) im.setMatrixAt(i, dummy.matrix); };
+  // palms on the new coasts
+  const O_PALMS = 18, oPalmTrunk = makeIM(palmTrunkGeo(), MAT.palmTrunk, O_PALMS),
+        oFrond = makeIM(frondGeo(), MAT.frond, O_PALMS * 13),
+        oCoco = makeIM(new THREE.SphereGeometry(0.17, 8, 6), MAT.coconut, O_PALMS * 4, false);
+  [oPalmTrunk, oFrond, oCoco].forEach(hideIM);
+  let placed = 0;
+  for (let i = 0; i < O_PALMS; i++) {
+    const sp = outerSpot(0.25, 3.4, 'coast', 4.2); if (!sp) continue;
+    const sc = rr(0.85, 1.25), baseQ = quatFromEuler(0, rr(0, 6.3), 0);
+    const node = { type: 'wood', name: 'Palm tree', x: sp.x, z: sp.z, y: sp.h, hp: 4, maxHp: 4, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.42 * sc };
+    addPart(node, oPalmTrunk, i, new THREE.Vector3(sp.x, sp.h - 0.1, sp.z), baseQ, new THREE.Vector3(sc, sc, sc));
+    const topLocal = new THREE.Vector3(1.15, 5.6, 0).multiplyScalar(sc).applyQuaternion(baseQ);
+    const top = new THREE.Vector3(sp.x + topLocal.x, sp.h - 0.1 + topLocal.y, sp.z + topLocal.z);
+    for (let f = 0; f < 13; f++) {
+      const yaw = (f / 13) * Math.PI * 2 + rr(-0.18, 0.18);
+      const pitch = f % 2 === 0 ? rr(0.72, 1.0) : rr(1.18, 1.52);
+      const qq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0))
+        .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, 0, 0)));
+      addPart(node, oFrond, i * 13 + f, top, qq, new THREE.Vector3(sc, sc * rr(0.9, 1.08), sc));
+      c.setRGB(0.74 + rnd() * 0.2, 0.98 + rnd() * 0.16, 0.84 + rnd() * 0.22); oFrond.setColorAt(i * 13 + f, c);
+    }
+    for (let k = 0; k < 4; k++) {
+      const a = rr(0, Math.PI * 2);
+      addPart(node, oCoco, i * 4 + k, new THREE.Vector3(top.x + Math.cos(a) * 0.3, top.y - 0.28, top.z + Math.sin(a) * 0.3), qIdentity, new THREE.Vector3(1, 1, 1));
+    }
+    nodes.push(node); placed++;
+  }
+  outerNodeStats.palms = placed;
+  // leafy forest trees
+  const O_LEAFY = 18, oLeafTrunk = makeIM(leafyTrunkGeo, MAT.trunk, O_LEAFY),
+        oBranch = makeIM(branchGeo, MAT.trunk, O_LEAFY * 3),
+        oCanopy = makeIM(canopyGeo(), MAT.canopy, O_LEAFY * 4);
+  [oLeafTrunk, oBranch, oCanopy].forEach(hideIM);
+  placed = 0;
+  for (let i = 0; i < O_LEAFY; i++) {
+    const sp = outerSpot(0.7, 6.2, 'forest', 4.2); if (!sp) continue;
+    const sc = rr(0.95, 1.45);
+    const node = { type: 'wood', name: 'Tree', x: sp.x, z: sp.z, y: sp.h, hp: 5, maxHp: 5, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.4 * sc };
+    addPart(node, oLeafTrunk, i, new THREE.Vector3(sp.x, sp.h + 1.6 * sc, sp.z),
+      quatFromEuler(rr(-0.06, 0.06), rr(0, 6.3), rr(-0.06, 0.06)), new THREE.Vector3(sc, sc, sc));
+    for (let b = 0; b < 3; b++) {
+      const ba = (b / 3) * Math.PI * 2 + rr(-0.4, 0.4);
+      addPart(node, oBranch, i * 3 + b, new THREE.Vector3(sp.x + 0.12 * sc, sp.h + rr(2.4, 3.0) * sc, sp.z),
+        quatFromEuler(Math.sin(ba) * rr(0.55, 0.85), 0, -Math.cos(ba) * rr(0.55, 0.85)),
+        new THREE.Vector3(sc, sc * rr(0.85, 1.15), sc));
+    }
+    [[0, 4.3, 0, 1.25], [1.05, 3.7, 0.4, 0.85], [-0.95, 3.85, -0.35, 0.8], [0.25, 3.55, -0.95, 0.72]].forEach((b, bi) => {
+      addPart(node, oCanopy, i * 4 + bi, new THREE.Vector3(sp.x + b[0] * sc, sp.h + b[1] * sc, sp.z + b[2] * sc),
+        quatFromEuler(rr(0, 3), rr(0, 3), rr(0, 3)), new THREE.Vector3(b[3] * sc, b[3] * sc * 0.88, b[3] * sc));
+      c.setRGB(0.72 + rnd() * 0.3, 0.94 + rnd() * 0.16, 0.68 + rnd() * 0.12); oCanopy.setColorAt(i * 4 + bi, c);
+    });
+    nodes.push(node); placed++;
+  }
+  outerNodeStats.leafy = placed;
+  // rocks + ore in the rocky country
+  const O_ROCKS = 16, oRock = makeIM(rockGeo(3), MAT.rock, O_ROCKS);
+  hideIM(oRock); placed = 0;
+  for (let i = 0; i < O_ROCKS; i++) {
+    const sp = outerSpot(0.3, 8.6, 'rocky', 3.4); if (!sp) continue;
+    const sc = rr(0.6, 1.25);
+    const node = { type: 'stone', name: 'Rock', x: sp.x, z: sp.z, y: sp.h, hp: 4, maxHp: 4, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.88 * sc };
+    addPart(node, oRock, i, new THREE.Vector3(sp.x, sp.h + sc * 0.42, sp.z),
+      quatFromEuler(rr(0, 3), rr(0, 3), rr(0, 3)), new THREE.Vector3(sc, sc * 0.78, sc));
+    const v = 0.85 + rnd() * 0.3; c.setRGB(v, v, v * 1.02); oRock.setColorAt(i, c);
+    nodes.push(node); placed++;
+  }
+  outerNodeStats.rocks = placed;
+  const O_ORE = 8, oOre = makeIM(rockGeo(17), MAT.oreRock, O_ORE),
+        oOreChunk = makeIM(new THREE.OctahedronGeometry(0.17, 0), MAT.oreChunk, O_ORE * 9, false);
+  [oOre, oOreChunk].forEach(hideIM); placed = 0;
+  for (let i = 0; i < O_ORE; i++) {
+    const sp = outerSpot(1.2, 8.8, 'rocky', 4.0); if (!sp) continue;
+    const sc = rr(0.75, 1.2);
+    const node = { type: 'ore', name: 'Metal ore', x: sp.x, z: sp.z, y: sp.h, hp: 5, maxHp: 5, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.95 * sc };
+    addPart(node, oOre, i, new THREE.Vector3(sp.x, sp.h + sc * 0.42, sp.z),
+      quatFromEuler(rr(0, 3), rr(0, 3), rr(0, 3)), new THREE.Vector3(sc, sc * 0.82, sc));
+    for (let k = 0; k < 9; k++) {
+      const a = rr(0, Math.PI * 2), e = rr(-0.15, 1.15), rad = sc * 0.86;
+      addPart(node, oOreChunk, i * 9 + k,
+        new THREE.Vector3(sp.x + Math.cos(a) * Math.cos(e) * rad, sp.h + sc * 0.42 + Math.sin(e) * rad * 0.8, sp.z + Math.sin(a) * Math.cos(e) * rad),
+        quatFromEuler(rr(0, 3), rr(0, 3), rr(0, 3)), new THREE.Vector3(rr(0.55, 1.0), rr(1.1, 2.1), rr(0.55, 1.0)));
+    }
+    nodes.push(node); placed++;
+  }
+  outerNodeStats.ore = placed;
+  // hemp in meadow/valley, berries in valley/meadow, mushrooms in forest
+  const O_FIBER = 18, oHempIMs = [];
+  for (let v = 0; v < HEMP_VARIANTS; v++) {
+    const geos = hempPlantGeos(v + 1);
+    oHempIMs.push({ stem: makeIM(geos.stemGeo, MAT.hempStalk, Math.ceil(O_FIBER / HEMP_VARIANTS), false),
+                    leaf: makeIM(geos.leafGeo, MAT.hempLeaf, Math.ceil(O_FIBER / HEMP_VARIANTS), false) });
+  }
+  oHempIMs.forEach(h => { hideIM(h.stem); hideIM(h.leaf); });
+  placed = 0;
+  for (let i = 0; i < O_FIBER; i++) {
+    const sp = outerSpot(0.6, 4.6, i % 2 ? 'meadow' : 'valley', 2.8); if (!sp) continue;
+    const sc = rr(0.92, 1.08), variant = oHempIMs[i % HEMP_VARIANTS], idx = Math.floor(i / HEMP_VARIANTS);
+    const node = { type: 'fiber', name: 'Hemp plant', x: sp.x, z: sp.z, y: sp.h, hp: 3, maxHp: 3, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.35 };
+    const quat = quatFromEuler(rr(-0.03, 0.03), rr(0, 6.3), rr(-0.03, 0.03));
+    const pos = new THREE.Vector3(sp.x, sp.h - 0.02, sp.z);
+    const scale = new THREE.Vector3(sc * 0.84, sc * rr(0.92, 1.0), sc * 0.84);
+    addPart(node, variant.stem, idx, pos, quat, scale);
+    addPart(node, variant.leaf, idx, pos, quat, scale);
+    c.setRGB(0.78 + rnd() * 0.16, 1.1 + rnd() * 0.16, 0.94 + rnd() * 0.18); variant.leaf.setColorAt(idx, c);
+    nodes.push(node); placed++;
+  }
+  outerNodeStats.hemp = placed;
+  const O_BUSH = 12, oBushIMs = bushGeosList.map(g => ({
+    twig: makeIM(g.twigGeo, MAT.bushTwig, Math.ceil(O_BUSH / BUSH_VARIANTS), false),
+    leaf: makeIM(g.leafGeo, MAT.bushLeaf, Math.ceil(O_BUSH / BUSH_VARIANTS)) }));
+  oBushIMs.forEach(b => { hideIM(b.twig); hideIM(b.leaf); });
+  const oBerry = makeIM(new THREE.SphereGeometry(0.062, 7, 5), MAT.berry, O_BUSH * 14, false);
+  hideIM(oBerry); placed = 0;
+  for (let i = 0; i < O_BUSH; i++) {
+    const sp = outerSpot(0.6, 4.4, i % 2 ? 'valley' : 'meadow', 3.0); if (!sp) continue;
+    const sc = rr(0.85, 1.15), variant = oBushIMs[i % BUSH_VARIANTS], vidx = Math.floor(i / BUSH_VARIANTS);
+    const node = { type: 'berry', name: 'Berry bush', x: sp.x, z: sp.z, y: sp.h, hp: 3, maxHp: 3, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.58 * sc };
+    const bquat = quatFromEuler(rr(-0.04, 0.04), rr(0, 6.3), rr(-0.04, 0.04));
+    const bpos = new THREE.Vector3(sp.x, sp.h - 0.02, sp.z);
+    const bscale = new THREE.Vector3(sc, sc * rr(0.9, 1.05), sc);
+    addPart(node, variant.twig, vidx, bpos, bquat, bscale);
+    addPart(node, variant.leaf, vidx, bpos, bquat, bscale);
+    c.setRGB(1.08 + rnd() * 0.22, 0.9 + rnd() * 0.16, 0.7 + rnd() * 0.16); variant.leaf.setColorAt(vidx, c);
+    for (let b = 0; b < 14; b++) {
+      const cl = Math.floor(b / 3), a = cl * 2.4 + rr(-0.35, 0.35), e = rr(0.05, 1.05), rad = rr(0.62, 0.82) * sc;
+      addPart(node, oBerry, i * 14 + b,
+        new THREE.Vector3(sp.x + Math.cos(a) * Math.cos(e) * rad, sp.h + (0.34 + Math.sin(e) * 0.62) * sc, sp.z + Math.sin(a) * Math.cos(e) * rad),
+        qIdentity, new THREE.Vector3(rr(0.8, 1.15), rr(0.8, 1.15), rr(0.8, 1.15)));
+    }
+    nodes.push(node); placed++;
+  }
+  outerNodeStats.berry = placed;
+  const O_SHROOM = 10,
+        oShStem = makeIM(new THREE.CylinderGeometry(0.028, 0.042, 0.3, 8), MAT.shroomStem, O_SHROOM * SHROOM_PER, false),
+        oShCap = makeIM(new THREE.SphereGeometry(0.11, 14, 9, 0, Math.PI * 2, 0, Math.PI / 2), MAT.shroomCap, O_SHROOM * SHROOM_PER),
+        oShSpot = makeIM(new THREE.SphereGeometry(0.014, 7, 5), MAT.shroomSpot, O_SHROOM * SHROOM_PER * SHROOM_SPOTS, false);
+  [oShStem, oShCap, oShSpot].forEach(hideIM); placed = 0;
+  for (let i = 0; i < O_SHROOM; i++) {
+    const sp = outerSpot(0.7, 5.6, 'forest', 3.4); if (!sp) continue;
+    const node = { type: 'mushroom', name: 'Mushrooms', x: sp.x, z: sp.z, y: sp.h, hp: 1, maxHp: 1, alive: true, respawnT: 0, parts: [], shake: 0 };
+    for (let m = 0; m < SHROOM_PER; m++) {
+      const a = rr(0, Math.PI * 2), rad = m === 0 ? 0 : rr(0.12, 0.48);
+      const mx = sp.x + Math.cos(a) * rad, mz = sp.z + Math.sin(a) * rad, mh = terrainH(mx, mz);
+      const totalH = m === 0 ? rr(0.32, 0.4) : rr(0.18, 0.34);
+      const capR = Math.min(0.13, Math.max(0.065, totalH * rr(0.3, 0.38)));
+      const capH = capR * 0.72, stemH = Math.max(0.1, totalH - capH);
+      const leanQ = quatFromEuler(rr(-0.07, 0.07), rr(0, 6.3), rr(-0.07, 0.07));
+      addPart(node, oShStem, i * SHROOM_PER + m, new THREE.Vector3(mx, mh + stemH / 2, mz), leanQ,
+        new THREE.Vector3(rr(0.85, 1.1), stemH / 0.3, rr(0.85, 1.1)));
+      addPart(node, oShCap, i * SHROOM_PER + m, new THREE.Vector3(mx, mh + stemH, mz), leanQ,
+        new THREE.Vector3(capR / 0.11, capR / 0.11 * 0.72, capR / 0.11));
+      for (let k = 0; k < SHROOM_SPOTS; k++) {
+        const sa = rr(0, Math.PI * 2), se = rr(0.25, 1.05);
+        addPart(node, oShSpot, (i * SHROOM_PER + m) * SHROOM_SPOTS + k,
+          new THREE.Vector3(mx + Math.cos(sa) * Math.sin(se) * capR, mh + stemH + Math.cos(se) * capH + 0.004,
+            mz + Math.sin(sa) * Math.sin(se) * capR),
+          qIdentity, new THREE.Vector3(rr(0.7, 1.2), 0.4, rr(0.7, 1.2)));
+      }
+    }
+    nodes.push(node); placed++;
+  }
+  outerNodeStats.mushroom = placed;
+  for (const im of [oPalmTrunk, oFrond, oCoco, oLeafTrunk, oBranch, oCanopy, oRock, oOre, oOreChunk,
+                    ...oHempIMs.flatMap(h => [h.stem, h.leaf]), ...oBushIMs.flatMap(b => [b.twig, b.leaf]),
+                    oBerry, oShStem, oShCap, oShSpot]) {
+    im.instanceMatrix.needsUpdate = true;
+    if (im.instanceColor) im.instanceColor.needsUpdate = true;
+  }
+}
+
 // ---------- v52 denser vegetation / v53 no fake trees ----------
 // Grass/flowers/ferns/leaf litter are decorative; the extra palms,
 // leafy trees and bushes are REAL gather nodes (wood / fiber) with hp,
@@ -1859,7 +2165,7 @@ function setVegetationDensity(tier) {
   const clearOfDecor = (x, z, d) => decorSpots.every(c => (c.x - x) ** 2 + (c.z - z) ** 2 > d * d);
   const inSpawnCorridor = (x, z) => z > 25 && Math.abs(x) < 11;
   const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
-  function vegSpot(freshFrac, nodeFrac) {
+  function vegSpot(freshFrac, nodeFrac, outer = false) {
     for (let tries = 0; tries < 40; tries++) {
       const roll = rnd();
       let x, z;
@@ -1881,11 +2187,11 @@ function setVegetationDensity(tier) {
         const a = rnd() * Math.PI * 2, d = rr(1.1, 3.4);
         x = host.x + Math.cos(a) * d; z = host.z + Math.sin(a) * d;
       } else {
-        const a = rnd() * Math.PI * 2, r = 3.5 + Math.sqrt(rnd()) * 45;
+        const a = rnd() * Math.PI * 2, r = outer ? 47 + Math.sqrt(rnd()) * 29 : 3.5 + Math.sqrt(rnd()) * 45;
         x = Math.cos(a) * r; z = Math.sin(a) * r;
       }
       const h = terrainH(x, z), r = Math.hypot(x, z);
-      if (h < 0.5 || h > 5.6 || r > 50) continue;
+      if (h < 0.5 || h > (outer ? 8.4 : 5.6) || r > (outer ? 78 : 50)) continue;
       if (freshNorm(x, z) < 1.06 || streamInfo(x, z).d < 1.25) continue; // not in the water
       if (slopeAt(x, z) > 0.85) continue;
       if (r < 6.5) continue;                       // home plateau centre clear
@@ -1912,7 +2218,7 @@ function setVegetationDensity(tier) {
   const c = new THREE.Color();
 
   // --- extra palms + leafy trees: real wood gather nodes ---
-  const DECOR_PALMS = 12, DECOR_LEAFY = 10;
+  const DECOR_PALMS = 20, DECOR_LEAFY = 18; // v82: extra 8+8 in the outer ring
   const decorPalmTrunkIM = makeIM(palmTrunkGeo(), MAT.palmTrunk, DECOR_PALMS);
   const decorFrondIM = makeIM(frondGeo(), MAT.frond, DECOR_PALMS * 13);
   const decorLeafyTrunkIM = makeIM(leafyTrunkGeo, MAT.trunk, DECOR_LEAFY);
@@ -1923,9 +2229,9 @@ function setVegetationDensity(tier) {
     dummy.updateMatrix();
     for (let i = 0; i < im.count; i++) im.setMatrixAt(i, dummy.matrix);
   }
-  const decorSpot = (minH, maxH) => {
-    for (let tries = 0; tries < 260; tries++) {
-      const a = rnd() * Math.PI * 2, r = 22.5 + Math.sqrt(rnd()) * 26;
+  const decorSpot = (minH, maxH, outer = false) => {
+    for (let tries = 0; tries < 320; tries++) {
+      const a = rnd() * Math.PI * 2, r = outer ? 48 + Math.sqrt(rnd()) * 27 : 22.5 + Math.sqrt(rnd()) * 26;
       const x = Math.cos(a) * r, z = Math.sin(a) * r, h = terrainH(x, z);
       if (h < minH || h > maxH || inSpawnCorridor(x, z)) continue;
       if (freshNorm(x, z) < 1.5 || streamInfo(x, z).d < 4) continue;
@@ -1937,7 +2243,7 @@ function setVegetationDensity(tier) {
   };
   let decorPalmsPlaced = 0;
   for (let i = 0; i < DECOR_PALMS; i++) {
-    const s = decorSpot(0.25, 3.2); if (!s) continue;
+    const s = decorSpot(0.25, 3.4, i >= 12); if (!s) continue;
     const lean = rr(0, Math.PI * 2), sc = rr(0.8, 1.25), palmWarm = rnd();
     const baseQ = quatFromEuler(0, lean, 0);
     const node = { type: 'wood', name: 'Palm tree', x: s.x, z: s.z, y: s.h, hp: 4, maxHp: 4, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.42 * sc };
@@ -1959,7 +2265,7 @@ function setVegetationDensity(tier) {
   }
   let decorLeafyPlaced = 0;
   for (let i = 0; i < DECOR_LEAFY; i++) {
-    const s = decorSpot(0.8, 4.6); if (!s) continue;
+    const s = decorSpot(0.8, i >= 10 ? 6.2 : 4.6, i >= 10); if (!s) continue;
     const sc = rr(0.85, 1.4);
     const crownFam = rnd();
     const crownBase = crownFam < 0.38 ? [0.92, 1.0, 0.68] : crownFam < 0.72 ? [1.08, 1.1, 0.72] : [0.72, 0.94, 0.7];
@@ -1992,7 +2298,7 @@ function setVegetationDensity(tier) {
   }
 
   // --- bushes (deep emerald/olive, darker than berry bushes): fiber nodes ---
-  const DECOR_BUSH = 72;
+  const DECOR_BUSH = 108; // v82: +36 outer-ring bushes
   const decorBushIMs = bushGeosList.map(g => ({
     twig: makeIM(g.twigGeo, MAT.bushTwig, Math.ceil(DECOR_BUSH / BUSH_VARIANTS), false),
     leaf: makeIM(g.leafGeo, MAT.bushLeaf, Math.ceil(DECOR_BUSH / BUSH_VARIANTS))
@@ -2000,7 +2306,7 @@ function setVegetationDensity(tier) {
   const decorBushCounts = [0, 0, 0];
   let bushesPlaced = 0;
   for (let i = 0; i < DECOR_BUSH * 6 && bushesPlaced < DECOR_BUSH; i++) {
-    const s = vegSpot(0.3, 0.3); if (!s) continue;
+    const s = vegSpot(0.3, 0.3, bushesPlaced >= 72); if (!s) continue;
     const r = Math.hypot(s.x, s.z);
     if (r < 15 || inSpawnCorridor(s.x, s.z)) continue;
     if (!clearOfNodes(s.x, s.z, 2.2) || !clearOfDecor(s.x, s.z, 1.9)) continue;
@@ -2031,7 +2337,7 @@ function setVegetationDensity(tier) {
   });
 
   // --- grass tufts: cross-plane blades, wind sway ---
-  const GRASS = 4600;
+  const GRASS = 7200; // v82: +2600 outer-ring tufts
   const grassTex = (() => {
     const cv = document.createElement('canvas'); cv.width = cv.height = 128;
     const ctx = cv.getContext('2d');
@@ -2050,7 +2356,7 @@ function setVegetationDensity(tier) {
     addTripWobble(new THREE.MeshStandardMaterial({ map: grassTex, alphaTest: 0.32, side: THREE.DoubleSide, roughness: 1 }), 0.06), GRASS, false);
   const grassSpots = [];
   for (let i = 0; i < GRASS * 2 && grassSpots.length < GRASS; i++) {
-    const s = vegSpot(0.2, 0.28); if (s) grassSpots.push(s);
+    const s = vegSpot(0.2, 0.28, grassSpots.length >= 4600); if (s) grassSpots.push(s);
   }
   shuffle(grassSpots).forEach((s, i) => {
     dummy.position.set(s.x, s.h - 0.02, s.z);
@@ -2071,7 +2377,7 @@ function setVegetationDensity(tier) {
   registerVegDensity(grassIM, grassSpots.length);
 
   // --- ferns: arcing serrated fronds, denser near freshwater ---
-  const FERNS = 520;
+  const FERNS = 820;
   const fernGeo = (() => {
     const pos = [], col = [], uv = [];
     let sd = 987654;
@@ -2111,7 +2417,7 @@ function setVegetationDensity(tier) {
     addTripWobble(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.92 }), 0.04), FERNS, false);
   const fernSpots = [];
   for (let i = 0; i < FERNS * 2 && fernSpots.length < FERNS; i++) {
-    const s = vegSpot(0.42, 0.33); if (s) fernSpots.push(s);
+    const s = vegSpot(0.42, 0.33, fernSpots.length >= 520); if (s) fernSpots.push(s);
   }
   shuffle(fernSpots).forEach((s, i) => {
     dummy.position.set(s.x, s.h - 0.02, s.z);
@@ -2126,7 +2432,7 @@ function setVegetationDensity(tier) {
   registerVegDensity(fernIM, fernSpots.length);
 
   // --- flowers on stems ---
-  const FLOW = 360;
+  const FLOW = 560;
   const stemGeo = new THREE.CylinderGeometry(0.011, 0.017, 0.36, 5); stemGeo.translate(0, 0.18, 0);
   const flowStemIM = makeIM(stemGeo,
     addTripWobble(new THREE.MeshStandardMaterial({ color: 0x6f9450, roughness: 0.95 }), 0.03), FLOW, false);
@@ -2135,7 +2441,7 @@ function setVegetationDensity(tier) {
   const palette = [0xd98aa0, 0xe8c96a, 0xf4f0e2, 0xa98fc4, 0xe09a5e, 0xc65a72, 0xe8e2f0];
   const flowSpots = [];
   for (let i = 0; i < FLOW * 2 && flowSpots.length < FLOW; i++) {
-    const s = vegSpot(0.18, 0.2); if (s) flowSpots.push(s);
+    const s = vegSpot(0.18, 0.2, flowSpots.length >= 360); if (s) flowSpots.push(s);
   }
   shuffle(flowSpots).forEach((s, i) => {
     const sc = rr(0.8, 1.35), yaw = rr(0, 6.3);
@@ -2160,7 +2466,7 @@ function setVegetationDensity(tier) {
   registerVegDensity(flowHeadIM, flowSpots.length);
 
   // --- leaf litter under trees and in undergrowth ---
-  const LITTER = 850;
+  const LITTER = 1300;
   const litterTex = (() => {
     const cv = document.createElement('canvas'); cv.width = cv.height = 128;
     const ctx = cv.getContext('2d');
@@ -2179,7 +2485,7 @@ function setVegetationDensity(tier) {
       polygonOffset: true, polygonOffsetFactor: -1 }), LITTER, false);
   const litterSpots = [];
   for (let i = 0; i < LITTER * 2 && litterSpots.length < LITTER; i++) {
-    const s = vegSpot(0.12, 0.55); if (s) litterSpots.push(s);
+    const s = vegSpot(0.12, 0.55, litterSpots.length >= 850); if (s) litterSpots.push(s);
   }
   shuffle(litterSpots).forEach((s, i) => {
     dummy.position.set(s.x, s.h + 0.025, s.z);
@@ -2198,7 +2504,7 @@ function setVegetationDensity(tier) {
     grass: grassSpots.length, ferns: fernSpots.length, flowers: flowSpots.length,
     litter: litterSpots.length, decorBushes: bushesPlaced,
     decorPalms: decorPalmsPlaced, decorLeafy: decorLeafyPlaced,
-    decorColliders: decorColliders.length, gatherTrees: decorPalmsPlaced + decorLeafyPlaced, gatherBushes: bushesPlaced, densityFactor: 1,
+    decorColliders: decorColliders.length, outerNodes: outerNodeStats, gatherTrees: decorPalmsPlaced + decorLeafyPlaced, gatherBushes: bushesPlaced, densityFactor: 1,
     plantPalette: 'grass yellow-green patches / bushes deep emerald-olive / berry warm reddish-olive / hemp vivid blue-green / ferns dark teal / palms blue-green / leafy olive-yellow-green'
   });
 }
@@ -9373,11 +9679,11 @@ const ANIMAL_MAKERS = { crab: makeCrab, chicken: makeChicken, pig: makePig, cow:
 // crabs on the shoreline (two near the south spawn beach) -- spawns
 // and respawns there, and wanders back toward it if it strays far.
 const ANIMAL_HOMES = {
-  crab:    [[12, 40], [-8, 42], [38, 10], [-38, 20]],
-  chicken: [[-14, 28], [20, 14], [-28, -8], [8, 34]],
-  pig:     [[18, 24], [-24, 18], [14, 30], [-36, 2]],
-  cow:     [[-18, -18], [24, -6], [-14, 28], [8, -32]]
-};
+  crab:    [[12, 40], [-8, 42], [38, 10], [-38, 20], [74, 14]],
+  chicken: [[-14, 28], [20, 14], [-28, -8], [8, 34], [58, 38]],
+  pig:     [[18, 24], [-24, 18], [14, 30], [-36, 2], [-52, -24]],
+  cow:     [[-18, -18], [24, -6], [-14, 28], [8, -32], [48, 44]]
+}; // v82: fifth home of each species in the outer ring
 function animalSpawnPos(type, awayFromPlayer = 0, home = null) {
   const def = ANIMAL_DEFS[type];
   const homes = home ? [home] : (ANIMAL_HOMES[type] || []);
@@ -9392,12 +9698,12 @@ function animalSpawnPos(type, awayFromPlayer = 0, home = null) {
     }
   }
   for (let tries = 0; tries < 90; tries++) {
-    const s = scatterPos(def.minH, def.maxH, type === 'crab' ? 30 : 9, 52);
+    const s = scatterPos(def.minH, def.maxH, type === 'crab' ? 30 : 9, 74);
     if (!s) continue;
     if (awayFromPlayer && Math.hypot(s.x - player.position.x, s.z - player.position.z) < awayFromPlayer) continue;
     return s;
   }
-  return scatterPos(def.minH, def.maxH, 8, 52) || { x: 14, z: 14, h: terrainH(14, 14) };
+  return scatterPos(def.minH, def.maxH, 8, 74) || { x: 14, z: 14, h: terrainH(14, 14) };
 }
 function spawnAnimal(type, atPos) {
   const def = ANIMAL_DEFS[type];
@@ -9435,10 +9741,10 @@ function spawnAnimal(type, atPos) {
   if (type !== 'stalker') animalAttachGlb(a); // async; procedural shows until the GLB lands (stalker is procedural-only)
   return a;
 }
-// v81: Maa wanted a few more animals -- 4 of each species (was 3),
-// 16 total, each with its own habitat patch above.
-for (const t of ['crab', 'crab', 'crab', 'crab', 'chicken', 'chicken', 'chicken', 'chicken',
-                 'pig', 'pig', 'pig', 'pig', 'cow', 'cow', 'cow', 'cow'])
+// v81: 4 of each species; v82 bigger island: 5 of each, 20 total,
+// the fifth of each species living in the outer ring.
+for (const t of ['crab', 'crab', 'crab', 'crab', 'crab', 'chicken', 'chicken', 'chicken', 'chicken', 'chicken',
+                 'pig', 'pig', 'pig', 'pig', 'pig', 'cow', 'cow', 'cow', 'cow', 'cow'])
   spawnAnimal(t);
 
 // ---------- v78 night stalkers ----------
@@ -9512,14 +9818,14 @@ function stalkerSpawnPos(i, n) {
     const ang = (i / Math.max(n, 1)) * Math.PI * 2 + Math.random() * 1.4 + tries * 0.37;
     const r = 22 + Math.random() * 9;
     const x = player.position.x + Math.sin(ang) * r, z = player.position.z + Math.cos(ang) * r;
-    if (Math.hypot(x, z) > 54) continue;
+    if (Math.hypot(x, z) > 84) continue; // v82 bigger island
     const h = terrainH(x, z);
     if (h < 0.35 || h > 5.5) continue;
     if (freshNorm(x, z) < 1.15 || streamInfo(x, z).d < 2.2) continue;
     if (groundHeightAt(x, z, h + 3) > h + 0.4) continue; // not on/inside a base
     return { x, z, h };
   }
-  const s = scatterPos(0.4, 5, 20, 52);
+  const s = scatterPos(0.4, 6.5, 20, 74);
   return s || { x: player.position.x + 24, z: player.position.z, h: terrainH(player.position.x + 24, player.position.z) };
 }
 function spawnStalkers(n) {
@@ -10866,22 +11172,42 @@ function thirdPersonCamDist(origin, dir) {
 // 900 s cycle, 11 min day + 4 min night).
 const skyDayTop = new THREE.Color(0x5d8fae), skyDayHor = new THREE.Color(0xdfe7e2);
 const skyDuskTop = new THREE.Color(0x4a5a7d), skyDuskHor = new THREE.Color(0xe0a06a);
+const skyDawnTop = new THREE.Color(0x5d6f9d), skyDawnHor = new THREE.Color(0xf59a4e);
+const skySunsetTop = new THREE.Color(0x4c4a7d), skySunsetHor = new THREE.Color(0xe86a7a);
+const fogDawn = new THREE.Color(0xe8b083), fogSunset = new THREE.Color(0xd98a92);
+const sunDawn = new THREE.Color(0xff8f3d), sunSunset = new THREE.Color(0xff6a5e);
+let sunDirNow = new THREE.Vector3(0, 1, 0), sunDuskNow = 0, sunDawnNow = 1;
 const skyNightTop = new THREE.Color(0x0a1428), skyNightHor = new THREE.Color(0x24344d);
 const fogDay = new THREE.Color(0xc3d2d2), fogNight = new THREE.Color(0x1a2733), fogDusk = new THREE.Color(0xd9b08c);
 const sunWarm = new THREE.Color(0xffb066), sunNoon = new THREE.Color(0xfff2d8);
 function updateSky() {
   const p = state.cycle;
   let elev, azim;
-  if (p < DAY_FRAC) { const t = p / DAY_FRAC; elev = Math.sin(t * Math.PI); azim = lerp(-1.25, 1.25, t); }
-  else { const t = (p - DAY_FRAC) / (1 - DAY_FRAC); elev = -Math.sin(t * Math.PI) * 0.55; azim = lerp(1.25, Math.PI * 2 - 1.25, t); }
-  const sunDir = new THREE.Vector3(Math.sin(azim) * Math.cos(elev * 1.15), Math.sin(elev * 1.15), -Math.cos(azim) * 0.55).normalize();
+  // v82 sun path: rises in the east (+x), crosses the southern sky
+  // (+z) at noon, sets in the west -- so sunrise/sunset happen over
+  // the sea on both sides and shadows sweep across the island.
+  if (p < DAY_FRAC) { const t = p / DAY_FRAC; elev = Math.sin(t * Math.PI); azim = t; }
+  else { const t = (p - DAY_FRAC) / (1 - DAY_FRAC); elev = -Math.sin(t * Math.PI) * 0.55; azim = 1 + t; }
+  const sunAng = Math.PI * azim; // cos: +1 east at dawn -> -1 west at dusk, on below horizon at night
+  const sunDir = new THREE.Vector3(Math.cos(sunAng) * Math.cos(elev * 1.12),
+    Math.sin(elev * 1.12), 0.48 * Math.sin(Math.PI * Math.min(azim, 1)) * (azim <= 1 ? 1 : -0.4)).normalize();
+  sunDirNow.copy(sunDir);
+  // dawnT: 1 through the morning, easing to 0 for the evening --
+  // sunrise burns orange, sunset goes pink/red (Maa's direction)
+  const dawnT = p < DAY_FRAC ? 1 - sstep(0.45, 0.92, p / DAY_FRAC) : 0;
+  sunDawnNow = dawnT;
   const dayT = sstep(-0.06, 0.32, elev);
   const duskT = (1 - Math.abs(elev)) * sstep(-0.25, 0.02, elev) * (1 - sstep(0.16, 0.42, elev));
-  skyUni.topColor.value.copy(skyNightTop).lerp(skyDayTop, dayT).lerp(skyDuskTop, duskT * 0.55);
-  skyUni.horizonColor.value.copy(skyNightHor).lerp(skyDayHor, dayT).lerp(skyDuskHor, duskT * 0.85);
+  const duskTop = skySunsetTop.clone().lerp(skyDawnTop, dawnT);
+  const duskHor = skySunsetHor.clone().lerp(skyDawnHor, dawnT);
+  skyUni.topColor.value.copy(skyNightTop).lerp(skyDayTop, dayT).lerp(duskTop, duskT * 0.62);
+  skyUni.horizonColor.value.copy(skyNightHor).lerp(skyDayHor, dayT).lerp(duskHor, duskT * 0.9);
   skyUni.sunDir.value.copy(sunDir);
-  skyUni.sunColor.value.copy(sunWarm).lerp(sunNoon, clamp(elev * 1.6, 0, 1));
-  skyUni.sunI.value = sstep(-0.14, 0.05, elev);
+  skyUni.sunColor.value.copy(sunSunset).lerp(sunDawn, dawnT)
+    .lerp(sunNoon, clamp(elev * 1.7, 0, 1));
+  skyUni.sunI.value = sstep(-0.16, 0.03, elev);
+  skyUni.duskI.value = duskT; skyUni.dawnT.value = dawnT;
+  sunDuskNow = duskT;
   // moon rides opposite the sun, highest at midnight
   const moonDir = sunDir.clone().multiplyScalar(-1);
   moonDir.y = Math.max(0.14, -sunDir.y); moonDir.normalize();
@@ -10889,26 +11215,29 @@ function updateSky() {
   skyUni.moonDir.value.copy(moonDir);
   skyUni.moonI.value = nightT;
   skyUni.uTime.value = elapsed;
-  scene.fog.color.copy(fogNight).lerp(fogDay, dayT).lerp(fogDusk, duskT * 0.6);
+  scene.fog.color.copy(fogNight).lerp(fogDay, dayT).lerp(fogSunset.clone().lerp(fogDawn, dawnT), duskT * 0.65);
   waterUni.uFogColor.value.copy(scene.fog.color);
   waterUni.uSunDir.value.copy(sunDir);
   waterUni.uSunColor.value.copy(skyUni.sunColor.value).multiplyScalar(0.25 + dayT * 0.75);
   waterUni.uSky.value.copy(skyUni.horizonColor.value);
   waterUni.uMoonDir.value.copy(moonDir);
-  waterUni.uNight.value = nightT;
+  waterUni.uNight.value = nightT; waterUni.uDusk.value = duskT;
   freshUni.uFogColor.value.copy(scene.fog.color);
   freshUni.uSunDir.value.copy(sunDir);
   freshUni.uSunColor.value.copy(waterUni.uSunColor.value);
   freshUni.uSky.value.copy(skyUni.horizonColor.value);
   freshUni.uMoonDir.value.copy(moonDir);
-  freshUni.uNight.value = nightT;
+  freshUni.uNight.value = nightT; freshUni.uDusk.value = duskT;
   // aerial perspective: long clear day view, warm dusk haze, closer night fog
-  scene.fog.near = lerp(38, 62, dayT) - duskT * 10;
-  scene.fog.far = lerp(165, 245, dayT) - duskT * 35;
-  sun.position.copy(player.position).addScaledVector(sunDir, 90);
+  scene.fog.near = lerp(42, 70, dayT) - duskT * 10;
+  scene.fog.far = lerp(185, 285, dayT) - duskT * 35; // v82 bigger island
+  // long golden shadows: light stays on from just below the horizon,
+  // lifted a touch so shadow direction stays stable at sunrise/sunset
+  const lightDir = sunDir.clone(); lightDir.y = Math.max(lightDir.y, 0.07); lightDir.normalize();
+  sun.position.copy(player.position).addScaledVector(lightDir, 110);
   sun.target.position.copy(player.position);
-  sun.intensity = 3.05 * sstep(-0.03, 0.22, elev) * (1 - duskT * 0.18);
-  sun.color.copy(sunWarm).lerp(sunNoon, clamp(elev * 1.7, 0, 1));
+  sun.intensity = 3.05 * sstep(-0.055, 0.20, elev) * (1 - duskT * 0.10);
+  sun.color.copy(sunSunset).lerp(sunDawn, dawnT).lerp(sunNoon, clamp(elev * 1.7, 0, 1));
   hemi.intensity = 0.30 + dayT * 0.42; // moonlit floor: night stays readable
   moon.position.copy(player.position).addScaledVector(moonDir, 90);
   moon.target.position.copy(player.position);
@@ -10917,16 +11246,28 @@ function updateSky() {
   rim.position.copy(player.position).addScaledVector(sunDir, -34); rim.position.y += 13;
   rim.target.position.copy(player.position);
   rim.intensity = dayT * 0.45 + duskT * 1.15;
-  rim.color.copy(sunWarm).lerp(sunNoon, clamp(elev * 1.4, 0, 1));
+  rim.color.copy(sunSunset).lerp(sunDawn, dawnT).lerp(sunNoon, clamp(elev * 1.4, 0, 1));
   scaleEnvironment(dayT);
   hemi.color.copy(skyUni.topColor.value).lerp(new THREE.Color(0xffffff), 0.45);
   stars.material.uniforms.uOpacity.value = nightT * 0.95;
   stars.material.uniforms.uTime.value = elapsed;
   stars.position.copy(camera.position);
   // clouds: white noon, amber dusk, dim blue-grey night
-  const cloudCol = new THREE.Color(0x39465e).lerp(new THREE.Color(0xffffff), dayT)
-    .lerp(new THREE.Color(0xffc9a0), duskT * 0.75);
-  for (const m of cloudMats) { m.color.copy(cloudCol); m.opacity = m.userData.baseOpacity * (0.62 + dayT * 0.55); }
+  const cloudCol = new THREE.Color(0x39465e).lerp(new THREE.Color(0xffffff), dayT);
+  const cloudLit = new THREE.Color(0xff7a6e).lerp(new THREE.Color(0xffa04e), dawnT);
+  const cloudPink = new THREE.Color(0xf2a0b8).lerp(new THREE.Color(0xffc08a), dawnT);
+  for (const cl of cloudGroup.children) {
+    // clouds toward the sun catch orange/pink fire on their lit side,
+    // clouds opposite stay dusky pink-grey (v82 sunrise/sunset)
+    const cd = Math.hypot(cl.position.x, cl.position.z) || 1;
+    const facing = clamp((cl.position.x / cd) * sunDir.x + (cl.position.z / cd) * sunDir.z, -1, 1);
+    const lit = duskT * sstep(-0.35, 0.95, facing);
+    const col = cloudCol.clone().lerp(cloudPink, duskT * 0.45).lerp(cloudLit, lit * 0.8);
+    for (const sp of cl.children) {
+      sp.material.color.copy(col);
+      sp.material.opacity = sp.material.userData.baseOpacity * (0.62 + dayT * 0.55) * (1 + lit * 0.25);
+    }
+  }
   // exposure: gentle night lift, golden-hour warmth, bright noon
   renderer.toneMappingExposure = 0.94 + dayT * 0.20 + duskT * 0.05;
   sunElev = elev;
@@ -10941,6 +11282,53 @@ function updateSky() {
   const hh = Math.floor(hours), mm = Math.floor((hours - hh) * 60);
   $('clockTime').textContent = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
   return dayT;
+}
+
+
+// v82 lens flare: soft DOM glow + ghost rings along the sun->centre
+// axis, only when looking near the sun and it is not occluded by
+// terrain or a building wall. Sits under the HUD (z7 < hud z10) and
+// capped well below blinding; quality tier 3 turns ghosts off.
+const sunFlareEl = document.getElementById('sunFlare');
+const sunGhostsEl = document.getElementById('sunGhosts');
+let flareSmooth = 0;
+function sunOccluded() {
+  const o = camera.position, d = sunDirNow;
+  for (let t = 3; t < 95; t += 3) {
+    const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t;
+    if (terrainH(x, z) > y + 0.25) return true;
+  }
+  const ex = o.x + d.x * 60, ez = o.z + d.z * 60;
+  return lineBlockedByBuilding(o.x, o.z, ex, ez, o.y - 1.2);
+}
+function updateSunFlare(dt) {
+  const fwd = new THREE.Vector3();
+  camera.getWorldDirection(fwd);
+  const facing = fwd.dot(sunDirNow);
+  const vis = skyUni.sunI.value;
+  let target = 0;
+  if (facing > 0.72 && vis > 0.02 && started && !lookPreview && !sunOccluded())
+    target = Math.pow(sstep(0.72, 0.995, facing), 1.4) * vis;
+  flareSmooth += (target - flareSmooth) * Math.min(1, dt * 6);
+  if (flareSmooth < 0.004) {
+    sunFlareEl.style.opacity = '0'; sunGhostsEl.style.opacity = '0'; return;
+  }
+  const p = camera.position.clone().addScaledVector(sunDirNow, 300).project(camera);
+  const sx = (p.x * 0.5 + 0.5) * innerWidth, sy = (-p.y * 0.5 + 0.5) * innerHeight;
+  const warm = sunDawnNow; // sunrise orange, sunset pink
+  sunFlareEl.style.transform = 'translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px) scale(' +
+    (0.8 + flareSmooth * 0.9 + sunDuskNow * 0.35).toFixed(3) + ')';
+  sunFlareEl.style.opacity = (flareSmooth * 0.62).toFixed(3);
+  sunFlareEl.style.filter = 'hue-rotate(' + ((1 - warm) * -18).toFixed(1) + 'deg)';
+  const ghosts = sunGhostsEl.children;
+  sunGhostsEl.style.opacity = qualityTier >= 3 ? '0' : (flareSmooth * 0.5).toFixed(3);
+  const cx = innerWidth / 2, cy = innerHeight / 2;
+  [[0.45, 54], [0.95, 92], [1.55, 140]].forEach(([k, size], i) => {
+    const g = ghosts[i]; if (!g) return;
+    g.style.left = (cx + (cx - sx) * k).toFixed(1) + 'px';
+    g.style.top = (cy + (cy - sy) * k).toFixed(1) + 'px';
+    g.style.width = g.style.height = size + 'px';
+  });
 }
 
 // ---------- main loop ----------
@@ -11589,6 +11977,7 @@ function animate() {
     updateCameraOcclusion(null, null, false); // first person / preview unchanged
   if (tripIntensityNow > 0) camera.rotation.z += Math.sin(elapsed * 1.05) * 0.055 * tripIntensityNow;
   sky.position.copy(camera.position);
+  updateSunFlare(dt);
   renderer.render(scene, camera);
 }
 updateSky(); refreshHUD();
@@ -11608,11 +11997,11 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   foundationSiteInfo, foundationDeckY, foundationOnPillars, foundationPillarList, resolvePillarCollisions, validatePlacement, supportBaseY, makePieceMesh, canDemolish, removePiece,
   inOpening, serializeBuildings, BUILD_DEFS, CELL, STOREY, MAX_STOREY,
   get buildMode() { return buildMode; }, get grounded() { return grounded; }, updateAnimals, hitAnimal, animalTarget, collectLoot, cookMeat, eatMeat, nearestLoot, nearestCampfireDist, spawnLoot, resolveCollisions, cameraBoomLimit, buildingCameraHit, thirdPersonCamDist, updateCameraOcclusion, pieceCamBounds, camFadedPieces, collidersNear, die, damagePlayer, chooseRespawn, doRespawn, placeBed, placeSleepingBag, collectCorpse, nearestCorpse, showDeathOverlay, buildBed, buildSleepingBag, PLAYER_R, scene, renderer,
-  vegetationStats, setVegetationDensity, decorColliders,
+  vegetationStats, setVegetationDensity, decorColliders, outerNodeStats, biomeAt, shoreR, oldShoreR, STREAMS,
   ITEM_DEFS, addItem, canGainItem, canCraftOutput, findItem, inHotbar, freeSlots, ensureItemSlot, syncInventorySlots, migrateInventory, equipItem, selectHotbarIndex, selectSlot, tapInvSlot, renderHotbar, renderInvGrids, craftSpear, craftBackpack, SPEAR_REACH, SPEAR_DAMAGE, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, FRESH_BODIES, freshNorm, streamInfo, isFreshWaterAt, waterYAt, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, get glbActive() { return glbActive; }, FACE_GLB, FACE_SHAPE, applyFaceMorph, get faceMorphStats() { return faceMorphStats; }, hairClumpMesh, beardClumpMesh, makeHairGeometry, makeBeardGeometry, updateHairBeardClumps, faceDetailG, faceDetailParts, updateFaceDetail, headG, beardSegs, mustacheWings, get lookYawOffset() { return lookYawOffset; }, get lookFaceZoom() { return lookFaceZoom; }, ANIMAL_HOMES, animalSpawnPos, animalResetPose, animalPlay, animalGlbStatus, get glbError() { return glbError; }, get glbGender() { return glbGender; }, get glbCurrent() { return glbCurrent; }, glbEnsure, updateGlb, TEX, HAIR_STYLES, FACE_NAMES, BODY_NAMES, BODY_DEFS, BEARD_STYLES, GENDERS, paintFace, hairExtra, femaleTopG, beardG, clothingWarmth, craftClothing, ARMOR_DEFS, CLOTHING_ARMOR, clothingArmorValue, armorValue, reducedAttackDamage, craftArmor, armorParts, craftBandage, useBandage, BANDAGE_COST, BANDAGE_HEAL, BANDAGE_TIME, get bandageHealLeft() { return bandageHealLeft; }, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
   startGame, beginNewGameCustomization,
   get newGamePending() { return newGamePending; }, CYCLE_LEN, DAY_FRAC, STALKER_WARN_S, STALKER_FIRE_R, STALKER_MAX, stalkerCountForDay, isStalkerNight, secondsToSunset, aliveStalkers, hunterCount, playerInClosedHouse, stalkerProtection, spawnStalkers, updateStalkers, animals, pet, PET_BREEDS, PET_MODEL_BOUNDS, petPatternMix, petIsDetailColour, applyPetLook, PET_HOUSE_COST, feedPet, buildPetHouse, placePetHouse, removePetHouse, makePetHouseMesh, petHouseDims, petHouseBounds, petHouseYaw, validatePetHousePlacement, petHouseTargetPos, nearestPetHouseToDemolish, rebuildPet, updatePet, placePetPreview, petDistToPlayer, petAggro, clearPetCombat, petHitAnimal, petDieWithPlayer, revivePet, get petHouseMesh() { return petHouseMesh; },
-  get hadSave() { return hadSave; },
+  get hadSave() { return hadSave; }, updateSky, get sunDirNow() { return sunDirNow; }, get sunDuskNow() { return sunDuskNow; }, get sunDawnNow() { return sunDawnNow; }, get flareSmooth() { return flareSmooth; },
   start: () => { started = true; document.body.classList.add('started'); $('title').style.display = 'none'; } };
 
 </script>
