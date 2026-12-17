@@ -198,7 +198,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v79 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v80 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -304,7 +304,7 @@
   <button class="panelX" id="buildX" aria-label="Close build menu">&#10005;</button>
   <h2>Build</h2>
   <div class="sub">Pick a piece, then aim with the ghost preview and press Place. Arrow pad nudges one grid step in the direction the arrow points on screen (hold to keep moving); movement stays normal while building. Bases can rise 10 storeys: foundation, walls with doors and windows, stairs, floors, roof. A floor or roof above stairs automatically gets a stair opening. A sleeping bag or bed sets your respawn point. The dog/cat house uses the same ghost, arrows, Rotate, Level and Place/Cancel, indoors or outdoors; Demolish can remove it for half materials back.</div>
-  <button class="recipe" id="buildFoundation"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="4" rx="1" fill="#8a653c"/><rect x="5" y="13" width="14" height="7" fill="#8d9299"/></svg><span><b>Foundation</b><small>6 wood + 4 stone — level base for your house</small></span></button>
+  <button class="recipe" id="buildFoundation"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="4" rx="1" fill="#8a653c"/><rect x="5" y="13" width="14" height="7" fill="#8d9299"/></svg><span><b>Foundation</b><small>6 wood + 4 stone — level base; on steep banks or over water it stands on stone pillars</small></span></button>
   <button class="recipe" id="buildWall"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" fill="#9a7448"/><path d="M4 9 H20 M4 14 H20" stroke="#6e4a2c" stroke-width="1.6"/></svg><span><b>Wall</b><small>6 wood — on a foundation/floor edge, stack up to 10 storeys</small></span></button>
   <button class="recipe" id="buildWindow"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" fill="#9a7448"/><rect x="8.5" y="8" width="7" height="7" fill="#bfe0e8"/><path d="M12 8 V15 M8.5 11.5 H15.5" stroke="#6e4a2c" stroke-width="1.4"/></svg><span><b>Window Wall</b><small>5 wood + 2 stone — see-through, light comes in, blocks movement</small></span></button>
   <button class="recipe" id="buildDoor"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" fill="#9a7448"/><rect x="9" y="7" width="6" height="14" fill="#7d5533"/><circle cx="13.8" cy="14" r="1" fill="#e8b45a"/></svg><span><b>Door</b><small>6 wood + 2 fiber — open/close with USE; closed door keeps animals out</small></span></button>
@@ -345,7 +345,7 @@
   <p><b>Swing:</b> face a tree, rock, hemp plant (fiber) or berry bush and tap SWING (or E). Swing at crabs, chickens, pigs and cows to hunt them — they flee when hit. Gather their meat, leather and fat with USE.</p>
   <p><b>Use:</b> context action — gather loot, cook at a campfire, drink fresh water, or eat berries (F). Tap food in the top resource bar to eat; cooked is far better than raw.</p>
   <p><b>Inventory:</b> you start with <b>8 hotbar slots</b> — each stack of resources, food or tools takes one slot, and gathering a new kind of item is blocked when every slot is full. Craft a <b>makeshift backpack</b> (12 fiber + 4 leather) for <b>10 extra storage slots</b>; open it with the <b>Pack</b> button (I) and tap an item then a slot to move/swap it. Only items on the <b>bottom hotbar</b> can be equipped or used quickly (food, bandage, waterskin included); the <b>top bar</b> shows totals of everything carried. Crafting can use resources from hotbar and backpack together. A primitive <b>spear</b> (4 wood + 2 stone + 2 fiber) deals 3 damage with longer reach.</p>
-  <p><b>Fresh water &amp; fishing:</b> the sea is salt water — you cannot drink it. Drink and fill a waterskin (2 leather + 2 fiber, 3 drinks) at any green <b>fresh water</b>: the <b>northeast lake</b>, <b>west pond</b>, <b>southeast pond</b>, <b>north pond</b>, or the <b>stream</b> running from the north pond into the lake. Craft a fishing rod (4 wood + 3 fiber, hotbar when equipped), face the sea or fresh water and tap SWING to cast; when the bobber dips and splashes, tap <b>USE</b> fast to reel in a fish. Cook fish at a campfire.</p>
+  <p><b>Fresh water &amp; fishing:</b> the sea is salt water — you cannot drink it. Drink and fill a waterskin (2 leather + 2 fiber, 3 drinks) at any green <b>fresh water</b>: the <b>northeast lake</b>, <b>west pond</b>, <b>southeast pond</b>, <b>north pond</b>, or the <b>stream</b> running from the north pond into the lake. The stream bed lies below sea level and the water is deep — crossing it means wading slowly, or building a foundation bridge on stone pillars. Craft a fishing rod (4 wood + 3 fiber, hotbar when equipped), face the sea or fresh water and tap SWING to cast; when the bobber dips and splashes, tap <b>USE</b> fast to reel in a fish. Cook fish at a campfire.</p>
   <p><b>Survive:</b> watch hunger, thirst and warmth. Nights are cold; a torch or campfire keeps you warm.</p>
   <p><b>Night stalkers:</b> the day is long — <b>11 minutes of daylight, 4 minutes of night</b> (15-minute cycle) — so build your base before dark. At dusk you get a <b>30-second warning</b>, then shadow stalkers with glowing eyes hunt you: <b>2 on the first night, 3 on later nights</b> (watch the HUNTERS row). They flee at dawn. Firelight protects you — stay within about 6 m of a <b>campfire</b> or a <b>smelting furnace</b> — and so does a <b>house with the door closed</b>. Fight back with sword, spear or axe; your companion helps. A dead stalker drops <b>2 raw meat, 1 leather and 1 fat</b>.</p>
   <p><b>Mushrooms:</b> red mushroom patches grow in the grass. Swing to gather, tap the mushroom in the top resource bar to eat. Tasty and filling &mdash; but 1 in 4 is psychedelic: colours melt, the world breathes and warps, shamanic psytrance pulses for about 50 seconds — and the animals turn hostile and hunt YOU until it wears off.</p>
@@ -357,7 +357,7 @@
   <p><b>Companion:</b> your dog or cat follows you around the island. Feed it <b>raw meat</b> (chicken, pig or cow) with <b>USE</b> when it is close — watch its pink hunger bar under ARMOR. It fights beside you: when you attack an animal, or one attacks you, your companion rushes in to bite or scratch the same target. It has no health of its own and cannot be killed separately — it only falls when you die, and revives beside you when you respawn. A hungry pet slows down and sits. Build it a <b>dog house / cat house</b> (12 wood + 6 fiber + 2 leather, Craft or Build menu) with the same ghost preview as other buildings — arrow pad nudges it in 0.5 m steps, Rotate turns the doorway, Level +/- aims at another floor, Place confirms and Cancel leaves an existing house untouched. It can stand outdoors, on a foundation, or on an upper floor indoors, and your companion returns there to sleep at night. Choosing it again moves it for the same cost; Demolish removes it for half the materials back. Change species, breed, name, coat and size any time from the pause menu (Character).</p>
   <p><b>Pet models:</b> Dog by Polyfork (https://polyfork.dev/asset/dog-base) and Cat by Polyfork (https://polyfork.dev/asset/cat-option-b-base), CC BY 4.0, modified (welded, smooth normals, keyframe resample, attribute quantization); breed coats are painted onto the model surface in code.</p>
   <p><b>Craft &amp; build:</b> stone axe, torch, campfire, fiber clothing (shirt +2 armor, pants +2, hat +1 — each piece also keeps you warmer at night), and a sleeping bag or bed to set your respawn point. Starting a new game opens character customization automatically; change your look later from the pause menu (Character). Your island autosaves as you play.</p>
-  <p><b>Building:</b> Build menu (B) — foundation, wall, window wall, door, floor, stairs and roof, up to <b>10 storeys</b> tall. A ghost preview shows where the piece goes (green = can place); press <b>Place</b> to confirm. The arrow pad nudges the ghost one grid step in the screen direction of the arrow, whatever way the camera faces (hold to repeat slowly), Rotate turns walls/stairs and the pet house, Level +/- aims at higher storeys, and you keep moving, turning and sprinting normally while building. Walls stand on foundation/floor edges, a floor needs just one wall below, roofs need walls below, and adjacent roofs join into one unified roof. Stairs climb through a <b>stair opening</b> that automatically appears in the floor or roof above them (and closes again if you demolish the stairs). Doors open/close with USE — a closed door keeps animals, even trip-hostile ones, outside. Demolish refunds half the materials but refuses to remove pieces that hold others up. Inside a house the third-person camera pulls in close, and any wall, floor or roof that would block your view of yourself fades out until it no longer does.</p>
+  <p><b>Building:</b> Build menu (B) — foundation, wall, window wall, door, floor, stairs and roof, up to <b>10 storeys</b> tall. A ghost preview shows where the piece goes (green = can place); press <b>Place</b> to confirm. The arrow pad nudges the ghost one grid step in the screen direction of the arrow, whatever way the camera faces (hold to repeat slowly), Rotate turns walls/stairs and the pet house, Level +/- aims at higher storeys, and you keep moving, turning and sprinting normally while building. Walls stand on foundation/floor edges, a floor needs just one wall below, roofs need walls below, and adjacent roofs join into one unified roof. On a steep bank, across the stream, on a pond edge or over the shore a foundation stands on open <b>stone pillars</b> down to the ground or riverbed, so the river keeps flowing underneath — you can wade between the pillars, and the deck stays level with its neighbours. Stairs climb through a <b>stair opening</b> that automatically appears in the floor or roof above them (and closes again if you demolish the stairs). Doors open/close with USE — a closed door keeps animals, even trip-hostile ones, outside. Demolish refunds half the materials but refuses to remove pieces that hold others up. Inside a house the third-person camera pulls in close, and any wall, floor or roof that would block your view of yourself fades out until it no longer does.</p>
   <p><b>Death &amp; respawn:</b> if your health hits zero you die — there is no auto-respawn. Choose where to wake: your bed (10 s, keep items), your sleeping bag (30 s, keep items), or the beach (20 s, but everything you carried stays on your corpse where you fell — walk back and loot it with USE). Your look, worn clothes and armor stay with you either way.</p>
   <p id="glbDiag"><b>Character:</b> loading…</p>
   <button class="closeBtn" id="helpClose">Close</button>
@@ -423,14 +423,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v79 · GLB…</div>
+  <div class="ver" id="titleVer">v80 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=79"></script>
-<script src="assets-animals.js?v=79"></script>
+<script src="assets-textures.js?v=80"></script>
+<script src="assets-animals.js?v=80"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 79;
+const BUILD_VERSION = 80;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -534,9 +534,15 @@ function terrainH(x, z) {
     }
   }
   const si = streamInfo(x, z);
-  if (si.d < 3.4) { // stream valley: carve down to the channel bed
-    const bed = si.y - 0.42;
-    h = lerp(Math.min(h, bed), h, sstep(0.9, 3.2, si.d));
+  if (si.d < 3.4) { // v80 river channel: Maa wanted the stream bed
+    // below sea level (y=0) with deeper water, not a shallow ditch
+    // whose bed sat above the sea. The bed is a flat -0.78 m (water
+    // 1.1-1.8 m deep under the sloping surface), rising through the
+    // inner banks to -0.43 m at the water's edge, then the outer
+    // banks climb back to the surrounding terrain. No part of the
+    // channel bed is above sea level any more.
+    const bed = -0.78 + 0.35 * sstep(0.75, 1.35, si.d);
+    h = lerp(Math.min(h, bed), h, sstep(1.0, 2.9, si.d));
   }
   return h;
 }
@@ -816,7 +822,7 @@ const stars = window.__stars;
     const slope = 1 - nrm.getY(i);
     const n = fbm(x * 0.09 + 7, z * 0.09 + 7);
     const patch = fbm(x * 0.045 + 31, z * 0.045 - 17); // broad meadow/hollow patches
-    if ((freshNorm(x, z) < 1.08 && h < 1.45) || (streamInfo(x, z).d < 1.7 && h < 1.3)) tmp.set(0x8a7a56).lerp(cSandWet, clamp((h + 1) / 1.5, 0, 1));
+    if ((freshNorm(x, z) < 1.08 && h < 1.45) || (streamInfo(x, z).d < 2.1 && h < 1.3)) tmp.set(0x8a7a56).lerp(cSandWet, clamp((h + 1) / 1.5, 0, 1));
     else if (h < -0.7) tmp.copy(cDeep).lerp(cSandWet, clamp((h + 2.4) / 1.7, 0, 1));
     else if (h < 0.38) tmp.copy(cSandWet).lerp(cSand, clamp((h + 0.2) / 0.58, 0, 1));
     else {
@@ -1041,7 +1047,7 @@ const lakeMesh = freshMeshes[0];
   pts.forEach(([x, z, y], i) => {
     const [nx, nz] = pts[Math.min(i + 1, pts.length - 1)], [px, pz] = pts[Math.max(i - 1, 0)];
     let dx = nx - px, dz = nz - pz; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
-    pos.push(x - dz * 1.05, y, z + dx * 1.05, x + dz * 1.05, y, z - dx * 1.05);
+    pos.push(x - dz * 1.35, y, z + dx * 1.35, x + dz * 1.35, y, z - dx * 1.35); // v80 wider, deeper channel
     uvs.push(0, i * 0.35, 1, i * 0.35);
     if (i > 0) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   });
@@ -1078,7 +1084,7 @@ const lakeMesh = freshMeshes[0];
   for (let i = 0; i < 52; i++) { // reeds along the stream banks
     const t = hash(i, 91) * (STREAM.length - 1), seg = Math.min(STREAM.length - 2, Math.floor(t)), f = t - seg;
     const [ax, az, ay] = STREAM[seg], [bx, bz, by] = STREAM[seg + 1];
-    const side = i % 2 ? 1 : -1, off = 1.15 + hash(i, 92) * 0.5;
+    const side = i % 2 ? 1 : -1, off = 1.45 + hash(i, 92) * 0.55; // v80: on the wider channel banks
     let dx = bx - ax, dz = bz - az; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
     reedAt(ax + (bx - ax) * f - dz * off * side, az + (bz - az) * f + dx * off * side, ay + (by - ay) * f);
   }
@@ -5789,6 +5795,89 @@ function inOpening(piece, x, z) {
   return Math.abs(across) < 1.0 && Math.abs(along) < CELL / 2;
 }
 
+
+// ----- v80 foundation on stone pillars -----
+// Maa's screenshot: a foundation beside his house was refused with
+// "Ground too steep here" where the bank falls to the stream. He
+// asked for foundations in such places standing on stone pillars
+// so the river keeps flowing underneath. So a foundation may now
+// stand on steep ground, across the stream, on a pond/lake edge or
+// as a short pier over the shore: the deck stays level and open
+// stone pillars carry it down to the ground or riverbed. Flat dry
+// foundations keep the old solid stone skirt, unchanged. Pillar
+// mode is derived from the terrain, so the save format is untouched
+// and an existing foundation near the stream simply gains pillars.
+// Four corner pillars only: the 2.36 m span between them leaves the
+// channel open for the river and lets even a cow pass underneath.
+const FOUND_PILLAR_XZ = [[-1.18, -1.18], [1.18, -1.18], [-1.18, 1.18], [1.18, 1.18]];
+function foundationSiteInfo(gx, gz) {
+  const cx = gx * CELL, cz = gz * CELL;
+  let lo = 99, hi = -99, waterY = null;
+  for (const sx of [-1.4, -0.7, 0, 0.7, 1.4]) for (const sz of [-1.4, -0.7, 0, 0.7, 1.4]) {
+    const x = cx + sx, z = cz + sz, h = terrainH(x, z);
+    lo = Math.min(lo, h); hi = Math.max(hi, h);
+    // highest water surface actually touching this cell's ground
+    let wy = null;
+    const nf = nearestFreshBody(x, z);
+    if (nf.norm < 1.08) wy = nf.body.y;
+    const si = streamInfo(x, z);
+    if (si.d < 1.55) wy = Math.max(wy === null ? -99 : wy, si.y);
+    if (h < 0.02) wy = Math.max(wy === null ? -99 : wy, 0.02); // the sea
+    if (wy !== null && h < wy && (waterY === null || wy > waterY)) waterY = wy;
+  }
+  return { cx, cz, lo, hi, waterY };
+}
+function foundationDeckY(gx, gz, neighbourY) {
+  const info = foundationSiteInfo(gx, gz);
+  // inherit a neighbour's height so a base stays level; standalone
+  // decks sit just above the highest ground in the cell. Either way
+  // the deck is raised clear of any water in the cell, so a bridge
+  // or pier never sits awash.
+  let deck = neighbourY !== null && neighbourY !== undefined
+    ? neighbourY : Math.round((info.hi + 0.22) * 4) / 4;
+  if (info.waterY !== null && deck < info.waterY + 0.62)
+    deck = Math.ceil((info.waterY + 0.62) * 4) / 4;
+  return deck;
+}
+function foundationOnPillars(gx, gz, baseY) {
+  const info = foundationSiteInfo(gx, gz);
+  return info.waterY !== null || info.hi - info.lo > 0.95 || baseY - info.lo > 1.35;
+}
+function foundationPillarList(p) {
+  // world-space pillar columns of a pillar foundation (for collision)
+  if (!foundationOnPillars(p.gx, p.gz, p.baseY)) return [];
+  const cx = p.gx * CELL, cz = p.gz * CELL;
+  return FOUND_PILLAR_XZ.map(([lx, lz]) => ({
+    x: cx + lx, z: cz + lz, r: 0.27, // ~half the column width
+    top: p.baseY - 0.24, bottom: terrainH(cx + lx, cz + lz) - 0.45 }));
+}
+function resolvePillarCollisions(pos, radius, feetY) {
+  // Open pillars: only the columns themselves block, so the player,
+  // animals and Buddy can walk/wade/swim between them under the
+  // deck and the river flows through. On top of the deck (feet near
+  // deck height) nothing pushes.
+  const gx = Math.round(pos.x / CELL), gz = Math.round(pos.z / CELL);
+  for (let ax = gx - 1; ax <= gx + 1; ax++) for (let az = gz - 1; az <= gz + 1; az++) {
+    const slab = pieceAt('foundation', ax, az, 0);
+    if (!slab) continue;
+    for (const pil of foundationPillarList(slab)) {
+      if (feetY > pil.top - 0.35 || feetY < pil.bottom - 1.8) continue;
+      let ox = pos.x - pil.x, oz = pos.z - pil.z;
+      const minD = radius + pil.r, d2 = ox * ox + oz * oz;
+      if (d2 < minD * minD) {
+        let dd = Math.sqrt(d2);
+        if (dd < 0.0001) { ox = 1; oz = 0; dd = 1; }
+        // blend in a tangential slide so walking head-on into a
+        // column slips around it instead of sticking to its face
+        let ux = ox / dd - oz / dd * 0.55, uz = oz / dd + ox / dd * 0.55;
+        const ul = Math.hypot(ux, uz); ux /= ul; uz /= ul;
+        pos.x = pil.x + ux * minD;
+        pos.z = pil.z + uz * minD;
+      }
+    }
+  }
+}
+
 // ----- piece meshes (local origin: cell centre, y = surface of level l
 // for slabs/stairs; walls stand on surface l; roof sits on top of walls
 // l-1, i.e. its base is surface l) -----
@@ -5802,24 +5891,56 @@ function makePieceMesh(p, ghostMat) {
   const opening = (p.t === 'floor' || p.t === 'roof') ? openingBelow(p.gx, p.gz, p.l) : null;
   if (p.t === 'foundation') {
     const top = bMesh(BOX(CELL, 0.28, CELL), M.floor, 0, -0.14, 0); g.add(top);
+    const rim = bMesh(BOX(CELL + 0.08, 0.16, CELL + 0.08), M.beam, 0, -0.32, 0); g.add(rim);
+    if (foundationOnPillars(p.gx, p.gz, p.baseY)) {
+      // v80: open stone pillars down to the ground/riverbed, each
+      // measured at its own spot, with a footing and capital. No
+      // solid skirt, so the river flows between them.
+      for (const [lx, lz] of FOUND_PILLAR_XZ) {
+        const corner = true, w = 0.52;
+        const groundY = terrainH(cx + lx, cz + lz) - surfY;
+        const topY = -0.24, botY = groundY - 0.45;
+        const hgt = Math.max(0.25, topY - botY);
+        const pil = bMesh(BOX(w, hgt, w), corner ? M.stone : M.stoneDark,
+          lx, topY - hgt / 2, lz);
+        g.add(pil);
+        g.add(bMesh(BOX(w + 0.14, 0.18, w + 0.14), M.stoneDark, lx, topY - 0.09, lz)); // capital
+        if (hgt > 0.8)
+          g.add(bMesh(BOX(w + 0.22, 0.3, w + 0.22), M.stoneDark, lx, botY + 0.32, lz)); // footing
+        // rubble courses up the column so it reads as stacked stone
+        const bands = Math.floor(hgt / 0.85);
+        for (let i = 1; i <= bands; i++)
+          g.add(bMesh(BOX(w + 0.07, 0.13, w + 0.07), i % 2 ? M.stoneDark : M.stone,
+            lx, topY - i * 0.85, lz));
+      }
+      // timber ring beams tying the pillar tops together under the deck
+      for (const s of [-1, 1]) {
+        g.add(bMesh(BOX(CELL - 0.2, 0.2, 0.2), M.beam, 0, -0.5, s * 1.18));
+        g.add(bMesh(BOX(0.2, 0.2, CELL - 0.2), M.beam, s * 1.18, -0.5, 0));
+      }
+    } else {
     const skirt = bMesh(BOX(CELL - 0.12, 2.6, CELL - 0.12), M.stone, 0, -1.55, 0); g.add(skirt);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       const post = bMesh(BOX(0.3, 2.4, 0.3), M.stoneDark, sx * (CELL / 2 - 0.18), -1.4, sz * (CELL / 2 - 0.18));
       g.add(post);
     }
-    const rim = bMesh(BOX(CELL + 0.08, 0.16, CELL + 0.08), M.beam, 0, -0.32, 0); g.add(rim);
-    // Rubble-stone courses around the skirt + deck joists under the rim
+    }
+    // Rubble-stone courses around the skirt (flat foundations) +
+    // deck joists under the rim (both kinds)
+    const skirted = !foundationOnPillars(p.gx, p.gz, p.baseY);
     for (let i = 0; i < 5; i++) {
       const u = -CELL / 2 + 0.32 + i * 0.59, wob = ((i * 37) % 5 - 2) * 0.018;
-      for (const sz of [-1, 1]) {
-        const block = bMesh(BOX(0.52, 0.34, 0.14), i % 2 ? M.stone : M.stoneDark, u + wob, -0.62, sz * (CELL / 2 - 0.02));
-        block.rotation.z = wob * 1.4; g.add(block);
-        const block2 = bMesh(BOX(0.52, 0.3, 0.14), i % 2 ? M.stoneDark : M.stone, u - wob, -1.02, sz * (CELL / 2 - 0.02));
-        g.add(block2);
-      }
-      for (const sx of [-1, 1]) {
-        const block = bMesh(BOX(0.14, 0.34, 0.52), i % 2 ? M.stoneDark : M.stone, sx * (CELL / 2 - 0.02), -0.62, u - wob);
-        g.add(block);
+      if (skirted) {
+        for (const sz of [-1, 1]) {
+          const block = bMesh(BOX(0.52, 0.34, 0.14), i % 2 ? M.stone : M.stoneDark, u + wob, -0.62, sz * (CELL / 2 - 0.02));
+          block.rotation.z = wob * 1.4; g.add(block);
+          const block2 = bMesh(BOX(0.52, 0.3, 0.14), i % 2 ? M.stoneDark : M.stone, u - wob, -1.02, sz * (CELL / 2 - 0.02));
+          g.add(block2);
+        }
+        for (const sx of [-1, 1]) {
+          const block = bMesh(BOX(0.14, 0.34, 0.52), i % 2 ? M.stoneDark : M.stone, sx * (CELL / 2 - 0.02), -0.62, u - wob);
+          g.add(block);
+        }
       }
       g.add(bMesh(BOX(0.16, 0.2, CELL - 0.1), M.beam, u, -0.38, 0));
     }
@@ -6051,16 +6172,15 @@ function refreshOpeningAbove(gx, gz, stairLevel) {
 function supportBaseY(t, gx, gz, l, d) {
   // returns baseY inherited from support, or null if unsupported
   if (t === 'foundation') {
-    // inherit neighbour foundation height so a base stays level
+    // v80: inherit neighbour foundation height so a base stays
+    // level (raised clear of water if the neighbour deck would sit
+    // awash over the stream), else deck just above the high ground
+    // with stone pillars carrying it over the low/wet part.
     for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const n = pieceAt('foundation', gx + dx, gz + dz, 0);
-      if (n) return n.baseY;
+      if (n) return foundationDeckY(gx, gz, n.baseY);
     }
-    const cx = gx * CELL, cz = gz * CELL;
-    let hi = -99;
-    for (const sx of [-1, 1]) for (const sz of [-1, 1])
-      hi = Math.max(hi, terrainH(cx + sx * 1.4, cz + sz * 1.4));
-    return Math.round((hi + 0.22) * 4) / 4;
+    return foundationDeckY(gx, gz, null);
   }
   if (t === 'wall' || t === 'window' || t === 'door') {
     const below = edgePiece(gx, gz, l - 1, d);
@@ -6118,14 +6238,21 @@ function validatePlacement(t, gx, gz, l, d, ignoreCost) {
   if (t === 'roof' && pieceAt('floor', gx, gz, l)) return fail('A floor is already there');
   const cx = gx * CELL, cz = gz * CELL;
   if (t === 'foundation') {
-    let lo = 99, hi = -99;
-    for (const sx of [-1, 0, 1]) for (const sz of [-1, 0, 1]) {
-      const h = terrainH(cx + sx * 1.4, cz + sz * 1.4);
-      lo = Math.min(lo, h); hi = Math.max(hi, h);
-    }
-    if (freshNorm(cx, cz) < 1.12 || streamInfo(cx, cz).d < 2.4) return fail('Fresh water — build on dry land');
-    if (hi < 0.05) return fail('Too close to the water');
-    if (hi - lo > 1.9) return fail('Ground too steep here');
+    // v80: steep banks, the stream, pond/lake edges and the shore
+    // are all buildable on stone pillars. Only ground the pillars
+    // cannot sensibly reach is refused.
+    const site = foundationSiteInfo(gx, gz);
+    const deckY = supportBaseY('foundation', gx, gz, 0, 0);
+    if (site.lo < -3.4) return fail('Water too deep for stone pillars');
+    // a pier must grow out from land: standalone decks far offshore
+    // (whole cell well under water) are refused, but chaining
+    // foundations out from the shore works cell by cell
+    if (site.waterY !== null && site.hi < -1.1 &&
+        ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) =>
+          pieceAt('foundation', gx + dx, gz + dz, 0)))
+      return fail('Too far from shore — build out from land');
+    if (site.hi - site.lo > 6.2 || deckY - site.lo > 7)
+      return fail('Ground too steep even for stone pillars');
     for (const n of nodes) {
       if (n.alive && n.collR && Math.abs(n.x - cx) < CELL / 2 + n.collR * 0.5 &&
           Math.abs(n.z - cz) < CELL / 2 + n.collR * 0.5)
@@ -6154,7 +6281,7 @@ function validatePlacement(t, gx, gz, l, d, ignoreCost) {
     const across = d === 1 ? Math.abs(px - ex) : Math.abs(pz - ez);
     if (across < 0.55 && along < CELL / 2 && py > surfY - 0.4 && py < surfY + STOREY)
       return fail('You are standing in the way');
-  } else if (t === 'stairs' || t === 'floor' || t === 'roof') {
+  } else if (t === 'stairs' || t === 'floor' || t === 'roof' || t === 'foundation') {
     if (Math.abs(px - cx) < CELL / 2 && Math.abs(pz - cz) < CELL / 2 &&
         py > surfY - 2.2 && py < surfY + (t === 'stairs' ? STOREY : 0.4))
       return fail('You are standing in the way');
@@ -6278,6 +6405,7 @@ function wallSegment(p) {
   return { x1: cx - CELL / 2, z1: cz + CELL / 2, x2: cx + CELL / 2, z2: cz + CELL / 2 };
 }
 function resolveBuildingCollisions(pos, radius, feetY) {
+  resolvePillarCollisions(pos, radius, feetY); // v80 open pillar columns
   const gx = Math.round(pos.x / CELL), gz = Math.round(pos.z / CELL);
   for (let ax = gx - 1; ax <= gx + 1; ax++) for (let az = gz - 1; az <= gz + 1; az++) {
     for (let l = 0; l < MAX_STOREY; l++) {
@@ -6316,6 +6444,10 @@ function resolveBuildingCollisions(pos, radius, feetY) {
     for (let l = 0; l < MAX_STOREY; l++) {
       const slab = surfacePiece(ax, az, l);
       if (!slab) continue;
+      // v80: a pillar foundation has no solid side -- only its
+      // columns block (resolvePillarCollisions), so you can wade
+      // under the deck between the pillars.
+      if (slab.t === 'foundation' && foundationOnPillars(ax, az, slab.baseY)) continue;
       const top = slab.baseY + l * STOREY;
       const lowY = slab.t === 'floor' ? top - 1.75 : top - STOREY - 0.4;
       if (feetY > top - 0.65 || feetY < lowY) continue;
@@ -8661,9 +8793,9 @@ function waterYAt(x, z) {
   const nf = nearestFreshBody(x, z);
   if (nf.norm < 1.0) return nf.body.y;
   const si = streamInfo(x, z);
-  return si.d < 1.3 ? si.y : 0.04;
+  return si.d < 1.5 ? si.y : 0.04;
 }
-function isFreshWaterAt(x, z) { return freshNorm(x, z) < 0.97 || streamInfo(x, z).d < 1.15; }
+function isFreshWaterAt(x, z) { return freshNorm(x, z) < 0.97 || streamInfo(x, z).d < 1.4; } // v80 wider channel
 function isFishableWater(x, z) {
   return isFreshWaterAt(x, z) || terrainH(x, z) < 0.02;
 }
@@ -10035,6 +10167,7 @@ function updatePet(dt) {
     while (dy < -Math.PI) dy += Math.PI * 2;
     pet.yaw += dy * Math.min(1, dt * 5);
   }
+  resolvePillarCollisions(g.position, 0.32, g.position.y); // v80: not through pillars
   let groundY = groundHeightAt(g.position.x, g.position.z, g.position.y + 0.8);
   // v79: a house on an upper floor is the sleep surface even when the
   // pet approaches from below — settle onto the saved house Y nearby
@@ -10589,7 +10722,9 @@ function pieceCamBounds(p) {
   if (p.t === 'roof') return { minX: cx - CELL / 2 - 0.3, maxX: cx + CELL / 2 + 0.3,
     minY: surfY - 0.05, maxY: surfY + 1.4, minZ: cz - CELL / 2 - 0.3, maxZ: cz + CELL / 2 + 0.3 };
   if (p.t === 'foundation') return { minX: cx - CELL / 2, maxX: cx + CELL / 2,
-    minY: surfY - 2.9, maxY: surfY, minZ: cz - CELL / 2, maxZ: cz + CELL / 2 };
+    // v80: open pillars do not block the camera, only the deck does
+    minY: surfY - (foundationOnPillars(p.gx, p.gz, p.baseY) ? 0.46 : 2.9),
+    maxY: surfY, minZ: cz - CELL / 2, maxZ: cz + CELL / 2 };
   return null; // stairs: open structure, never blocks the whole view
 }
 function segBoxHitT(a, b, box) {
@@ -10970,7 +11105,12 @@ function animate() {
     if (keys.KeyD || (keys.ArrowRight && !buildMode)) ix += 1;
     const mag = Math.min(1, Math.hypot(ix, iy));
     const sprint = mag > 0.92 || keys.ShiftLeft || keys.ShiftRight;
-    const speed = (sprint ? 7.6 : 4.9) * mag;
+    // v80: wading the deeper river (or a pond) slows you down;
+    // standing on a pillar deck above the water does not.
+    const wadeDepth = grounded
+      ? waterYAt(player.position.x, player.position.z) - player.position.y : 0;
+    const wadeSlow = wadeDepth > 1.05 ? 0.42 : wadeDepth > 0.55 ? 0.58 : 1;
+    const speed = (sprint ? 7.6 : 4.9) * mag * wadeSlow;
     let moving = mag > 0.12;
     if (moving) {
       const ang = Math.atan2(ix, -iy) + camYaw + Math.PI;
@@ -10990,6 +11130,9 @@ function animate() {
         const nx = player.position.x + dir.x * speed * dt / steps;
         const nz = player.position.z + dir.z * speed * dt / steps;
         const okXZ = (x, z) => terrainH(x, z) > -0.85 ||
+          // v80: the deepened riverbed (-0.78) and pond basins stay
+          // crossable by wading; only the open sea stops you.
+          (terrainH(x, z) > -1.3 && (streamInfo(x, z).d < 2.2 || freshNorm(x, z) < 1.15)) ||
           groundHeightAt(x, z, player.position.y + 0.65) > terrainH(x, z) + 0.3;
         if (okXZ(nx, nz)) { player.position.x = nx; player.position.z = nz; }
         else if (okXZ(nx, player.position.z)) player.position.x = nx;
@@ -11455,6 +11598,7 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   startBuild, cancelBuild, confirmBuild, nudgeBuild, nudgeBuildScreen, buildNudgeDelta, rotateBuild, levelBuild, updateBuildGhost,
   validatePlacement, addPiece, removePiece, canDemolish, groundHeightAt, playerGroundHeightAt, playerStorey,
   nearestDoor, toggleDoor, lineBlockedByBuilding, resolveBuildingCollisions, openingBelow,
+  foundationSiteInfo, foundationDeckY, foundationOnPillars, foundationPillarList, resolvePillarCollisions, validatePlacement, supportBaseY, makePieceMesh, canDemolish, removePiece,
   inOpening, serializeBuildings, BUILD_DEFS, CELL, STOREY, MAX_STOREY,
   get buildMode() { return buildMode; }, get grounded() { return grounded; }, updateAnimals, hitAnimal, animalTarget, collectLoot, cookMeat, eatMeat, nearestLoot, nearestCampfireDist, spawnLoot, resolveCollisions, cameraBoomLimit, buildingCameraHit, thirdPersonCamDist, updateCameraOcclusion, pieceCamBounds, camFadedPieces, collidersNear, die, damagePlayer, chooseRespawn, doRespawn, placeBed, placeSleepingBag, collectCorpse, nearestCorpse, showDeathOverlay, buildBed, buildSleepingBag, PLAYER_R, scene, renderer,
   vegetationStats, setVegetationDensity, decorColliders,
