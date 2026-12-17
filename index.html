@@ -198,7 +198,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v80 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v81 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -347,7 +347,7 @@
   <p><b>Inventory:</b> you start with <b>8 hotbar slots</b> — each stack of resources, food or tools takes one slot, and gathering a new kind of item is blocked when every slot is full. Craft a <b>makeshift backpack</b> (12 fiber + 4 leather) for <b>10 extra storage slots</b>; open it with the <b>Pack</b> button (I) and tap an item then a slot to move/swap it. Only items on the <b>bottom hotbar</b> can be equipped or used quickly (food, bandage, waterskin included); the <b>top bar</b> shows totals of everything carried. Crafting can use resources from hotbar and backpack together. A primitive <b>spear</b> (4 wood + 2 stone + 2 fiber) deals 3 damage with longer reach.</p>
   <p><b>Fresh water &amp; fishing:</b> the sea is salt water — you cannot drink it. Drink and fill a waterskin (2 leather + 2 fiber, 3 drinks) at any green <b>fresh water</b>: the <b>northeast lake</b>, <b>west pond</b>, <b>southeast pond</b>, <b>north pond</b>, or the <b>stream</b> running from the north pond into the lake. The stream bed lies below sea level and the water is deep — crossing it means wading slowly, or building a foundation bridge on stone pillars. Craft a fishing rod (4 wood + 3 fiber, hotbar when equipped), face the sea or fresh water and tap SWING to cast; when the bobber dips and splashes, tap <b>USE</b> fast to reel in a fish. Cook fish at a campfire.</p>
   <p><b>Survive:</b> watch hunger, thirst and warmth. Nights are cold; a torch or campfire keeps you warm.</p>
-  <p><b>Night stalkers:</b> the day is long — <b>11 minutes of daylight, 4 minutes of night</b> (15-minute cycle) — so build your base before dark. At dusk you get a <b>30-second warning</b>, then shadow stalkers with glowing eyes hunt you: <b>2 on the first night, 3 on later nights</b> (watch the HUNTERS row). They flee at dawn. Firelight protects you — stay within about 6 m of a <b>campfire</b> or a <b>smelting furnace</b> — and so does a <b>house with the door closed</b>. Fight back with sword, spear or axe; your companion helps. A dead stalker drops <b>2 raw meat, 1 leather and 1 fat</b>.</p>
+  <p><b>Night stalkers:</b> the day is long — <b>11 minutes of daylight, 4 minutes of night</b> (15-minute cycle) — so build your base before dark. At dusk you get a <b>30-second warning</b>, then shadow stalkers with glowing eyes hunt you: <b>2 on the first night, one more every night after</b> (3, 4, 5… up to 8) (watch the HUNTERS row). They flee at dawn. Firelight protects you — stay within about 6 m of a <b>campfire</b> or a <b>smelting furnace</b> — and so does a <b>house with the door closed</b>. Fight back with sword, spear or axe; your companion helps. A dead stalker drops <b>2 raw meat, 1 leather and 1 fat</b>.</p>
   <p><b>Mushrooms:</b> red mushroom patches grow in the grass. Swing to gather, tap the mushroom in the top resource bar to eat. Tasty and filling &mdash; but 1 in 4 is psychedelic: colours melt, the world breathes and warps, shamanic psytrance pulses for about 50 seconds — and the animals turn hostile and hunt YOU until it wears off.</p>
   <p><b>Sound:</b> chop, footsteps and other effects toggle with the Sound button. <b>Music</b> toggles the background ambience (birds, crickets, waves, campfire, furnace); it switches off automatically during a mushroom trip so only the psytrance and deep breathing play, and the picture swells with each breath.</p>
   <p><b>Sound credits:</b> effects and ambience are clean Freesound recordings (CC0) by super8ude, birdswkaren, NoisyRedFox, ecfike, ahriik, nonamethefish, RyanKingArt, HighPeakEmma, BlondPanda, Ali_6868, Luthien22, FaKexxChaos, Benthran, OwlStorm, iwanPlays, GemstoneProductions99, Montacue, j1987, onehugeeye, Artmasterrich, MBPL, JarredGibb, TheKingOfGeeks360 and KL_Falcon, el_boss, BranndyBottle, loganzsound (anvil clangs) and myLoop (furnace fire). Full list with links in docs/sound-credits.md. Ground, bark, rock and plank photo textures are Poly Haven CC0 (Rob Tuytel, Charlotte Baglioni, Dimitrios Savva/Rico Cilliers); cow/crab models are Quaternius CC0; pig/chicken by Polyfork (https://polyfork.dev/asset/pig-base, https://polyfork.dev/asset/chicken-base), CC BY 4.0, modified. See docs/asset-credits.md.</p>
@@ -423,14 +423,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v80 · GLB…</div>
+  <div class="ver" id="titleVer">v81 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=80"></script>
-<script src="assets-animals.js?v=80"></script>
+<script src="assets-textures.js?v=81"></script>
+<script src="assets-animals.js?v=81"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 80;
+const BUILD_VERSION = 81;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -5099,7 +5099,7 @@ function load() {
     (d.workbenches || []).forEach(p => placeWorkbench(p[0], p[1], p[2] || 0, p[3]));
     if (d.pet) Object.assign(state.pet, d.pet);
     state.stalkerNight = d.stalkerNight ?? -1; state.stalkerWarned = d.stalkerWarned ?? -1;
-    state.stalkerLeft = clamp(Math.round(d.stalkerLeft || 0), 0, 3);
+    state.stalkerLeft = clamp(Math.round(d.stalkerLeft || 0), 0, 8); // v81 cap
     sanitizePet();
     if (state.pet.house) placePetHouse(state.pet.house[0], state.pet.house[1], state.pet.house[2] || 0, state.pet.house[3]);
     if (d.corpse) { state.corpse = d.corpse; spawnCorpseMesh(); }
@@ -7993,7 +7993,7 @@ function refreshHUD(popType) {
     const warn = !isStalkerNight() && secondsToSunset() > 0 && secondsToSunset() <= STALKER_WARN_S;
     $('hunterRow').style.display = (hunters > 0 || warn) ? 'grid' : 'none';
     $('hunterVal').textContent = hunters > 0 ? hunters : stalkerCountForDay(state.day);
-    $('hunterFill').style.width = clamp((hunters > 0 ? hunters : stalkerCountForDay(state.day)) / 3 * 100, 0, 100) + '%'; }
+    $('hunterFill').style.width = clamp((hunters > 0 ? hunters : stalkerCountForDay(state.day)) / STALKER_MAX * 100, 0, 100) + '%'; }
   $('petLabel').textContent = state.pet.name.toUpperCase().slice(0, 7);
   $('petFill').style.width = clamp(state.pet.hunger, 0, 100) + '%';
   $('petVal').textContent = Math.round(state.pet.hunger);
@@ -9300,7 +9300,7 @@ function makeStalker() {
   // eyes are small emissive spheres flush in the head.
   const g = new THREE.Group(), legs = [], arms = [];
   // low-segment smooth primitives: silhouette is what reads at night,
-  // and 3 stalkers must stay cheap on a phone
+  // and up to 8 stalkers must stay cheap on a phone
   const sBall = (mat, r, sx = 1, sy = 1, sz = 1) => {
     const m = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), mat);
     m.scale.set(sx, sy, sz); m.castShadow = true; return m;
@@ -9373,10 +9373,10 @@ const ANIMAL_MAKERS = { crab: makeCrab, chicken: makeChicken, pig: makePig, cow:
 // crabs on the shoreline (two near the south spawn beach) -- spawns
 // and respawns there, and wanders back toward it if it strays far.
 const ANIMAL_HOMES = {
-  crab:    [[12, 40], [-8, 42], [38, 10]],
-  chicken: [[-14, 28], [20, 14], [-28, -8]],
-  pig:     [[18, 24], [-24, 18], [14, 30]],
-  cow:     [[-18, -18], [24, -6], [-14, 28]]
+  crab:    [[12, 40], [-8, 42], [38, 10], [-38, 20]],
+  chicken: [[-14, 28], [20, 14], [-28, -8], [8, 34]],
+  pig:     [[18, 24], [-24, 18], [14, 30], [-36, 2]],
+  cow:     [[-18, -18], [24, -6], [-14, 28], [8, -32]]
 };
 function animalSpawnPos(type, awayFromPlayer = 0, home = null) {
   const def = ANIMAL_DEFS[type];
@@ -9403,7 +9403,8 @@ function spawnAnimal(type, atPos) {
   const def = ANIMAL_DEFS[type];
   const built = ANIMAL_MAKERS[type]();
   const idx = animals.filter(x => x.type === type).length;
-  const home = (ANIMAL_HOMES[type] || [])[idx % 3] || null;
+  const homes = ANIMAL_HOMES[type] || [];
+  const home = homes.length ? homes[idx % homes.length] : null;
   const s = atPos || animalSpawnPos(type, 0, home);
   built.group.position.set(s.x, terrainH(s.x, s.z), s.z);
   scene.add(built.group);
@@ -9434,12 +9435,17 @@ function spawnAnimal(type, atPos) {
   if (type !== 'stalker') animalAttachGlb(a); // async; procedural shows until the GLB lands (stalker is procedural-only)
   return a;
 }
-for (const t of ['crab', 'crab', 'crab', 'chicken', 'chicken', 'chicken', 'pig', 'pig', 'pig', 'cow', 'cow', 'cow'])
+// v81: Maa wanted a few more animals -- 4 of each species (was 3),
+// 16 total, each with its own habitat patch above.
+for (const t of ['crab', 'crab', 'crab', 'crab', 'chicken', 'chicken', 'chicken', 'chicken',
+                 'pig', 'pig', 'pig', 'pig', 'cow', 'cow', 'cow', 'cow'])
   spawnAnimal(t);
 
 // ---------- v78 night stalkers ----------
-// Godot design, Maa's pick: spawn after sunset (2 on the first
-// night, 3 on later nights), flee at dawn, 12 HP, 8 damage before
+// Godot design, Maa's pick: spawn after sunset (v81: 2 on the first
+// night, one more every night after -- 3, 4, 5... -- capped at
+// STALKER_MAX so a long run stays playable on a phone), flee at
+// dawn, 12 HP, 8 damage before
 // armor, drop 2 raw meat + 1 leather + 1 fat. Campfire light, a
 // smelting furnace and a closed-door house protect the player.
 // Buddy fights them like any animal (no pet health). They live in
@@ -9452,7 +9458,8 @@ for (const t of ['crab', 'crab', 'crab', 'chicken', 'chicken', 'chicken', 'pig',
 // pack and never resurrects killed ones.
 const STALKER_FIRE_R = 6;           // campfire / furnace safe radius
 const STALKER_FIRE_KEEP = 8;        // stalkers pace outside this
-function stalkerCountForDay(day) { return day <= 1 ? 2 : 3; }
+const STALKER_MAX = 8; // v81 performance cap (reached on night 7)
+function stalkerCountForDay(day) { return clamp(day + 1, 2, STALKER_MAX); }
 function isStalkerNight() { return state.cycle >= DAY_FRAC; }
 function secondsToSunset() { return (DAY_FRAC - state.cycle) * CYCLE_LEN; }
 function aliveStalkers() { return animals.filter(a => a.type === 'stalker' && a.alive); }
@@ -11604,7 +11611,7 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   vegetationStats, setVegetationDensity, decorColliders,
   ITEM_DEFS, addItem, canGainItem, canCraftOutput, findItem, inHotbar, freeSlots, ensureItemSlot, syncInventorySlots, migrateInventory, equipItem, selectHotbarIndex, selectSlot, tapInvSlot, renderHotbar, renderInvGrids, craftSpear, craftBackpack, SPEAR_REACH, SPEAR_DAMAGE, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, FRESH_BODIES, freshNorm, streamInfo, isFreshWaterAt, waterYAt, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, get glbActive() { return glbActive; }, FACE_GLB, FACE_SHAPE, applyFaceMorph, get faceMorphStats() { return faceMorphStats; }, hairClumpMesh, beardClumpMesh, makeHairGeometry, makeBeardGeometry, updateHairBeardClumps, faceDetailG, faceDetailParts, updateFaceDetail, headG, beardSegs, mustacheWings, get lookYawOffset() { return lookYawOffset; }, get lookFaceZoom() { return lookFaceZoom; }, ANIMAL_HOMES, animalSpawnPos, animalResetPose, animalPlay, animalGlbStatus, get glbError() { return glbError; }, get glbGender() { return glbGender; }, get glbCurrent() { return glbCurrent; }, glbEnsure, updateGlb, TEX, HAIR_STYLES, FACE_NAMES, BODY_NAMES, BODY_DEFS, BEARD_STYLES, GENDERS, paintFace, hairExtra, femaleTopG, beardG, clothingWarmth, craftClothing, ARMOR_DEFS, CLOTHING_ARMOR, clothingArmorValue, armorValue, reducedAttackDamage, craftArmor, armorParts, craftBandage, useBandage, BANDAGE_COST, BANDAGE_HEAL, BANDAGE_TIME, get bandageHealLeft() { return bandageHealLeft; }, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
   startGame, beginNewGameCustomization,
-  get newGamePending() { return newGamePending; }, CYCLE_LEN, DAY_FRAC, STALKER_WARN_S, STALKER_FIRE_R, stalkerCountForDay, isStalkerNight, secondsToSunset, aliveStalkers, hunterCount, playerInClosedHouse, stalkerProtection, spawnStalkers, updateStalkers, animals, pet, PET_BREEDS, PET_MODEL_BOUNDS, petPatternMix, petIsDetailColour, applyPetLook, PET_HOUSE_COST, feedPet, buildPetHouse, placePetHouse, removePetHouse, makePetHouseMesh, petHouseDims, petHouseBounds, petHouseYaw, validatePetHousePlacement, petHouseTargetPos, nearestPetHouseToDemolish, rebuildPet, updatePet, placePetPreview, petDistToPlayer, petAggro, clearPetCombat, petHitAnimal, petDieWithPlayer, revivePet, get petHouseMesh() { return petHouseMesh; },
+  get newGamePending() { return newGamePending; }, CYCLE_LEN, DAY_FRAC, STALKER_WARN_S, STALKER_FIRE_R, STALKER_MAX, stalkerCountForDay, isStalkerNight, secondsToSunset, aliveStalkers, hunterCount, playerInClosedHouse, stalkerProtection, spawnStalkers, updateStalkers, animals, pet, PET_BREEDS, PET_MODEL_BOUNDS, petPatternMix, petIsDetailColour, applyPetLook, PET_HOUSE_COST, feedPet, buildPetHouse, placePetHouse, removePetHouse, makePetHouseMesh, petHouseDims, petHouseBounds, petHouseYaw, validatePetHousePlacement, petHouseTargetPos, nearestPetHouseToDemolish, rebuildPet, updatePet, placePetPreview, petDistToPlayer, petAggro, clearPetCombat, petHitAnimal, petDieWithPlayer, revivePet, get petHouseMesh() { return petHouseMesh; },
   get hadSave() { return hadSave; },
   start: () => { started = true; document.body.classList.add('started'); $('title').style.display = 'none'; } };
 
