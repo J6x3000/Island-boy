@@ -196,7 +196,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v74 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v75 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -353,7 +353,7 @@
   <p><b>Companion:</b> your dog or cat follows you around the island. Feed it <b>raw meat</b> (chicken, pig or cow) with <b>USE</b> when it is close — watch its pink hunger bar under ARMOR. It fights beside you: when you attack an animal, or one attacks you, your companion rushes in to bite or scratch the same target. It has no health of its own and cannot be killed separately — it only falls when you die, and revives beside you when you respawn. A hungry pet slows down and sits. Build it a <b>dog house / cat house</b> (12 wood + 6 fiber + 2 leather, Craft or Build menu) and it will return there to sleep at night. Change species, breed, name, coat and size any time from the pause menu (Character).</p>
   <p><b>Pet models:</b> Dog by Polyfork (https://polyfork.dev/asset/dog-base) and Cat by Polyfork (https://polyfork.dev/asset/cat-option-b-base), CC BY 4.0, modified (welded, smooth normals, keyframe resample, attribute quantization); breed coats are painted onto the model surface in code.</p>
   <p><b>Craft &amp; build:</b> stone axe, torch, campfire, fiber clothing (shirt, pants, hat — each piece keeps you warmer at night), and a sleeping bag or bed to set your respawn point. Starting a new game opens character customization automatically; change your look later from the pause menu (Character). Your island autosaves as you play.</p>
-  <p><b>Building:</b> Build menu (B) — foundation, wall, window wall, door, floor, stairs and roof, up to <b>10 storeys</b> tall. A ghost preview shows where the piece goes (green = can place); press <b>Place</b> to confirm. The arrow pad nudges the ghost one grid step in the screen direction of the arrow, whatever way the camera faces (hold to repeat slowly), Rotate turns walls/stairs, Level +/- aims at higher storeys, and you keep moving, turning and sprinting normally while building. Walls stand on foundation/floor edges, floors and roofs need walls below, and adjacent roofs join into one unified roof. Stairs climb through a <b>stair opening</b> that automatically appears in the floor or roof above them (and closes again if you demolish the stairs). Doors open/close with USE — a closed door keeps animals, even trip-hostile ones, outside. Demolish refunds half the materials but refuses to remove pieces that hold others up. Inside a house the third-person camera pulls in close, and any wall, floor or roof that would block your view of yourself fades out until it no longer does.</p>
+  <p><b>Building:</b> Build menu (B) — foundation, wall, window wall, door, floor, stairs and roof, up to <b>10 storeys</b> tall. A ghost preview shows where the piece goes (green = can place); press <b>Place</b> to confirm. The arrow pad nudges the ghost one grid step in the screen direction of the arrow, whatever way the camera faces (hold to repeat slowly), Rotate turns walls/stairs, Level +/- aims at higher storeys, and you keep moving, turning and sprinting normally while building. Walls stand on foundation/floor edges, a floor needs just one wall below, roofs need walls below, and adjacent roofs join into one unified roof. Stairs climb through a <b>stair opening</b> that automatically appears in the floor or roof above them (and closes again if you demolish the stairs). Doors open/close with USE — a closed door keeps animals, even trip-hostile ones, outside. Demolish refunds half the materials but refuses to remove pieces that hold others up. Inside a house the third-person camera pulls in close, and any wall, floor or roof that would block your view of yourself fades out until it no longer does.</p>
   <p><b>Death &amp; respawn:</b> if your health hits zero you die — there is no auto-respawn. Choose where to wake: your bed (10 s, keep items), your sleeping bag (30 s, keep items), or the beach (20 s, but everything you carried stays on your corpse where you fell — walk back and loot it with USE). Your look, worn clothes and armor stay with you either way.</p>
   <p id="glbDiag"><b>Character:</b> loading…</p>
   <button class="closeBtn" id="helpClose">Close</button>
@@ -419,14 +419,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v74 · GLB…</div>
+  <div class="ver" id="titleVer">v75 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=74"></script>
-<script src="assets-animals.js?v=74"></script>
+<script src="assets-textures.js?v=75"></script>
+<script src="assets-animals.js?v=75"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 74;
+const BUILD_VERSION = 75;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -6012,18 +6012,12 @@ function supportBaseY(t, gx, gz, l, d) {
     return null;
   }
   if (t === 'floor') {
-    let walls = 0, baseY = null;
+    // v75: one support wall below any edge is enough (Maa's rule);
+    // wall/window/door edges all count. No wall = unsupported, even
+    // next to another floor, so floors cannot cantilever into the air.
     for (let dir = 0; dir < 4; dir++) {
       const w = edgePiece(gx, gz, l - 1, dir);
-      if (w) { walls++; baseY = w.baseY; }
-    }
-    if (walls >= 2) return baseY;
-    // one wall + adjacent floor to lean on
-    if (walls >= 1) {
-      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const f = pieceAt('floor', gx + dx, gz + dz, l);
-        if (f) return f.baseY;
-      }
+      if (w) return w.baseY;
     }
     return null;
   }
@@ -6085,7 +6079,7 @@ function validatePlacement(t, gx, gz, l, d, ignoreCost) {
   const baseY = supportBaseY(t, gx, gz, l, d);
   if (baseY === null) {
     return fail(t === 'wall' || t === 'window' || t === 'door' ? 'Needs a foundation/floor edge or wall below' :
-      t === 'floor' ? 'Needs walls below (at least 2 sides)' :
+      t === 'floor' ? 'Needs one wall below' :
       t === 'stairs' ? 'Needs a foundation/floor under the stairs' :
       t === 'roof' ? 'Needs walls below (at least 2 sides)' : 'No support');
   }
