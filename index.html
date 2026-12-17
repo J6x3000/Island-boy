@@ -211,7 +211,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v90 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v91 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -366,7 +366,7 @@
   <p><b>Weather:</b> the island cycles through <b>clear, cloudy, rain and storm</b> — grey clouds, wet dark ground, stronger wind in the trees, and in a storm occasional <b>lightning and thunder</b>. Getting rained on outdoors slowly chills you and makes you hungrier; <b>under a roof or floor indoors you stay dry</b>. A campfire in the open rain burns lower (less warmth and light, still cooks, still keeps stalkers off); under cover it burns normally.</p>
   <p><b>Turtles &amp; rainwater:</b> <b>sea turtles</b> crawl the beaches. Hunt one for <b>raw meat and a turtle shell</b>. Craft a <b>Rainwater Collector</b> (1 shell + 6 wood + 4 fiber) and place it with the ghost like a building — the upturned shell funnel <b>fills while it rains</b> (faster in a storm, it must stand under open sky). Stand by it and press <b>USE</b> to drink or fill your waterskin (pläsku); each drink or fill lowers the water level, and rain refills it. Demolish gives half materials back.</p>
   <p><b>Night stalkers:</b> the day is long — <b>11 minutes of daylight, 4 minutes of night</b> (15-minute cycle) — so build your base before dark. At dusk you get a <b>30-second warning</b>, then shadow stalkers with glowing eyes hunt you: <b>2 on the first night, one more every night after</b> (3, 4, 5… up to 8) (watch the HUNTERS row). They flee at dawn. Firelight protects you — stay within about 6 m of a <b>campfire</b> or a <b>smelting furnace</b> — and so does a <b>house with the door closed</b>. Fight back with sword, spear or axe; your companion helps. A dead stalker drops <b>2 raw meat, 1 leather and 1 fat</b>.</p>
-  <p><b>Secret cave:</b> somewhere in the <b>rocky northwest highlands</b> a dark opening hides in a cliff face — look for bones and a faint crystal glint. Inside: a crystal-lit tunnel, <b>night stalkers</b>, and a treasure chamber guarded by the <b>Alpha Stalker</b>, an especially big shadow wolf. Bring a <b>torch</b> — daylight dies with depth. The chest holds the <b>Ancient Greatsword</b> (8 damage, long reach) and refills every 3 days, but so does its guard. Your companion follows you in; as a dragon it waits outside.</p>
+  <p><b>Secret cave:</b> somewhere in the <b>rocky northwest highlands</b> a dark opening hides in a cliff face — look for bones and a faint crystal glint. Inside: a crystal-lit tunnel, <b>night stalkers</b>, and a treasure chamber guarded by the <b>Alpha Stalker</b>, an especially big shadow wolf. Just <b>walk into the mouth</b> to enter and walk back out to leave — no button needed. Bring a <b>torch</b> — daylight dies with depth. The chest holds the <b>Ancient Greatsword</b> (8 damage, long reach) and refills every 3 days, but so does its guard. Your companion follows you in; as a dragon it waits outside.</p>
   <p><b>Boss model:</b> Wolf by Polyfork (https://polyfork.dev/asset/wolf-base), CC BY 4.0, modified (welded, smooth normals, shadow repaint, resampled/quantized; glowing eyes and bone spine spikes added in code, scaled up as the Alpha Stalker). Smooth stylized low-poly like the other Polyfork animals, not photorealistic.</p>
   <p><b>Mushrooms:</b> red mushroom patches grow in the grass. Swing to gather, tap the mushroom in the top resource bar to eat. Tasty and filling &mdash; but 1 in 4 is psychedelic: colours melt, the world breathes and warps, shamanic psytrance pulses for about 50 seconds — and the animals turn hostile and hunt YOU until it wears off. Your companion transforms too: dog or cat becomes a <b>huge dragon</b> for the whole trip, walking on the ground beside you and breathing <b>rainbows instead of fire</b> at anything that attacks you (or that you attack). Same name, same hunger — and when the colours settle, your dog or cat is back.</p>
   <p><b>Sound:</b> chop, footsteps and other effects toggle with the Sound button. <b>Music</b> toggles the background ambience (birds, crickets, waves, campfire, furnace); it switches off automatically during a mushroom trip so only the psytrance and deep breathing play, and the picture swells with each breath. Rain and wind follow the <b>Music</b> ambience toggle (and mute during a trip); <b>thunder</b> is an effect, so it plays whenever Sound is on.</p>
@@ -445,14 +445,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v90 · GLB…</div>
+  <div class="ver" id="titleVer">v91 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=90"></script>
-<script src="assets-animals.js?v=90"></script>
+<script src="assets-textures.js?v=91"></script>
+<script src="assets-animals.js?v=91"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 90;
+const BUILD_VERSION = 91;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -4329,6 +4329,17 @@ handTorch.position.set(-0.01, -0.3, 0.045);
 handTorch.rotation.set(0.39, 0, -0.05);
 handTorch.visible = false;
 armL.el.add(handTorch);
+// v91: on the GLB skeleton the left arm hangs and swings, so a fixed
+// socket rotation still let the flame dip sideways mid-stride. Keep
+// the torch world-upright with a forward lean every frame instead:
+// grip stays in the fist, flame always above and ahead of the hand.
+const _torchParentQ = new THREE.Quaternion(), _torchWantQ = new THREE.Quaternion();
+function updateTorchGrip() {
+  if (!glbActive || !handTorch.parent) return;
+  handTorch.parent.getWorldQuaternion(_torchParentQ);
+  _torchWantQ.setFromEuler(new THREE.Euler(0.58, state.yaw, 0, 'YXZ'));
+  handTorch.quaternion.copy(_torchParentQ.invert().multiply(_torchWantQ));
+}
 
 // ---------- first-person viewmodel ----------
 scene.add(camera);
@@ -4356,7 +4367,7 @@ const vmAxe = new THREE.Group();
 viewmodel.add(vmAxe);
 const vmTorch = buildTorchMesh(0.92, ['vmFlame', 'vmFlame2']);
 vmTorch.position.set(0, 0.02, 0.02);
-vmTorch.rotation.set(-0.14, 0, -0.04);
+vmTorch.rotation.set(-0.30, 0, -0.04); // v91: flame up and tilted forward in first person
 vmTorch.visible = false;
 viewmodel.add(vmTorch);
 const vmRod = buildRodMesh(0.88);
@@ -4564,7 +4575,7 @@ function glbRegisterOverlays() {
   glbOverlay(greatswordG, 'WeaponR', null, { pos: [0, 0, 0], rot: [0, 0, 0] }); // v90: same straight grip as the sword
   glbOverlay(spearG, 'WeaponR', null, { pos: [0, 0, 0], rot: [-0.38, 0, 0] }); // shaft through fist, tip forward/up at rest
   glbOverlay(rodG, 'WeaponR', null, { pos: [0, 0, 0], rot: [-0.55, 0, 0] });
-  glbOverlay(handTorch, 'LeftHand', null, { pos: [0, 0, 0], rot: [-Math.PI / 2, 0, 0] }); // +Y up in fist
+  glbOverlay(handTorch, 'LeftHand', null, { pos: [0, 0.045, 0], rot: [1.95, 0, 0] }); // v91: LeftHand +Z is up/forward; -PI/2 pointed flame down/back (Maa)
 }
 function glbDetachOverlays() {
   // back to procedural homes, preserving world transform where possible
@@ -9685,7 +9696,7 @@ function doUse() {
   // hotbar, backpack or overflow alike (state.inv is the total), and the
   // selected slot does not matter.
   if (canFeedPetNow() && feedPet()) return;
-  if (caveUse()) return; // v90: enter / exit / treasure chest
+  if (caveUse()) return; // v91: treasure chest (mouth is walk-through)
   const doorNear = nearestDoor();
   if (doorNear) { toggleDoor(doorNear); return; }
   if (nearestCorpse()) { collectCorpse(); return; }
@@ -12719,9 +12730,23 @@ function buildCaveInterior() {
     0, T.h + 0.62, (T.z0 + T.z1) / 2, g);
   // exit end wall with a daylight slit (the way out)
   caveMesh(new THREE.BoxGeometry(T.hw * 2 + 2.6, T.h + 1.4, 1.2), caveRockMat, 0, (T.h + 1.4) / 2 - 0.4, T.z1 + 0.9, g);
-  const slit = caveMesh(new THREE.PlaneGeometry(1.7, 2.7),
-    new THREE.MeshBasicMaterial({ color: 0xbfd4de }), 0, 1.45, T.z1 + 0.28, g);
+  // v91: arched daylight mouth with rock jambs -- the old flat
+  // 1.7x2.7 plane read as a white rectangle filling the screen (Maa)
+  const archShape = new THREE.Shape();
+  archShape.moveTo(-0.78, 0); archShape.lineTo(-0.78, 1.5);
+  archShape.absarc(0, 1.5, 0.78, Math.PI, 0, true);
+  archShape.lineTo(0.78, 0); archShape.lineTo(-0.78, 0);
+  const slit = caveMesh(new THREE.ShapeGeometry(archShape, 18),
+    new THREE.MeshBasicMaterial({ color: 0x87a3ae }), 0, 0.1, T.z1 + 0.28, g);
   slit.rotation.y = Math.PI;
+  const slitInner = caveMesh(new THREE.ShapeGeometry(archShape, 18),
+    new THREE.MeshBasicMaterial({ color: 0xb9c9cd }), 0, 0.16, T.z1 + 0.24, g);
+  slitInner.rotation.y = Math.PI; slitInner.scale.set(0.68, 0.82, 1);
+  for (const [jx, jy, js] of [[-1.02, 0.65, 0.72], [1.02, 0.6, 0.68], [-0.92, 1.75, 0.62],
+      [0.94, 1.82, 0.6], [-0.45, 2.62, 0.66], [0.48, 2.66, 0.62], [0, 2.92, 0.72]]) {
+    const jamb = caveMesh(rockGeo(jx * 13 + jy * 7, 2), caveRockMat, jx, jy, T.z1 + 0.12, g);
+    jamb.scale.set(js, js * 0.9, js * 0.72); jamb.rotation.set(jy, jx * 2.1, jx);
+  }
   // chamber shell: displaced sphere, BackSide
   const shellGeo = new THREE.SphereGeometry(1, 30, 20);
   {
@@ -12897,8 +12922,8 @@ function cavePromptText() {
   if (state.dead) return '';
   if (!playerInCave()) {
     if (caveEntranceDist() < 3.6 && Math.abs(player.position.y - terrainH(CAVE.entX, CAVE.entZ)) < 3)
-      return state.cave.found ? 'Secret cave &mdash; <b>USE</b> enter'
-        : 'A dark opening in the cliff... &mdash; <b>USE</b> enter';
+      return state.cave.found ? 'Secret cave &mdash; walk in'
+        : 'A dark opening in the cliff... &mdash; walk in';
     return '';
   }
   const l = caveLocal(player.position.x, player.position.z);
@@ -12909,8 +12934,37 @@ function cavePromptText() {
     return 'Treasure chest &mdash; empty, refills in ' +
       Math.max(1, state.cave.chestDay + 3 - state.day) + ' day(s)';
   }
-  if (l.z > 10.6) return 'Cave mouth &mdash; <b>USE</b> climb out';
+  if (l.z > 10.6) return 'Cave mouth &mdash; walk out to leave';
   return '';
+}
+// v91 walk-through portal (Maa: no USE at the mouth). The facade's
+// outward axis points SE; crossing the mouth plane inside the arch
+// enters, walking to the tunnel's daylight end exits.
+const CAVE_OUT = { x: 0.65, z: 0.76 };
+let cavePortalCd = 0;
+function caveEntranceLocal(x, z) {
+  const dx = x - CAVE.entX, dz = z - CAVE.entZ;
+  return { along: dx * CAVE_OUT.x + dz * CAVE_OUT.z,
+           side: dx * CAVE_OUT.z - dz * CAVE_OUT.x };
+}
+function cavePortalAction() {
+  if (state.dead || cavePortalCd > 0) return null;
+  if (!playerInCave()) {
+    const e = caveEntranceLocal(player.position.x, player.position.z);
+    if (e.along < 0.15 && Math.abs(e.side) < 1.08 &&
+        Math.abs(player.position.y - terrainH(CAVE.entX, CAVE.entZ)) < 2.2) return 'enter';
+    return null;
+  }
+  const l = caveLocal(player.position.x, player.position.z);
+  if (l.z > 12.72 && Math.abs(l.x) < 1.35) return 'exit';
+  return null;
+}
+function updateCavePortal(dt) {
+  cavePortalCd = Math.max(0, cavePortalCd - dt);
+  const action = cavePortalAction();
+  if (action === 'enter') { cavePortalCd = 1; enterCave(); return true; }
+  if (action === 'exit') { cavePortalCd = 1; exitCave(); return true; }
+  return false;
 }
 function enterCave() {
   ensureCavePack();
@@ -12921,6 +12975,7 @@ function enterCave() {
   state.yaw = Math.PI; player.rotation.y = state.yaw;
   camYaw = state.yaw + Math.PI; camPitch = 0.24;
   vy = 0; grounded = true;
+  snapThirdPersonCamera(); // v91: never lerp the camera through rock
   if (dragonFormActive()) {
     caveEntranceAnchor(_dragonAnchor);
     pet.group.position.copy(_dragonAnchor);
@@ -12941,6 +12996,7 @@ function exitCave() {
   state.yaw = Math.atan2(0.65, 0.76); player.rotation.y = state.yaw;
   camYaw = state.yaw + Math.PI; camPitch = 0.27;
   vy = 0; grounded = true;
+  snapThirdPersonCamera(); // v91: never lerp the camera through rock
   caveResetAggro(true); // boss heals if you flee; dead pack stays dead
   if (!dragonFormActive()) {
     pet.group.position.set(ox + 1.4, terrainH(ox + 1.4, oz + 0.8), oz + 0.8);
@@ -12992,16 +13048,10 @@ function openCaveChest() {
   return true;
 }
 function caveUse() {
-  if (state.dead) return false;
-  if (!playerInCave()) {
-    if (caveEntranceDist() < 3.6 && Math.abs(player.position.y - terrainH(CAVE.entX, CAVE.entZ)) < 3) {
-      enterCave(); return true;
-    }
-    return false;
-  }
+  // v91: USE is only the treasure chest now; the mouth is walk-through
+  if (state.dead || !playerInCave()) return false;
   const l = caveLocal(player.position.x, player.position.z);
   if (Math.hypot(l.x - CAVE_CHEST.x, l.z - CAVE_CHEST.z) < 3.1) return openCaveChest();
-  if (l.z > 10.6) { exitCave(); return true; }
   return false;
 }
 function updateCaveAnimals(dt) {
@@ -13400,6 +13450,81 @@ function updateCameraOcclusion(camPos, aimPos, enabled) {
   for (const p of want) setPieceCamFaded(p, true);
   return want.size;
 }
+// v91 cave camera: the boom point is projected into the tunnel box /
+// chamber ellipse (with wall margin) instead of merely shortening a
+// 4.4 m boom that still passed through the 3.4 m-wide tunnel walls,
+// and pushed along the tunnel when the projection ends up too close
+// to the survivor, so the character stays framed at every angle.
+function projectCaveCamPoint(p) {
+  const lx = p.x - CAVE.x, ly = p.y - CAVE.y, lz = p.z - CAVE.z;
+  const tun = { x: clamp(lx, -1.18, 1.18), y: clamp(ly, 0.55, 2.95),
+                z: clamp(lz, CAVE_TUNNEL.z0 + 0.35, CAVE_TUNNEL.z1 - 0.45) };
+  let cx = lx, cz = lz;
+  const erx = CAVE_CHAMBER.rx - 0.45, erz = CAVE_CHAMBER.rz - 0.45;
+  const k = Math.hypot((lx - CAVE_CHAMBER.cx) / erx, (lz - CAVE_CHAMBER.cz) / erz);
+  if (k > 1) {
+    cx = CAVE_CHAMBER.cx + (lx - CAVE_CHAMBER.cx) / k;
+    cz = CAVE_CHAMBER.cz + (lz - CAVE_CHAMBER.cz) / k;
+  }
+  const cha = { x: cx, y: clamp(ly, 0.55, 5.35), z: cz };
+  const dTun = Math.hypot(tun.x - lx, tun.y - ly, tun.z - lz);
+  const dCha = Math.hypot(cha.x - lx, cha.y - ly, cha.z - lz);
+  const q = dTun <= dCha ? tun : cha;
+  return { x: CAVE.x + q.x, y: CAVE.y + q.y, z: CAVE.z + q.z };
+}
+function caveCamPoint(origin, dir) {
+  const pl = caveLocal(player.position.x, player.position.z);
+  const desiredDist = pl.z > -2 ? 4.4 : 6.2;
+  let point = projectCaveCamPoint({ x: origin.x + dir.x * desiredDist,
+    y: origin.y + dir.y * desiredDist, z: origin.z + dir.z * desiredDist });
+  const distTo = q => Math.hypot(q.x - origin.x, q.y - origin.y, q.z - origin.z);
+  if (distTo(point) < 2.35) {
+    let best = point;
+    if (pl.z > -2.6) {
+      // slide along the tunnel axis (preferred side first) to regain
+      // framing distance without leaving the tunnel
+      const first = dir.z >= 0 ? 1 : -1;
+      for (const sign of [first, -first]) {
+        const dx = point.x - origin.x, dy = point.y - origin.y;
+        const needZ = Math.sqrt(Math.max(0, 2.6 * 2.6 - dx * dx - dy * dy));
+        const cand = projectCaveCamPoint({ x: point.x, y: point.y,
+          z: origin.z + sign * needZ });
+        if (distTo(cand) > distTo(best)) best = cand;
+        if (distTo(best) >= 2.35) break;
+      }
+    } else {
+      // near the chamber wall the radial push projects straight back;
+      // sweep candidate angles around the desired boom and keep the
+      // projected point with the best framing distance (angle-penalised
+      // so the camera still ends up roughly where Maa aimed it)
+      const baseYaw = Math.atan2(dir.x, dir.z);
+      let bestScore = distTo(best);
+      for (let off = -1.31; off <= 1.31; off += 0.26) {
+        const cand = projectCaveCamPoint({
+          x: origin.x + Math.sin(baseYaw + off) * 2.9, y: point.y,
+          z: origin.z + Math.cos(baseYaw + off) * 2.9 });
+        const score = distTo(cand) - Math.abs(off) * 0.55;
+        if (score > bestScore) { bestScore = score; best = cand; }
+      }
+    }
+    point = best;
+  }
+  return point;
+}
+function snapThirdPersonCamera() {
+  const origin = { x: player.position.x, y: player.position.y + 1.7, z: player.position.z };
+  const dir = { x: Math.sin(camYaw) * Math.cos(camPitch), y: Math.sin(camPitch),
+    z: Math.cos(camYaw) * Math.cos(camPitch) };
+  if (playerInCave()) {
+    const pt = caveCamPoint(origin, dir);
+    camera.position.set(pt.x, pt.y, pt.z);
+  } else {
+    const d = thirdPersonCamDist(origin, dir).dist;
+    const cx = origin.x + dir.x * d, cz = origin.z + dir.z * d;
+    camera.position.set(cx, Math.max(origin.y + dir.y * d, terrainH(cx, cz) + 0.55), cz);
+  }
+  camera.lookAt(player.position.x, player.position.y + 1.5, player.position.z);
+}
 // Desired third-person boom length from origin along dir (unit vector).
 // Returns {dist, fade, hitDist}: pull in front of obstructions when
 // there is room; in tight interiors stay back and fade instead.
@@ -13412,9 +13537,9 @@ function thirdPersonCamDist(origin, dir) {
     if (hit.dist >= 2.3) dist = hit.dist - 0.35;
     else { dist = clamp(hit.dist + 1.7, 2.7, 4.3); fade = true; }
   }
-  if (playerInCave()) { // v90: boom stays inside tunnel/chamber
+  if (playerInCave()) { // v91: desired length; caveCamPoint projects it inside
     const l = caveLocal(player.position.x, player.position.z);
-    return { dist: Math.min(dist, l.z > -2 ? 4.4 : 6.2), fade: false, hitDist: null };
+    return { dist: l.z > -2 ? 4.4 : 6.2, fade: false, hitDist: null };
   }
   // trees / rocks still shorten the boom (existing 2D test)
   const treeT = cameraBoomLimit(origin.x, origin.z, desired.x, desired.z);
@@ -13902,6 +14027,7 @@ function animate() {
       grounded = false; vy = 0;   // walked off an edge / through a hatch
     } else player.position.y = groundY;
     player.rotation.y = state.yaw;
+    updateCavePortal(dt); // v91: walk into/out of the cave mouth, no USE
     // animation
     const swing = moving ? Math.sin(walkPhase) * (sprint ? 0.85 : 0.62) : 0;
     const idle = Math.sin(elapsed * 1.7) * 0.03;
@@ -14217,10 +14343,10 @@ function animate() {
   // Counter-rotate the hand torch against the arm pose so the handle
   // stays upright in the fist with the flame above the hand, instead of
   // following the forearm and pointing back through the arm.
-  if (!glbActive) { // GLB torch has a fixed socket-local upright transform
+  if (!glbActive) { // procedural: counter-rotate against the raised arm
     handTorch.rotation.x = -(armL.sh.rotation.x + armL.el.rotation.x) + 0.14;
     handTorch.rotation.z = -armL.sh.rotation.z + 0.05;
-  }
+  } else updateTorchGrip(); // v91: GLB flame stays up/forward in the fist
   const torchActive = torchHeldLit();
   if (!torchActive) state.torchOn = state.torchOn && torchEquipped();
   torchLight.visible = torchActive;
@@ -14312,14 +14438,23 @@ function animate() {
     const origin = { x: player.position.x, y: player.position.y + 1.7, z: player.position.z };
     const dir = { x: Math.sin(camYaw) * Math.cos(camPitch), y: Math.sin(camPitch),
       z: Math.cos(camYaw) * Math.cos(camPitch) };
-    const camDist = thirdPersonCamDist(origin, dir).dist;
-    const cx = origin.x + dir.x * camDist;
-    const cz = origin.z + dir.z * camDist;
-    let cy = origin.y + dir.y * camDist;
-    cy = playerInCave() ? clamp(cy, CAVE.y + 0.45, CAVE.y + 5.6) // v90 cave ceiling
-      : Math.max(cy, terrainH(cx, cz) + 0.55);
-    camera.position.lerp(new THREE.Vector3(cx, cy, cz), started ? Math.min(1, dt * 7) : 1);
-    camera.lookAt(player.position.x, player.position.y + 1.55, player.position.z);
+    let cx, cy, cz;
+    if (playerInCave()) { // v91: boom projected inside tunnel/chamber
+      const pt = caveCamPoint(origin, dir);
+      cx = pt.x; cy = pt.y; cz = pt.z;
+    } else {
+      const camDist = thirdPersonCamDist(origin, dir).dist;
+      cx = origin.x + dir.x * camDist;
+      cz = origin.z + dir.z * camDist;
+      cy = Math.max(origin.y + dir.y * camDist, terrainH(cx, cz) + 0.55);
+    }
+    camera.position.lerp(new THREE.Vector3(cx, cy, cz),
+      started ? Math.min(1, dt * (playerInCave() ? 10 : 7)) : 1);
+    if (playerInCave()) { // lerp path can clip the junction corner: re-project
+      const cp = projectCaveCamPoint(camera.position);
+      camera.position.set(cp.x, cp.y, cp.z);
+    }
+    camera.lookAt(player.position.x, player.position.y + 1.5, player.position.z);
     updateCameraOcclusion(camera.position,
       { x: player.position.x, y: player.position.y + 1.55, z: player.position.z }, true);
   }
@@ -14352,7 +14487,7 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   ITEM_DEFS, addItem, canGainItem, canCraftOutput, findItem, inHotbar, freeSlots, ensureItemSlot, syncInventorySlots, migrateInventory, equipItem, selectHotbarIndex, selectSlot, tapInvSlot, renderHotbar, renderInvGrids, craftSpear, craftBackpack, SPEAR_REACH, SPEAR_DAMAGE, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, FRESH_BODIES, freshNorm, streamInfo, isFreshWaterAt, waterYAt, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, get glbActive() { return glbActive; }, FACE_GLB, FACE_SHAPE, applyFaceMorph, get faceMorphStats() { return faceMorphStats; }, hairClumpMesh, beardClumpMesh, makeHairGeometry, makeBeardGeometry, updateHairBeardClumps, faceDetailG, faceDetailParts, updateFaceDetail, headG, beardSegs, mustacheWings, get lookYawOffset() { return lookYawOffset; }, get lookFaceZoom() { return lookFaceZoom; }, ANIMAL_HOMES, animalSpawnPos, animalResetPose, animalPlay, animalGlbStatus, get glbError() { return glbError; }, get glbGender() { return glbGender; }, get glbCurrent() { return glbCurrent; }, glbEnsure, updateGlb, TEX, HAIR_STYLES, FACE_NAMES, BODY_NAMES, BODY_DEFS, BEARD_STYLES, GENDERS, paintFace, hairExtra, femaleTopG, beardG, clothingWarmth, craftClothing, ARMOR_DEFS, CLOTHING_ARMOR, clothingArmorValue, armorValue, reducedAttackDamage, craftArmor, armorParts, craftBandage, useBandage, BANDAGE_COST, BANDAGE_HEAL, BANDAGE_TIME, get bandageHealLeft() { return bandageHealLeft; }, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
   startGame, beginNewGameCustomization,
   get newGamePending() { return newGamePending; }, CYCLE_LEN, DAY_FRAC, STALKER_WARN_S, STALKER_FIRE_R, STALKER_MAX, stalkerCountForDay, isStalkerNight, secondsToSunset, aliveStalkers, hunterCount, playerInClosedHouse, stalkerProtection, spawnStalkers, updateStalkers, animals, pet, PET_BREEDS, PET_MODEL_BOUNDS, petPatternMix, petIsDetailColour, applyPetLook, PET_HOUSE_COST, feedPet, buildPetHouse, placePetHouse, removePetHouse, makePetHouseMesh, petHouseDims, petHouseBounds, petHouseYaw, validatePetHousePlacement, petHouseTargetPos, nearestPetHouseToDemolish, rebuildPet, updatePet, placePetPreview, petDistToPlayer, petAggro, clearPetCombat, petHitAnimal, petDieWithPlayer, revivePet, dragonFormActive, syncDragonForm, updateDragonPet, dragonAnchor, dragonGroundY, dragonOutsideAnchor, DRAGON_SCALE, DRAGON_DAMAGE, DRAGON_BREATH_CD, DRAGON_BREATH_RANGE, rainbowBurst, updateRainbowParticles, get rainbowAlive() { let n = 0; for (let k = 0; k < RMAX; k++) if (rLife[k] > 0) n++; return n; }, RMAX, get petHouseMesh() { return petHouseMesh; },
-  CAVE, inCaveXZ, playerInCave, caveDepthAt, caveDarkness, clampToCave, cavePromptText, caveUse, enterCave, exitCave, openCaveChest, caveChestReady, caveBossAlive, cavePackAlive, ensureCavePack, updateCave, updateCaveAnimals, caveResetAggro, greatswordG, vmGreatsword, buildGreatswordMesh,
+  CAVE, inCaveXZ, playerInCave, caveDepthAt, caveDarkness, clampToCave, cavePromptText, caveUse, enterCave, exitCave, caveEntranceLocal, cavePortalAction, updateCavePortal, projectCaveCamPoint, caveCamPoint, snapThirdPersonCamera, openCaveChest, caveChestReady, caveBossAlive, cavePackAlive, ensureCavePack, updateCave, updateCaveAnimals, caveResetAggro, greatswordG, vmGreatsword, buildGreatswordMesh,
   WEATHER_DEFS, setWeather, nextWeatherKind, updateWeather, shelteredAt, playerSheltered,
   exposedRain, campfireRainFactor, COLLECTOR_COST, COLLECTOR_MAX, makeCollectorMesh,
   validateCollectorPlacement, placeCollector, removeCollector, nearestCollector,
