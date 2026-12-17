@@ -211,7 +211,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v91 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v92 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -445,14 +445,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v91 · GLB…</div>
+  <div class="ver" id="titleVer">v92 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=91"></script>
-<script src="assets-animals.js?v=91"></script>
+<script src="assets-textures.js?v=92"></script>
+<script src="assets-animals.js?v=92"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 91;
+const BUILD_VERSION = 92;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -3848,14 +3848,16 @@ const pantsG = new THREE.Group(); pantsG.visible = false; hips.add(pantsG);
   // both genders, with margin so no skin pokes through front/side/back.
   pantsMat.side = THREE.DoubleSide;
   const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.218, 0.34, 24, 1, true), pantsMat);
-  seat.position.set(0, -0.09, 0.018); // top stays under the shirt hem seat.scale.set(1.02, 1, 0.82); seat.castShadow = true; pantsG.add(seat);
+  seat.position.set(0, -0.09, 0.018); // top stays under the shirt hem
+  seat.scale.set(1.02, 1, 0.82); seat.castShadow = true; pantsG.add(seat); // v92: scale was swallowed by the comment, seat poked through the fauld back
   const seatBall = ball(0.175, pantsMat, 1.10, 0.80, 0.84);
   seatBall.position.set(0, -0.155, 0.012); pantsG.add(seatBall);
   const waist = new THREE.Mesh(new THREE.TorusGeometry(0.202, 0.020, 8, 26), pantsMat);
   waist.rotation.x = Math.PI / 2; waist.position.set(0, 0.045, 0.018); waist.scale.set(1.02, 0.82, 1);
   waist.castShadow = true; pantsG.add(waist);
   for (const leg of [legL, legR]) {
-    const thighP = tapered(0.120, 0.114, 0.099, 0.083, 0.48, pantsMat); thighP.position.y = -0.21; thighP.scale.set(0.90, 1, 1.02); // elliptical: leg is deeper than wide leg.hip.add(thighP); thighP.visible = false;
+    const thighP = tapered(0.120, 0.114, 0.099, 0.083, 0.48, pantsMat); thighP.position.y = -0.21; thighP.scale.set(0.90, 1, 1.02); // elliptical: leg is deeper than wide
+    leg.hip.add(thighP); thighP.visible = false; // v92: add was swallowed by the comment (fallback thighs missing)
     const shinP = tapered(0.089, 0.085, 0.069, 0.053, 0.44, pantsMat); shinP.position.y = -0.19; shinP.scale.set(0.90, 1, 1.02); leg.knee.add(shinP); shinP.visible = false;
     const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.054, 0.013, 7, 18), pantsMat);
     cuff.rotation.x = Math.PI / 2; cuff.position.y = -0.205; cuff.castShadow = true; shinP.add(cuff);
@@ -3909,6 +3911,16 @@ function armorMesh(mesh, parent) { mesh.visible = false; mesh.castShadow = true;
   fauld.position.set(0, -0.02, 0.010); fauld.scale.set(1, 1, 0.82); armorMesh(fauld, torso); // v76: clears the trouser seat front/back
   const fauldTrim = new THREE.Mesh(new THREE.TorusGeometry(0.226, 0.014, 7, 26), armorTrimMat);
   fauldTrim.rotation.x = Math.PI / 2; fauldTrim.position.set(0, -0.09, 0.010); fauldTrim.scale.set(1, 0.82, 1); armorMesh(fauldTrim, torso);
+  // v92: armor seat guard. Maa's screenshot: the rust-red fiber-pants
+  // seat bulged out between the fauld and the cuisses as a stray red
+  // flap on the butt -- the armor set had no seat piece, and the pants
+  // seatBall back (-0.135) sits behind the cuisse back (-0.111) in the
+  // centre gap. This plate is the same measured seat inflated, rides
+  // the Hips bone like the trousers, and covers pants/loincloth/skin
+  // in every tier; without armor the pants seat shows as before.
+  const armorSeat = ball(0.182, armorMat, 1.12, 0.84, 0.88);
+  armorSeat.position.set(0, -0.158, 0.010); armorSeat.userData.seatGuard = true;
+  armorMesh(armorSeat, hips);
 }
 for (const leg of [legL, legR]) { // thigh + shin guards over pants/skin
   // v76: sized over the measured trousers (same bone-aligned fit in
@@ -4545,7 +4557,8 @@ function glbRegisterOverlays() {
   }
   for (const m of armorParts) {
     if (m.parent === headG) continue; // helmet rides headG already
-    const bone = m.parent === torso ? 'Spine2'
+    const bone = m.parent === hips ? 'Hips' // v92: seat guard rides the pelvis like the trousers
+      : m.parent === torso ? 'Spine2'
       : m.parent === armL.sh ? 'LeftArm' : m.parent === armR.sh ? 'RightArm'
       : m.parent === armL.el ? 'LeftForeArm' : m.parent === armR.el ? 'RightForeArm'
       : m.parent === legL.hip ? 'LeftUpLeg' : m.parent === legR.hip ? 'RightUpLeg'
@@ -4632,7 +4645,7 @@ function glbSetProceduralVisible(v) {
     leg.footG.children.forEach(c => { if (c.isMesh) c.visible = v; });
   }
   if (v && typeof applyLook === 'function' && typeof state !== 'undefined') {
-    loin.visible = !glbActive && !state.clothes.pants; // GLB wears its own loincloth
+    loin.visible = !glbActive && !state.clothes.pants && !(typeof state !== 'undefined' && state.armor); // v92: armor seat guard covers it // GLB wears its own loincloth
     femaleTopG.visible = !!state.look.gender && !state.clothes.shirt && !state.armor;
   }
 }
@@ -4883,11 +4896,12 @@ function glbApplyLook() {
       if (m.map) tintMat(m, browHex, 0x33241a);
       else { m.color.set(browHex); m.transparent = false; m.opacity = 1; }
     } else if (/Loincloth|Briefs/.test(m.name)) {
-      m.visible = !state.clothes.pants; // v76: no loincloth layer over/under the trousers
+      m.visible = !state.clothes.pants && !state.armor; // v76/v92: no loincloth layer over/under trousers or armor
       if (!m.map) m.color.set(/stripe/.test(m.name) ? 0x7a2a18
         : /hip panels/.test(m.name) ? 0x3d4a63 : /trim/.test(m.name) ? 0x5d4026 : 0x7a5a38);
       m.roughness = 0.88; m.metalness = 0;
     } else if (/Bikini/.test(m.name)) {
+      m.visible = !state.clothes.shirt && !state.armor; // v92: no bikini layer poking through shirt/cuirass
       if (m.map) tintMat(m, clothHex, 0x9a7b4f); else m.color.set(clothHex);
       m.metalness = 0; m.roughness = 0.8;
     }
@@ -5539,7 +5553,7 @@ function applyLook() {
     if (shirtG.userData[k]) for (const m of shirtG.userData[k]) m.visible = state.clothes.shirt;
   pantsG.visible = state.clothes.pants;
   for (const k of ['L', 'R']) if (pantsG.userData[k]) for (const m of pantsG.userData[k]) m.visible = state.clothes.pants;
-  loin.visible = !glbActive && !state.clothes.pants; // GLB wears its own loincloth
+  loin.visible = !glbActive && !state.clothes.pants && !(typeof state !== 'undefined' && state.armor); // v92: armor seat guard covers it // GLB wears its own loincloth
   hatG.visible = hat;
   const armorDef = state.armor > 0 ? ARMOR_DEFS[state.armor] : null;
   if (armorDef) {
@@ -5556,7 +5570,9 @@ function applyLook() {
   }
   for (const m of armorParts) {
     m.visible = !!armorDef;
-    if (m.parent === torso && m.userData.baseScale)
+    if (m.userData.seatGuard && m.userData.baseScale) // v92: match trousers (GLB root carries body shape)
+      m.scale.set(m.userData.baseScale.x * (glbActive ? 1 : B[4]), m.userData.baseScale.y, m.userData.baseScale.z * (glbActive ? 1 : B[1]));
+    else if (m.parent === torso && m.userData.baseScale)
       m.scale.set(m.userData.baseScale.x * B[0], m.userData.baseScale.y, m.userData.baseScale.z * B[1]);
   }
   backpackG.visible = !!state.backpack;
