@@ -2514,3 +2514,74 @@ climb further with authored GLTF models later.
 - `BUILD_VERSION = 84`, labels v84, asset tags `?v=84`,
   `version.json` = 84. `assets-animals.js` regenerated with the
   turtle (2,861,595 B); index 4,321,860 B at build time.
+
+## v85 rainbow dragon companion (2026-12-17)
+
+Maa's design: eating a psychedelic mushroom turns the companion
+(cat or dog) into a dragon that spits rainbows instead of fire
+for the whole trip; Maa then required the dragon to be BIG like
+a real dragon, licensed redistribution-safe, with thorough
+self-checks before hand-off.
+
+- Model: Polyfork red fire dragon (CC BY 4.0, modified; credit in
+  Help, docs/asset-credits.md and GLB copyright). Honest limit:
+  no free photorealistic rigged dragon with a redistribution-safe
+  licence was found; this is the smooth stylized Polyfork family
+  like pig/chicken/dog/cat/turtle, not photoreal. Raw GLB was
+  1.99 x 2.86 x 3.66 m with wings folded up (despite the asset
+  page's 13 m claim); wings are spread/flapped in code from the
+  real wing bones and the model is scaled 2.75, giving about
+  10.1 m nose-to-tail, 7.9 m tall and 11.5-11.8 m wingspan.
+  3,572 triangles, one mesh/material, Idle/Run/FireBreath clips.
+- Transformation at trip onset (25% mushroom, 50 s trip): rainbow
+  burst + transform shimmer/roar, toast names the companion.
+  Exactly one layer visible: dragon XOR dog/cat GLB XOR fallback.
+  Same name (label floats above the dragon), same hunger (drains
+  at the normal rate; cannot be hand-fed until it turns back),
+  same species/breed/coat/size/house. Eating another mushroom
+  mid-trip does not retrigger or reset it.
+- Flight: hovers beside/behind/above the player (feet ~4.6 m up,
+  offset so it does not cover the centre screen/HUD), banks,
+  pitches and bobs, wings flap continuously. Indoors it circles
+  above the roof instead of clipping through the house.
+- Combat: same Buddy rules -- attacks what the player hits or
+  what attacks the player, no separate health, dies only with
+  the player. Rainbow breath: cone stream of additive rainbow
+  particles from the jaw to the target, 3 damage per pulse,
+  1.15 s cooldown, 11 m range, delayed hit, rainbow burst and
+  knockback on impact; roar + chime-whoosh sounds (no fire).
+- Revert: trip end returns the dog/cat on the ground beside the
+  player with a rainbow burst; death ends the trip and the
+  normal pet lies beside the corpse; respawn is always dog/cat.
+  Character customization during a trip previews the normal
+  dog/cat; closing it restores the dragon if the trip remains.
+- Save: `tripT` now autosaves (it did not before v85), so saving
+  or reloading mid-trip resumes the remaining trip with the
+  dragon; old saves load with no trip; dead saves force trip 0.
+  Startup rebuilds the pet with the saved species before syncing
+  the dragon form.
+- Performance: dedicated rainbow particle pool capped at 420,
+  spawn 115/88/62/40 per second by quality tier, dragon shadow
+  off at quality tier >= 2, one extra draw call.
+- Validation: module + bundles `node --check` OK, no duplicate
+  IDs/functions; logic harness 29/29 on the real extracted code
+  (cat + dog onset, exactly-one-layer, identity/hunger preserved,
+  feed blocked as dragon and working after revert, preview
+  hide/restore, rainbow combat damage/cooldown/kill/no friendly
+  fire, death/respawn revert, sheltered anchor, quality spawn
+  rates) plus static save/version wiring checks; bundle dragon
+  entry byte-identical to the optimized GLB; GLB parsed with the
+  game's own GLTFLoader (clips, 33 bones, wing/head/jaw present);
+  software render of the real optimized GLB in FireBreath pose
+  at scale 2.75 beside a 1.8 m player silhouette.
+- No in-game screenshot obtained (headless Chrome policy-blocked)
+  -- Maa's Pixel check: eat mushrooms until the trip starts,
+  dragon size vs player/house, wings spread/flap, follow anchor
+  not covering centre/HUD, rainbow breath origin/target/damage,
+  name/hunger preserved, revert at trip end, death/respawn,
+  reload mid-trip, customization preview then dragon returns,
+  indoor circling above the roof, cat and dog forms, FPS,
+  v85 label.
+- `BUILD_VERSION = 85`, labels v85, asset tags `?v=85`,
+  `version.json` = 85. `assets-animals.js` regenerated with the
+  dragon (3,058,035 B); index 4,344,901 B at build time.
