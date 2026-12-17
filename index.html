@@ -211,7 +211,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v92 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v93 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -445,14 +445,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v92 · GLB…</div>
+  <div class="ver" id="titleVer">v93 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=92"></script>
-<script src="assets-animals.js?v=92"></script>
+<script src="assets-textures.js?v=93"></script>
+<script src="assets-animals.js?v=93"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 92;
+const BUILD_VERSION = 93;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -654,17 +654,22 @@ function caveDepthAt(x, z) {
 }
 function caveDarkness() { return caveDepthAt(player.position.x, player.position.z); }
 // keep a circle inside the tunnel/chamber union (slide along walls)
-function clampToCave(pos, r) {
-  if (!inCaveXZ(pos.x, pos.z)) return pos;
+function clampToCave(pos, r, force) {
+  // v93: force pulls a body pushed clean out of the union (animal
+  // separation in resolveCollisions) back inside instead of leaving
+  // it in rock space at cave height
+  if (!force && !inCaveXZ(pos.x, pos.z)) return pos;
   let lx = pos.x - CAVE.x, lz = pos.z - CAVE.z;
-  const inTunnel = Math.abs(lx) <= CAVE_TUNNEL.hw + 0.6 && lz >= CAVE_TUNNEL.z0 - 0.6 && lz <= CAVE_TUNNEL.z1 + 0.6;
-  const ex = (lx - CAVE_CHAMBER.cx) / CAVE_CHAMBER.rx, ez = (lz - CAVE_CHAMBER.cz) / CAVE_CHAMBER.rz;
-  const inChamber = ex * ex + ez * ez <= 1.15;
-  if (inTunnel && lz > CAVE_CHAMBER.cz + 2.5) {
+  if (lz > CAVE_TUNNEL.z0) {
+    // tunnel + its mouth into the chamber: side walls and the exit
+    // end clamp, the deep end is OPEN. The old branch also clamped
+    // lz >= z0 + r here, which sealed the junction at z = -2.14 --
+    // Maa could not walk deeper than the tunnel mouth at all.
     lx = clamp(lx, -CAVE_TUNNEL.hw + r, CAVE_TUNNEL.hw - r);
-    lz = clamp(lz, CAVE_TUNNEL.z0 + r, CAVE_TUNNEL.z1 - r);
-  } else if (inChamber || lz <= CAVE_CHAMBER.cz + 2.5) {
-    // ellipse clamp with radius margin; tunnel mouth stays open
+    lz = Math.min(lz, CAVE_TUNNEL.z1 - r);
+  } else {
+    // chamber: ellipse clamp with radius margin; the tunnel corridor
+    // stays open so bodies can walk back out through the mouth
     const k = Math.sqrt(Math.pow((lx - CAVE_CHAMBER.cx) / (CAVE_CHAMBER.rx - r), 2) +
                         Math.pow((lz - CAVE_CHAMBER.cz) / (CAVE_CHAMBER.rz - r), 2));
     if (k > 1 && !(Math.abs(lx) < CAVE_TUNNEL.hw - r && lz > CAVE_CHAMBER.cz)) {
@@ -674,11 +679,6 @@ function clampToCave(pos, r) {
     if (lz > CAVE_TUNNEL.z0 && Math.abs(lx) < CAVE_TUNNEL.hw + 0.6)
       lx = clamp(lx, -CAVE_TUNNEL.hw + r, CAVE_TUNNEL.hw - r);
     lz = Math.min(lz, CAVE_TUNNEL.z1 - r);
-  } else {
-    // outside both shapes on the tunnel side (knockback/separation):
-    // pull back into the tunnel rather than leaving rock space
-    lx = clamp(lx, -CAVE_TUNNEL.hw + r, CAVE_TUNNEL.hw - r);
-    lz = clamp(lz, CAVE_TUNNEL.z0 + r, CAVE_TUNNEL.z1 - r);
   }
   pos.x = CAVE.x + lx; pos.z = CAVE.z + lz;
   return pos;
@@ -6981,6 +6981,23 @@ function groundHeightAt(x, z, maxY) {
   }
   return best;
 }
+// v93: may the player step onto (x,z)? Maa could not move in the
+// cave at all: the old inline check sampled terrainH at the cave's
+// far-away coords (0,190 -- open sea, below -1.3) and the cave floor
+// (-24) never beat terrainH + 0.3, so every step was refused. Inside
+// the cave union the step is allowed and clampToCave (in
+// resolveCollisions) slides the body along the walls; a step clean
+// out of the union still hits the sea check and is refused, so the
+// only way out is the mouth portal.
+function movementXZAllowed(x, z) {
+  if (inCaveXZ(x, z)) return true;
+  const th = terrainH(x, z);
+  return th > -0.85 ||
+    // v80: the deepened riverbed (-0.78) and pond basins stay
+    // crossable by wading; only the open sea stops you.
+    (th > -1.3 && (streamInfo(x, z).d < 2.2 || freshNorm(x, z) < 1.15)) ||
+    groundHeightAt(x, z, player.position.y + 0.65) > th + 0.3;
+}
 // v74: player support is sampled under the feet (centre + ring at
 // 0.28 m, inside PLAYER_R 0.36), not only at the exact centre point.
 // A floor/roof edge or the 0.5 m side strip beside a stair hatch now
@@ -13281,7 +13298,13 @@ function collidersNear(x, z, range) {
 // trunks and rocks instead of sticking.
 function resolveCollisions(pos, feetY) {
   resolveBuildingCollisions(pos, PLAYER_R, feetY !== undefined ? feetY : pos.y);
-  if (inCaveXZ(pos.x, pos.z)) clampToCave(pos, PLAYER_R); // v90 cave walls
+  // v93: cave membership is decided BEFORE collider pushes (and by
+  // cave height, for a body already shoved out of the union), and the
+  // clamp runs again AFTER them -- a boss/stalker separation push
+  // must never leave the player outside the cave walls at cave
+  // height, where surface ground logic would teleport him up.
+  const wasInCave = inCaveXZ(pos.x, pos.z) || pos.y < -10;
+  if (wasInCave) clampToCave(pos, PLAYER_R, true); // v90 cave walls
   for (let iter = 0; iter < 3; iter++) {
     let pushed = false;
     for (const c of collidersNear(pos.x, pos.z, 3)) {
@@ -13299,6 +13322,7 @@ function resolveCollisions(pos, feetY) {
     }
     if (!pushed) break;
   }
+  if (wasInCave) clampToCave(pos, PLAYER_R, true); // v93: pushes stay inside
 }
 // Camera: shorten the boom if a trunk/rock sits between player and camera.
 function cameraBoomLimit(fromX, fromZ, toX, toZ) {
@@ -13488,44 +13512,98 @@ function projectCaveCamPoint(p) {
   const q = dTun <= dCha ? tun : cha;
   return { x: CAVE.x + q.x, y: CAVE.y + q.y, z: CAVE.z + q.z };
 }
-function caveCamPoint(origin, dir) {
+// v93: is a local point inside the cave's free space (tunnel box or
+// chamber ellipse, wall margin included)? The junction band where
+// the tunnel box ends and the ellipse has not opened yet counts as
+// rock, so camera candidates never sit in the corner wedge.
+function caveCamFree(lx, ly, lz) {
+  if (ly < 0.5 || ly > 5.6) return false;
+  // tunnel corridor flares into the chamber mouth (walls end at
+  // z0, shell is wider there), so the corridor stays free a little
+  // past z0 instead of leaving a rock wedge in the doorway
+  if (Math.abs(lx) <= 1.32 && ly <= 3.15 &&
+      lz >= CAVE_TUNNEL.z0 - 1.1 && lz <= CAVE_TUNNEL.z1 - 0.44) return true;
+  const ex = (lx - CAVE_CHAMBER.cx) / (CAVE_CHAMBER.rx - 0.35);
+  const ez = (lz - CAVE_CHAMBER.cz) / (CAVE_CHAMBER.rz - 0.35);
+  return ex * ex + ez * ez <= 1;
+}
+// v93 cave camera (Maa: could not aim deeper into the cave). The v91
+// version projected the desired boom point into the tunnel and, when
+// that ended up closer than 2.35 m -- exactly what happens at the
+// mouth aiming deeper, where the exit wall is ~1.9 m behind you --
+// slid the camera along the tunnel to regain distance, picking the
+// DEEPER side when the exit side was full. The camera landed in
+// front of the survivor looking back at the daylight: aiming deeper
+// was impossible. Now candidate points are searched inside the free
+// space and a candidate is only accepted on the desired side of the
+// survivor (angle to the desired boom <= ~69 deg, never in front),
+// scoring alignment against framing distance. At the mouth the
+// camera stays behind you, closer and over the shoulder, looking
+// deeper; further in it opens up to the full boom. The segment from
+// the survivor's head to the candidate must stay in free space, so
+// the view never crosses a wall wedge at the junction.
+function caveCamPoint(origin, dir, prev) {
   const pl = caveLocal(player.position.x, player.position.z);
   const desiredDist = pl.z > -2 ? 4.4 : 6.2;
-  let point = projectCaveCamPoint({ x: origin.x + dir.x * desiredDist,
-    y: origin.y + dir.y * desiredDist, z: origin.z + dir.z * desiredDist });
-  const distTo = q => Math.hypot(q.x - origin.x, q.y - origin.y, q.z - origin.z);
-  if (distTo(point) < 2.35) {
-    let best = point;
-    if (pl.z > -2.6) {
-      // slide along the tunnel axis (preferred side first) to regain
-      // framing distance without leaving the tunnel
-      const first = dir.z >= 0 ? 1 : -1;
-      for (const sign of [first, -first]) {
-        const dx = point.x - origin.x, dy = point.y - origin.y;
-        const needZ = Math.sqrt(Math.max(0, 2.6 * 2.6 - dx * dx - dy * dy));
-        const cand = projectCaveCamPoint({ x: point.x, y: point.y,
-          z: origin.z + sign * needZ });
-        if (distTo(cand) > distTo(best)) best = cand;
-        if (distTo(best) >= 2.35) break;
-      }
-    } else {
-      // near the chamber wall the radial push projects straight back;
-      // sweep candidate angles around the desired boom and keep the
-      // projected point with the best framing distance (angle-penalised
-      // so the camera still ends up roughly where Maa aimed it)
-      const baseYaw = Math.atan2(dir.x, dir.z);
-      let bestScore = distTo(best);
-      for (let off = -1.31; off <= 1.31; off += 0.26) {
-        const cand = projectCaveCamPoint({
-          x: origin.x + Math.sin(baseYaw + off) * 2.9, y: point.y,
-          z: origin.z + Math.cos(baseYaw + off) * 2.9 });
-        const score = distTo(cand) - Math.abs(off) * 0.55;
-        if (score > bestScore) { bestScore = score; best = cand; }
+  const ol = { x: origin.x - CAVE.x, y: origin.y - CAVE.y, z: origin.z - CAVE.z };
+  const baseYaw = Math.atan2(dir.x, dir.z);
+  const basePitch = Math.asin(clamp(dir.y, -1, 1));
+  const dists = [desiredDist, 5.2, 4.4, 3.8, 3.2, 2.7, 2.3, 1.9, 1.6, 1.35, 1.15]
+    .filter((d, i, a) => d <= desiredDist + 0.01 && a.indexOf(d) === i);
+  let best = null, bestScore = -1e9;
+  for (let off = -1.2; off <= 1.201; off += 0.15) {
+    for (const dp of [-0.18, 0, 0.18, 0.36]) {
+      const yaw = baseYaw + off;
+      const pitch = clamp(basePitch + dp, 0.02, 1.15);
+      const d2 = { x: Math.sin(yaw) * Math.cos(pitch), y: Math.sin(pitch),
+                   z: Math.cos(yaw) * Math.cos(pitch) };
+      const align = d2.x * dir.x + d2.y * dir.y + d2.z * dir.z;
+      if (align < 0.35) continue; // never swing in front of the survivor
+      for (const d of dists) {
+        const lx = ol.x + d2.x * d, ly = ol.y + d2.y * d, lz = ol.z + d2.z * d;
+        if (!caveCamFree(lx, ly, lz)) continue;
+        let clear = true;
+        for (const t of [0.3, 0.55, 0.8]) {
+          if (!caveCamFree(ol.x + d2.x * d * t, ol.y + d2.y * d * t,
+                           ol.z + d2.z * d * t)) { clear = false; break; }
+        }
+        if (!clear) continue;
+        // continuity: prefer points near where the camera already is,
+        // so dragging the look sideways in the tunnel does not flip
+        // the boom between the exit side and the deep side on a tie
+        const prevD = prev ? Math.hypot(CAVE.x + lx - prev.x,
+          CAVE.y + ly - prev.y, CAVE.z + lz - prev.z) : 0;
+        const score = 3.2 * align + 0.45 * Math.min(d, desiredDist) / desiredDist -
+          Math.abs(dp) * 0.35 - (prevD < 8 ? Math.min(prevD, 5) * 0.05 : 0);
+        if (score > bestScore) {
+          bestScore = score;
+          best = { x: CAVE.x + lx, y: CAVE.y + ly, z: CAVE.z + lz };
+        }
+        break; // longest clear distance for this direction only
       }
     }
-    point = best;
   }
-  return point;
+  if (best) return best;
+  // cramped fallback: step straight back along the desired boom
+  for (const d of [1.0, 0.85, 0.7]) {
+    const lx = ol.x + dir.x * d, ly = ol.y + dir.y * d, lz = ol.z + dir.z * d;
+    if (caveCamFree(lx, ly, lz))
+      return { x: CAVE.x + lx, y: CAVE.y + ly, z: CAVE.z + lz };
+  }
+  return projectCaveCamPoint({ x: origin.x + dir.x * 1.2,
+    y: origin.y + dir.y * 1.2, z: origin.z + dir.z * 1.2 });
+}
+// v93: when the cave camera is forced close (mouth, tunnel wall),
+// aim a little past the survivor so he sits low in the frame and the
+// deeper cave stays visible over his shoulder instead of his back
+// filling the centre. Full boom = normal centred framing.
+function caveAimPoint(camPos) {
+  const dx = player.position.x - camPos.x, dz = player.position.z - camPos.z;
+  const dist = Math.hypot(dx, dz);
+  const past = clamp(2.4 - dist, 0, 1.1) * 0.9;
+  const inv = dist > 0.001 ? past / dist : 0;
+  return { x: player.position.x + dx * inv, y: player.position.y + 1.42,
+           z: player.position.z + dz * inv };
 }
 function snapThirdPersonCamera() {
   const origin = { x: player.position.x, y: player.position.y + 1.7, z: player.position.z };
@@ -13539,7 +13617,10 @@ function snapThirdPersonCamera() {
     const cx = origin.x + dir.x * d, cz = origin.z + dir.z * d;
     camera.position.set(cx, Math.max(origin.y + dir.y * d, terrainH(cx, cz) + 0.55), cz);
   }
-  camera.lookAt(player.position.x, player.position.y + 1.5, player.position.z);
+  if (playerInCave()) {
+    const aim = caveAimPoint(camera.position);
+    camera.lookAt(aim.x, aim.y, aim.z);
+  } else camera.lookAt(player.position.x, player.position.y + 1.5, player.position.z);
 }
 // Desired third-person boom length from origin along dir (unit vector).
 // Returns {dist, fade, hitDist}: pull in front of obstructions when
@@ -13991,11 +14072,7 @@ function animate() {
       for (let st = 0; st < steps; st++) {
         const nx = player.position.x + dir.x * speed * dt / steps;
         const nz = player.position.z + dir.z * speed * dt / steps;
-        const okXZ = (x, z) => terrainH(x, z) > -0.85 ||
-          // v80: the deepened riverbed (-0.78) and pond basins stay
-          // crossable by wading; only the open sea stops you.
-          (terrainH(x, z) > -1.3 && (streamInfo(x, z).d < 2.2 || freshNorm(x, z) < 1.15)) ||
-          groundHeightAt(x, z, player.position.y + 0.65) > terrainH(x, z) + 0.3;
+        const okXZ = movementXZAllowed; // v93: cave steps allowed (see helper)
         if (okXZ(nx, nz)) { player.position.x = nx; player.position.z = nz; }
         else if (okXZ(nx, player.position.z)) player.position.x = nx;
         else if (okXZ(player.position.x, nz)) player.position.z = nz;
@@ -14455,8 +14532,8 @@ function animate() {
     const dir = { x: Math.sin(camYaw) * Math.cos(camPitch), y: Math.sin(camPitch),
       z: Math.cos(camYaw) * Math.cos(camPitch) };
     let cx, cy, cz;
-    if (playerInCave()) { // v91: boom projected inside tunnel/chamber
-      const pt = caveCamPoint(origin, dir);
+    if (playerInCave()) { // v93: boom searched inside, aim side kept
+      const pt = caveCamPoint(origin, dir, camera.position);
       cx = pt.x; cy = pt.y; cz = pt.z;
     } else {
       const camDist = thirdPersonCamDist(origin, dir).dist;
@@ -14464,13 +14541,23 @@ function animate() {
       cz = origin.z + dir.z * camDist;
       cy = Math.max(origin.y + dir.y * camDist, terrainH(cx, cz) + 0.55);
     }
-    camera.position.lerp(new THREE.Vector3(cx, cy, cz),
-      started ? Math.min(1, dt * (playerInCave() ? 10 : 7)) : 1);
+    // v93: in the cave, if Maa swings the look to the opposite side,
+    // snap instead of lerping through the survivor and the tunnel
+    // wall (the swing-through read as the camera refusing to aim
+    // deeper); small moves still smooth-follow.
+    const swingDot = (camera.position.x - origin.x) * (cx - origin.x) +
+      (camera.position.z - origin.z) * (cz - origin.z);
+    if (playerInCave() && started && swingDot < 0 &&
+        Math.hypot(cx - camera.position.x, cz - camera.position.z) > 2.5)
+      camera.position.set(cx, cy, cz);
+    else camera.position.lerp(new THREE.Vector3(cx, cy, cz),
+      started ? Math.min(1, dt * (playerInCave() ? 12 : 7)) : 1);
     if (playerInCave()) { // lerp path can clip the junction corner: re-project
       const cp = projectCaveCamPoint(camera.position);
       camera.position.set(cp.x, cp.y, cp.z);
-    }
-    camera.lookAt(player.position.x, player.position.y + 1.5, player.position.z);
+      const aim = caveAimPoint(camera.position);
+      camera.lookAt(aim.x, aim.y, aim.z);
+    } else camera.lookAt(player.position.x, player.position.y + 1.5, player.position.z);
     updateCameraOcclusion(camera.position,
       { x: player.position.x, y: player.position.y + 1.55, z: player.position.z }, true);
   }
@@ -14503,7 +14590,7 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   ITEM_DEFS, addItem, canGainItem, canCraftOutput, findItem, inHotbar, freeSlots, ensureItemSlot, syncInventorySlots, migrateInventory, equipItem, selectHotbarIndex, selectSlot, tapInvSlot, renderHotbar, renderInvGrids, craftSpear, craftBackpack, SPEAR_REACH, SPEAR_DAMAGE, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, FRESH_BODIES, freshNorm, streamInfo, isFreshWaterAt, waterYAt, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, get glbActive() { return glbActive; }, FACE_GLB, FACE_SHAPE, applyFaceMorph, get faceMorphStats() { return faceMorphStats; }, hairClumpMesh, beardClumpMesh, makeHairGeometry, makeBeardGeometry, updateHairBeardClumps, faceDetailG, faceDetailParts, updateFaceDetail, headG, beardSegs, mustacheWings, get lookYawOffset() { return lookYawOffset; }, get lookFaceZoom() { return lookFaceZoom; }, ANIMAL_HOMES, animalSpawnPos, animalResetPose, animalPlay, animalGlbStatus, get glbError() { return glbError; }, get glbGender() { return glbGender; }, get glbCurrent() { return glbCurrent; }, glbEnsure, updateGlb, TEX, HAIR_STYLES, FACE_NAMES, BODY_NAMES, BODY_DEFS, BEARD_STYLES, GENDERS, paintFace, hairExtra, femaleTopG, beardG, clothingWarmth, craftClothing, ARMOR_DEFS, CLOTHING_ARMOR, clothingArmorValue, armorValue, reducedAttackDamage, craftArmor, armorParts, craftBandage, useBandage, BANDAGE_COST, BANDAGE_HEAL, BANDAGE_TIME, get bandageHealLeft() { return bandageHealLeft; }, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
   startGame, beginNewGameCustomization,
   get newGamePending() { return newGamePending; }, CYCLE_LEN, DAY_FRAC, STALKER_WARN_S, STALKER_FIRE_R, STALKER_MAX, stalkerCountForDay, isStalkerNight, secondsToSunset, aliveStalkers, hunterCount, playerInClosedHouse, stalkerProtection, spawnStalkers, updateStalkers, animals, pet, PET_BREEDS, PET_MODEL_BOUNDS, petPatternMix, petIsDetailColour, applyPetLook, PET_HOUSE_COST, feedPet, buildPetHouse, placePetHouse, removePetHouse, makePetHouseMesh, petHouseDims, petHouseBounds, petHouseYaw, validatePetHousePlacement, petHouseTargetPos, nearestPetHouseToDemolish, rebuildPet, updatePet, placePetPreview, petDistToPlayer, petAggro, clearPetCombat, petHitAnimal, petDieWithPlayer, revivePet, dragonFormActive, syncDragonForm, updateDragonPet, dragonAnchor, dragonGroundY, dragonOutsideAnchor, DRAGON_SCALE, DRAGON_DAMAGE, DRAGON_BREATH_CD, DRAGON_BREATH_RANGE, rainbowBurst, updateRainbowParticles, get rainbowAlive() { let n = 0; for (let k = 0; k < RMAX; k++) if (rLife[k] > 0) n++; return n; }, RMAX, get petHouseMesh() { return petHouseMesh; },
-  CAVE, inCaveXZ, playerInCave, caveDepthAt, caveDarkness, clampToCave, cavePromptText, caveUse, enterCave, exitCave, caveEntranceLocal, cavePortalAction, updateCavePortal, projectCaveCamPoint, caveCamPoint, snapThirdPersonCamera, openCaveChest, caveChestReady, caveBossAlive, cavePackAlive, ensureCavePack, updateCave, updateCaveAnimals, caveResetAggro, greatswordG, vmGreatsword, buildGreatswordMesh,
+  CAVE, inCaveXZ, playerInCave, caveDepthAt, caveDarkness, clampToCave, cavePromptText, caveUse, enterCave, exitCave, caveEntranceLocal, cavePortalAction, updateCavePortal, projectCaveCamPoint, caveCamPoint, caveCamFree, caveAimPoint, movementXZAllowed, snapThirdPersonCamera, openCaveChest, caveChestReady, caveBossAlive, cavePackAlive, ensureCavePack, updateCave, updateCaveAnimals, caveResetAggro, greatswordG, vmGreatsword, buildGreatswordMesh,
   WEATHER_DEFS, setWeather, nextWeatherKind, updateWeather, shelteredAt, playerSheltered,
   exposedRain, campfireRainFactor, COLLECTOR_COST, COLLECTOR_MAX, makeCollectorMesh,
   validateCollectorPlacement, placeCollector, removeCollector, nearestCollector,
