@@ -145,6 +145,13 @@
   #buildPlace:disabled { opacity:.38; }
   body.building #hotbar, body.building #packBar, body.building #prompt { display:none !important; }
   #backpackPanel { width:min(560px,96vw); }
+  #chestPanel { width:min(620px,96vw); }
+  #chestYourGrid { grid-template-columns:repeat(6,1fr); }
+  #chestGrid { grid-template-columns:repeat(6,1fr); }
+  .chestRow { display:flex; gap:7px; flex-wrap:wrap; margin:10px 0 2px; }
+  .chestRow .buildBtn { flex:1; min-width:86px; }
+  .chestAmt.sel { border-color:#8fd8c8; background:rgba(87,200,180,.35); }
+  .chestEmptyNote { opacity:.65; font-size:13px; padding:8px 2px; }
   .invTitle { font-size:11px; font-weight:850; letter-spacing:.16em; color:#8fd8c8; margin:10px 0 7px; }
   .invGrid { display:grid; gap:7px; }
   #invHotGrid { grid-template-columns:repeat(8,1fr); }
@@ -211,7 +218,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v94 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v95 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -313,6 +320,8 @@
   <button class="recipe" id="craftBed"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="3" height="11" rx="1" fill="#8a5a33"/><rect x="2" y="13" width="20" height="4" rx="1.5" fill="#a9743f"/><rect x="5" y="11" width="6" height="3.4" rx="1.6" fill="#eef3f1"/><path d="M11 13 L22 13 L22 17 L11 17Z" fill="#d9903a"/><rect x="19" y="17" width="2.6" height="4" fill="#8a5a33"/></svg><span><b>Bed</b><small>12 wood + 8 fiber — aim the ghost, arrows/Rotate, Place to respawn there (10 s, keep items)</small></span></button>
   <button class="recipe" id="craftPetHouse"><svg viewBox="0 0 24 24"><path d="M3 11 L12 4 L21 11 L19 11 L19 20 L5 20 L5 11Z" fill="#9a7448"/><path d="M9 20 V14 a3 3 0 0 1 6 0 V20Z" fill="#3a2a1c"/><circle cx="12" cy="9" r="1.6" fill="#e8b45a"/></svg><span><b>Pet House</b><small>12 wood + 6 fiber + 2 leather — aim the ghost, arrows/Rotate, Place; companion sleeps there at night</small></span></button>
   <button class="recipe" id="craftCollector"><svg viewBox="0 0 24 24"><path d="M3 15 C3 8 7 4 12 4 C17 4 21 8 21 15 Z" fill="#5d7a4a"/><path d="M7 15 C7 10 9 7 12 7 C15 7 17 10 17 15 Z" fill="#7d9a5b"/><path d="M8 15 L7 21 M16 15 L17 21 M12 15 V19" stroke="#8a5f36" stroke-width="2" stroke-linecap="round"/><path d="M12 19 c1.6 1.8 1.6 3 0 3 c-1.6 0 -1.6 -1.2 0 -3Z" fill="#63b8cf"/></svg><span><b>Rainwater Collector</b><small>1 turtle shell + 6 wood + 4 fiber — shell funnel on legs; fills in rain, USE to drink or fill your waterskin</small></span></button>
+  <button class="recipe" id="craftChestSmall"><svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="9" rx="1.5" fill="#8a5f36"/><path d="M3 10 a9 5 0 0 1 18 0Z" fill="#a9743f"/><rect x="10.6" y="8" width="2.8" height="11" fill="#6d9a52"/><rect x="10" y="12" width="4" height="4" rx="1" fill="#e8b45a"/></svg><span><b>Small Storage Chest</b><small>12 wood + 6 fiber — aim the ghost, arrows/Rotate, Place; 12 slots, stacks of 250. USE at it to store items</small></span></button>
+  <button class="recipe" id="craftChestLarge"><svg viewBox="0 0 24 24"><rect x="2" y="10" width="20" height="10" rx="1.5" fill="#7d5533"/><path d="M2 10 a10 5.5 0 0 1 20 0Z" fill="#9a6b42"/><rect x="5" y="6" width="2.4" height="14" fill="#4c5359"/><rect x="16.6" y="6" width="2.4" height="14" fill="#4c5359"/><rect x="10" y="12" width="4" height="4.6" rx="1" fill="#c9973f"/></svg><span><b>Large Storage Chest</b><small>4 metal bars + 20 wood + 8 fiber — aim the ghost, arrows/Rotate, Place; 24 slots, stacks of 500</small></span></button>
   <button class="closeBtn" id="craftClose">Close</button>
 </div>
 
@@ -327,7 +336,7 @@
   <button class="recipe" id="buildFloor"><svg viewBox="0 0 24 24"><polygon points="12,4 21,9 12,14 3,9" fill="#8a653c"/><polygon points="3,9 12,14 12,18 3,13" fill="#75522f"/><polygon points="21,9 12,14 12,18 21,13" fill="#6e4a2c"/></svg><span><b>Floor</b><small>8 wood — ceiling of one storey, floor of the next; auto stair opening</small></span></button>
   <button class="recipe" id="buildStairs"><svg viewBox="0 0 24 24"><path d="M3 21 H8 V16 H13 V11 H18 V6 H21" stroke="#a9743f" stroke-width="3" fill="none"/></svg><span><b>Stairs</b><small>8 wood — climb to the next storey, through the opening above</small></span></button>
   <button class="recipe" id="buildRoof"><svg viewBox="0 0 24 24"><polygon points="2,13 12,4 22,13 19,13 12,7 5,13" fill="#b08d4f"/><rect x="6" y="13" width="12" height="7" fill="#9a7448"/></svg><span><b>Roof</b><small>6 wood + 4 fiber — adjacent roofs join into one; auto stair opening</small></span></button>
-  <button class="recipe" id="buildDemolish"><svg viewBox="0 0 24 24"><path d="M5 5 L19 19 M19 5 L5 19" stroke="#e07a63" stroke-width="3.4" stroke-linecap="round"/></svg><span><b>Demolish</b><small>Remove a piece or placed item (campfire, furnace, workbench, anvil, bed, bag, pet house, collector), half the materials back. Load-bearing pieces are protected</small></span></button>
+  <button class="recipe" id="buildDemolish"><svg viewBox="0 0 24 24"><path d="M5 5 L19 19 M19 5 L5 19" stroke="#e07a63" stroke-width="3.4" stroke-linecap="round"/></svg><span><b>Demolish</b><small>Remove a piece or placed item (campfire, furnace, workbench, anvil, bed, bag, pet house, collector, empty storage chest), half the materials back. Load-bearing pieces are protected</small></span></button>
   <button class="recipe" id="buildFire"><svg viewBox="0 0 24 24"><path d="M12 2.5 C15 7 18 9.2 18 14 a6 6 0 1 1 -12 0 C6 9.2 9 7 12 2.5Z" fill="#e07f2e"/><path d="M12 9.5 C14 12 15 13.2 15 15.5 a3 3 0 1 1 -6 0 C9 13.2 10.5 11.8 12 9.5Z" fill="#f4cf7d"/></svg><span><b>Campfire</b><small>5 wood + 3 stone — aim the ghost, arrows/Rotate, Place</small></span></button>
   <button class="recipe" id="buildBag"><svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="8" rx="4" fill="#2e6e6a"/><rect x="3" y="10" width="7" height="8" rx="3.5" fill="#d8c49a"/><path d="M12 10 V18 M16 10 V18" stroke="#1d4a47" stroke-width="1.6"/></svg><span><b>Sleeping Bag</b><small>10 fiber — aim the ghost, arrows/Rotate, Place; respawn point (30 s, keep items)</small></span></button>
   <button class="recipe" id="buildBed"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="3" height="11" rx="1" fill="#8a5a33"/><rect x="2" y="13" width="20" height="4" rx="1.5" fill="#a9743f"/><rect x="5" y="11" width="6" height="3.4" rx="1.6" fill="#eef3f1"/><path d="M11 13 L22 13 L22 17 L11 17Z" fill="#d9903a"/><rect x="19" y="17" width="2.6" height="4" fill="#8a5a33"/></svg><span><b>Bed</b><small>12 wood + 8 fiber — aim the ghost, arrows/Rotate, Place; respawn point (10 s, keep items)</small></span></button>
@@ -336,6 +345,8 @@
   <button class="recipe" id="buildAnvil"><svg viewBox="0 0 24 24"><path d="M3 8 h13 l5 2.4 -5 1.6 h-4 v3 h3 v5 h-8 v-5 h3 v-3 H5Z" fill="#5d666e"/><rect x="6" y="20" width="10" height="2" fill="#454d54"/></svg><span><b>Anvil</b><small>5 metal bars — aim the ghost, arrows/Rotate, Place; forge metal tools at a workbench + anvil</small></span></button>
   <button class="recipe" id="buildPetHouse"><svg viewBox="0 0 24 24"><path d="M3 11 L12 4 L21 11 L19 11 L19 20 L5 20 L5 11Z" fill="#9a7448"/><path d="M9 20 V14 a3 3 0 0 1 6 0 V20Z" fill="#3a2a1c"/><circle cx="12" cy="9" r="1.6" fill="#e8b45a"/></svg><span><b>Pet House</b><small>12 wood + 6 fiber + 2 leather — aim the ghost, arrows/Rotate, Place; companion sleeps there at night</small></span></button>
   <button class="recipe" id="buildCollector"><svg viewBox="0 0 24 24"><path d="M3 15 C3 8 7 4 12 4 C17 4 21 8 21 15 Z" fill="#5d7a4a"/><path d="M7 15 C7 10 9 7 12 7 C15 7 17 10 17 15 Z" fill="#7d9a5b"/><path d="M8 15 L7 21 M16 15 L17 21 M12 15 V19" stroke="#8a5f36" stroke-width="2" stroke-linecap="round"/><path d="M12 19 c1.6 1.8 1.6 3 0 3 c-1.6 0 -1.6 -1.2 0 -3Z" fill="#63b8cf"/></svg><span><b>Rainwater Collector</b><small>1 turtle shell + 6 wood + 4 fiber — shell funnel on legs; fills in rain, USE to drink or fill your waterskin</small></span></button>
+  <button class="recipe" id="buildChestSmall"><svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="9" rx="1.5" fill="#8a5f36"/><path d="M3 10 a9 5 0 0 1 18 0Z" fill="#a9743f"/><rect x="10.6" y="8" width="2.8" height="11" fill="#6d9a52"/><rect x="10" y="12" width="4" height="4" rx="1" fill="#e8b45a"/></svg><span><b>Small Storage Chest</b><small>12 wood + 6 fiber — aim the ghost, arrows/Rotate, Place; 12 slots, stacks of 250</small></span></button>
+  <button class="recipe" id="buildChestLarge"><svg viewBox="0 0 24 24"><rect x="2" y="10" width="20" height="10" rx="1.5" fill="#7d5533"/><path d="M2 10 a10 5.5 0 0 1 20 0Z" fill="#9a6b42"/><rect x="5" y="6" width="2.4" height="14" fill="#4c5359"/><rect x="16.6" y="6" width="2.4" height="14" fill="#4c5359"/><rect x="10" y="12" width="4" height="4.6" rx="1" fill="#c9973f"/></svg><span><b>Large Storage Chest</b><small>4 metal bars + 20 wood + 8 fiber — aim the ghost, arrows/Rotate, Place; 24 slots, stacks of 500</small></span></button>
   <button class="closeBtn" id="buildClose">Close</button>
 </div>
 
@@ -354,6 +365,27 @@
   <button class="closeBtn" id="backpackClose">Close</button>
 </div>
 
+<div class="panel glass" id="chestPanel">
+  <button class="panelX" id="chestX" aria-label="Close storage chest">&#10005;</button>
+  <h2 id="chestTitle">Storage Chest</h2>
+  <div class="sub" id="chestSub">Tap your item to store it, tap a chest slot to take it back.</div>
+  <div class="chestRow" role="group" aria-label="Transfer amount">
+    <button class="buildBtn chestAmt" data-amt="1">Move 1</button>
+    <button class="buildBtn chestAmt" data-amt="10">Move 10</button>
+    <button class="buildBtn chestAmt sel" data-amt="all">Move all</button>
+  </div>
+  <div class="invTitle">YOUR ITEMS — tap to store</div>
+  <div class="invGrid" id="chestYourGrid"></div>
+  <div class="invTitle" id="chestGridTitle">CHEST — tap to take</div>
+  <div class="invGrid" id="chestGrid"></div>
+  <div class="chestRow">
+    <button class="buildBtn" id="chestDepositAll">Deposit all</button>
+    <button class="buildBtn" id="chestTakeAll">Take all</button>
+    <button class="buildBtn" id="chestMove">Move chest</button>
+  </div>
+  <button class="closeBtn" id="chestClose">Close</button>
+</div>
+
 <div class="panel glass" id="helpPanel">
   <button class="panelX" id="helpX" aria-label="Close help">&#10005;</button>
   <h2>Island Boy</h2>
@@ -366,6 +398,7 @@
   <p><b>Survive:</b> watch hunger, thirst and warmth. Nights are cold; a torch or campfire keeps you warm.</p>
   <p><b>Weather:</b> the island cycles through <b>clear, cloudy, rain and storm</b> — grey clouds, wet dark ground, stronger wind in the trees, and in a storm occasional <b>lightning and thunder</b>. Getting rained on outdoors slowly chills you and makes you hungrier; <b>under a roof or floor indoors you stay dry</b>. A campfire in the open rain burns lower (less warmth and light, still cooks, still keeps stalkers off); under cover it burns normally.</p>
   <p><b>Turtles &amp; rainwater:</b> <b>sea turtles</b> crawl the beaches. Hunt one for <b>raw meat and a turtle shell</b>. Craft a <b>Rainwater Collector</b> (1 shell + 6 wood + 4 fiber) and place it with the ghost like a building — the upturned shell funnel <b>fills while it rains</b> (faster in a storm, it must stand under open sky). Stand by it and press <b>USE</b> to drink or fill your waterskin (pläsku); each drink or fill lowers the water level, and rain refills it. Demolish gives half materials back.</p>
+  <p><b>Storage chests:</b> craft a <b>Small Storage Chest</b> (12 wood + 6 fiber, 12 slots, stacks of 250) or a <b>Large Storage Chest</b> (4 metal bars + 20 wood + 8 fiber, 24 slots, stacks of 500) and place it with the ghost like every other deployable — indoors on a foundation/floor works too. Stand at a chest and tap <b>USE</b> to open it: tap your hotbar/backpack items to store them (Move 1 / 10 / all), tap chest slots to take them back, or use Deposit all / Take all. Tools keep their tier (metal axe/pickaxe, waterskin charges) in the chest; worn clothes, armor, backpack and Lantern Helmet stay on you. Chest contents autosave and survive death. A chest can be moved with its contents from its own menu, and demolished for half materials only once it is empty.</p>
   <p><b>Night stalkers:</b> the day is long — <b>11 minutes of daylight, 4 minutes of night</b> (15-minute cycle) — so build your base before dark. At dusk you get a <b>30-second warning</b>, then shadow stalkers with glowing eyes hunt you: <b>2 on the first night, one more every night after</b> (3, 4, 5… up to 8) (watch the HUNTERS row). They flee at dawn. Firelight protects you — stay within about 6 m of a <b>campfire</b> or a <b>smelting furnace</b> — and so does a <b>house with the door closed</b>. Fight back with sword, spear or axe; your companion helps. A dead stalker drops <b>2 raw meat, 1 leather and 1 fat</b>.</p>
   <p><b>Secret cave:</b> somewhere in the <b>rocky northwest highlands</b> a dark opening hides in a cliff face — look for bones and a faint crystal glint. Inside: a crystal-lit tunnel, <b>night stalkers</b>, and a treasure chamber guarded by the <b>Alpha Stalker</b>, an especially big shadow wolf. Just <b>walk into the mouth</b> to enter and walk back out to leave — no button needed. Bring a <b>torch</b> or a <b>Lantern Helmet</b> (2 metal bars + 2 low-grade fuel + 4 fiber) — daylight dies with depth, and the lantern leaves both hands free for a sword. Toggle it with the Lantern button or T; it burns fuel while lit and can be refilled in Craft with 1 low-grade fuel. The chest holds the <b>Ancient Greatsword</b> (8 damage, long reach) and refills every 3 days, but so does its guard. Your companion follows you in; as a dragon it waits outside.</p>
   <p><b>Boss model:</b> Wolf by Polyfork (https://polyfork.dev/asset/wolf-base), CC BY 4.0, modified (welded, smooth normals, shadow repaint, resampled/quantized; glowing eyes and bone spine spikes added in code, scaled up as the Alpha Stalker). Smooth stylized low-poly like the other Polyfork animals, not photorealistic.</p>
@@ -446,14 +479,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v94 · GLB…</div>
+  <div class="ver" id="titleVer">v95 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=94"></script>
-<script src="assets-animals.js?v=94"></script>
+<script src="assets-textures.js?v=95"></script>
+<script src="assets-animals.js?v=95"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 94;
+const BUILD_VERSION = 95;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -5323,6 +5356,7 @@ const state = {
   stalkerNight: -1, stalkerWarned: -1, stalkerLeft: 0, // v78 night stalkers, persisted so reloads neither duplicate nor resurrect them
   weather: { kind: 'clear', t: 170, cloud: 0.08, rain: 0, wind: 0.15, wet: 0 }, // v84 weather, saved
   collectors: [], // v84 rainwater collectors {x,z,yaw,y,water}
+  chests: [], // v95 storage chests {type,x,z,yaw,y,slots:[null|{item,count,meta}]}
   cave: { found: false, chestDay: -99, packFor: -999, bossDownFor: -999, lootedFor: -999, visits: 0 } // v90 secret cave
 };
 let airTemp = 21, sunElev = 0.5, paused = false;
@@ -5680,7 +5714,9 @@ function save() {
       dead: state.dead, deathCause: state.deathCause, stalkerNight: state.stalkerNight, stalkerWarned: state.stalkerWarned, stalkerLeft: state.stalkerLeft,
       respawnChoice: state.respawnChoice, respawnT: state.respawnT,
       tripT: Math.round(state.tripT * 10) / 10, // v85: reload mid-trip resumes the trip + dragon
-      weather: state.weather, cave: state.cave, collectors: state.collectors.map(c => [c.x, c.z, c.yaw, c.y, Math.round(c.water * 100) / 100])
+      weather: state.weather, cave: state.cave, collectors: state.collectors.map(c => [c.x, c.z, c.yaw, c.y, Math.round(c.water * 100) / 100]),
+      chests: state.chests.map(c => [c.type, c.x, c.z, c.yaw, c.y,
+        c.slots.map(e => e ? [e.item, e.count, e.meta || 0] : null)]) // v95 contents autosave
     }));
   } catch (e) { /* private mode */ }
 }
@@ -5733,11 +5769,18 @@ function load() {
       if (Array.isArray(c) && isFinite(c[0]) && isFinite(c[1]))
         state.collectors.push({ x: c[0], z: c[1], yaw: c[2] || 0,
           y: isFinite(c[3]) ? c[3] : terrainH(c[0], c[1]), water: clamp(c[4] ?? 0, 0, COLLECTOR_MAX), mesh: null, waterMesh: null });
+    state.chests = []; // v95: old saves simply have no chests
+    for (const c of (Array.isArray(d.chests) ? d.chests : []).slice(0, MAX_CHESTS))
+      if (Array.isArray(c) && PROP_DEFS[c[0]] && PROP_DEFS[c[0]].chest && isFinite(c[1]) && isFinite(c[2]))
+        state.chests.push({ type: c[0], x: c[1], z: c[2], yaw: c[3] || 0,
+          y: isFinite(c[4]) ? c[4] : terrainH(c[1], c[2]),
+          slots: sanitizeChestSlots(c[5], c[0]), mesh: null, lid: null });
     state.stalkerLeft = clamp(Math.round(d.stalkerLeft || 0), 0, 8); // v81 cap
     if (d.cave) Object.assign(state.cave, d.cave); // v90: old saves default to an unlooted cave
     sanitizePet();
     if (state.pet.house) placePetHouse(state.pet.house[0], state.pet.house[1], state.pet.house[2] || 0, state.pet.house[3]);
     for (const c of state.collectors) attachCollectorMesh(c);
+    for (const c of state.chests) attachChestMesh(c); // v95
     if (d.corpse) { state.corpse = d.corpse; spawnCorpseMesh(); }
     // death persists across reloads: health 0 in an old save means dead too
     state.dead = !!d.dead || state.health <= 0;
@@ -6381,7 +6424,9 @@ function surfacePiece(gx, gz, l) {
   return pieceAt('floor', gx, gz, l);
 }
 function costText(cost) {
-  return Object.entries(cost).map(([k, n]) => n + ' ' + k).join(' + ');
+  const names = { metalBar: 'metal bars', rawMeat: 'raw meat', cookedMeat: 'cooked meat',
+    rawFish: 'raw fish', cookedFish: 'cooked fish', shell: 'turtle shell' };
+  return Object.entries(cost).map(([k, n]) => n + ' ' + (names[k] || k)).join(' + ');
 }
 function canAfford(cost) { return Object.entries(cost).every(([k, n]) => (state.inv[k] || 0) >= n); }
 function payCost(cost, sign) {
@@ -7384,6 +7429,10 @@ function validatePetHousePlacement(x, z, level, dir, ignoreCost) {
     const hit = propHit(c.x, c.z, c.y, 0.85, 'Collector in the way');
     if (hit) return failAt(hit);
   }
+  for (const c of state.chests) { // v95
+    const hit = propHit(c.x, c.z, c.y, c.type === 'chestLarge' ? 0.85 : 0.62, 'Storage chest in the way');
+    if (hit) return failAt(hit);
+  }
   if (level === 0) for (const n of nodes) {
     if (n.alive && n.collR && rectCircleHit(b, n.x, n.z, n.collR * 0.8))
       return failAt('Clear the ' + n.name.toLowerCase() + ' first');
@@ -7479,7 +7528,13 @@ const PROP_DEFS = {
   bed: { label: 'Bed', cost: { wood: 12, fiber: 8 }, H: 1.3,
     rect: [-0.66, 0.66, -1.24, 1.24], single: true },
   bag: { label: 'Sleeping Bag', cost: { fiber: 10 }, H: 0.5,
-    rect: [-0.52, 0.88, -1.08, 1.02], single: true }
+    rect: [-0.52, 0.88, -1.08, 1.02], single: true },
+  // v95 storage chests (Maa): small = wood+fiber only, large adds
+  // metal bars. Same ghost deployable flow as every other prop.
+  chestSmall: { label: 'Small Storage Chest', cost: { wood: 12, fiber: 6 }, H: 0.95,
+    rect: [-0.62, 0.62, -0.44, 0.44], single: false, chest: { slots: 12, stack: 250 } },
+  chestLarge: { label: 'Large Storage Chest', cost: { metalBar: 4, wood: 20, fiber: 8 }, H: 1.15,
+    rect: [-0.92, 0.92, -0.52, 0.52], single: false, chest: { slots: 24, stack: 500 } }
 };
 function isPropType(t) { return !!PROP_DEFS[t]; }
 function isGhostType(t) { return isPropType(t) || t === 'pethouse' || t === 'collector'; }
@@ -7501,6 +7556,7 @@ function makePropGhost(type, ghostMat) {
   if (type === 'workbench') return makeWorkbenchMesh(ghostMat);
   if (type === 'anvil') return makeAnvilMesh(ghostMat);
   if (type === 'bed') return makeBedMesh(ghostMat);
+  if (PROP_DEFS[type].chest) return makeChestMesh(type, ghostMat);
   return makeSleepingBagMesh(ghostMat);
 }
 // Every placed prop as {type,x,z,y,yaw,r,label,ref} for overlap and
@@ -7517,6 +7573,8 @@ function placedProps() {
   if (state.sleepingBag) out.push({ type: 'bag', x: state.sleepingBag[0], z: state.sleepingBag[1],
     y: state.sleepingBag[3], yaw: state.sleepingBag[2] || 0, r: 0.72, ref: state.sleepingBag });
   for (const c of state.collectors) out.push({ type: 'collector', x: c.x, z: c.z, y: c.y, yaw: c.yaw, r: 0.85, ref: c });
+  for (const c of state.chests) out.push({ type: c.type, x: c.x, z: c.z, y: c.y, yaw: c.yaw,
+    r: c.type === 'chestLarge' ? 0.85 : 0.62, ref: c }); // v95
   if (state.pet.house) out.push({ type: 'pethouse', x: state.pet.house[0], z: state.pet.house[1],
     y: state.pet.house[3], yaw: state.pet.house[2] || 0, r: 0.98, ref: state.pet.house });
   return out;
@@ -7530,6 +7588,10 @@ function validatePropPlacement(type, x, z, level, dir, ignoreCost) {
   const fail = reason => ({ ok: false, reason });
   if (!def) return fail('Unknown item');
   if (level < 0 || level >= MAX_STOREY) return fail('Level 0-' + (MAX_STOREY - 1));
+  const movingChest = buildMode && buildMode.moveChest && buildMode.moveChest.type === type
+    ? buildMode.moveChest : null; // v95: repositioning keeps contents, no cost
+  if (def.chest && !movingChest && state.chests.length >= MAX_CHESTS)
+    return fail('Chest limit reached (' + MAX_CHESTS + ')');
   const b = propBounds(type, x, z, dir);
   const support = petHouseSupport(x, z, level, b);
   if (support.reason)
@@ -7554,6 +7616,7 @@ function validatePropPlacement(type, x, z, level, dir, ignoreCost) {
   for (const pr of placedProps()) {
     // a singleton being moved may overlap its own current spot
     if (def.single && pr.type === type) continue;
+    if (movingChest && pr.ref === movingChest) continue; // v95 chest move
     if (pr.y !== undefined && Math.abs(pr.y - y) >= 2.2) continue;
     if (rectCircleHit(b, pr.x, pr.z, pr.r))
       return failAt(propLabel(pr.type) + ' in the way');
@@ -7566,7 +7629,7 @@ function validatePropPlacement(type, x, z, level, dir, ignoreCost) {
       player.position.x > b.minX - 0.3 && player.position.x < b.maxX + 0.3 &&
       player.position.z > b.minZ - 0.3 && player.position.z < b.maxZ + 0.3)
     return failAt('You are standing in the way');
-  if (!ignoreCost && !canAfford(def.cost))
+  if (!ignoreCost && !movingChest && !canAfford(def.cost))
     return failAt('Need ' + costText(def.cost));
   return { ok: true, reason: '', y, bounds: b, kind: support.kind };
 }
@@ -7577,6 +7640,7 @@ function placeProp(type, x, z, dir, y) {
   if (type === 'workbench') return placeWorkbench(x, z, yaw, y);
   if (type === 'anvil') return placeAnvil(x, z, yaw, y);
   if (type === 'bed') { placeBed(x, z, yaw, y); return state.bed; }
+  if (PROP_DEFS[type].chest) return placeChest(type, x, z, yaw, y); // v95
   placeSleepingBag(x, z, yaw, y); return state.sleepingBag;
 }
 function removeProp(cand, refund) {
@@ -7602,6 +7666,15 @@ function removeProp(cand, refund) {
     state.sleepingBag = null;
     if (sleepingBagMesh) scene.remove(sleepingBagMesh);
     sleepingBagMesh = null;
+  } else if (PROP_DEFS[type].chest) {
+    // v95: a chest demolishes only when empty -- contents are never
+    // silently destroyed, and the refund stays single-use (v88 rule)
+    const i = state.chests.indexOf(cand.ref);
+    if (i < 0 || !chestIsEmpty(cand.ref)) return false;
+    state.chests.splice(i, 1);
+    if (cand.ref.mesh) scene.remove(cand.ref.mesh);
+    cand.ref.mesh = null; cand.ref.lid = null;
+    if (openChestRef === cand.ref) closeChest();
   }
   if (refund) {
     const back = {};
@@ -7639,9 +7712,12 @@ function startBuild(type) {
       isGhostType(type) ? Math.min(storey, MAX_STOREY - 1) : storey,
     offX: 0, offZ: 0, cellX: null, cellZ: null, aimX: null, aimZ: null, aimT: 0,
     petOffX: 0, petOffZ: 0, petCellX: null, petCellZ: null, petX: 0, petZ: 0, demolishPetHouse: false, demolishCollector: false, collectorRef: null, demolishProp: null,
+    moveChest: pendingMoveChest && pendingMoveChest.type === type ? pendingMoveChest : null, // v95
     candX: null, candZ: null, candSince: 0, lastCellAt: 0, valid: false, reason: '', piece: null, baseY: 0
   };
-  for (const id of ['craftPanel', 'buildPanel', 'helpPanel']) {
+  pendingMoveChest = null; // consumed above (or stale)
+  closeChest();
+  for (const id of ['craftPanel', 'buildPanel', 'helpPanel', 'backpackPanel']) {
     const el = document.getElementById(id); if (el) el.style.display = 'none';
   }
   document.getElementById('buildBar').style.display = 'flex';
@@ -7766,10 +7842,13 @@ function updateBuildGhost(force) {
     buildMode.piece = p;
     const furnaceBusy = !!(buildMode.demolishProp && buildMode.demolishProp.type === 'furnace' &&
       buildMode.demolishProp.ref.queue > 0);
+    const chestBusy = !!(buildMode.demolishProp && PROP_DEFS[buildMode.demolishProp.type].chest &&
+      !chestIsEmpty(buildMode.demolishProp.ref)); // v95: empty first
     buildMode.valid = buildMode.demolishCollector || buildMode.demolishPetHouse ||
-      (!!buildMode.demolishProp && !furnaceBusy) ||
+      (!!buildMode.demolishProp && !furnaceBusy && !chestBusy) ||
       (!!p && canDemolish(p));
     buildMode.reason = furnaceBusy ? 'Furnace is smelting — let it finish first' :
+      chestBusy ? 'Storage chest is not empty — take everything out first' :
       buildMode.demolishCollector || buildMode.demolishPetHouse || buildMode.demolishProp ? '' :
       !p ? 'Face a piece to demolish' :
       !buildMode.valid ? 'It is holding other pieces up' : '';
@@ -7854,8 +7933,9 @@ function updateBuildGhost(force) {
     }
     const def = PROP_DEFS[t];
     const moving = def.single && ((t === 'bed' && state.bed) || (t === 'bag' && state.sleepingBag));
-    label.textContent = def.label + (moving ? ' (move)' : '') +
-      ' · level ' + l + ' · ' + costText(def.cost) +
+    const movingChest = !!(buildMode.moveChest && buildMode.moveChest.type === t);
+    label.textContent = def.label + (moving || movingChest ? ' (move)' : '') +
+      ' · level ' + l + ' · ' + (movingChest ? 'contents stay inside' : costText(def.cost)) +
       (buildMode.reason ? ' — ' + buildMode.reason : '');
     placeBtn.textContent = 'Place';
     placeBtn.disabled = !v.ok;
@@ -7957,6 +8037,9 @@ function confirmBuild() {
       if (dp.type === 'furnace' && dp.ref.queue > 0) {
         toast('Furnace is smelting — let it finish first'); return;
       }
+      if (PROP_DEFS[dp.type].chest && !chestIsEmpty(dp.ref)) {
+        toast('Storage chest is not empty — take everything out first'); return;
+      }
       const refundNew = Object.entries(PROP_DEFS[dp.type].cost)
         .filter(([k, n]) => Math.floor(n / 2) > 0 && !findItem(k)).length;
       if (refundNew > freeSlots()) { toast('No room for the refunded materials — free a slot first'); return; }
@@ -8010,6 +8093,19 @@ function confirmBuild() {
     const v = validatePropPlacement(t, buildMode.petX, buildMode.petZ, buildMode.level, buildMode.dir);
     if (!v.ok) { toast(v.reason); updateBuildGhost(true); return; }
     const moved = def.single && ((t === 'bed' && !!state.bed) || (t === 'bag' && !!state.sleepingBag));
+    if (buildMode.moveChest && buildMode.moveChest.type === t) {
+      // v95: reposition the same chest, contents and all, no charge;
+      // the old spot stays valid until this Place succeeds
+      const chest = buildMode.moveChest;
+      chest.x = buildMode.petX; chest.z = buildMode.petZ;
+      chest.yaw = petHouseYaw(buildMode.dir); chest.y = v.y;
+      if (chest.mesh) { chest.mesh.position.set(chest.x, chest.y, chest.z); chest.mesh.rotation.y = chest.yaw; }
+      SFX.firePlace();
+      burst(chest.x, v.y + 0.7, chest.z, 0xe8b45a, 16, 2.0);
+      toast(def.label + ' moved — contents stayed inside');
+      refreshHUD(); save(); cancelBuild();
+      return;
+    }
     payCost(def.cost, -1);
     placeProp(t, buildMode.petX, buildMode.petZ, buildMode.dir, v.y);
     if (t === 'anvil') SFX.clang(buildMode.petX, buildMode.petZ); else SFX.firePlace();
@@ -8019,6 +8115,8 @@ function confirmBuild() {
       : t === 'furnace' ? 'Furnace placed — USE at it to smelt 2 ore + 3 wood into a bar'
       : t === 'workbench' ? 'Workbench placed — put an anvil beside it to forge metal tools'
       : t === 'anvil' ? 'Anvil placed — forge metal tools at workbench + anvil'
+      : def.chest ? def.label + ' placed — USE at it to store items (' +
+          def.chest.slots + ' slots)'
       : 'Campfire placed');
     refreshHUD(); save();
     if (def.single) cancelBuild(); // one only: exit so Place cannot charge twice
@@ -9164,6 +9262,16 @@ function refreshHUD(popType) {
   $('craftPetHouse').disabled = $('buildPetHouse').disabled = !canAfford(PET_HOUSE_COST);
   $('craftPetHouse').querySelector('b').textContent = $('buildPetHouse').querySelector('b').textContent =
     (state.pet.species ? 'Cat House' : 'Dog House') + (state.pet.house ? ' (move)' : '');
+  $('craftChestSmall').disabled = $('buildChestSmall').disabled =
+    !canAfford(PROP_DEFS.chestSmall.cost) || state.chests.length >= MAX_CHESTS;
+  $('craftChestSmall').querySelector('b').textContent = $('buildChestSmall').querySelector('b').textContent =
+    'Small Storage Chest' + (state.chests.some(c => c.type === 'chestSmall')
+      ? ' (' + state.chests.filter(c => c.type === 'chestSmall').length + ' placed)' : '');
+  $('craftChestLarge').disabled = $('buildChestLarge').disabled =
+    !canAfford(PROP_DEFS.chestLarge.cost) || state.chests.length >= MAX_CHESTS;
+  $('craftChestLarge').querySelector('b').textContent = $('buildChestLarge').querySelector('b').textContent =
+    'Large Storage Chest' + (state.chests.some(c => c.type === 'chestLarge')
+      ? ' (' + state.chests.filter(c => c.type === 'chestLarge').length + ' placed)' : '');
   $('craftCollector').disabled = $('buildCollector').disabled = !canAfford(COLLECTOR_COST);
   $('craftCollector').querySelector('b').textContent = $('buildCollector').querySelector('b').textContent =
     'Rainwater Collector' + (state.collectors.length ? ' (' + state.collectors.length + ' placed)' : '');
@@ -9188,6 +9296,7 @@ function refreshHUD(popType) {
   }
   renderHotbar();
   if ($('backpackPanel').style.display === 'block') renderInvGrids();
+  if ($('chestPanel').style.display === 'block') renderChestPanel(); // v95
   if (popType) {
     const el = { wood: $('packWood'), stone: $('packStone'), fiber: $('packFiber'), berry: $('packBerry'), mushroom: $('packMushroom'), rawMeat: $('packRaw'), cookedMeat: $('packCooked'), leather: $('packLeather'), fat: $('packFat'), rawFish: $('packRawFish'), cookedFish: $('packCookedFish'), ore: $('packOre'), metalBar: $('packMetalBar'), fuel: $('packFuel'), bandage: $('packBandage'), shell: $('packShell') }[popType];
     if (el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
@@ -9237,7 +9346,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyN') toggleMusic();
   if (e.code === 'Escape') {
     if ($('lookPanel').style.display === 'block') { closeLook(); return; }
-    for (const id of ['craftPanel', 'buildPanel', 'helpPanel', 'backpackPanel'])
+    for (const id of ['craftPanel', 'buildPanel', 'helpPanel', 'backpackPanel', 'chestPanel'])
       if ($(id).style.display === 'block') { togglePanel(id, false); return; }
     togglePause(); return;
   }
@@ -9429,7 +9538,9 @@ function togglePanel(id, force) {
   const el = $(id);
   const show = force !== undefined ? force : el.style.display !== 'block';
   el.style.display = show ? 'block' : 'none';
-  if (show) { refreshHUD(); if (id === 'backpackPanel') { invGridSig = ''; renderInvGrids(); } }
+  if (id === 'chestPanel' && !show) openChestRef = null; // v95 lid closes
+  if (show) { refreshHUD(); if (id === 'backpackPanel') { invGridSig = ''; renderInvGrids(); }
+    if (id === 'chestPanel') renderChestPanel(); }
 }
 $('craftAxe').addEventListener('click', () => {
   if (state.dead || state.axe || state.inv.stone < 3 || state.inv.wood < 2 || state.inv.fiber < 1) return;
@@ -9859,6 +9970,8 @@ function doUse() {
   if (doorNear) { toggleDoor(doorNear); return; }
   if (nearestCorpse()) { collectCorpse(); return; }
   if (nearestLoot()) { collectLoot(); return; }
+  const chestNear = nearestChest(); // v95 storage chest
+  if (chestNear) { openChest(chestNear); return; }
   const furnNear = nearestFurnace();
   if (furnNear && canAfford(METAL_COSTS.smelt)) { queueSmelt(furnNear); return; }
   if ((state.inv.rawMeat || 0) > 0 && nearestCampfireDist() <= 3.4) { cookMeat(); return; }
@@ -10155,7 +10268,8 @@ function die(cause) {
   for (const k in keys) keys[k] = false;
   gatherAnim = 0; vy = 0; grounded = true; paused = false;
   $('pausePanel').style.display = 'none';
-  for (const id of ['craftPanel', 'buildPanel', 'helpPanel', 'lookPanel', 'backpackPanel']) $(id).style.display = 'none';
+  for (const id of ['craftPanel', 'buildPanel', 'helpPanel', 'lookPanel', 'backpackPanel', 'chestPanel']) $(id).style.display = 'none';
+  openChestRef = null; // v95
   pickedSlot = null;
   cancelBuild();
   lookPreview = false; document.body.classList.remove('preview');
@@ -12045,6 +12159,7 @@ function validateCollectorPlacement(x, z, level, ignoreCost) {
   for (const [arr, r, label] of [[furnaces, 0.92, 'Furnace in the way'], [anvils, 0.62, 'Anvil in the way'], [workbenches, 0.95, 'Workbench in the way']])
     for (const st of arr) { const h = propHit(st.x, st.z, st.y, r, label); if (h) return failAt(h); }
   for (const c of state.collectors) { const h = propHit(c.x, c.z, c.y, 0.85, 'Collector already there'); if (h) return failAt(h); }
+  for (const c of state.chests) { const h = propHit(c.x, c.z, c.y, c.type === 'chestLarge' ? 0.85 : 0.62, 'Storage chest in the way'); if (h) return failAt(h); } // v95
   if (state.pet.house) { const h = propHit(state.pet.house[0], state.pet.house[1], state.pet.house[3], 0.95, 'Pet house in the way'); if (h) return failAt(h); }
   for (const [pt, r, label] of [[state.bed, 0.85, 'Bed in the way'], [state.sleepingBag, 0.6, 'Sleeping bag in the way']]) {
     if (!pt) continue;
@@ -12135,6 +12250,339 @@ function drinkCollector(c) {
   toast(msg); refreshHUD(); save();
   return true;
 }
+
+
+// ---------- v95 storage chests (Maa) ----------
+// Small chest = wood + fiber only (12 slots, stacks of 250); large
+// chest = metal bars + wood + fiber (24 slots, stacks of 500). Both
+// are ordinary ghost deployables (PROP_DEFS chestSmall/chestLarge):
+// arrows/Rotate/Level/Place, indoors on foundation/floor included,
+// demolish half back only once empty. USE opens the transfer panel:
+// tap a carried hotbar/backpack item to store it, tap a chest slot
+// to take it back, Move 1 / 10 / all. Resources stack; unique tools
+// keep their tier in the slot meta (metal axe/pickaxe, waterskin
+// charges) and leave the player's ownership while stored, so a
+// stored sword really frees its hotbar slot and survives death.
+// Worn clothes/armor/backpack/lantern are not storable. Contents
+// autosave with the chest; Move repositions it contents and all.
+const MAX_CHESTS = 48;
+let openChestRef = null, chestAmountMode = 'all', pendingMoveChest = null, chestPanelSig = '';
+function chestIsEmpty(chest) { return !chest.slots.some(Boolean); }
+function chestUsedSlots(chest) { return chest.slots.filter(Boolean).length; }
+function sanitizeChestSlots(raw, type) {
+  const def = PROP_DEFS[type].chest;
+  const out = Array(def.slots).fill(null);
+  if (!Array.isArray(raw)) return out;
+  raw.slice(0, def.slots).forEach((e, i) => {
+    if (!Array.isArray(e) || !ITEM_DEFS[e[0]]) return;
+    const item = e[0];
+    if (RESOURCE_KEYS.includes(item)) {
+      const count = clamp(Math.floor(+e[1] || 0), 0, def.stack);
+      if (count > 0) out[i] = { item, count, meta: 0 };
+    } else if (TOOL_KEYS.includes(item)) {
+      let meta = Math.floor(+e[2] || 0);
+      if (item === 'axe') meta = meta ? 1 : 0;
+      else if (item === 'pickaxe') meta = clamp(meta, 1, 2);
+      else if (item === 'waterskin') meta = clamp(meta, 0, 3);
+      else meta = 0;
+      out[i] = { item, count: 1, meta };
+    }
+  });
+  return out;
+}
+function makeChestMesh(type, ghostMat) {
+  const large = type === 'chestLarge';
+  const W = large ? 1.72 : 1.16, D = large ? 0.92 : 0.72;
+  const feet = 0.09, bodyH = large ? 0.62 : 0.48, lidH = large ? 0.24 : 0.18;
+  const g = new THREE.Group();
+  const strapMat = large ? DETAIL.iron : DETAIL.rope;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) // feet
+    g.add(detailMesh(BOX(0.13, feet + 0.04, 0.13), DETAIL.woodDark,
+      sx * (W / 2 - 0.11), (feet + 0.04) / 2, sz * (D / 2 - 0.11)));
+  g.add(detailMesh(BOX(W, bodyH, D), DETAIL.plank, 0, feet + bodyH / 2, 0));
+  for (const sz of [-1, 1]) for (const f of [0.22, 0.78]) // front/back battens
+    g.add(detailMesh(BOX(W + 0.03, 0.09, 0.035), DETAIL.woodDark,
+      0, feet + bodyH * f, sz * (D / 2 + 0.012)));
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) // corner posts
+    g.add(detailMesh(BOX(0.1, bodyH + 0.03, 0.1), DETAIL.woodDark,
+      sx * (W / 2 - 0.045), feet + bodyH / 2, sz * (D / 2 - 0.045)));
+  // lid on a back-edge pivot so it can swing open (updateChestLids)
+  const lid = new THREE.Group();
+  lid.position.set(0, feet + bodyH, -D / 2);
+  lid.add(detailMesh(BOX(W + 0.07, lidH, D + 0.07), DETAIL.plank, 0, lidH / 2, D / 2));
+  lid.add(detailMesh(BOX(W + 0.09, 0.07, 0.04), DETAIL.woodDark, 0, lidH * 0.45, D + 0.045));
+  for (const fx of large ? [-0.32, 0.32] : [-0.3, 0.3]) { // straps over lid + body front
+    lid.add(detailMesh(BOX(0.09, lidH + 0.02, 0.03), strapMat, fx * W, lidH / 2, D + 0.04));
+    lid.add(detailMesh(BOX(0.09, 0.03, D + 0.09), strapMat, fx * W, lidH + 0.008, D / 2));
+    g.add(detailMesh(BOX(0.09, bodyH, 0.03), strapMat, fx * W, feet + bodyH / 2, D / 2 + 0.028));
+  }
+  g.add(lid);
+  g.userData.lid = lid;
+  // lock plate + shackle on the front (+Z faces the placer)
+  g.add(detailMesh(BOX(0.17, 0.22, 0.045), large ? DETAIL.brass : DETAIL.iron,
+    0, feet + bodyH - 0.04, D / 2 + 0.045));
+  const shackle = detailMesh(new THREE.TorusGeometry(0.055, 0.016, 6, 14),
+    large ? DETAIL.brass : DETAIL.iron, 0, feet + bodyH + 0.1, D / 2 + 0.05);
+  g.add(shackle);
+  for (const sx of [-1, 1]) { // side handles
+    const h = detailMesh(new THREE.TorusGeometry(0.09, 0.018, 6, 14), strapMat,
+      sx * (W / 2 + 0.03), feet + bodyH * 0.55, 0);
+    h.rotation.y = Math.PI / 2; g.add(h);
+  }
+  if (ghostMat) g.traverse(o => {
+    if (o.isMesh) { o.material = ghostMat; o.castShadow = false; o.receiveShadow = false; }
+  });
+  return g;
+}
+function attachChestMesh(chest) {
+  if (chest.mesh) scene.remove(chest.mesh);
+  const g = makeChestMesh(chest.type, null);
+  g.position.set(chest.x, chest.y, chest.z); g.rotation.y = chest.yaw || 0;
+  scene.add(g); chest.mesh = g; chest.lid = g.userData.lid;
+  if (chest.lid) chest.lid.rotation.x = openChestRef === chest ? -1.85 : 0;
+  return chest;
+}
+function placeChest(type, x, z, yaw, y, slots) {
+  const chest = { type, x, z, yaw, y,
+    slots: slots ? sanitizeChestSlots(slots, type)
+      : Array(PROP_DEFS[type].chest.slots).fill(null),
+    mesh: null, lid: null };
+  state.chests.push(chest);
+  attachChestMesh(chest);
+  return chest;
+}
+function nearestChest(maxD = 3.0) {
+  let best = null, bestD = maxD;
+  for (const c of state.chests) {
+    if (Math.abs(player.position.y - c.y) > 2.4) continue;
+    const d = Math.hypot(c.x - player.position.x, c.z - player.position.z);
+    if (d < bestD) { bestD = d; best = c; }
+  }
+  return best;
+}
+function chestToolMeta(item) {
+  if (item === 'axe') return state.metalAxe ? 1 : 0;
+  if (item === 'pickaxe') return clamp(state.pickaxe, 1, 2);
+  if (item === 'waterskin') return clamp(state.waterskinCharges, 0, 3);
+  return 0;
+}
+function clearStoredTool(item) {
+  if (item === 'axe') { state.axe = false; state.metalAxe = false; }
+  else if (item === 'pickaxe') state.pickaxe = 0;
+  else if (item === 'torch') { state.torch = false; state.torchOn = false; }
+  else if (item === 'waterskin') { state.waterskin = false; state.waterskinCharges = 0; }
+  else state[item] = false;
+  if (ITEM_DEFS[item].code === state.slot) state.slot = 8; // bare hands
+  if (item === 'rod' && fishing.active) cancelFishing();
+}
+function restoreStoredTool(item, meta) {
+  if (item === 'axe') { state.axe = true; state.metalAxe = meta === 1; }
+  else if (item === 'pickaxe') state.pickaxe = clamp(meta || 1, 1, 2);
+  else if (item === 'waterskin') { state.waterskin = true; state.waterskinCharges = clamp(meta || 0, 0, 3); }
+  else state[item] = true;
+}
+// Deposit `amount` (undefined = all) of a carried item. Returns how
+// much actually moved (resources) or 1/0 (unique tool).
+function chestDeposit(chest, item, amount) {
+  const def = PROP_DEFS[chest.type].chest;
+  if (RESOURCE_KEYS.includes(item)) {
+    let room = 0;
+    for (const e of chest.slots)
+      room += !e ? def.stack : e.item === item ? def.stack - e.count : 0;
+    let moved = Math.min(amount === undefined ? Infinity : amount,
+      state.inv[item] || 0, room);
+    if (!(moved > 0)) return 0;
+    let left = moved;
+    for (const e of chest.slots) { // top up existing stacks first
+      if (!left) break;
+      if (e && e.item === item && e.count < def.stack) {
+        const take = Math.min(left, def.stack - e.count);
+        e.count += take; left -= take;
+      }
+    }
+    for (let i = 0; i < chest.slots.length && left > 0; i++)
+      if (!chest.slots[i]) {
+        const take = Math.min(left, def.stack);
+        chest.slots[i] = { item, count: take, meta: 0 }; left -= take;
+      }
+    state.inv[item] -= moved;
+    syncInventorySlots();
+    return moved;
+  }
+  if (!TOOL_KEYS.includes(item) || !itemOwned(item)) return 0;
+  const i = chest.slots.indexOf(null);
+  if (i < 0) return 0;
+  const meta = chestToolMeta(item);
+  clearStoredTool(item);
+  chest.slots[i] = { item, count: 1, meta };
+  syncInventorySlots(); refreshViewmodel();
+  return 1;
+}
+function chestWithdraw(chest, index, amount) {
+  const e = chest.slots[index];
+  if (!e) return 0;
+  if (RESOURCE_KEYS.includes(e.item)) {
+    if (!findItem(e.item) && freeSlots() <= 0) return 0; // no carried slot for a new stack
+    const moved = Math.min(amount === undefined ? Infinity : amount, e.count);
+    if (!(moved > 0)) return 0;
+    state.inv[e.item] = (state.inv[e.item] || 0) + moved;
+    ensureItemSlot(e.item, false);
+    e.count -= moved;
+    if (e.count <= 0) chest.slots[index] = null;
+    syncInventorySlots();
+    return moved;
+  }
+  if (itemOwned(e.item) || freeSlots() <= 0) return 0;
+  restoreStoredTool(e.item, e.meta);
+  chest.slots[index] = null;
+  ensureItemSlot(e.item, false);
+  syncInventorySlots(); refreshViewmodel();
+  return 1;
+}
+function chestDepositAll(chest) {
+  const items = [...new Set(slotArrays().flatMap(([, arr]) => arr).filter(Boolean))];
+  let stacks = 0;
+  for (const item of items) if (chestDeposit(chest, item) > 0) stacks++;
+  return stacks;
+}
+function chestTakeAll(chest) {
+  let stacks = 0, progress = true;
+  while (progress) { // repeat: taking resources can free the way for tools
+    progress = false;
+    const order = chest.slots.map((e, i) => [e, i]).filter(([e]) => e)
+      .sort(([a], [b]) =>
+        (RESOURCE_KEYS.includes(a.item) && findItem(a.item) ? 0 : TOOL_KEYS.includes(a.item) ? 1 : 2) -
+        (RESOURCE_KEYS.includes(b.item) && findItem(b.item) ? 0 : TOOL_KEYS.includes(b.item) ? 1 : 2));
+    for (const [, i] of order)
+      if (chest.slots[i] && chestWithdraw(chest, i) > 0) { stacks++; progress = true; }
+  }
+  return stacks;
+}
+function chestEntryLabel(e) {
+  if (e.item === 'axe') return e.meta ? 'M.Axe' : 'Axe';
+  if (e.item === 'pickaxe') return e.meta >= 2 ? 'M.Pick' : 'Pick';
+  return ITEM_DEFS[e.item].label;
+}
+function openChest(chest) {
+  if (!chest || state.dead || buildMode) return false;
+  openChestRef = chest; chestPanelSig = '';
+  for (const id of ['craftPanel', 'buildPanel', 'helpPanel', 'backpackPanel'])
+    $(id).style.display = 'none';
+  $('chestPanel').style.display = 'block';
+  renderChestPanel();
+  SFX.click();
+  return true;
+}
+function closeChest() {
+  openChestRef = null;
+  const el = document.getElementById('chestPanel');
+  if (el) el.style.display = 'none';
+}
+function chestAmount() {
+  return chestAmountMode === 'all' ? undefined : parseInt(chestAmountMode, 10);
+}
+function chestAfterTransfer(moved, failMsg) {
+  if (moved > 0) { SFX.craft(); refreshHUD(); renderChestPanel(); save(); }
+  else toast(failMsg);
+}
+function renderChestPanel() {
+  const chest = openChestRef;
+  if (!chest) return;
+  // refreshHUD ticks twice a second; never rebuild the grids under
+  // Maa's finger unless something actually changed
+  const sig = chest.type + '|' + chestAmountMode + '|' +
+    JSON.stringify(chest.slots) + '|' +
+    slotArrays().flatMap(([, arr]) => arr).join(',') + '|' +
+    RESOURCE_KEYS.map(k => state.inv[k] || 0).join(',') + '|' +
+    state.metalAxe + state.pickaxe + state.waterskinCharges;
+  if (sig === chestPanelSig) return;
+  chestPanelSig = sig;
+  const def = PROP_DEFS[chest.type];
+  $('chestTitle').textContent = def.label;
+  $('chestSub').textContent = chestUsedSlots(chest) + '/' + def.chest.slots +
+    ' slots · stacks of ' + def.chest.stack +
+    ' — tap your item to store, tap a chest slot to take. Worn clothes, armor, backpack and Lantern Helmet stay on you.';
+  document.querySelectorAll('.chestAmt').forEach(b =>
+    b.classList.toggle('sel', b.dataset.amt === chestAmountMode));
+  const your = $('chestYourGrid'); your.innerHTML = '';
+  const items = [...new Set(slotArrays().flatMap(([, arr]) => arr).filter(Boolean))];
+  if (!items.length) {
+    const d = document.createElement('div');
+    d.className = 'chestEmptyNote'; d.textContent = 'You carry nothing to store.';
+    your.appendChild(d);
+  }
+  items.forEach((item, i) => {
+    const b = slotButton(item, 'chestYour', i);
+    b.addEventListener('click', () => chestAfterTransfer(
+      chestDeposit(chest, item, chestAmount()),
+      'No room in the chest for ' + itemLabel(item).toLowerCase()));
+    your.appendChild(b);
+  });
+  $('chestGridTitle').textContent = 'CHEST (' + chestUsedSlots(chest) + '/' +
+    def.chest.slots + ') — tap to take';
+  const grid = $('chestGrid'); grid.innerHTML = '';
+  chest.slots.forEach((e, i) => {
+    if (!e) { grid.appendChild(slotButton(null, 'chest', i)); return; }
+    const b = document.createElement('button');
+    b.className = 'invSlot';
+    const cnt = e.item === 'waterskin' ? e.meta + '/3'
+      : RESOURCE_KEYS.includes(e.item) ? String(e.count) : '';
+    b.innerHTML = '<svg viewBox="0 0 24 24">' + ITEM_DEFS[e.item].icon + '</svg>' +
+      '<span class="lbl">' + chestEntryLabel(e) + '</span>' +
+      (cnt ? '<span class="cnt">' + cnt + '</span>' : '');
+    b.setAttribute('aria-label', chestEntryLabel(e));
+    b.addEventListener('click', () => chestAfterTransfer(
+      chestWithdraw(chest, i, chestAmount()),
+      itemOwned(e.item) ? 'You already carry one ' + chestEntryLabel(e).toLowerCase()
+        : 'No free hotbar/backpack slot — store or use something first'));
+    grid.appendChild(b);
+  });
+}
+function buildChest(type) {
+  if (state.dead || !canAfford(PROP_DEFS[type].cost)) return false;
+  if (state.chests.length >= MAX_CHESTS) { toast('Chest limit reached (' + MAX_CHESTS + ')'); return false; }
+  startBuild(type);
+  return true;
+}
+function startChestMove() {
+  if (!openChestRef || state.dead) return false;
+  const chest = openChestRef;
+  pendingMoveChest = chest;
+  startBuild(chest.type); // consumes pendingMoveChest, closes panel
+  toast('Aim the ghost where the ' + PROP_DEFS[chest.type].label.toLowerCase() +
+    ' should stand — contents stay inside');
+  return true;
+}
+function updateChestLids(dt) {
+  if (openChestRef && (state.dead ||
+      Math.hypot(openChestRef.x - player.position.x, openChestRef.z - player.position.z) > 3.8 ||
+      Math.abs(openChestRef.y - player.position.y) > 2.6))
+    closeChest(); // walked away: lid swings shut
+  for (const c of state.chests) {
+    if (!c.lid) continue;
+    const target = openChestRef === c ? -1.85 : 0;
+    c.lid.rotation.x += (target - c.lid.rotation.x) * Math.min(1, dt * 9);
+  }
+}
+$('chestX').addEventListener('click', closeChest);
+$('chestClose').addEventListener('click', closeChest);
+document.querySelectorAll('.chestAmt').forEach(b =>
+  b.addEventListener('click', () => { chestAmountMode = b.dataset.amt; renderChestPanel(); SFX.click(); }));
+$('chestDepositAll').addEventListener('click', () => {
+  if (openChestRef) chestAfterTransfer(chestDepositAll(openChestRef),
+    'Nothing could be stored — chest full or you carry nothing');
+});
+$('chestTakeAll').addEventListener('click', () => {
+  if (openChestRef) chestAfterTransfer(chestTakeAll(openChestRef),
+    chestIsEmpty(openChestRef) ? 'The chest is empty'
+      : 'No free hotbar/backpack slot — store or use something first');
+});
+$('chestMove').addEventListener('click', startChestMove);
+$('craftChestSmall').addEventListener('click', () => buildChest('chestSmall'));
+$('buildChestSmall').addEventListener('click', () => buildChest('chestSmall'));
+$('craftChestLarge').addEventListener('click', () => buildChest('chestLarge'));
+$('buildChestLarge').addEventListener('click', () => buildChest('chestLarge'));
+
 
 // v65: Maa's screenshot had no pet in customization at all. Root
 // cause: updatePet only runs inside animate's started&&!paused
@@ -13398,6 +13846,11 @@ function collidersNear(x, z, range) {
     const dx = c.x - x, dz = c.z - z;
     if (dx * dx + dz * dz < range * range) out.push({ x: c.x, z: c.z, r: 0.72, y: c.y });
   }
+  for (const c of state.chests) { // v95 solid, floor-aware like collectors
+    const dx = c.x - x, dz = c.z - z;
+    if (dx * dx + dz * dz < range * range)
+      out.push({ x: c.x, z: c.z, r: c.type === 'chestLarge' ? 0.78 : 0.58, y: c.y });
+  }
   if (state.pet.house) {
     const dir = ((Math.round((state.pet.house[2] || 0) / (Math.PI / 2)) % 4) + 4) % 4;
     const b = petHouseBounds(state.pet.house[0], state.pet.house[1], dir);
@@ -14346,6 +14799,11 @@ function animate() {
     } else if (lootNear) {
       prompt.innerHTML = 'Gather ' + LOOT_DEFS[lootNear.type].label.toLowerCase() + ' &mdash; <b>USE</b>';
       prompt.style.display = 'block';
+    } else if (nearestChest()) {
+      const c = nearestChest();
+      prompt.innerHTML = PROP_DEFS[c.type].label + ' (' + chestUsedSlots(c) + '/' +
+        PROP_DEFS[c.type].chest.slots + ' slots) &mdash; <b>USE</b> open';
+      prompt.style.display = 'block';
     } else if (nearestFurnace() && (nearestFurnace().queue > 0 || canAfford(METAL_COSTS.smelt))) {
       const f = nearestFurnace();
       prompt.innerHTML = f.queue > 0
@@ -14467,6 +14925,7 @@ function animate() {
     p.doorAnim += ((p.open ? 1 : 0) - p.doorAnim) * Math.min(1, dt * 7);
     p.doorPivot.rotation.y = -1.85 * p.doorAnim;
   }
+  updateChestLids(dt); // v95 lid swing + walk-away auto-close
   // campfire animation
   for (const c of campfires) {
     const t = elapsed * 9 + c.phase;
@@ -14755,6 +15214,10 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   WEATHER_DEFS, setWeather, nextWeatherKind, updateWeather, shelteredAt, playerSheltered,
   exposedRain, campfireRainFactor, COLLECTOR_COST, COLLECTOR_MAX, makeCollectorMesh,
   validateCollectorPlacement, placeCollector, removeCollector, nearestCollector,
+  MAX_CHESTS, makeChestMesh, placeChest, nearestChest, chestIsEmpty, chestUsedSlots,
+  sanitizeChestSlots, chestDeposit, chestWithdraw, chestDepositAll, chestTakeAll,
+  openChest, closeChest, renderChestPanel, buildChest, startChestMove,
+  get openChestRef() { return openChestRef; },
   nearestCollectorToDemolish, drinkCollector, buildCollector, ANIMAL_DEFS, LOOT_DEFS,
   get rainGain() { return rainGain; }, get windGain() { return windGain; },
   get lightningFlash() { return lightningFlash; },
