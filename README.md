@@ -2585,3 +2585,51 @@ self-checks before hand-off.
 - `BUILD_VERSION = 85`, labels v85, asset tags `?v=85`,
   `version.json` = 85. `assets-animals.js` regenerated with the
   dragon (3,058,035 B); index 4,344,901 B at build time.
+
+## v86 ground-walking dragon (2026-12-17)
+
+Maa's v85 screenshot showed the flying dragon filling the whole
+screen; Maa: it should walk on the ground beside the player, not
+fly in the sky.
+
+- Dragon now walks on the ground beside the player: feet track
+  terrain/foundation/floor height (footprint-sampled, smoothed
+  over slopes), anchor ~6.9 m to the player's side away from the
+  camera so the big body never sits between camera and player or
+  covers the centre/HUD. Side switches only with hysteresis when
+  the camera clearly moves to the dragon's side; it then walks
+  around behind the player. Walls/pillars block it (1.6 m radius,
+  slides along them).
+- Still big: scale 2.45, about 9.0 m nose-to-tail and 7.0 m tall
+  (was 2.75 / ~10.1 m flying). Wings folded while walking, with
+  an occasional ~1.7 s half-open stretch every 8-14 s (sometimes
+  when breath starts), never continuous flapping.
+- Locomotion: Run clip slowed reads as a heavy walk, full speed
+  as a run; speed grows with distance so it ambles beside a
+  walking player and keeps up with a sprint (harness lag ~2.0 m
+  at 7.6 m/s), Idle when settled, feet planted while breathing.
+- Combat unchanged from the ground: rainbow breath 3 damage,
+  1.15 s cooldown, 11 m range, delayed hit; stands off ~6.8 m
+  from the target on its current side. Indoors it waits on the
+  ground outside the house (ring anchor widening for big houses,
+  dry/unsheltered) and does not breathe through walls.
+- Onset grows in place on the ground beside the player (appears
+  at the ground/outside anchor if the pet was far or the player
+  is indoors); revert/death/respawn/preview/save behaviour as
+  v85. Help text updated (walking, wings folded, waits outside).
+- Validation: module + bundles `node --check` OK, 211 IDs / 391
+  functions, no duplicates, no `?v=85` tags. Harness on the real
+  extracted anchor/update/sync code 17/17 PASS: anchor ground
+  height + ~6.9 m lateral at all player/camera angles, dragon
+  centre min 6.15 m from the camera-player line, onset grounded,
+  exactly one layer, sprint follow, feet track ground, Run/Idle
+  clips, wings folded 89% of idle time with occasional stretch,
+  ground rainbow combat kill, indoor outside anchor, no breath
+  through wall, revert grounded. No in-game screenshot obtained
+  (headless Chrome policy-blocked) -- Maa's Pixel check: dragon
+  walking beside (not flying/filling screen), size vs player,
+  walk/run legs, folded wings + occasional stretch, rainbow
+  breath from ground, indoors waiting outside, revert, v86 label.
+- `BUILD_VERSION = 86`, labels v86, asset tags `?v=86`,
+  `version.json` = 86. Assets unchanged (animals 3,058,035 B,
+  textures 930,825 B); index 4,349,651 B at build time.
