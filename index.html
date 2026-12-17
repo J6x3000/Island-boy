@@ -196,7 +196,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v71 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v72 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -419,14 +419,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v71 · GLB…</div>
+  <div class="ver" id="titleVer">v72 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=71"></script>
-<script src="assets-animals.js?v=71"></script>
+<script src="assets-textures.js?v=72"></script>
+<script src="assets-animals.js?v=72"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 71;
+const BUILD_VERSION = 72;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -6306,7 +6306,7 @@ function startBuild(type) {
     level: type === 'foundation' ? 0 : type === 'roof' ? Math.min(storey + 1, MAX_STOREY) :
       type === 'floor' ? Math.max(1, storey + 1) : storey,
     offX: 0, offZ: 0, cellX: null, cellZ: null, aimX: null, aimZ: null, aimT: 0,
-    candX: null, candZ: null, candSince: 0, valid: false, reason: '', piece: null, baseY: 0
+    candX: null, candZ: null, candSince: 0, lastCellAt: 0, valid: false, reason: '', piece: null, baseY: 0
   };
   for (const id of ['craftPanel', 'buildPanel', 'helpPanel']) {
     const el = document.getElementById(id); if (el) el.style.display = 'none';
@@ -6324,11 +6324,11 @@ function cancelBuild() {
   document.body.classList.remove('building');
 }
 function buildTargetCell() {
-  // v71 calmer placement: the aim point is low-pass filtered, snap has
-  // wide hysteresis (0.85 m past the boundary), and a neighbouring cell
-  // must stay the candidate for 0.16 s before the ghost moves to it.
-  // Small turns/steps near a boundary no longer make the ghost jitter,
-  // while deliberate walking still carries it to the next cell.
+  // v72 slower placement (Maa: v71 still moved a bit too fast): aim
+  // low-pass 0.34 s, snap hysteresis 1.05 m past the boundary, a
+  // neighbouring cell must stay candidate 0.28 s, and walking-driven
+  // cell changes are rate-limited to one per 0.35 s. Deliberate
+  // walking still carries the ghost, just without the twitch.
   const fx = player.position.x + Math.sin(state.yaw) * 4.3;
   const fz = player.position.z + Math.cos(state.yaw) * 4.3;
   const now = perfNow();
@@ -6336,14 +6336,14 @@ function buildTargetCell() {
     buildMode.aimX = fx; buildMode.aimZ = fz;
   } else {
     const dt = Math.min(0.05, Math.max(0, now - buildMode.aimT));
-    const a = 1 - Math.exp(-dt / 0.20);
+    const a = 1 - Math.exp(-dt / 0.34);
     buildMode.aimX += (fx - buildMode.aimX) * a;
     buildMode.aimZ += (fz - buildMode.aimZ) * a;
   }
   buildMode.aimT = now;
   const snap = (v, cur) => {
     let c = Math.round(v / CELL);
-    if (cur !== null && c !== cur && Math.abs(v - cur * CELL) < CELL / 2 + 0.85) c = cur;
+    if (cur !== null && c !== cur && Math.abs(v - cur * CELL) < CELL / 2 + 1.05) c = cur;
     return c;
   };
   const curX = buildMode.cellX === null ? null : buildMode.cellX - buildMode.offX;
@@ -6356,7 +6356,7 @@ function buildTargetCell() {
     } else if (buildMode.candX !== rawX || buildMode.candZ !== rawZ) {
       buildMode.candX = rawX; buildMode.candZ = rawZ; buildMode.candSince = now;
       rawX = curX; rawZ = curZ;
-    } else if (now - buildMode.candSince < 0.16) {
+    } else if (now - buildMode.candSince < 0.28) {
       rawX = curX; rawZ = curZ;
     } else {
       buildMode.candX = buildMode.candZ = null;
@@ -6364,6 +6364,12 @@ function buildTargetCell() {
   } else {
     buildMode.candX = buildMode.candZ = null;
   }
+  if (curX !== null && (rawX !== curX || rawZ !== curZ) &&
+      Math.abs(rawX - curX) <= 1 && Math.abs(rawZ - curZ) <= 1 &&
+      now - (buildMode.lastCellAt || 0) < 0.35) {
+    rawX = curX; rawZ = curZ; // v72: at most one walking cell change per 0.35 s
+  }
+  if (curX === null || rawX !== curX || rawZ !== curZ) buildMode.lastCellAt = now;
   buildMode.cellX = rawX + buildMode.offX;
   buildMode.cellZ = rawZ + buildMode.offZ;
   return [buildMode.cellX, buildMode.cellZ];
@@ -7465,9 +7471,9 @@ addEventListener('keydown', e => {
   if (buildMode) {
     const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.code];
     if (arrow) {
-      // one tap = one cell; holding repeats at most every 0.24 s
+      // one tap = one cell; holding repeats at most every 0.40 s (v72)
       const now = perfNow();
-      if (!e.repeat || now - (lastArrowNudge[e.code] || 0) >= 0.24) {
+      if (!e.repeat || now - (lastArrowNudge[e.code] || 0) >= 0.40) {
         lastArrowNudge[e.code] = now;
         nudgeBuildScreen(arrow[0], arrow[1]);
       }
@@ -7572,7 +7578,7 @@ function bindHoldBtn(id, fn) {
   el.addEventListener('pointerdown', e => {
     e.preventDefault(); e.stopPropagation();
     stop(); fn();
-    delay = setTimeout(() => { repeat = setInterval(fn, 240); }, 450);
+    delay = setTimeout(() => { repeat = setInterval(fn, 400); }, 650); // v72 slower hold
   });
   for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(ev, stop);
   el.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); });
