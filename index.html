@@ -196,7 +196,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v67 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v68 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -419,14 +419,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v67 · GLB…</div>
+  <div class="ver" id="titleVer">v68 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=67"></script>
-<script src="assets-animals.js?v=67"></script>
+<script src="assets-textures.js?v=68"></script>
+<script src="assets-animals.js?v=68"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 67;
+const BUILD_VERSION = 68;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -8943,7 +8943,15 @@ function clearPetCombat() {
   if (pet.mode === 'combat') { pet.mode = 'follow'; pet.modeT = 0; }
 }
 function petAggro(a, reason) {
-  if (!a || !a.alive || state.dead || lookPreview) return false;
+  if (!a || !a.alive || state.dead) return false;
+  // v68: Maa's cat just sat while she hit a pig. A stale lookPreview
+  // flag (panel closed without closeLook) pinned the pet in preview
+  // idle and blocked every aggro. If the panel is not actually open,
+  // the preview is over -- clear it and fight.
+  if (lookPreview && $('lookPanel').style.display !== 'block') {
+    lookPreview = false; document.body.classList.remove('preview');
+  }
+  if (lookPreview) return false;
   const current = pet.combatTarget;
   // A merely-threatening animal does not steal the target mid-fight;
   // the animal the player just hit, or that just hit the player, does.
@@ -8952,7 +8960,11 @@ function petAggro(a, reason) {
     return false;
   }
   const changed = current !== a;
-  pet.combatTarget = a; pet.combatT = 9; pet.mode = 'combat'; pet.eatT = 0;
+  pet.combatTarget = a; pet.combatT = 12; pet.mode = 'combat'; pet.eatT = 0; pet.modeT = 0;
+  if (changed) pet.attackCd = 0;
+  // never watch the fight from across the island (e.g. asleep at home)
+  if (petDistToPlayer() > 25)
+    pet.group.position.set(player.position.x + 1.6, player.position.y, player.position.z + 1.6);
   if (changed) {
     if (pet.callCd <= 0) {
       SFX.petCall(state.pet.species, pet.group.position.x, pet.group.position.z);
@@ -8976,6 +8988,7 @@ function petHitAnimal(a) {
   SFX.animalHit(a.type, a.group.position.x, a.group.position.z);
   burst(a.group.position.x, a.group.position.y + 0.55, a.group.position.z, 0xc94f4f, 10, 1.9);
   if (a.hp <= 0) {
+    a.lastPlayerHitAt = -999; a.lastAttackedPlayerAt = -999;
     killAnimal(a);
     clearPetCombat();
     pet.happyT = Math.max(pet.happyT, 1.4);
@@ -9126,6 +9139,27 @@ function placePetPreview() {
 }
 function updatePet(dt) {
   sanitizePet();
+  if (lookPreview && $('lookPanel').style.display !== 'block') {
+    lookPreview = false; document.body.classList.remove('preview');
+  }
+  // v68 safety net: even if an aggro hook is ever missed, a companion
+  // notices an animal the player just hit, or one that just hit the
+  // player, and joins in. Dog and cat alike, every species.
+  if (!pet.combatTarget && !lookPreview && !state.dead) {
+    let best = null, bestD = 60;
+    for (const a of animals) {
+      if (!a.alive) continue;
+      const recentHit = a.lastPlayerHitAt !== undefined && elapsed - a.lastPlayerHitAt < 12;
+      const recentAttack = a.lastAttackedPlayerAt !== undefined && elapsed - a.lastAttackedPlayerAt < 12;
+      const hostileNear = a.mode === 'hostile' &&
+        Math.hypot(a.group.position.x - player.position.x, a.group.position.z - player.position.z) < 12;
+      if (!recentHit && !recentAttack && !hostileNear) continue;
+      const d = Math.hypot(a.group.position.x - pet.group.position.x,
+        a.group.position.z - pet.group.position.z);
+      if (d < bestD) { best = a; bestD = d; }
+    }
+    if (best) petAggro(best, 'scan');
+  }
   state.pet.hunger = clamp(state.pet.hunger - dt * (100 / 900), 0, 100);
   pet.callCd = Math.max(0, pet.callCd - dt);
   pet.toastCd = Math.max(0, pet.toastCd - dt);
@@ -9152,11 +9186,11 @@ function updatePet(dt) {
     } else {
       pet.mode = 'combat';
       tx = a.group.position.x; tz = a.group.position.z;
-      const reach = (a.def.r || 0.5) + (state.pet.species ? 0.62 : 0.78);
-      arrive = reach * 0.82;
-      speed = (state.pet.species ? 6.3 : 6.9) * (hungry ? 0.82 : 1);
+      const reach = (a.def.r || 0.5) + (state.pet.species ? 0.85 : 0.95);
+      arrive = reach * 0.7;
+      speed = (state.pet.species ? 7.4 : 7.6) * (hungry ? 0.9 : 1); // outruns every fleeing animal
       const dT = Math.hypot(tx - g.position.x, tz - g.position.z);
-      if (dT <= reach + 0.18) {
+      if (dT <= reach + 0.35) {
         speed = 0;
         if (pet.attackCd <= 0) {
           pet.attackCd = state.pet.species ? 0.78 : 0.98;
@@ -9169,8 +9203,8 @@ function updatePet(dt) {
           petHitAnimal(a);
         }
       }
-      if (petDistToPlayer() > 38) // never lose the pet across the island
-        g.position.set(player.position.x + 2, player.position.y, player.position.z + 2);
+      if (petDistToPlayer() > 25) // never lose the pet across the island
+        g.position.set(player.position.x + 1.6, player.position.y, player.position.z + 1.6);
     }
   } else if (pet.eatT > 0) {
     pet.eatT -= dt; tx = g.position.x; tz = g.position.z; arrive = 0.1; speed = 0;
@@ -9344,6 +9378,8 @@ function killAnimal(a) {
   toast(a.def.name + ' down — USE to gather loot');
 }
 function hitAnimal(a) {
+  a.lastPlayerHitAt = elapsed; // v68: companion scan + immediate aggro
+  petAggro(a, 'playerHit');
   const dmg = (state.slot === 11 && state.sword) ? 4
     : (state.slot === 14 && state.spear) ? SPEAR_DAMAGE
     : (state.slot === 1 && state.metalAxe) ? 3
@@ -9360,7 +9396,7 @@ function hitAnimal(a) {
   SFX.animalHit(a.type, a.group.position.x, a.group.position.z);
   if (state.slot === 11 && state.sword) SFX.clang(a.group.position.x, a.group.position.z);
   burst(a.group.position.x, a.group.position.y + 0.55, a.group.position.z, 0xc94f4f, 12, 2.0);
-  if (a.hp <= 0) killAnimal(a);
+  if (a.hp <= 0) { a.lastPlayerHitAt = -999; killAnimal(a); clearPetCombat(); }
   else {
     a.bar.visible = true;
     a.barFg.scale.x = Math.max(a.hp / a.maxHp, 0.02);
@@ -9456,6 +9492,7 @@ function updateAnimals(dt) {
         a.attackCd = 1.15; a.attackAnimT = 0.55;
         animalPlay(a, 'attack', 0.06, 1.5, true);
         damagePlayer(a.def.dmg, 'The ' + a.def.name.toLowerCase() + ' got you during the trip.', true);
+        a.lastAttackedPlayerAt = elapsed;
         if (!state.dead) petAggro(a, 'attackedPlayer'); // v67: defend the player
         SFX.animalHit(a.type, g.position.x, g.position.z);
         burst(player.position.x, player.position.y + 1.1, player.position.z, 0xc94f4f, 14, 2.2);
