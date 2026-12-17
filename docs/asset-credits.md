@@ -178,3 +178,36 @@ nothing to credit.
   redistribution-safe licence was found.
 - Weather (rain/wind/thunder/lightning) and the rainwater collector
   are original procedural code/audio -- no external asset or credit.
+
+## v85 rainbow dragon (Polyfork, CC BY 4.0)
+
+- Red fire dragon by Polyfork
+  (https://polyfork.dev/asset/red-fire-dragon-base), CC BY 4.0,
+  modified: welded by position/colour/joints/weights (10,716 ->
+  2,960 verts), smooth normals recomputed, Idle/Run/FireBreath
+  animations resampled to 15 fps with constant channels dropped,
+  Walk clip pruned, vertex attributes quantized (colour uint8,
+  normal int8, joints/weights uint8, rotation int16). Rigged
+  neck/head/jaw, four legs, tail and two three-segment wings;
+  3,572 triangles, one material, vertex colours, no textures.
+  Raw 2,513,124 B -> optimized 147,156 B.
+- Licence: Polyfork free-model mesh files are CC BY 4.0 (share/
+  modify/re-upload allowed with credit and change note) per
+  https://polyfork.dev/licensing; credit also in the in-game
+  Help panel and in the GLB's `asset.copyright`.
+- Wing spread/flap, flight, rainbow-breath particles and dragon
+  sounds are original code/audio. The raw model measures
+  1.99 x 2.86 x 3.66 m with wings folded up; in game it is
+  scaled 2.75 (about 10.1 m long, 11.5-11.8 m wingspan spread).
+- Source copies in `assets/pets/dragon.glb` (raw) and
+  `assets/pets/dragon-opt.glb` (optimized), not pushed (binary);
+  shipped base64 in `assets-animals.js`.
+- Honest limit: smooth stylized low-poly like the other Polyfork
+  animals, not photorealistic. Alternatives rejected 2026-12-17:
+  Grab3D CC0 dragons are static 400k-800k-triangle scans with no
+  rig; Vinish.dev CC BY dragons are 64k-159k triangles each;
+  Ashwing Drake Lite forbids re-uploading the asset itself;
+  several itch.io dragons forbid redistributing the files, which
+  the public GitHub repo would do; Quaternius dragon is CC0 but
+  blocky. No free photorealistic rigged dragon with a
+  redistribution-safe licence was found.
