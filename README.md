@@ -1987,3 +1987,38 @@ climb further with authored GLTF models later.
   across boundary, tap/hold arrows, v72 label.
 - `BUILD_VERSION = 72`, labels v72, asset tags `?v=72`,
   `version.json` 72.
+
+## v73 — indoor third-person camera (2026-12-17)
+- Maa: building good, but inside the house he could not see himself;
+  walls filled the screen. Causes: the camera boom only tested walls
+  in 2D at feet height (roof/floor slabs never shortened it), its
+  1.4 m minimum distance pushed the camera through/behind the wall
+  of a 1x1 house or when standing near a wall, and the smoothed
+  camera lerped through walls.
+- Fix: 3D boom segment test against wall/window/door/floor/roof/
+  foundation boxes (open doorway, window glass and stair hatch do
+  not block). With room to spare the camera pulls in front of the
+  obstruction; in a tight interior (hit closer than 2.3 m) it stays
+  back at 2.7-4.3 m and the obstructing pieces fade to 16% opacity
+  (shadows off) until they stop blocking, so the survivor stays
+  visible in the centre. Fading also runs from the camera's actual
+  lerping position, so passing through a wall never fills the
+  screen; a wall behind the camera inside a larger house stays
+  solid. First person and the customization preview restore all
+  pieces unchanged. Save/base/build v72 untouched.
+- Validated: module + both bundles `node --check`, 200 IDs no
+  dupes, no `?v=72` tags; harness on the real camera code 23/23:
+  1x1 centre (hit 1.38 m, dist 3.08 m, south wall faded, others
+  solid), standing near a wall, 3x3 house pull-in with no fade,
+  wall transit fade/restore, outside empty full 7.6 m boom, outside
+  wall pull-in, tree boom still shortens, multi-storey floor faded
+  from above and upper-storey roof handled, open doorway/window
+  pass without fading, closed door fades, camera inside a wall
+  faded, first-person restore of material/shadow, and all 8 camera
+  yaws in a 1x1 house with every blocker faded. No in-game
+  screenshot obtained (headless Chrome policy-blocked); Maa Pixel
+  check: stand inside the house and turn the camera all the way
+  round, check 1x1 and larger rooms, doorway, upstairs, outside,
+  first person, v73 label.
+- `BUILD_VERSION = 73`, labels v73, asset tags `?v=73`,
+  `version.json` 73.
