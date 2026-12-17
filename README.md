@@ -2336,3 +2336,34 @@ climb further with authored GLTF models later.
   deeper channel, v80 label.
 - `BUILD_VERSION = 80`, labels v80, asset tags `?v=80`,
   `version.json` = 80.
+
+## v81 — one more stalker every night + more animals (2026-12-17)
+- Maa asked for the night pack to grow: stalkers now number
+  **2 on night 1, then 3, 4, 5, 6, 7, 8** — one more every night,
+  capped at **8** (reached on night 7) so a long run stays playable
+  and cheap on a phone. The dusk warning, the HUNTERS row (bar now
+  scaled to the cap) and the spawn all read the same
+  `stalkerCountForDay(day) = clamp(day + 1, 2, STALKER_MAX)`, and the
+  save-load clamp for `stalkerLeft` was raised from 3 to the cap, so a
+  mid-night reload on a late night brings back the whole surviving
+  pack without duplicating or resurrecting killed stalkers.
+- Animals up a little, as Maa found them too few: **4 of each species**
+  (crab, chicken, pig, cow), 16 total, up from 3 each / 12. Each
+  species gained a fourth habitat patch so the extra animal has its
+  own ground instead of crowding an existing patch — crab on the west
+  shore [-38, 20], chicken on the south grass [8, 34], pig in the west
+  [-36, 2], cow in the north [8, -32] — and home assignment now cycles
+  over however many homes a species has. Respawn (45-80 s), drops and
+  habitats otherwise unchanged.
+- Validation: module + both bundles `node --check` OK, 203 IDs, no
+  duplicates, no `?v=80` tags. Harness on the real count function,
+  spawn list, homes and terrain code 33/33 PASS: nights 1-8 give
+  2,3,4,5,6,7,8,8 and nights 20/100 stay at the 8 cap; warning, spawn,
+  hunter bar and load clamp all use the same count/cap; 16 animals,
+  4 per species, 4 homes per species; new home patches 64-100% valid
+  spawn ground under the real terrain/freshwater/stream rules.
+- No in-game screenshot obtained (headless Chrome policy-blocked) —
+  Maa's Pixel check: dusk warning count on the next nights, HUNTERS
+  row, more animals around the island, v81 label.
+- `BUILD_VERSION = 81`, labels v81, asset tags `?v=81`,
+  `version.json` = 81.
