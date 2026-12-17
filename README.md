@@ -1904,3 +1904,30 @@ climb further with authored GLTF models later.
   v69 label.
 - `BUILD_VERSION = 69`, labels v69, asset script tags `?v=69`,
   `version.json` 69.
+
+## v70 — feeding Buddy works when the prompt says so
+- Maa screenshot: prompt said "Feed Buddy raw meat (77) — USE" with
+  raw meat in the hotbar, but USE only answered "No berries". Root
+  cause: split thresholds — the prompt offered feeding below hunger
+  80, `doUse` only fed below 72, so at 77–78 USE fell through to
+  eating berries.
+- One shared condition now (`canFeedPetNow`, `PET_FEED_DIST = 3.4`,
+  `PET_FEED_HUNGER = 90`) drives both the prompt and USE, and feeding
+  has priority over door/loot/cooking/berry prompts whenever the feed
+  prompt shows. Raw meat counts from hotbar, backpack or overflow
+  (`state.inv` is the total) and the selected slot does not matter.
+  Hungry pet with no raw meat gives a clear hunt message instead of
+  the berry toast; a full pet (hunger ≥ 90) shows no feed prompt.
+- Invariants: save format untouched, pet combat (v68) untouched,
+  no pet health.
+- Validated: module + both bundles `node --check`; 200 IDs, no
+  duplicates; harness extracting the real `doUse`/`canFeedPetNow`/
+  `feedPet`/`doEat` — dog and cat × selected wood/meat/empty ×
+  hunger 77/78/89 with berry bush, door, loot and campfire all in
+  range: meat decrements, hunger +45, hearts burst, eat mode, berries
+  untouched (18/18); meat-only-in-backpack feeds; no-meat message;
+  full/far pet not fed. 23/23 pass. No in-game screenshot obtained
+  (headless Chrome policy-blocked); Maa's Pixel check: stand by Buddy
+  with raw meat anywhere and press USE, v70 label.
+- `BUILD_VERSION = 70`, labels v70, asset script tags `?v=70`,
+  `version.json` 70.
