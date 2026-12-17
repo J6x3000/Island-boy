@@ -196,7 +196,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v69 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v70 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -419,14 +419,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v69 · GLB…</div>
+  <div class="ver" id="titleVer">v70 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=69"></script>
-<script src="assets-animals.js?v=69"></script>
+<script src="assets-textures.js?v=70"></script>
+<script src="assets-animals.js?v=70"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 69;
+const BUILD_VERSION = 70;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -4669,6 +4669,10 @@ const state = {
 };
 let airTemp = 21, sunElev = 0.5, paused = false;
 const BANDAGE_COST = 3, BANDAGE_HEAL = 25, BANDAGE_TIME = 4; // 3 fiber, +25 health over 4 s
+// v70: ONE shared feed condition for prompt + USE. Maa's Buddy sat at
+// hunger 77-78: the prompt offered feeding (<80) but doUse only fed
+// below 72, so USE fell through to eating berries. Never split these.
+const PET_FEED_DIST = 3.4, PET_FEED_HUNGER = 90;
 let bandageHealLeft = 0; // remaining bandage healing still to apply
 
 // ---------- slot inventory: 8 hotbar stacks + 10 backpack stacks ----------
@@ -8013,11 +8017,15 @@ function doEatMushroom() {
 function doUse() {
   if (state.dead) return;
   if (fishing.active) { reelFishing(); return; }
+  // v70: feeding wins over every other USE prompt (door, loot, cooking,
+  // berries) whenever the feed prompt is showing -- raw meat counts from
+  // hotbar, backpack or overflow alike (state.inv is the total), and the
+  // selected slot does not matter.
+  if (canFeedPetNow() && feedPet()) return;
   const doorNear = nearestDoor();
   if (doorNear) { toggleDoor(doorNear); return; }
   if (nearestCorpse()) { collectCorpse(); return; }
   if (nearestLoot()) { collectLoot(); return; }
-  if (petDistToPlayer() < 3.0 && state.pet.hunger < 72 && feedPet()) return;
   const furnNear = nearestFurnace();
   if (furnNear && canAfford(METAL_COSTS.smelt)) { queueSmelt(furnNear); return; }
   if ((state.inv.rawMeat || 0) > 0 && nearestCampfireDist() <= 3.4) { cookMeat(); return; }
@@ -8029,6 +8037,8 @@ function doUse() {
       : 'Salt water — you cannot drink this. Fresh water: lakes, ponds and the north stream');
     return;
   }
+  // v70: hungry pet nearby but no raw meat -> clear message, not berries
+  if (petDistToPlayer() <= PET_FEED_DIST && state.pet.hunger < PET_FEED_HUNGER && feedPet()) return;
   doEat();
 }
 function doSwing() {
@@ -8957,9 +8967,13 @@ function rebuildPet() {
 function petDistToPlayer() {
   return Math.hypot(pet.group.position.x - player.position.x, pet.group.position.z - player.position.z);
 }
+function canFeedPetNow() {
+  return !state.dead && petDistToPlayer() <= PET_FEED_DIST &&
+    state.pet.hunger < PET_FEED_HUNGER && (state.inv.rawMeat || 0) > 0;
+}
 function feedPet() {
   if (state.dead) return false;
-  if (petDistToPlayer() > 3.0) return false;
+  if (petDistToPlayer() > PET_FEED_DIST) return false;
   if ((state.inv.rawMeat || 0) <= 0) { toast(state.pet.name + ' is hungry — hunt chicken, pig or cow for raw meat'); return true; }
   if (state.pet.hunger > 94) { toast(state.pet.name + ' is full and happy'); return true; }
   state.inv.rawMeat--; syncInventorySlots();
@@ -10130,6 +10144,9 @@ function animate() {
         : fishing.phase === 'cast' ? 'Casting...'
         : 'Waiting for a bite... <b>USE</b> reels in';
       prompt.style.display = 'block';
+    } else if (canFeedPetNow()) {
+      prompt.innerHTML = 'Feed ' + state.pet.name + ' raw meat (' + Math.round(state.pet.hunger) + ') &mdash; <b>USE</b>';
+      prompt.style.display = 'block';
     } else if (doorNear) {
       prompt.innerHTML = (doorNear.open ? 'Close door' : 'Open door') + ' &mdash; <b>USE</b>';
       prompt.style.display = 'block';
@@ -10151,10 +10168,8 @@ function animate() {
     } else if ((state.inv.rawFish || 0) > 0 && nearestCampfireDist() <= 3.4) {
       prompt.innerHTML = 'Cook raw fish &mdash; <b>USE</b>';
       prompt.style.display = 'block';
-    } else if (petDistToPlayer() < 3.0 && state.pet.hunger < 80) {
-      prompt.innerHTML = (state.inv.rawMeat || 0) > 0
-        ? 'Feed ' + state.pet.name + ' raw meat (' + Math.round(state.pet.hunger) + ') &mdash; <b>USE</b>'
-        : state.pet.name + ' is hungry (' + Math.round(state.pet.hunger) + ') &mdash; hunt chicken, pig or cow for raw meat';
+    } else if (petDistToPlayer() <= PET_FEED_DIST && state.pet.hunger < PET_FEED_HUNGER) {
+      prompt.innerHTML = state.pet.name + ' is hungry (' + Math.round(state.pet.hunger) + ') &mdash; hunt chicken, pig or cow for raw meat';
       prompt.style.display = 'block';
     } else if (animalNear && (!nearNode || animalNear.dist < 2.2)) {
       prompt.innerHTML = (state.tripT > 0 ? 'Fight the ' : 'Hunt ') +
