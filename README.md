@@ -2162,3 +2162,65 @@ climb further with authored GLTF models later.
   outfit, partial pieces add up, leather/metal show 12/20, v77 label.
 - `BUILD_VERSION = 77`, labels v77, asset tags `?v=77`,
   `version.json` 77.
+
+## v78 — night stalkers + longer day (2026-12-17)
+
+- Maa chose night stalkers, then asked for a longer day so there is
+  time to build a base before night. Exact timings: the cycle is
+  now **15 minutes = 11 min daylight + 4 min night** (was 10 min =
+  6.5 + 3.5). Sunset is still 19:00 and dawn 06:00 on the clock;
+  a fresh game starts in the morning with roughly 10 minutes of
+  daylight left. Survival rates are per real second and unchanged
+  (hunger 100/460 s, thirst 100/340 s, pet hunger 100/900 s), so
+  nothing drains faster — there is simply more daylight to work in.
+- Night stalkers (Godot design): a **30-second dusk warning** with
+  the hunter count, then stalkers spawn in a ring 22-31 m from the
+  player after sunset — **2 on the first night, 3 on later
+  nights** — and hunt all night. **12 HP, 8 damage before armor**
+  (armor cuts it as usual: fiber 7.2, leather 6.08, metal 4.8),
+  drops **2 raw meat + 1 leather + 1 fat**. They flee at dawn and
+  despawn; corpses dissolve and never respawn by day. A HUNTERS
+  row in the status panel shows the count at dusk/night.
+- Protection: staying within **6 m of a campfire** or a **smelting
+  furnace** (idle furnace does not count), or inside a **house with
+  the door closed** (enclosed slab region, ceiling overhead, closed
+  door on the boundary; multi-cell houses work, open door / missing
+  wall / no ceiling do not), makes stalkers pace and circle outside
+  the safe radius instead of attacking. Step out and the hunt
+  resumes. Walls/closed doors also block their attacks via the
+  existing building collision + line-block checks, and a player
+  elevated on a floor/roof cannot be hit from below.
+- Buddy fights stalkers like any animal: aggro when the player hits
+  one, when one hits the player, or when one closes in hostile;
+  dog bite 2 / cat scratch 1, no pet health, dies only with the
+  player. Stalkers live in the `animals` array, so swing targeting,
+  sword/spear auto-switch, health bars, loot and collision apply;
+  unlike prey they do not flee when hit.
+- Model/sound: original procedural shadow figure (2.41 m tall,
+  hunched torso, long clawed arms, digitigrade legs, swept horns,
+  glowing red emissive eyes flush in the face, low-segment smooth
+  capsules/spheres, ~4.9k tris, no external asset). Growl/hiss and
+  death sounds are procedural WebAudio, no samples. See
+  docs/asset-credits.md.
+- Save: `stalkerNight` / `stalkerWarned` / `stalkerLeft` persist.
+  Reloading mid-night re-spawns only the stalkers still alive;
+  a killed pack is not resurrected and the pack never duplicates.
+  Old saves default to no stalkers spawned yet, so loading an old
+  save at night starts that night's hunt normally.
+- Validated: module + both bundles `node --check`, 203 IDs no
+  dupes, no `?v=77` tags; harness extracting the real
+  `stalkerCountForDay`/`updateStalkers`/`playerInClosedHouse`/
+  `stalkerProtection`/`updateAnimals`/`hitAnimal`/`petHitAnimal`/
+  `killAnimal`/`reducedAttackDamage` code, 49/49 PASS (timings,
+  warning once, spawn 2/3, no duplicate, reload survivors only,
+  spawn ring, fire/furnace/house protection incl. open-door and
+  multi-cell cases, chase, 8-dmg attack + armor table, Buddy aggro
+  + bite/scratch, dawn flee/despawn, dead no-respawn, loot 2/1/1
+  once, save/load fields); model bounds measured with real Three.js
+  geometry (1.41 x 2.41 x 1.25 m, eyes front at z 0.51, emissive
+  ff2a1e). No in-game screenshot obtained (headless Chrome
+  policy-blocked); Maa Pixel check: dusk warning + HUNTERS row,
+  stalkers' look/eyes at night, campfire and closed-door safety,
+  Buddy helping, dawn flight, longer day feel, v78 label.
+- `BUILD_VERSION = 78`, labels v78, asset tags `?v=78`,
+  `version.json` 78.
