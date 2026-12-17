@@ -2915,3 +2915,59 @@ camera inside the cave wall, and the torch held the wrong way.
   Chrome policy-blocked) -- Maa's Pixel check: fiber/leather/metal
   armor from behind walking/running, pants without armor unchanged,
   male/female, v92 label.
+
+## v93 — cave movement + camera aim (Maa: cannot move, cannot aim deeper)
+
+- Three stacked causes, all in the cave path Maa actually walks:
+  1. Movement refused every step inside: the inline step check
+     sampled `terrainH` at the cave interior's far-away coords
+     (0,190 -- open sea) and the cave floor (-24) never beat
+     `terrainH + 0.3`. New `movementXZAllowed`: a step inside the
+     cave union is allowed and `clampToCave` slides the body along
+     the walls; a step clean out of the union still hits the sea
+     check, so the mouth portal stays the only way out.
+  2. The tunnel/chamber junction was sealed: `clampToCave` clamped
+     `lz >= z0 + r` in the tunnel branch, pinning the player at
+     z = -2.14. The deep end of the tunnel is now open into the
+     chamber; side walls, exit end and chamber ellipse still clamp,
+     and the corridor back out stays open. Boss/stalker/pet pass
+     the junction both ways.
+  3. Camera flipped in front: v91 projected the boom into the
+     tunnel and, when that was closer than 2.35 m (at the mouth
+     aiming deeper, exit wall ~1.9 m behind), slid along the tunnel
+     to regain distance -- onto the deeper side, looking back at
+     the daylight. `caveCamPoint` now searches candidate points in
+     the cave free space (`caveCamFree`: tunnel corridor incl. the
+     mouth flare + chamber ellipse) and only accepts the desired
+     side of the survivor (boom angle <= ~69 deg, never in front),
+     scoring aim alignment first, then framing distance, with a
+     small continuity preference for where the camera already is.
+     At the mouth the camera stays behind, close over the shoulder
+     (1.35 m), and `caveAimPoint` aims a little past the survivor
+     when forced close so the deeper cave stays visible; further
+     in the boom opens to 4.4 m (tunnel) / 6.2 m (chamber).
+     Opposite-side look swings snap only on a big swing (>2.5 m),
+     small moves glide; the lerped point is re-projected inside.
+- `resolveCollisions` decides cave membership before collider
+  pushes (or by cave height) and re-clamps after them with a force
+  flag, so a boss/stalker separation push can never leave the
+  player outside the walls at cave height.
+- `BUILD_VERSION = 93`, labels v93, asset tags `?v=93`,
+  `version.json` = 93.
+- Validation: harness on the real extracted portal/movement/clamp/
+  camera code 35/35 PASS -- walk in through the mouth, full-speed
+  walk (4.9 m/s) and sprint (7.6 m/s) tunnel -> junction ->
+  chamber -> boss -> chest (boss body present), chamber walls
+  sprint-contained, tunnel diagonal slide, side-wall clamp, boss
+  push and ejected-body recovery, walk out through the portal,
+  sea still blocked outside, camera free/behind/distance at
+  13 spots x 24 yaw x 4 pitch, mouth camera behind with view
+  aiming deeper, chamber boom opens up, joystick-up at entry =
+  deeper, boss/stalker/pet junction both ways, camera follow
+  glide + lerped point stays in free space. Module + both bundles
+  `node --check` OK, IDs no duplicates, no `?v=92` tags. No
+  in-game screenshot obtained (headless Chrome policy-blocked) --
+  Maa's Pixel check: walk in, joystick deeper through tunnel and
+  junction to boss/chest, drag look deeper at the mouth and in the
+  tunnel/chamber (camera stays behind, character visible), walk
+  back out, v93 label.
