@@ -209,7 +209,7 @@
 <div id="sunFlare"></div>
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v82 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v83 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -434,14 +434,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v82 · GLB…</div>
+  <div class="ver" id="titleVer">v83 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=82"></script>
-<script src="assets-animals.js?v=82"></script>
+<script src="assets-textures.js?v=83"></script>
+<script src="assets-animals.js?v=83"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 82;
+const BUILD_VERSION = 83;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -756,7 +756,7 @@ const skyUni = {
   horizonColor: { value: new THREE.Color(0xdfe7e2) },
   sunDir: { value: new THREE.Vector3(0, 1, 0) },
   sunColor: { value: new THREE.Color(0xfff3d0) },
-  sunI: { value: 1.0 }, duskI: { value: 0 }, dawnT: { value: 1 }, tripI: { value: 0 }, tripTime: { value: 0 },
+  sunI: { value: 1.0 }, duskI: { value: 0 }, dawnT: { value: 1 }, deepI: { value: 0 }, tripI: { value: 0 }, tripTime: { value: 0 },
   moonDir: { value: new THREE.Vector3(0, 1, 0) }, moonI: { value: 0 },
   uTime: { value: 0 }, uQuality: { value: 1 }
 };
@@ -767,7 +767,7 @@ const sky = new THREE.Mesh(
     vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
     fragmentShader: `varying vec3 vDir;
       uniform vec3 topColor, horizonColor, sunColor, sunDir, moonDir;
-      uniform float sunI, moonI, duskI, dawnT, tripI, tripTime, uTime, uQuality;
+      uniform float sunI, moonI, duskI, dawnT, deepI, tripI, tripTime, uTime, uQuality;
       float hash21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.0-2.0*f);
         return mix(mix(hash21(i), hash21(i+vec2(1,0)), u.x),
@@ -784,7 +784,10 @@ const sky = new THREE.Mesh(
         // hot core + corona + wide halo; at low sun the whole horizon
         // around its azimuth catches fire -- orange at sunrise, pink/
         // red at sunset (dawnT 1 -> 0), with a violet band above and a
-        // soft counter-glow opposite. All smooth in duskI.
+        // soft counter-glow opposite. v83: deepI is the below-horizon
+        // stage, so the fire itself eases dark -> deep red -> orange
+        // at dawn and pink/red -> deep red -> dark at dusk. dawnT and
+        // deepI are both continuous over the whole cycle (no switch).
         float s = max(dot(d, sunDir), 0.0);
         float disc = smoothstep(0.99925, 0.99962, s);
         float core = smoothstep(0.99972, 0.99990, s);
@@ -798,6 +801,8 @@ const sky = new THREE.Mesh(
         vec3 duskGlow = vec3(1.0, 0.36, 0.42);   // sunset: pink-red
         vec3 glowCol = mix(duskGlow, dawnGlow, dawnT);
         vec3 pinkBand = mix(vec3(0.92, 0.42, 0.62), vec3(1.0, 0.62, 0.42), dawnT);
+        glowCol = mix(glowCol, vec3(0.72, 0.16, 0.14), deepI);   // deep red
+        pinkBand = mix(pinkBand, vec3(0.52, 0.17, 0.30), deepI); // dusky maroon
         float horizonFire = pow(az, 3.0) * exp(-max(d.y, 0.0) * 5.2);
         float pinkShelf = pow(az, 1.6) * exp(-abs(d.y - 0.16) * 6.5);
         float violetTop = pow(az, 1.2) * exp(-abs(d.y - 0.42) * 4.2);
@@ -11176,7 +11181,32 @@ const skyDawnTop = new THREE.Color(0x5d6f9d), skyDawnHor = new THREE.Color(0xf59
 const skySunsetTop = new THREE.Color(0x4c4a7d), skySunsetHor = new THREE.Color(0xe86a7a);
 const fogDawn = new THREE.Color(0xe8b083), fogSunset = new THREE.Color(0xd98a92);
 const sunDawn = new THREE.Color(0xff8f3d), sunSunset = new THREE.Color(0xff6a5e);
-let sunDirNow = new THREE.Vector3(0, 1, 0), sunDuskNow = 0, sunDawnNow = 1;
+// v83 deep-twilight stage (sun below the horizon): every twilight
+// consumer -- sky gradient, horizon fire, fog, water (via fog/sun/
+// horizon colours), clouds, sun/rim light -- blends through these
+// deep reds, so dawn runs dark -> deep red -> orange and dusk runs
+// pink/red -> deep red -> dark with no colour switch anywhere.
+const skyDeepTop = new THREE.Color(0x25264a), skyDeepHor = new THREE.Color(0x8a2b2e);
+const fogDeep = new THREE.Color(0x6e3540), sunDeep = new THREE.Color(0xd63c2e);
+let sunDirNow = new THREE.Vector3(0, 1, 0), sunDuskNow = 0, sunDawnNow = 1, sunDeepNow = 0;
+// dawnT over the WHOLE cycle, continuous at every boundary: 1 at
+// sunrise, easing to 0 across the day for the pink/red sunset, then
+// easing back to 1 through deep night (while duskT is 0, so the
+// palette swap itself is invisible) ready for the orange sunrise.
+// v82 held dawnT at 0 all night and snapped it to 1 at p=0 -- that
+// was Maa's pink-then-suddenly-orange sunrise.
+function dawnBlendForCycle(p) {
+  if (p < DAY_FRAC) return 1 - sstep(0.45, 0.92, p / DAY_FRAC);
+  return sstep(0.30, 0.72, (p - DAY_FRAC) / (1 - DAY_FRAC));
+}
+// How deep into the below-horizon stage the twilight is: rises as
+// the sun sinks under the horizon, fades out as it climbs back to
+// it. Multiplied by duskT so it also dies away into full night.
+function twilightDeepForElev(elev, duskT) {
+  // scaled so the deep-red stage actually reads (~0.75 peak below
+  // the horizon, ~0.15 as the disc touches it), still smoothstepped
+  return clamp(duskT * (1 - sstep(-0.16, 0.035, elev)) * 1.9, 0, 1);
+}
 const skyNightTop = new THREE.Color(0x0a1428), skyNightHor = new THREE.Color(0x24344d);
 const fogDay = new THREE.Color(0xc3d2d2), fogNight = new THREE.Color(0x1a2733), fogDusk = new THREE.Color(0xd9b08c);
 const sunWarm = new THREE.Color(0xffb066), sunNoon = new THREE.Color(0xfff2d8);
@@ -11192,21 +11222,25 @@ function updateSky() {
   const sunDir = new THREE.Vector3(Math.cos(sunAng) * Math.cos(elev * 1.12),
     Math.sin(elev * 1.12), 0.48 * Math.sin(Math.PI * Math.min(azim, 1)) * (azim <= 1 ? 1 : -0.4)).normalize();
   sunDirNow.copy(sunDir);
-  // dawnT: 1 through the morning, easing to 0 for the evening --
-  // sunrise burns orange, sunset goes pink/red (Maa's direction)
-  const dawnT = p < DAY_FRAC ? 1 - sstep(0.45, 0.92, p / DAY_FRAC) : 0;
+  // dawnT: continuous over the whole cycle (v83) -- sunrise burns
+  // orange, sunset goes pink/red (Maa's direction), and the palette
+  // cross-fades back through deep night instead of switching at p=0
+  const dawnT = dawnBlendForCycle(p);
   sunDawnNow = dawnT;
   const dayT = sstep(-0.06, 0.32, elev);
   const duskT = (1 - Math.abs(elev)) * sstep(-0.25, 0.02, elev) * (1 - sstep(0.16, 0.42, elev));
-  const duskTop = skySunsetTop.clone().lerp(skyDawnTop, dawnT);
-  const duskHor = skySunsetHor.clone().lerp(skyDawnHor, dawnT);
+  const deepT = twilightDeepForElev(elev, duskT);
+  sunDeepNow = deepT;
+  const duskTop = skySunsetTop.clone().lerp(skyDawnTop, dawnT).lerp(skyDeepTop, deepT * 0.85);
+  const duskHor = skySunsetHor.clone().lerp(skyDawnHor, dawnT).lerp(skyDeepHor, deepT * 0.9);
   skyUni.topColor.value.copy(skyNightTop).lerp(skyDayTop, dayT).lerp(duskTop, duskT * 0.62);
   skyUni.horizonColor.value.copy(skyNightHor).lerp(skyDayHor, dayT).lerp(duskHor, duskT * 0.9);
   skyUni.sunDir.value.copy(sunDir);
   skyUni.sunColor.value.copy(sunSunset).lerp(sunDawn, dawnT)
+    .lerp(sunDeep, deepT * 0.85)
     .lerp(sunNoon, clamp(elev * 1.7, 0, 1));
   skyUni.sunI.value = sstep(-0.16, 0.03, elev);
-  skyUni.duskI.value = duskT; skyUni.dawnT.value = dawnT;
+  skyUni.duskI.value = duskT; skyUni.dawnT.value = dawnT; skyUni.deepI.value = deepT;
   sunDuskNow = duskT;
   // moon rides opposite the sun, highest at midnight
   const moonDir = sunDir.clone().multiplyScalar(-1);
@@ -11215,7 +11249,7 @@ function updateSky() {
   skyUni.moonDir.value.copy(moonDir);
   skyUni.moonI.value = nightT;
   skyUni.uTime.value = elapsed;
-  scene.fog.color.copy(fogNight).lerp(fogDay, dayT).lerp(fogSunset.clone().lerp(fogDawn, dawnT), duskT * 0.65);
+  scene.fog.color.copy(fogNight).lerp(fogDay, dayT).lerp(fogSunset.clone().lerp(fogDawn, dawnT).lerp(fogDeep, deepT * 0.85), duskT * 0.65);
   waterUni.uFogColor.value.copy(scene.fog.color);
   waterUni.uSunDir.value.copy(sunDir);
   waterUni.uSunColor.value.copy(skyUni.sunColor.value).multiplyScalar(0.25 + dayT * 0.75);
@@ -11237,7 +11271,7 @@ function updateSky() {
   sun.position.copy(player.position).addScaledVector(lightDir, 110);
   sun.target.position.copy(player.position);
   sun.intensity = 3.05 * sstep(-0.055, 0.20, elev) * (1 - duskT * 0.10);
-  sun.color.copy(sunSunset).lerp(sunDawn, dawnT).lerp(sunNoon, clamp(elev * 1.7, 0, 1));
+  sun.color.copy(sunSunset).lerp(sunDawn, dawnT).lerp(sunDeep, deepT * 0.85).lerp(sunNoon, clamp(elev * 1.7, 0, 1));
   hemi.intensity = 0.30 + dayT * 0.42; // moonlit floor: night stays readable
   moon.position.copy(player.position).addScaledVector(moonDir, 90);
   moon.target.position.copy(player.position);
@@ -11246,7 +11280,7 @@ function updateSky() {
   rim.position.copy(player.position).addScaledVector(sunDir, -34); rim.position.y += 13;
   rim.target.position.copy(player.position);
   rim.intensity = dayT * 0.45 + duskT * 1.15;
-  rim.color.copy(sunSunset).lerp(sunDawn, dawnT).lerp(sunNoon, clamp(elev * 1.4, 0, 1));
+  rim.color.copy(sunSunset).lerp(sunDawn, dawnT).lerp(sunDeep, deepT * 0.85).lerp(sunNoon, clamp(elev * 1.4, 0, 1));
   scaleEnvironment(dayT);
   hemi.color.copy(skyUni.topColor.value).lerp(new THREE.Color(0xffffff), 0.45);
   stars.material.uniforms.uOpacity.value = nightT * 0.95;
@@ -11254,8 +11288,10 @@ function updateSky() {
   stars.position.copy(camera.position);
   // clouds: white noon, amber dusk, dim blue-grey night
   const cloudCol = new THREE.Color(0x39465e).lerp(new THREE.Color(0xffffff), dayT);
-  const cloudLit = new THREE.Color(0xff7a6e).lerp(new THREE.Color(0xffa04e), dawnT);
-  const cloudPink = new THREE.Color(0xf2a0b8).lerp(new THREE.Color(0xffc08a), dawnT);
+  const cloudLit = new THREE.Color(0xff7a6e).lerp(new THREE.Color(0xffa04e), dawnT)
+    .lerp(new THREE.Color(0xb23a34), deepT * 0.85);
+  const cloudPink = new THREE.Color(0xf2a0b8).lerp(new THREE.Color(0xffc08a), dawnT)
+    .lerp(new THREE.Color(0x8a4258), deepT * 0.85);
   for (const cl of cloudGroup.children) {
     // clouds toward the sun catch orange/pink fire on their lit side,
     // clouds opposite stay dusky pink-grey (v82 sunrise/sunset)
@@ -11315,7 +11351,7 @@ function updateSunFlare(dt) {
   }
   const p = camera.position.clone().addScaledVector(sunDirNow, 300).project(camera);
   const sx = (p.x * 0.5 + 0.5) * innerWidth, sy = (-p.y * 0.5 + 0.5) * innerHeight;
-  const warm = sunDawnNow; // sunrise orange, sunset pink
+  const warm = sunDawnNow; // sunrise orange, sunset pink (v83: continuous)
   sunFlareEl.style.transform = 'translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px) scale(' +
     (0.8 + flareSmooth * 0.9 + sunDuskNow * 0.35).toFixed(3) + ')';
   sunFlareEl.style.opacity = (flareSmooth * 0.62).toFixed(3);
@@ -12001,7 +12037,7 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   ITEM_DEFS, addItem, canGainItem, canCraftOutput, findItem, inHotbar, freeSlots, ensureItemSlot, syncInventorySlots, migrateInventory, equipItem, selectHotbarIndex, selectSlot, tapInvSlot, renderHotbar, renderInvGrids, craftSpear, craftBackpack, SPEAR_REACH, SPEAR_DAMAGE, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, FRESH_BODIES, freshNorm, streamInfo, isFreshWaterAt, waterYAt, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, get glbActive() { return glbActive; }, FACE_GLB, FACE_SHAPE, applyFaceMorph, get faceMorphStats() { return faceMorphStats; }, hairClumpMesh, beardClumpMesh, makeHairGeometry, makeBeardGeometry, updateHairBeardClumps, faceDetailG, faceDetailParts, updateFaceDetail, headG, beardSegs, mustacheWings, get lookYawOffset() { return lookYawOffset; }, get lookFaceZoom() { return lookFaceZoom; }, ANIMAL_HOMES, animalSpawnPos, animalResetPose, animalPlay, animalGlbStatus, get glbError() { return glbError; }, get glbGender() { return glbGender; }, get glbCurrent() { return glbCurrent; }, glbEnsure, updateGlb, TEX, HAIR_STYLES, FACE_NAMES, BODY_NAMES, BODY_DEFS, BEARD_STYLES, GENDERS, paintFace, hairExtra, femaleTopG, beardG, clothingWarmth, craftClothing, ARMOR_DEFS, CLOTHING_ARMOR, clothingArmorValue, armorValue, reducedAttackDamage, craftArmor, armorParts, craftBandage, useBandage, BANDAGE_COST, BANDAGE_HEAL, BANDAGE_TIME, get bandageHealLeft() { return bandageHealLeft; }, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
   startGame, beginNewGameCustomization,
   get newGamePending() { return newGamePending; }, CYCLE_LEN, DAY_FRAC, STALKER_WARN_S, STALKER_FIRE_R, STALKER_MAX, stalkerCountForDay, isStalkerNight, secondsToSunset, aliveStalkers, hunterCount, playerInClosedHouse, stalkerProtection, spawnStalkers, updateStalkers, animals, pet, PET_BREEDS, PET_MODEL_BOUNDS, petPatternMix, petIsDetailColour, applyPetLook, PET_HOUSE_COST, feedPet, buildPetHouse, placePetHouse, removePetHouse, makePetHouseMesh, petHouseDims, petHouseBounds, petHouseYaw, validatePetHousePlacement, petHouseTargetPos, nearestPetHouseToDemolish, rebuildPet, updatePet, placePetPreview, petDistToPlayer, petAggro, clearPetCombat, petHitAnimal, petDieWithPlayer, revivePet, get petHouseMesh() { return petHouseMesh; },
-  get hadSave() { return hadSave; }, updateSky, get sunDirNow() { return sunDirNow; }, get sunDuskNow() { return sunDuskNow; }, get sunDawnNow() { return sunDawnNow; }, get flareSmooth() { return flareSmooth; },
+  get hadSave() { return hadSave; }, updateSky, get sunDirNow() { return sunDirNow; }, get sunDuskNow() { return sunDuskNow; }, get sunDawnNow() { return sunDawnNow; }, get sunDeepNow() { return sunDeepNow; }, dawnBlendForCycle, twilightDeepForElev, get flareSmooth() { return flareSmooth; },
   start: () => { started = true; document.body.classList.add('started'); $('title').style.display = 'none'; } };
 
 </script>
