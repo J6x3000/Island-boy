@@ -2367,3 +2367,57 @@ climb further with authored GLTF models later.
   row, more animals around the island, v81 label.
 - `BUILD_VERSION = 81`, labels v81, asset tags `?v=81`,
   `version.json` = 81.
+
+## v82 — bigger island, varied terrain, sunrise/sunset (2026-12-17)
+- Maa asked for a bigger island with more varied terrain, a clearly
+  visible sun with sunrise/sunset and lens flare, then: sunrise/sunset
+  should be very beautiful, sunrise more orange, sunset more
+  pink/reddish.
+- Size before/after (dry land above 0.25 m, 1 m grid): **5,663 ->
+  11,851 cells (~2.1x area)**, extent **88x98 m -> 151x150 m**, max
+  dry-land radius 52.4 -> 83.4 m, highest ground 3.8 -> 9.3 m. The old
+  island is preserved inside r<=47 exactly (max 1.8 mm difference at
+  r 47-50 from the second stream fading in), so Maa's base, spawn,
+  freshwater, river and every existing node stay where they were; new
+  land blends in across r 50-64. Save format untouched.
+- New country: rocky NW/NE highlands with ridged crests, west
+  headland, north hills, east meadow plateau, SE rolling hills,
+  sheltered SW valley, low south beach shelf, sand at the new shore;
+  biome tints (dark forest, dry meadow, cliff grey, moist valley).
+  Four new freshwater bodies (east pond, highland tarn, valley pond,
+  meadow pond, all 1.37 m deep) and a second stream from the east
+  pond toward the northeast lake with the same below-sea-level bed.
+- Outer ring is alive, not decoration: +100 gather nodes (18 palms,
+  18 leafy, 16 rocks, 8 ore, 18 hemp, 12 berry, 10 mushroom patches,
+  biome-weighted), +8 palms/+8 leafy/+36 bushes decor-gather, +2,600
+  grass, +300 ferns, +200 flowers, +450 litter, all instanced and
+  density-scaled by auto-quality. Animals 5 of each species (20
+  total), fifth homes in the outer ring; stalker spawns and animal
+  fallback scatter widened to the new island. Terrain mesh 264 m /
+  216 segments; day fog far 245 -> 285.
+- Sun now rises in the east, crosses the southern sky, sets in the
+  west. Bigger crisp disc + hot core + corona; horizon fire, pink
+  shelf, violet band and counter-glow at low sun — orange at sunrise,
+  pink/red at sunset, easing across the day. Clouds toward the sun
+  catch orange/pink light, opposite clouds stay dusky. Sea and
+  freshwater glitter broadens into a molten reflection streak at low
+  sun. Directional light stays on from just below the horizon with
+  warm colour for long shadows. Lens flare (soft glow, streaks, ghost
+  rings) appears when looking near the sun, occluded by terrain and
+  building walls, under the HUD and capped so UI stays readable;
+  ghosts off at the lowest quality tier.
+- Validation: module `node --check` OK, 205 IDs, no duplicates.
+  Terrain harness on real code: size/extent above, inner-island
+  identity, all 8 freshwater centres 1.37 m deep, both stream beds
+  -0.78 m, slope p50 0.18 / p90 0.52 / p99 1.47 (steepest = intended
+  cliffs), outer-node placement 100/100 across 5 seeds, fifth animal
+  homes on valid ground, sun path east->south->west.
+- No in-game screenshot obtained (headless Chrome policy-blocked) —
+  Maa's Pixel check: base/save intact, walk the new east meadow, NW
+  highlands, SW valley and south beach, new ponds/stream, nodes and
+  animals in the outer ring, sunrise in the east (orange) and sunset
+  in the west (pink/red), sun disc, lens flare looking at the sun,
+  lit clouds, water glitter, long shadows, UI readability,
+  performance, v82 label.
+- `BUILD_VERSION = 82`, labels v82, asset tags `?v=82`,
+  `version.json` = 82.
