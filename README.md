@@ -1871,3 +1871,36 @@ climb further with authored GLTF models later.
   in and scratch, same with the dog, v68 label.
 - `BUILD_VERSION = 68`, labels v68, asset script tags `?v=68`,
   `version.json` 68.
+
+## v69 — dreads cover the scalp, continuous mustache, full hair/beard matrix
+- Maa screenshot: Dreads left the crown bald (locks only at the
+  sides) and the mustache sat only at the mouth corners. Root
+  causes: crown dread locks used a straight down-flow that dived
+  through the skull, front-hairline roots were mostly skipped, and
+  every mustache strand swept outward to the corners.
+- Dreads rebuilt ring-rooted over the whole scalp (top, front
+  hairline, sides, back): each thick lock travels out over the
+  scalp surface first, then hangs outside the head; front locks
+  sweep to the temples so the face stays clear. No shell underlayer.
+- Mustache rebuilt as one continuous band above the upper lip,
+  centre included, in every beard style; strands hang mostly down
+  with a slight outward drift and the corners droop a little longer.
+- Full matrix pass (all 15 hairstyles, male + female transforms,
+  all 5 beard styles): locks can no longer dive through the skull
+  (minimum outward component), root distribution is area-uniform so
+  sides/back/nape are covered, and crop/mohawk/spikes fades extend
+  lower instead of leaving bald patches. Bald remains bald by design;
+  female beard stays hidden as before.
+- Invariants: save format and look indices unchanged, pet combat
+  (v68) untouched.
+- Validated with a geometry harness on the real lock code: scalp
+  coverage (visible vertices within 20 mm of sampled scalp points)
+  96–100% top/side/low/back/front for every non-bald style, Dreads
+  100% in every region (max gap 15 mm); mustache band centre gap
+  ≤3 mm in all beard styles; software point-render front/side/back
+  inspected. No in-game screenshot obtained (headless Chrome
+  policy-blocked); Maa's Pixel check: Dreads + Mustache front/side/
+  back, cycle all hairstyles on male and female, all beard types,
+  v69 label.
+- `BUILD_VERSION = 69`, labels v69, asset script tags `?v=69`,
+  `version.json` 69.
