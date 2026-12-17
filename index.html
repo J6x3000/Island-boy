@@ -8,6 +8,7 @@
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { width:100%; height:100%; overflow:hidden; background:#9fb4b5; font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; touch-action:none; user-select:none; -webkit-user-select:none; color:#eef3f1; }
   #game { position:fixed; inset:0; } canvas { display:block; }
+  #weatherFlash { position:fixed; inset:0; z-index:6; pointer-events:none; opacity:0; background:radial-gradient(ellipse at 50% 18%,rgba(235,242,255,.95),rgba(190,205,235,.55) 55%,rgba(160,180,220,.25)); }
   .glass { background:linear-gradient(160deg,rgba(16,28,30,.72),rgba(13,22,24,.58)); backdrop-filter:blur(14px) saturate(1.15); -webkit-backdrop-filter:blur(14px) saturate(1.15); border:1px solid rgba(255,255,255,.16); box-shadow:0 14px 36px rgba(5,15,16,.35), inset 0 1px 0 rgba(255,255,255,.10); }
   .hud { position:fixed; z-index:10; }
   /* Island Boy identity: deep lagoon slate + sand amber, left rail */
@@ -208,11 +209,12 @@
 <div id="tripFx"></div>
 <div id="sunFlare"></div>
 <div id="sunGhosts"><i></i><i></i><i></i></div>
+<div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v83 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v84 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
-  <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
+  <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
   <div class="stat"><span>HEALTH</span><div class="track"><div class="fill" id="healthFill"></div></div><span class="val" id="healthVal">100</span></div>
   <div class="stat"><span>HUNGER</span><div class="track"><div class="fill" id="hungerFill"></div></div><span class="val" id="hungerVal">100</span></div>
   <div class="stat"><span>THIRST</span><div class="track"><div class="fill" id="thirstFill"></div></div><span class="val" id="thirstVal">100</span></div>
@@ -258,6 +260,7 @@
   <button class="packItem" id="packMetalBar" title="Metal bars" aria-label="Metal bars"><svg viewBox="0 0 24 24"><polygon points="5,16 8,9 16,9 19,16" fill="#b9c1c9"/><polygon points="8,9 16,9 17.5,12.5 6.5,12.5" fill="#e2e8ec"/><rect x="4" y="16" width="16" height="3" rx="1" fill="#8d959d"/></svg><span class="cnt" id="cntMetalBar">0</span></button>
   <button class="packItem" id="packFuel" title="Low-grade fuel" aria-label="Low-grade fuel"><svg viewBox="0 0 24 24"><path d="M12 2.5 C15 7 18 9.2 18 14 a6 6 0 1 1 -12 0 C6 9.2 9 7 12 2.5Z" fill="#c9572e"/><path d="M8 20 h8 l-1.2 2.2 H9.2Z" fill="#6e4a2c"/></svg><span class="cnt" id="cntFuel">0</span></button>
   <button class="packItem" id="packFat" title="Animal fat" aria-label="Animal fat"><svg viewBox="0 0 24 24"><ellipse cx="11" cy="14" rx="8" ry="6" fill="#e8dcc2"/><ellipse cx="15" cy="10" rx="5" ry="4" fill="#f2ead6"/></svg><span class="cnt" id="cntFat">0</span></button>
+  <button class="packItem" id="packShell" title="Turtle shell" aria-label="Turtle shell"><svg viewBox="0 0 24 24"><path d="M3 17 C3 9 7 4 12 4 C17 4 21 9 21 17 Z" fill="#5d7a4a"/><path d="M7 17 C7 11 9 7 12 7 C15 7 17 11 17 17 Z" fill="#7d9a5b"/><path d="M12 4 V17 M4.5 12 H19.5" stroke="#42592f" stroke-width="1.4" fill="none"/></svg><span class="cnt" id="cntShell">0</span></button>
 </div>
 
 <div class="hud glass" id="hotbar" aria-label="Hotbar"></div>
@@ -308,6 +311,7 @@
   <button class="recipe" id="craftBag"><svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="8" rx="4" fill="#2e6e6a"/><rect x="3" y="10" width="7" height="8" rx="3.5" fill="#d8c49a"/><path d="M12 10 V18 M16 10 V18" stroke="#1d4a47" stroke-width="1.6"/></svg><span><b>Sleeping Bag</b><small>10 fiber — place it to respawn there (30 s, keep items)</small></span></button>
   <button class="recipe" id="craftBed"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="3" height="11" rx="1" fill="#8a5a33"/><rect x="2" y="13" width="20" height="4" rx="1.5" fill="#a9743f"/><rect x="5" y="11" width="6" height="3.4" rx="1.6" fill="#eef3f1"/><path d="M11 13 L22 13 L22 17 L11 17Z" fill="#d9903a"/><rect x="19" y="17" width="2.6" height="4" fill="#8a5a33"/></svg><span><b>Bed</b><small>12 wood + 8 fiber — place it to respawn there (10 s, keep items)</small></span></button>
   <button class="recipe" id="craftPetHouse"><svg viewBox="0 0 24 24"><path d="M3 11 L12 4 L21 11 L19 11 L19 20 L5 20 L5 11Z" fill="#9a7448"/><path d="M9 20 V14 a3 3 0 0 1 6 0 V20Z" fill="#3a2a1c"/><circle cx="12" cy="9" r="1.6" fill="#e8b45a"/></svg><span><b>Pet House</b><small>12 wood + 6 fiber + 2 leather — aim the ghost, arrows/Rotate, Place; companion sleeps there at night</small></span></button>
+  <button class="recipe" id="craftCollector"><svg viewBox="0 0 24 24"><path d="M3 15 C3 8 7 4 12 4 C17 4 21 8 21 15 Z" fill="#5d7a4a"/><path d="M7 15 C7 10 9 7 12 7 C15 7 17 10 17 15 Z" fill="#7d9a5b"/><path d="M8 15 L7 21 M16 15 L17 21 M12 15 V19" stroke="#8a5f36" stroke-width="2" stroke-linecap="round"/><path d="M12 19 c1.6 1.8 1.6 3 0 3 c-1.6 0 -1.6 -1.2 0 -3Z" fill="#63b8cf"/></svg><span><b>Rainwater Collector</b><small>1 turtle shell + 6 wood + 4 fiber — shell funnel on legs; fills in rain, USE to drink or fill your waterskin</small></span></button>
   <button class="closeBtn" id="craftClose">Close</button>
 </div>
 
@@ -330,6 +334,7 @@
   <button class="recipe" id="buildFurnace"><svg viewBox="0 0 24 24"><path d="M6 21 L7.5 8 a4.5 4.5 0 0 1 9 0 L18 21Z" fill="#8d9299"/><rect x="14.5" y="2" width="3.4" height="7" fill="#6f757c"/><path d="M9.5 21 v-5 a2.5 2.5 0 0 1 5 0 v5Z" fill="#3a2c22"/><path d="M12 13.5 C13.2 15.5 13.8 16.4 13.8 17.8 a1.8 1.8 0 1 1 -3.6 0 C10.2 16.4 10.8 15.5 12 13.5Z" fill="#e07f2e"/></svg><span><b>Furnace</b><small>15 stone + 6 wood + 2 fuel — smelts metal ore into bars</small></span></button>
   <button class="recipe" id="buildAnvil"><svg viewBox="0 0 24 24"><path d="M3 8 h13 l5 2.4 -5 1.6 h-4 v3 h3 v5 h-8 v-5 h3 v-3 H5Z" fill="#5d666e"/><rect x="6" y="20" width="10" height="2" fill="#454d54"/></svg><span><b>Anvil</b><small>5 metal bars — forge metal tools at a workbench + anvil</small></span></button>
   <button class="recipe" id="buildPetHouse"><svg viewBox="0 0 24 24"><path d="M3 11 L12 4 L21 11 L19 11 L19 20 L5 20 L5 11Z" fill="#9a7448"/><path d="M9 20 V14 a3 3 0 0 1 6 0 V20Z" fill="#3a2a1c"/><circle cx="12" cy="9" r="1.6" fill="#e8b45a"/></svg><span><b>Pet House</b><small>12 wood + 6 fiber + 2 leather — aim the ghost, arrows/Rotate, Place; companion sleeps there at night</small></span></button>
+  <button class="recipe" id="buildCollector"><svg viewBox="0 0 24 24"><path d="M3 15 C3 8 7 4 12 4 C17 4 21 8 21 15 Z" fill="#5d7a4a"/><path d="M7 15 C7 10 9 7 12 7 C15 7 17 10 17 15 Z" fill="#7d9a5b"/><path d="M8 15 L7 21 M16 15 L17 21 M12 15 V19" stroke="#8a5f36" stroke-width="2" stroke-linecap="round"/><path d="M12 19 c1.6 1.8 1.6 3 0 3 c-1.6 0 -1.6 -1.2 0 -3Z" fill="#63b8cf"/></svg><span><b>Rainwater Collector</b><small>1 turtle shell + 6 wood + 4 fiber — shell funnel on legs; fills in rain, USE to drink or fill your waterskin</small></span></button>
   <button class="closeBtn" id="buildClose">Close</button>
 </div>
 
@@ -358,14 +363,17 @@
   <p><b>Inventory:</b> you start with <b>8 hotbar slots</b> — each stack of resources, food or tools takes one slot, and gathering a new kind of item is blocked when every slot is full. Craft a <b>makeshift backpack</b> (12 fiber + 4 leather) for <b>10 extra storage slots</b>; open it with the <b>Pack</b> button (I) and tap an item then a slot to move/swap it. Only items on the <b>bottom hotbar</b> can be equipped or used quickly (food, bandage, waterskin included); the <b>top bar</b> shows totals of everything carried. Crafting can use resources from hotbar and backpack together. A primitive <b>spear</b> (4 wood + 2 stone + 2 fiber) deals 3 damage with longer reach.</p>
   <p><b>Fresh water &amp; fishing:</b> the sea is salt water — you cannot drink it. Drink and fill a waterskin (2 leather + 2 fiber, 3 drinks) at any green <b>fresh water</b>: the <b>northeast lake</b>, <b>west pond</b>, <b>southeast pond</b>, <b>north pond</b>, or the <b>stream</b> running from the north pond into the lake. The stream bed lies below sea level and the water is deep — crossing it means wading slowly, or building a foundation bridge on stone pillars. Craft a fishing rod (4 wood + 3 fiber, hotbar when equipped), face the sea or fresh water and tap SWING to cast; when the bobber dips and splashes, tap <b>USE</b> fast to reel in a fish. Cook fish at a campfire.</p>
   <p><b>Survive:</b> watch hunger, thirst and warmth. Nights are cold; a torch or campfire keeps you warm.</p>
+  <p><b>Weather:</b> the island cycles through <b>clear, cloudy, rain and storm</b> — grey clouds, wet dark ground, stronger wind in the trees, and in a storm occasional <b>lightning and thunder</b>. Getting rained on outdoors slowly chills you and makes you hungrier; <b>under a roof or floor indoors you stay dry</b>. A campfire in the open rain burns lower (less warmth and light, still cooks, still keeps stalkers off); under cover it burns normally.</p>
+  <p><b>Turtles &amp; rainwater:</b> <b>sea turtles</b> crawl the beaches. Hunt one for <b>raw meat and a turtle shell</b>. Craft a <b>Rainwater Collector</b> (1 shell + 6 wood + 4 fiber) and place it with the ghost like a building — the upturned shell funnel <b>fills while it rains</b> (faster in a storm, it must stand under open sky). Stand by it and press <b>USE</b> to drink or fill your waterskin (pläsku); each drink or fill lowers the water level, and rain refills it. Demolish gives half materials back.</p>
   <p><b>Night stalkers:</b> the day is long — <b>11 minutes of daylight, 4 minutes of night</b> (15-minute cycle) — so build your base before dark. At dusk you get a <b>30-second warning</b>, then shadow stalkers with glowing eyes hunt you: <b>2 on the first night, one more every night after</b> (3, 4, 5… up to 8) (watch the HUNTERS row). They flee at dawn. Firelight protects you — stay within about 6 m of a <b>campfire</b> or a <b>smelting furnace</b> — and so does a <b>house with the door closed</b>. Fight back with sword, spear or axe; your companion helps. A dead stalker drops <b>2 raw meat, 1 leather and 1 fat</b>.</p>
   <p><b>Mushrooms:</b> red mushroom patches grow in the grass. Swing to gather, tap the mushroom in the top resource bar to eat. Tasty and filling &mdash; but 1 in 4 is psychedelic: colours melt, the world breathes and warps, shamanic psytrance pulses for about 50 seconds — and the animals turn hostile and hunt YOU until it wears off.</p>
-  <p><b>Sound:</b> chop, footsteps and other effects toggle with the Sound button. <b>Music</b> toggles the background ambience (birds, crickets, waves, campfire, furnace); it switches off automatically during a mushroom trip so only the psytrance and deep breathing play, and the picture swells with each breath.</p>
+  <p><b>Sound:</b> chop, footsteps and other effects toggle with the Sound button. <b>Music</b> toggles the background ambience (birds, crickets, waves, campfire, furnace); it switches off automatically during a mushroom trip so only the psytrance and deep breathing play, and the picture swells with each breath. Rain and wind follow the <b>Music</b> ambience toggle (and mute during a trip); <b>thunder</b> is an effect, so it plays whenever Sound is on.</p>
   <p><b>Sound credits:</b> effects and ambience are clean Freesound recordings (CC0) by super8ude, birdswkaren, NoisyRedFox, ecfike, ahriik, nonamethefish, RyanKingArt, HighPeakEmma, BlondPanda, Ali_6868, Luthien22, FaKexxChaos, Benthran, OwlStorm, iwanPlays, GemstoneProductions99, Montacue, j1987, onehugeeye, Artmasterrich, MBPL, JarredGibb, TheKingOfGeeks360 and KL_Falcon, el_boss, BranndyBottle, loganzsound (anvil clangs) and myLoop (furnace fire). Full list with links in docs/sound-credits.md. Ground, bark, rock and plank photo textures are Poly Haven CC0 (Rob Tuytel, Charlotte Baglioni, Dimitrios Savva/Rico Cilliers); cow/crab models are Quaternius CC0; pig/chicken by Polyfork (https://polyfork.dev/asset/pig-base, https://polyfork.dev/asset/chicken-base), CC BY 4.0, modified. See docs/asset-credits.md.</p>
   <p><b>Metal:</b> rusty <b>metal ore</b> rocks dot the island, but an axe just bounces off — craft a <b>stone pickaxe (kirka)</b> first (3 stone + 2 wood + 1 fiber, hotbar when equipped) and mine ore with it. Render <b>low-grade fuel</b> from animal fat + fiber, build a <b>furnace</b> (15 stone + 6 wood + 2 fuel) and smelt <b>2 ore + 3 wood into 1 metal bar</b> in 20 seconds — tap USE at the furnace or use the Craft menu to queue more bars. Place a <b>workbench</b> on a foundation and an <b>anvil</b> (5 bars) beside it, then forge a <b>metal axe</b>, <b>metal pickaxe</b> and <b>metal sword</b> (equip it from the hotbar). Tools switch by themselves: sword for animals, axe for wood, pickaxe for stone and ore.</p>
   <p><b>Armor:</b> your fiber clothes protect you too — <b>shirt +2, pants +2, hat +1</b>, so the full fiber outfit is <b>armor 5</b>. Armor sets give <b>fiber armor 5</b> (20 fiber), <b>leather armor 12</b> (8 leather + 6 fiber) or <b>metal armor 20</b> (8 metal bars + 4 leather at a workbench + anvil); the HUD shows whichever is higher, so clothes and a set do not stack. Each armor point cuts <b>attack</b> damage by 2% (armor 5 = -10%, leather -24%, metal -40%). Armor does not protect against hunger, thirst, cold or falls, and stays on you when you die, like your clothes.</p>
   <p><b>Healing:</b> food only heals a little, and you cannot eat on a full stomach. Craft <b>bandages</b> from <b>3 fiber</b> and tap the Bandage in your hotbar (it must be on the hotbar to use) to restore <b>+25 health</b> over a few seconds — hunger does not matter. A bandage is never wasted at full health.</p>
   <p><b>Companion:</b> your dog or cat follows you around the island. Feed it <b>raw meat</b> (chicken, pig or cow) with <b>USE</b> when it is close — watch its pink hunger bar under ARMOR. It fights beside you: when you attack an animal, or one attacks you, your companion rushes in to bite or scratch the same target. It has no health of its own and cannot be killed separately — it only falls when you die, and revives beside you when you respawn. A hungry pet slows down and sits. Build it a <b>dog house / cat house</b> (12 wood + 6 fiber + 2 leather, Craft or Build menu) with the same ghost preview as other buildings — arrow pad nudges it in 0.5 m steps, Rotate turns the doorway, Level +/- aims at another floor, Place confirms and Cancel leaves an existing house untouched. It can stand outdoors, on a foundation, or on an upper floor indoors, and your companion returns there to sleep at night. Choosing it again moves it for the same cost; Demolish removes it for half the materials back. Change species, breed, name, coat and size any time from the pause menu (Character).</p>
+  <p><b>Turtle model:</b> Sea turtle by Polyfork (https://polyfork.dev/asset/sea-turtle-base), CC BY 4.0, modified (welded, smooth normals, keyframe resample, attribute quantization, hips grounded for the beach crawl).</p>
   <p><b>Pet models:</b> Dog by Polyfork (https://polyfork.dev/asset/dog-base) and Cat by Polyfork (https://polyfork.dev/asset/cat-option-b-base), CC BY 4.0, modified (welded, smooth normals, keyframe resample, attribute quantization); breed coats are painted onto the model surface in code.</p>
   <p><b>Craft &amp; build:</b> stone axe, torch, campfire, fiber clothing (shirt +2 armor, pants +2, hat +1 — each piece also keeps you warmer at night), and a sleeping bag or bed to set your respawn point. Starting a new game opens character customization automatically; change your look later from the pause menu (Character). Your island autosaves as you play.</p>
   <p><b>Building:</b> Build menu (B) — foundation, wall, window wall, door, floor, stairs and roof, up to <b>10 storeys</b> tall. A ghost preview shows where the piece goes (green = can place); press <b>Place</b> to confirm. The arrow pad nudges the ghost one grid step in the screen direction of the arrow, whatever way the camera faces (hold to repeat slowly), Rotate turns walls/stairs and the pet house, Level +/- aims at higher storeys, and you keep moving, turning and sprinting normally while building. Walls stand on foundation/floor edges, a floor needs just one wall below, roofs need walls below, and adjacent roofs join into one unified roof. On a steep bank, across the stream, on a pond edge or over the shore a foundation stands on open <b>stone pillars</b> down to the ground or riverbed, so the river keeps flowing underneath — you can wade between the pillars, and the deck stays level with its neighbours. Stairs climb through a <b>stair opening</b> that automatically appears in the floor or roof above them (and closes again if you demolish the stairs). Doors open/close with USE — a closed door keeps animals, even trip-hostile ones, outside. Demolish refunds half the materials but refuses to remove pieces that hold others up. Inside a house the third-person camera pulls in close, and any wall, floor or roof that would block your view of yourself fades out until it no longer does.</p>
@@ -434,14 +442,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v83 · GLB…</div>
+  <div class="ver" id="titleVer">v84 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=83"></script>
-<script src="assets-animals.js?v=83"></script>
+<script src="assets-textures.js?v=84"></script>
+<script src="assets-animals.js?v=84"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 83;
+const BUILD_VERSION = 84;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -892,6 +900,7 @@ scene.add(sky);
 }
 const stars = window.__stars;
 
+const wetUni = { value: 0 }; // v84 wet ground darkening
 // ---------- terrain ----------
 {
   const SIZE = 264, SEG = 216; // v82: covers the outer ring, ~1.2 m cells
@@ -948,10 +957,11 @@ const stars = window.__stars;
     shader.uniforms.uSand = { value: TEX.sand };
     shader.uniforms.uGrass = { value: TEX.grass };
     shader.uniforms.uRock = { value: TEX.rock };
+    shader.uniforms.uWet = wetUni;
     shader.vertexShader = 'attribute vec3 aTerrColor; varying vec3 vTerrColor; varying vec3 vWorldPos; varying vec3 vTerrN;\n' +
       shader.vertexShader.replace('#include <begin_vertex>',
         '#include <begin_vertex>\n vTerrColor = aTerrColor; vTerrN = normal; vWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    shader.fragmentShader = ('uniform sampler2D uSand; uniform sampler2D uGrass; uniform sampler2D uRock;' +
+    shader.fragmentShader = ('uniform sampler2D uSand; uniform sampler2D uGrass; uniform sampler2D uRock; uniform float uWet;' +
       ' varying vec3 vTerrColor; varying vec3 vWorldPos; varying vec3 vTerrN;\n') +
       shader.fragmentShader.replace('#include <map_fragment>', `
         vec2 tuv = vWorldPos.xz * 0.55;
@@ -964,9 +974,9 @@ const stars = window.__stars;
         rockW = clamp(rockW, 0.0, 1.0) * (1.0 - sandW * 0.55);
         vec3 splat = mix(grassC, sandC, sandW);
         splat = mix(splat, rockC, rockW);
-        splat = pow(splat, vec3(1.18)) * 1.12; diffuseColor.rgb = splat * mix(vec3(1.0), vTerrColor * 2.1, 0.38);`);
+        splat = pow(splat, vec3(1.18)) * 1.12; diffuseColor.rgb = splat * mix(vec3(1.0), vTerrColor * 2.1, 0.38) * (1.0 - 0.34 * uWet);`);
   };
-  terrainMat.customProgramCacheKey = () => 'terrain-splat-v42';
+  terrainMat.customProgramCacheKey = () => 'terrain-splat-v84-wet';
   const terrain = new THREE.Mesh(geo, terrainMat);
   terrain.receiveShadow = true;
   scene.add(terrain);
@@ -1229,13 +1239,14 @@ function makeIM(geo, mat, count, shadow = true) {
   scene.add(im);
   return im;
 }
-const tripUni = { tripI: { value: 0 }, tripTime: { value: 0 }, tripBeat: { value: 0 } };
+const tripUni = { tripI: { value: 0 }, tripTime: { value: 0 }, tripBeat: { value: 0 }, windI: { value: 0.15 } }; // v84 windI: weather sway
 function addTripWobble(mat, amp) {
   mat.onBeforeCompile = shader => {
     shader.uniforms.tripI = tripUni.tripI;
     shader.uniforms.tripTime = tripUni.tripTime;
     shader.uniforms.tripBeat = tripUni.tripBeat;
-    shader.vertexShader = 'uniform float tripI; uniform float tripTime; uniform float tripBeat;\n' + shader.vertexShader.replace(
+    shader.uniforms.windI = tripUni.windI;
+    shader.vertexShader = 'uniform float tripI; uniform float tripTime; uniform float tripBeat; uniform float windI;\n' + shader.vertexShader.replace(
       '#include <begin_vertex>',
       `#include <begin_vertex>
        float tripH = clamp(position.y, 0.0, 3.0);
@@ -1246,14 +1257,14 @@ function addTripWobble(mat, amp) {
        float vegPh = vegXZ.x * 0.37 + vegXZ.y * 0.53;
        float windH = clamp(tripH / 0.8, 0.0, 1.0);
        float gust = 0.65 + 0.35 * sin(tripTime * 0.23 + vegXZ.x * 0.045 - vegXZ.y * 0.03);
-       transformed.x += sin(tripTime * 1.55 + vegPh + tripH * 1.6) * ${amp} * 0.9 * gust * windH * windH;
-       transformed.z += cos(tripTime * 1.18 + vegPh * 1.31 + tripH * 1.2) * ${amp} * 0.65 * gust * windH * windH;
+       transformed.x += sin(tripTime * (1.55 + windI * 1.5) + vegPh + tripH * 1.6) * ${amp} * (0.55 + windI * 2.1) * gust * windH * windH + windI * windI * ${amp} * 2.4 * windH * windH;
+       transformed.z += cos(tripTime * (1.18 + windI * 1.2) + vegPh * 1.31 + tripH * 1.2) * ${amp} * (0.4 + windI * 1.5) * gust * windH * windH;
        float tripPh = tripTime * 2.1 + position.x * 1.7 + position.z * 1.3 + tripH * 1.9;
        transformed.x += sin(tripPh) * ${amp} * tripI * (0.25 + tripH) * (1.0 + tripBeat * 0.55);
        transformed.z += cos(tripPh * 0.83) * ${amp} * 0.8 * tripI * (0.25 + tripH);
        transformed.y += sin(tripTime * 1.35 + position.x * 2.2) * ${amp} * 0.35 * tripI * tripH;`);
   };
-  mat.customProgramCacheKey = () => 'wind-trip-wobble-' + amp;
+  mat.customProgramCacheKey = () => 'wind-trip-wobble-v84-' + amp;
   return mat;
 }
 const MAT = {
@@ -5010,7 +5021,7 @@ try {
   }
 } catch (e) { /* private mode: Play with no save still opens customization */ }
 const state = {
-  inv: { wood: 0, stone: 0, fiber: 0, berry: 0, mushroom: 0, rawMeat: 0, cookedMeat: 0, leather: 0, fat: 0, rawFish: 0, cookedFish: 0, ore: 0, metalBar: 0, fuel: 0, bandage: 0 },
+  inv: { wood: 0, stone: 0, fiber: 0, berry: 0, mushroom: 0, rawMeat: 0, cookedMeat: 0, leather: 0, fat: 0, rawFish: 0, cookedFish: 0, ore: 0, metalBar: 0, fuel: 0, bandage: 0, shell: 0 },
   axe: false, metalAxe: false, pickaxe: 0, sword: false, spear: false, backpack: false, torch: false, torchOn: false, rod: false, waterskin: false, waterskinCharges: 0, health: 100, hunger: 100, thirst: 100, warmth: 36.8,
   hotbar: [null, null, null, null, null, null, null, null], backpackSlots: [null, null, null, null, null, null, null, null, null, null], overflow: [], hotbarIdx: 0,
   day: 1, view: 'third', slot: 1, sound: true, music: true, tripT: 0,
@@ -5020,7 +5031,9 @@ const state = {
   dead: false, deathCause: '', respawnChoice: null, respawnT: 0,
   sleepingBag: null, bed: null, corpse: null,
   pet: { species: 0, breed: 0, name: 'Buddy', coat: 0, size: 1, collar: 0, ears: 0, tail: 0, hunger: 80, chosen: false, house: null },
-  stalkerNight: -1, stalkerWarned: -1, stalkerLeft: 0 // v78 night stalkers, persisted so reloads neither duplicate nor resurrect them
+  stalkerNight: -1, stalkerWarned: -1, stalkerLeft: 0, // v78 night stalkers, persisted so reloads neither duplicate nor resurrect them
+  weather: { kind: 'clear', t: 170, cloud: 0.08, rain: 0, wind: 0.15, wet: 0 }, // v84 weather, saved
+  collectors: [] // v84 rainwater collectors {x,z,yaw,y,water}
 };
 let airTemp = 21, sunElev = 0.5, paused = false;
 // v78 longer day (Maa: time to build a base before night):
@@ -5057,6 +5070,7 @@ const ITEM_DEFS = {
   ore:{label:'Ore',icon:'<polygon points="4,18 7,8 14,4 20,10 19,18" fill="#8a5a44"/><circle cx="11" cy="11" r="2.2" fill="#d98a5a"/><circle cx="15" cy="15" r="1.6" fill="#c96a3a"/>'},
   metalBar:{label:'Bars',icon:'<polygon points="5,16 8,9 16,9 19,16" fill="#b9c1c9"/><polygon points="8,9 16,9 17.5,12.5 6.5,12.5" fill="#e2e8ec"/>'},
   fuel:{label:'Fuel',icon:'<path d="M12 2.5 C15 7 18 9.2 18 14 a6 6 0 1 1 -12 0 C6 9.2 9 7 12 2.5Z" fill="#c9572e"/>'},
+  shell:{label:'Shell',icon:'<path d="M3 17 C3 9 7 4 12 4 C17 4 21 9 21 17 Z" fill="#5d7a4a"/><path d="M7 17 C7 11 9 7 12 7 C15 7 17 11 17 17 Z" fill="#7d9a5b"/><path d="M12 4 V17 M4.5 12 H19.5" stroke="#42592f" stroke-width="1.4" fill="none"/>'},
   bandage:{label:'Bandage',quick:1,icon:'<rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-28 12 12)" fill="#e3cf9f"/><path d="M12 9.6 V14.4 M9.6 12 H14.4" stroke="#c23b2e" stroke-width="1.9" stroke-linecap="round"/>'},
   axe:{label:'Axe',tool:1,code:1,icon:'<rect x="10.6" y="6" width="3" height="16" rx="1.4" transform="rotate(24 12 14)" fill="#a9743f"/><path d="M7 2 L17 4 L16 11 L8 10 Z" fill="#b9c1c9"/>'},
   pickaxe:{label:'Pick',tool:1,code:10,icon:'<rect x="10.8" y="7" width="2.8" height="15" rx="1.3" transform="rotate(20 12 14)" fill="#a9743f"/><path d="M3 8 C7 3.5 17 3.5 21 8 C16.5 5.5 7.5 5.5 3 8Z" fill="#b9c1c9"/>'},
@@ -5066,7 +5080,7 @@ const ITEM_DEFS = {
   torch:{label:'Torch',tool:1,code:2,icon:'<rect x="10.8" y="10" width="2.8" height="12" rx="1.3" transform="rotate(14 12 16)" fill="#8a5a33"/><path d="M12 1.5 C14.5 5 16.5 6.8 16.5 10 a4.5 4.5 0 1 1 -9 0 C7.5 6.8 9.5 5 12 1.5Z" fill="#e8943a"/>'},
   waterskin:{label:'Water',quick:1,code:13,icon:'<path d="M10 3 h4 l1 4 c3 1.5 5 4.5 5 8 a8 6.5 0 1 1 -16 0 c0-3.5 2-6.5 5-8Z" fill="#8a5f36"/><rect x="9.5" y="1.5" width="5" height="3" rx="1" fill="#6e4a2c"/>'}
 };
-const RESOURCE_KEYS = ['wood','stone','fiber','berry','mushroom','rawMeat','cookedMeat','leather','fat','rawFish','cookedFish','ore','metalBar','fuel','bandage'];
+const RESOURCE_KEYS = ['wood','stone','fiber','berry','mushroom','rawMeat','cookedMeat','leather','fat','rawFish','cookedFish','ore','metalBar','fuel','bandage','shell'];
 const TOOL_KEYS = ['axe','pickaxe','sword','spear','rod','torch','waterskin'];
 function itemOwned(item) {
   if (RESOURCE_KEYS.includes(item)) return (state.inv[item] || 0) > 0;
@@ -5168,7 +5182,7 @@ function equipItem(item) {
 function migrateInventory(grantIfNeeded) {
   const items = [...TOOL_KEYS, ...RESOURCE_KEYS].filter(itemOwned);
   // usable things first so the hotbar stays practical
-  const prio = ['sword','spear','axe','pickaxe','rod','torch','bandage','waterskin','cookedMeat','cookedFish','berry','mushroom','wood','stone','fiber','leather','rawMeat','rawFish','ore','metalBar','fuel','fat'];
+  const prio = ['sword','spear','axe','pickaxe','rod','torch','bandage','waterskin','cookedMeat','cookedFish','berry','mushroom','wood','stone','fiber','leather','rawMeat','rawFish','ore','metalBar','fuel','fat','shell'];
   items.sort((a, b) => prio.indexOf(a) - prio.indexOf(b));
   if (grantIfNeeded && items.length > 8 && !state.backpack) state.backpack = true;
   state.hotbar = Array(8).fill(null);
@@ -5370,7 +5384,8 @@ function save() {
       workbenches: workbenches.map(w => [w.x, w.z, w.yaw, w.y]), look: state.look, clothes: state.clothes, armor: state.armor,
       sleepingBag: state.sleepingBag, bed: state.bed, corpse: state.corpse, pet: state.pet,
       dead: state.dead, deathCause: state.deathCause, stalkerNight: state.stalkerNight, stalkerWarned: state.stalkerWarned, stalkerLeft: state.stalkerLeft,
-      respawnChoice: state.respawnChoice, respawnT: state.respawnT
+      respawnChoice: state.respawnChoice, respawnT: state.respawnT,
+      weather: state.weather, collectors: state.collectors.map(c => [c.x, c.z, c.yaw, c.y, Math.round(c.water * 100) / 100])
     }));
   } catch (e) { /* private mode */ }
 }
@@ -5410,9 +5425,22 @@ function load() {
     (d.workbenches || []).forEach(p => placeWorkbench(p[0], p[1], p[2] || 0, p[3]));
     if (d.pet) Object.assign(state.pet, d.pet);
     state.stalkerNight = d.stalkerNight ?? -1; state.stalkerWarned = d.stalkerWarned ?? -1;
+    // v84 weather: old saves have none -> calm clear start
+    if (d.weather && WEATHER_DEFS[d.weather.kind]) {
+      state.weather = { kind: d.weather.kind,
+        t: clamp(d.weather.t ?? 120, 5, 600),
+        cloud: clamp(d.weather.cloud ?? 0, 0, 1), rain: clamp(d.weather.rain ?? 0, 0, 1),
+        wind: clamp(d.weather.wind ?? 0.15, 0, 1), wet: clamp(d.weather.wet ?? 0, 0, 1) };
+    }
+    state.collectors = [];
+    for (const c of (Array.isArray(d.collectors) ? d.collectors : []).slice(0, 24))
+      if (Array.isArray(c) && isFinite(c[0]) && isFinite(c[1]))
+        state.collectors.push({ x: c[0], z: c[1], yaw: c[2] || 0,
+          y: isFinite(c[3]) ? c[3] : terrainH(c[0], c[1]), water: clamp(c[4] ?? 0, 0, COLLECTOR_MAX), mesh: null, waterMesh: null });
     state.stalkerLeft = clamp(Math.round(d.stalkerLeft || 0), 0, 8); // v81 cap
     sanitizePet();
     if (state.pet.house) placePetHouse(state.pet.house[0], state.pet.house[1], state.pet.house[2] || 0, state.pet.house[3]);
+    for (const c of state.collectors) attachCollectorMesh(c);
     if (d.corpse) { state.corpse = d.corpse; spawnCorpseMesh(); }
     // death persists across reloads: health 0 in an old save means dead too
     state.dead = !!d.dead || state.health <= 0;
@@ -7059,12 +7087,12 @@ function startBuild(type) {
   buildMode = {
     type, demolish: type === 'demolish',
     dir: type === 'stairs' ? ((Math.round(state.yaw / (Math.PI / 2)) % 4) + 4) % 4 :
-      type === 'pethouse' ? petHouseStartDir() : 2,
+      type === 'pethouse' || type === 'collector' ? petHouseStartDir() : 2,
     level: type === 'foundation' ? 0 : type === 'roof' ? Math.min(storey + 1, MAX_STOREY) :
       type === 'floor' ? Math.max(1, storey + 1) :
-      type === 'pethouse' ? Math.min(storey, MAX_STOREY - 1) : storey,
+      type === 'pethouse' || type === 'collector' ? Math.min(storey, MAX_STOREY - 1) : storey,
     offX: 0, offZ: 0, cellX: null, cellZ: null, aimX: null, aimZ: null, aimT: 0,
-    petOffX: 0, petOffZ: 0, petCellX: null, petCellZ: null, petX: 0, petZ: 0, demolishPetHouse: false,
+    petOffX: 0, petOffZ: 0, petCellX: null, petCellZ: null, petX: 0, petZ: 0, demolishPetHouse: false, demolishCollector: false, collectorRef: null,
     candX: null, candZ: null, candSince: 0, lastCellAt: 0, valid: false, reason: '', piece: null, baseY: 0
   };
   for (const id of ['craftPanel', 'buildPanel', 'helpPanel']) {
@@ -7171,11 +7199,24 @@ function updateBuildGhost(force) {
       const py = p.baseY + p.l * STOREY + (p.t === 'foundation' || p.t === 'floor' ? 0 : 1.4);
       pieceDist = Math.hypot(px - fx, pz - fz) + Math.abs(py - (player.position.y + 1.2)) * 0.55;
     }
-    buildMode.demolishPetHouse = !!petCand && petCand.dist < pieceDist;
-    if (buildMode.demolishPetHouse) p = null;
+    const colRef = nearestCollectorToDemolish();
+    let colDist = 1e9;
+    if (colRef) {
+      const fx = player.position.x + Math.sin(state.yaw) * 3.2;
+      const fz = player.position.z + Math.cos(state.yaw) * 3.2;
+      colDist = Math.hypot(colRef.x - fx, colRef.z - fz) +
+        Math.abs(colRef.y + 0.8 - (player.position.y + 1.2)) * 0.55;
+    }
+    buildMode.demolishCollector = !!colRef && colDist < pieceDist &&
+      (!petCand || colDist <= petCand.dist);
+    buildMode.collectorRef = buildMode.demolishCollector ? colRef : null;
+    buildMode.demolishPetHouse = !buildMode.demolishCollector &&
+      !!petCand && petCand.dist < pieceDist;
+    if (buildMode.demolishPetHouse || buildMode.demolishCollector) p = null;
     buildMode.piece = p;
-    buildMode.valid = buildMode.demolishPetHouse || (!!p && canDemolish(p));
-    buildMode.reason = buildMode.demolishPetHouse ? '' :
+    buildMode.valid = buildMode.demolishCollector || buildMode.demolishPetHouse ||
+      (!!p && canDemolish(p));
+    buildMode.reason = buildMode.demolishCollector || buildMode.demolishPetHouse ? '' :
       !p ? 'Face a piece to demolish' :
       !buildMode.valid ? 'It is holding other pieces up' : '';
     if (!demolishHi) {
@@ -7183,7 +7224,12 @@ function updateBuildGhost(force) {
         new THREE.MeshBasicMaterial({ color: 0xe85f5f, transparent: true, opacity: 0.3, depthWrite: false }));
       scene.add(demolishHi);
     }
-    if (buildMode.demolishPetHouse && petCand) {
+    if (buildMode.demolishCollector && colRef) {
+      demolishHi.visible = true;
+      demolishHi.position.set(colRef.x, colRef.y + 0.86, colRef.z);
+      demolishHi.scale.set(1.68, 1.72, 1.68);
+      demolishHi.rotation.y = colRef.yaw;
+    } else if (buildMode.demolishPetHouse && petCand) {
       demolishHi.visible = true;
       const dir = ((Math.round(petCand.yaw / (Math.PI / 2)) % 4) + 4) % 4;
       const b = petHouseBounds(petCand.x, petCand.z, dir);
@@ -7202,7 +7248,9 @@ function updateBuildGhost(force) {
         p.t === 'foundation' || p.t === 'floor' ? 0.7 : STOREY,
         isEdge && p.d === 2 ? 0.5 : CELL + 0.15);
     } else demolishHi.visible = false;
-    label.textContent = buildMode.demolishPetHouse
+    label.textContent = buildMode.demolishCollector
+      ? 'Demolish Rainwater Collector (refund 3 wood + 2 fiber)'
+      : buildMode.demolishPetHouse
       ? 'Demolish ' + petHouseLabel() + ' (refund ' +
         costText(Object.fromEntries(Object.entries(PET_HOUSE_COST).map(([k, n]) => [k, Math.floor(n / 2)]))) + ')'
       : p ? 'Demolish ' + BUILD_DEFS[p.t].label +
@@ -7213,6 +7261,33 @@ function updateBuildGhost(force) {
     return;
   }
   if (demolishHi) demolishHi.visible = false;
+  if (buildMode.type === 'collector') {
+    // v84 rainwater collector: same calm 0.5 m ghost as the pet house
+    const [px, pz] = petHouseTargetPos();
+    const l = buildMode.level, d = buildMode.dir;
+    const v = validateCollectorPlacement(px, pz, l);
+    buildMode.petX = px; buildMode.petZ = pz; buildMode.canonDir = d;
+    buildMode.valid = v.ok;
+    buildMode.reason = v.reason || '';
+    buildMode.baseY = v.y !== undefined ? v.y : groundHeightAt(px, pz, player.position.y + 3.4);
+    const key = ['collector', buildMode.petCellX, buildMode.petCellZ, l, d, v.ok,
+      Math.round(buildMode.baseY * 20)].join(':');
+    if (force || key !== ghostKey) {
+      ghostKey = key;
+      if (ghostGroup) scene.remove(ghostGroup);
+      ghostGroup = makeCollectorMesh(v.ok ? BMAT.ghostOk : BMAT.ghostBad);
+      ghostGroup.position.set(px, buildMode.baseY, pz);
+      ghostGroup.rotation.y = d * Math.PI / 2;
+      ghostGroup.traverse(o => { o.castShadow = false; o.receiveShadow = false; });
+      scene.add(ghostGroup);
+    }
+    label.textContent = 'Rainwater Collector · level ' + l + ' · ' + costText(COLLECTOR_COST) +
+      (v.ok ? (v.covered ? ' — under cover, will not fill here' : ' — open sky, fills in rain')
+            : ' — ' + buildMode.reason);
+    placeBtn.textContent = 'Place';
+    placeBtn.disabled = !v.ok;
+    return;
+  }
   if (buildMode.type === 'pethouse') {
     const [px, pz] = petHouseTargetPos();
     const l = buildMode.level, d = buildMode.dir;
@@ -7277,6 +7352,17 @@ function updateBuildGhost(force) {
 function confirmBuild() {
   if (!buildMode || state.dead) return;
   if (buildMode.demolish) {
+    if (buildMode.demolishCollector && buildMode.collectorRef) {
+      const c = buildMode.collectorRef;
+      const refundNew = [['wood', 3], ['fiber', 2]].filter(([k]) => !findItem(k)).length;
+      if (refundNew > freeSlots()) { toast('No room for the refunded materials — free a slot first'); return; }
+      removeCollector(c, true);
+      SFX.craft();
+      burst(c.x, c.y + 0.7, c.z, 0x9ab87a, 20, 2.4);
+      toast('Rainwater Collector demolished — half materials back');
+      refreshHUD(); save(); updateBuildGhost(true);
+      return;
+    }
     if (buildMode.demolishPetHouse) {
       const house = state.pet.house;
       if (!house) { toast('Nothing to demolish'); updateBuildGhost(true); return; }
@@ -7301,6 +7387,18 @@ function confirmBuild() {
     burst(p.gx * CELL, p.baseY + p.l * STOREY + 1, p.gz * CELL, 0xc9a06a, 20, 2.4);
     toast(BUILD_DEFS[p.t].label + ' demolished — half materials back');
     refreshHUD(); save(); updateBuildGhost(true);
+    return;
+  }
+  if (buildMode.type === 'collector') {
+    const v = validateCollectorPlacement(buildMode.petX, buildMode.petZ, buildMode.level);
+    if (!v.ok) { toast(v.reason); updateBuildGhost(true); return; }
+    payCost(COLLECTOR_COST, -1);
+    const c = placeCollector(buildMode.petX, buildMode.petZ, buildMode.dir * Math.PI / 2, v.y);
+    SFX.firePlace();
+    burst(c.x, c.y + 0.8, c.z, 0x7fc4d8, 16, 2.0);
+    toast(v.covered ? 'Collector placed under cover — it will not fill here'
+      : 'Rainwater collector placed — it fills when it rains');
+    refreshHUD(); save(); updateBuildGhost(true); // stay: place another if affordable
     return;
   }
   if (buildMode.type === 'pethouse') {
@@ -7333,7 +7431,7 @@ function confirmBuild() {
 }
 function nudgeBuild(dx, dz) {
   if (!buildMode || buildMode.demolish) return;
-  if (buildMode.type === 'pethouse') {
+  if (buildMode.type === 'pethouse' || buildMode.type === 'collector') {
     // one arrow tap = one 0.5 m step, up to 6 m of offset
     const ox = clamp(buildMode.petOffX + dx, -12, 12);
     const oz = clamp(buildMode.petOffZ + dz, -12, 12);
@@ -7444,7 +7542,7 @@ function updateParticles(dt) {
 // zero free-tier quota on Maa's project, so Gemini designed the recipes and
 // they are synthesized locally: impact transient + body resonance + material
 // noise per sound, randomized every trigger so hits never repeat identically.
-let AC = null, masterGain = null, noiseBuf = null, whiteBuf = null, waveGain = null, fireGain = null;
+let AC = null, masterGain = null, noiseBuf = null, whiteBuf = null, waveGain = null, fireGain = null, rainGain = null, windGain = null; // v84 weather audio
 // Freesound CC0 axe hits (super8ude TreeChop5/TreeChop3, birdswkaren Axe Cut #8), trimmed, peak-normalized, embedded base64 mono 64 kbps MP3. Procedural chop is the fallback. Full credits: docs/sound-credits.md.
 const CHOP_SAMPLE_B64 = [
   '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',
@@ -7695,6 +7793,24 @@ function initAudio() {
     const furnF = AC.createBiquadFilter(); furnF.type = 'lowpass'; furnF.frequency.value = 340; furnF.Q.value = 0.6;
     furnaceGain = AC.createGain(); furnaceGain.gain.value = 0;
     furnSrc.connect(furnF).connect(furnaceGain).connect(masterGain); furnSrc.start();
+    // v84 rain: white-noise patter (highpass hiss + band body), gain
+    // follows eased rain intensity in updateAmbience (Music toggle)
+    const rainSrc = AC.createBufferSource(); rainSrc.buffer = whiteBuf; rainSrc.loop = true; rainSrc.playbackRate.value = 0.9;
+    const rainF = AC.createBiquadFilter(); rainF.type = 'bandpass'; rainF.frequency.value = 2400; rainF.Q.value = 0.35;
+    const rainSrc2 = AC.createBufferSource(); rainSrc2.buffer = noiseBuf; rainSrc2.loop = true; rainSrc2.playbackRate.value = 1.15;
+    const rainF2 = AC.createBiquadFilter(); rainF2.type = 'lowpass'; rainF2.frequency.value = 900; rainF2.Q.value = 0.4;
+    const rainG2 = AC.createGain(); rainG2.gain.value = 0.55;
+    rainGain = AC.createGain(); rainGain.gain.value = 0;
+    rainSrc.connect(rainF).connect(rainGain).connect(masterGain); rainSrc.start();
+    rainSrc2.connect(rainF2).connect(rainG2).connect(rainGain); rainSrc2.start();
+    // v84 wind: slow-swept pink noise, rises with storm wind
+    const windSrc = AC.createBufferSource(); windSrc.buffer = noiseBuf; windSrc.loop = true; windSrc.playbackRate.value = 0.6;
+    const windF = AC.createBiquadFilter(); windF.type = 'bandpass'; windF.frequency.value = 420; windF.Q.value = 0.55;
+    const windLfo = AC.createOscillator(); windLfo.frequency.value = 0.13;
+    const windLfoG = AC.createGain(); windLfoG.gain.value = 210;
+    windLfo.connect(windLfoG).connect(windF.frequency); windLfo.start();
+    windGain = AC.createGain(); windGain.gain.value = 0;
+    windSrc.connect(windF).connect(windGain).connect(masterGain); windSrc.start();
   } catch (e) { AC = null; }
 }
 // output node with stereo pan + distance attenuation for a world position
@@ -7881,7 +7997,11 @@ const SFX = {
       noiseLayer({ out, dur: death ? 0.7 : 0.45, ff: 2400, ff1: 900, vol: 0.045, filter: 'bandpass', q: 1.1, white: true, attack: 0.06 });
       return;
     }
-    if (type === 'chicken') { for (let i = 0; i < 3; i++) oscLayer({ out, f0: ar(900, 1150), f1: 620, dur: 0.09, type: 'square', vol: 0.035, delay: i * 0.13, filter: 'bandpass', ff: 1400, q: 2 }); }
+    if (type === 'turtle') { // soft breathy hiss, no sample
+      noiseLayer({ out, dur: death ? 0.7 : 0.45, ff: 3200, ff1: 1500, vol: 0.07, filter: 'bandpass', q: 0.8, white: true, attack: 0.06 });
+      oscLayer({ out, f0: death ? 180 : 240, f1: 120, dur: 0.4, type: 'triangle', vol: 0.045, attack: 0.05 });
+    }
+    else if (type === 'chicken') { for (let i = 0; i < 3; i++) oscLayer({ out, f0: ar(900, 1150), f1: 620, dur: 0.09, type: 'square', vol: 0.035, delay: i * 0.13, filter: 'bandpass', ff: 1400, q: 2 }); }
     else if (type === 'pig') oscLayer({ out, f0: ar(220, 280), f1: 130, dur: 0.32, type: 'sawtooth', vol: 0.09, filter: 'bandpass', ff: 520, q: 2.5, attack: 0.02 });
     else if (type === 'cow') oscLayer({ out, f0: ar(150, 175), f1: 105, dur: 0.85, type: 'sawtooth', vol: 0.08, filter: 'lowpass', ff: 620, attack: 0.09 });
     else noiseLayer({ out, dur: 0.3, ff: 2600, vol: 0.05, filter: 'bandpass', q: 1.4, white: true, attack: 0.03 });
@@ -7958,6 +8078,16 @@ const SFX = {
     for (let i = 0; i < 9; i++)
       noiseLayer({ dur: 0.025, ff: 3400, vol: 0.07, filter: 'bandpass', q: 3, white: true, delay: i * 0.07 });
   },
+  thunder(power = 0.7) { // v84 procedural thunder: crack + rolling rumble (effect: Sound toggle)
+    if (!AC || !state.sound) return;
+    const p = clamp(power, 0.2, 1);
+    noiseLayer({ dur: 0.22, ff: 3200, ff1: 700, vol: 0.30 * p, filter: 'bandpass', q: 0.7, white: true, attack: 0.004 });
+    noiseLayer({ dur: 2.6 + p * 1.6, ff: 260, ff1: 55, vol: 0.55 * p, attack: 0.05 });
+    noiseLayer({ dur: 1.7, ff: 620, ff1: 140, vol: 0.22 * p, attack: 0.09, delay: 0.12 });
+    oscLayer({ f0: 58, f1: 34, dur: 2.2, vol: 0.30 * p, attack: 0.04, filter: 'lowpass', ff: 120 });
+    for (let i = 0; i < 3; i++)
+      noiseLayer({ dur: ar(0.5, 1.1), ff: ar(180, 420), ff1: 80, vol: ar(0.10, 0.2) * p, attack: 0.15, delay: 0.5 + i * ar(0.45, 0.8) });
+  },
   crackle() { // fire pop: tiny snap + occasional bigger pop
     const big = Math.random() < 0.18;
     noiseLayer({ dur: big ? 0.06 : 0.028, ff: ar(2200, 4600), vol: big ? ar(0.16, 0.26) : ar(0.05, 0.13), filter: 'highpass', white: true, attack: 0.001 });
@@ -8022,20 +8152,26 @@ function ambienceOn() { return state.sound && state.music && state.tripT <= 0 &&
 function updateAmbience(dt) {
   if (!AC || !started) return;
   const amb = ambienceOn();
+  // v84 rain/wind are ambience: Music toggle + trip mute apply; under
+  // a roof the rain is muffled, not silent
+  if (rainGain) rainGain.gain.setTargetAtTime(
+    amb ? state.weather.rain * 0.34 * (playerSheltered() ? 0.45 : 1) : 0, AC.currentTime, 0.5);
+  if (windGain) windGain.gain.setTargetAtTime(
+    amb ? Math.max(0, state.weather.wind - 0.18) * 0.20 : 0, AC.currentTime, 0.7);
   ambT -= dt;
   if (ambT <= 0) {
-    if (amb && sunElev > 0.06) { if (!birdBufs.length) SFX.bird(); ambT = 3.5 + Math.random() * 6; }
+    if (amb && sunElev > 0.06 && state.weather.rain < 0.25) { if (!birdBufs.length) SFX.bird(); ambT = 3.5 + Math.random() * 6; }
     else if (amb && sunElev < -0.04) { if (!cricketBufs.length) SFX.cricket(); ambT = 1.6 + Math.random() * 2.6; }
     else ambT = 2.5;
   }
   // birds ambience: full in day, fading through dawn/dusk, silent at night
   if (birdSampleGain) {
     const dayF = clamp((sunElev + 0.02) / 0.14, 0, 1);
-    birdSampleGain.gain.setTargetAtTime(amb ? dayF * 0.34 : 0, AC.currentTime, amb ? 0.8 : 0.25);
+    birdSampleGain.gain.setTargetAtTime(amb ? dayF * 0.34 * (1 - state.weather.rain * 0.9) : 0, AC.currentTime, amb ? 0.8 : 0.25);
   }
   if (cricketSampleGain) {
     const nightF = clamp((-sunElev - 0.01) / 0.12, 0, 1);
-    cricketSampleGain.gain.setTargetAtTime(amb ? nightF * 0.3 : 0, AC.currentTime, amb ? 0.8 : 0.25);
+    cricketSampleGain.gain.setTargetAtTime(amb ? nightF * 0.3 * (1 - state.weather.rain * 0.85) : 0, AC.currentTime, amb ? 0.8 : 0.25);
   }
   const h = terrainH(player.position.x, player.position.z);
   const shore = clamp(1 - Math.max(0, h - 0.1) / 2.6, 0, 1);
@@ -8205,6 +8341,7 @@ function refreshHUD(popType) {
   $('cntCookedMeat').textContent = state.inv.cookedMeat || 0;
   $('cntLeather').textContent = state.inv.leather || 0;
   $('cntFat').textContent = state.inv.fat || 0;
+  $('cntShell').textContent = state.inv.shell || 0;
   $('cntOre').textContent = state.inv.ore || 0;
   $('cntMetalBar').textContent = state.inv.metalBar || 0;
   $('cntFuel').textContent = state.inv.fuel || 0;
@@ -8221,6 +8358,7 @@ function refreshHUD(popType) {
   $('packCooked').classList.toggle('empty', !(state.inv.cookedMeat > 0));
   $('packLeather').classList.toggle('empty', !(state.inv.leather > 0));
   $('packFat').classList.toggle('empty', !(state.inv.fat > 0));
+  $('packShell').classList.toggle('empty', !(state.inv.shell > 0));
   $('packOre').classList.toggle('empty', !(state.inv.ore > 0));
   $('packMetalBar').classList.toggle('empty', !(state.inv.metalBar > 0));
   $('packFuel').classList.toggle('empty', !(state.inv.fuel > 0));
@@ -8311,11 +8449,14 @@ function refreshHUD(popType) {
   $('craftPetHouse').disabled = $('buildPetHouse').disabled = !canAfford(PET_HOUSE_COST);
   $('craftPetHouse').querySelector('b').textContent = $('buildPetHouse').querySelector('b').textContent =
     (state.pet.species ? 'Cat House' : 'Dog House') + (state.pet.house ? ' (move)' : '');
+  $('craftCollector').disabled = $('buildCollector').disabled = !canAfford(COLLECTOR_COST);
+  $('craftCollector').querySelector('b').textContent = $('buildCollector').querySelector('b').textContent =
+    'Rainwater Collector' + (state.collectors.length ? ' (' + state.collectors.length + ' placed)' : '');
   $('btnTorch').classList.toggle('on', torchHeldLit());
   renderHotbar();
   if ($('backpackPanel').style.display === 'block') renderInvGrids();
   if (popType) {
-    const el = { wood: $('packWood'), stone: $('packStone'), fiber: $('packFiber'), berry: $('packBerry'), mushroom: $('packMushroom'), rawMeat: $('packRaw'), cookedMeat: $('packCooked'), leather: $('packLeather'), fat: $('packFat'), rawFish: $('packRawFish'), cookedFish: $('packCookedFish'), ore: $('packOre'), metalBar: $('packMetalBar'), fuel: $('packFuel'), bandage: $('packBandage') }[popType];
+    const el = { wood: $('packWood'), stone: $('packStone'), fiber: $('packFiber'), berry: $('packBerry'), mushroom: $('packMushroom'), rawMeat: $('packRaw'), cookedMeat: $('packCooked'), leather: $('packLeather'), fat: $('packFat'), rawFish: $('packRawFish'), cookedFish: $('packCookedFish'), ore: $('packOre'), metalBar: $('packMetalBar'), fuel: $('packFuel'), bandage: $('packBandage'), shell: $('packShell') }[popType];
     if (el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
   }
 }
@@ -8782,6 +8923,7 @@ $('packWaterskin').addEventListener('click', () => drinkWaterskin());
 $('packBandage').addEventListener('click', () => useBandage());
 $('packLeather').addEventListener('click', () => toast('Leather — for waterskins and armor'));
 $('packFat').addEventListener('click', () => toast('Animal fat — render low-grade fuel in Craft (1 fat + 2 fiber)'));
+$('packShell').addEventListener('click', () => toast('Turtle shell — craft a Rainwater Collector (1 shell + 6 wood + 4 fiber)'));
 $('packOre').addEventListener('click', () => toast('Metal ore — smelt 2 ore + 3 wood at a furnace'));
 $('packMetalBar').addEventListener('click', () => toast('Metal bars — anvil (5) and metal tools at workbench + anvil'));
 $('packFuel').addEventListener('click', () => toast('Low-grade fuel — needed to build a furnace'));
@@ -8894,6 +9036,8 @@ $('petNameInput').addEventListener('input', e => {
   state.pet.name = e.target.value.slice(0, 12) || (state.pet.species ? 'Milo' : 'Buddy');
   state.pet.chosen = true; applyPetLook(); refreshHUD(); save();
 });
+$('craftCollector').addEventListener('click', buildCollector);
+$('buildCollector').addEventListener('click', buildCollector);
 $('craftPetHouse').addEventListener('click', buildPetHouse);
 $('buildPetHouse').addEventListener('click', buildPetHouse);
 function fullStomachToast() {
@@ -8981,6 +9125,8 @@ function doUse() {
   if (furnNear && canAfford(METAL_COSTS.smelt)) { queueSmelt(furnNear); return; }
   if ((state.inv.rawMeat || 0) > 0 && nearestCampfireDist() <= 3.4) { cookMeat(); return; }
   if ((state.inv.rawFish || 0) > 0 && nearestCampfireDist() <= 3.4) { cookFish(); return; }
+  const colNear = nearestCollector();
+  if (colNear) { drinkCollector(colNear); return; }
   if (nearFreshwater()) { drinkFreshwater(); return; }
   if (atSeaEdge()) {
     toast(state.rod && state.slot === 9
@@ -9376,12 +9522,13 @@ $('respawnBtn').addEventListener('click', doRespawn);
 // models stay as the instant fallback if the asset script is missing or
 // a parse fails. See docs/asset-credits.md.
 const ANIMAL_GLB_B64 = window.IB_ANIMAL_GLB_B64 || {}; // assets-animals.js (fallback: procedural animals)
-const ANIMAL_GLB_SCALE = { chicken: 0.85, pig: 0.78, cow: 0.38, crab: 2.3, dog: 0.92, cat: 1.12 }; // pig ~0.86 m, hen ~0.55 m, crab ~0.46 m, dog ~0.72 m high, cat ~0.37 m
+const ANIMAL_GLB_SCALE = { chicken: 0.85, pig: 0.78, cow: 0.38, crab: 2.3, dog: 0.92, cat: 1.12, turtle: 0.62 }; // pig ~0.86 m, hen ~0.55 m, crab ~0.46 m, dog ~0.72 m high, cat ~0.37 m, turtle ~1.0 m long
 const ANIMAL_CLIPS = {
   chicken: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: 'Attack', death: 'Death', hit: null },
   pig: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: 'Attack', death: 'Death', hit: null },
   cow: { idle: 'Idle', graze: 'Eating', walk: 'Walk', run: 'Gallop', attack: 'Attack_Headbutt', death: 'Death', hit: 'Idle_HitReact_Left' },
   crab: { idle: null, graze: null, walk: null, run: null, attack: null, death: null, hit: null }, // static GLB: procedural overlay below
+  turtle: { idle: 'Idle', graze: 'Idle', walk: 'Swim', run: 'Swim fast', attack: null, death: null, hit: null }, // Polyfork sea turtle: paddle clips read as beach crawl; death flip + lunge procedural
   dog: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: null, death: null, hit: null },
   cat: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: null, death: null, hit: null }
 };
@@ -9465,6 +9612,9 @@ const ANIMAL_DEFS = {
   chicken: { name: 'Chicken', hp: 2, speed: 1.15, flee: 3.6, chase: 3.8, dmg: 4,  r: 0.30, minH: 0.55,  maxH: 4.2,  drops: { rawMeat: 1 } },
   pig:     { name: 'Pig',     hp: 5, speed: 1.0,  flee: 3.3, chase: 3.6, dmg: 7,  r: 0.48, minH: 0.55,  maxH: 4.6,  drops: { rawMeat: 2, leather: 1, fat: 1 } },
   cow:     { name: 'Cow',     hp: 8, speed: 0.85, flee: 2.9, chase: 3.2, dmg: 10, r: 0.62, minH: 0.55,  maxH: 4.6,  drops: { rawMeat: 3, leather: 2, fat: 1 } },
+  // v84 beach turtle (Maa): slow, tough shell, drops the shell the
+  // rainwater collector is crafted from, plus raw meat for Buddy
+  turtle:  { name: 'Sea turtle', hp: 6, speed: 0.45, flee: 1.15, chase: 1.35, dmg: 4, r: 0.55, minH: -0.15, maxH: 1.15, drops: { shell: 1, rawMeat: 2 } },
   // v78 night stalker (Godot design): 12 HP, 8 dmg before armor,
   // drops 2 meat + 1 leather + 1 fat. Not part of the daytime herd:
   // spawned by updateStalkers() after sunset, flees at dawn, never
@@ -9478,6 +9628,7 @@ const AMAT = {
   beak: aMat(0xe8943a, 0.7), pig: aMat(0xd99a92, 0.85), pigDark: aMat(0xb9776e, 0.85),
   cow: aMat(0xe6ded2, 0.95), cowPatch: aMat(0x5a4632, 0.95), muzzle: aMat(0xc9a08e, 0.85),
   dark: aMat(0x2a211a, 0.6), horn: aMat(0xd8cbb2, 0.8), hoof: aMat(0x4a3a2c, 0.9),
+  turtle: aMat(0x5d7a4a, 0.6), turtleDark: aMat(0x42592f, 0.65), turtlePale: aMat(0xd8c9a0, 0.8),
   shadow: new THREE.MeshStandardMaterial({ color: 0x14161f, roughness: 0.96, emissive: 0x05060d, emissiveIntensity: 0.7 }),
   shadowDark: new THREE.MeshStandardMaterial({ color: 0x0a0b12, roughness: 1, emissive: 0x02030a, emissiveIntensity: 0.8 })
 };
@@ -9604,6 +9755,29 @@ function makeCow() {
   }
   return { group: g, legs, head: headG, ears, tail, bodyY: 0 };
 }
+function makeTurtle() {
+  // smooth fallback only if the Polyfork GLB fails to load (the GLB
+  // is the shipped model; this never renders beside it)
+  const g = new THREE.Group(), legs = [];
+  const shell = aBall(AMAT.turtle, 0.52, 1, 0.52, 1.18); shell.position.y = 0.30; g.add(shell);
+  const shellTop = aBall(AMAT.turtleDark, 0.42, 0.92, 0.42, 1.05); shellTop.position.set(0, 0.40, -0.03); g.add(shellTop);
+  const plastron = aBall(AMAT.turtlePale, 0.46, 0.92, 0.30, 1.08); plastron.position.y = 0.16; g.add(plastron);
+  const headG = new THREE.Group(); headG.position.set(0, 0.30, 0.62); g.add(headG);
+  const neck = aCapsule(AMAT.turtle, 0.09, 0.16); neck.rotation.x = Math.PI / 2.4; neck.position.z = -0.06; headG.add(neck);
+  const head = aBall(AMAT.turtle, 0.15, 0.85, 0.8, 1.05); head.position.z = 0.10; headG.add(head);
+  for (const sx of [-1, 1]) {
+    const eye = aBall(AMAT.dark, 0.028); eye.position.set(sx * 0.10, 0.05, 0.20); headG.add(eye);
+    for (const [fz, fl] of [[0.34, 0.42], [-0.38, 0.30]]) {
+      const flip = new THREE.Group(); flip.position.set(sx * 0.42, 0.18, fz);
+      const paddle = aBall(AMAT.turtle, 0.20, 1.5, 0.28, 0.75);
+      paddle.position.x = sx * fl * 0.55; paddle.rotation.y = sx * (fz > 0 ? -0.35 : 0.4);
+      flip.add(paddle); g.add(flip); legs.push(flip);
+    }
+  }
+  const tail = aCapsule(AMAT.turtleDark, 0.045, 0.12);
+  tail.position.set(0, 0.22, -0.66); tail.rotation.x = Math.PI / 2.3; g.add(tail);
+  return { group: g, legs, head: headG, tail, bodyY: 0 };
+}
 function makeStalker() {
   // v78: tall hunched shadow figure, long arms with claws, glowing
   // eyes. Original procedural geometry (no external asset): smooth
@@ -9677,7 +9851,7 @@ function makeStalker() {
   return { group: g, legs, arms, head: headG, tail, bodyY: 0,
            eyes: [headG.userData.eyeL, headG.userData.eyeR] };
 }
-const ANIMAL_MAKERS = { crab: makeCrab, chicken: makeChicken, pig: makePig, cow: makeCow, stalker: makeStalker };
+const ANIMAL_MAKERS = { crab: makeCrab, chicken: makeChicken, pig: makePig, cow: makeCow, turtle: makeTurtle, stalker: makeStalker };
 // v57 home zones: pigs/crabs used to scatter anywhere (crabs r>30 all
 // round the shore, pigs up in the hills), so Maa saw none. Each animal
 // now owns a habitat patch -- pigs on grass near the beach/plateau,
@@ -9687,7 +9861,8 @@ const ANIMAL_HOMES = {
   crab:    [[12, 40], [-8, 42], [38, 10], [-38, 20], [74, 14]],
   chicken: [[-14, 28], [20, 14], [-28, -8], [8, 34], [58, 38]],
   pig:     [[18, 24], [-24, 18], [14, 30], [-36, 2], [-52, -24]],
-  cow:     [[-18, -18], [24, -6], [-14, 28], [8, -32], [48, 44]]
+  cow:     [[-18, -18], [24, -6], [-14, 28], [8, -32], [48, 44]],
+  turtle:  [[16, 43], [-20, 41], [46, 22], [-46, 8]] // v84: beaches only
 }; // v82: fifth home of each species in the outer ring
 function animalSpawnPos(type, awayFromPlayer = 0, home = null) {
   const def = ANIMAL_DEFS[type];
@@ -9721,7 +9896,7 @@ function spawnAnimal(type, atPos) {
   scene.add(built.group);
   // health bar (billboarded planes, shown once hurt)
   const bar = new THREE.Group();
-  const barY = type === 'cow' ? 2.25 : type === 'stalker' ? 2.45 : type === 'pig' ? 1.2 : type === 'chicken' ? 0.9 : 0.85;
+  const barY = type === 'cow' ? 2.25 : type === 'stalker' ? 2.45 : type === 'pig' ? 1.2 : type === 'chicken' ? 0.9 : type === 'turtle' ? 0.95 : 0.85;
   bar.position.y = barY;
   const bg = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.1),
     new THREE.MeshBasicMaterial({ color: 0x14201e, transparent: true, opacity: 0.72, depthWrite: false }));
@@ -9749,7 +9924,8 @@ function spawnAnimal(type, atPos) {
 // v81: 4 of each species; v82 bigger island: 5 of each, 20 total,
 // the fifth of each species living in the outer ring.
 for (const t of ['crab', 'crab', 'crab', 'crab', 'crab', 'chicken', 'chicken', 'chicken', 'chicken', 'chicken',
-                 'pig', 'pig', 'pig', 'pig', 'pig', 'cow', 'cow', 'cow', 'cow', 'cow'])
+                 'pig', 'pig', 'pig', 'pig', 'pig', 'cow', 'cow', 'cow', 'cow', 'cow',
+                 'turtle', 'turtle', 'turtle', 'turtle']) // v84: 4 beach turtles
   spawnAnimal(t);
 
 // ---------- v78 night stalkers ----------
@@ -10136,7 +10312,7 @@ function canFeedPetNow() {
 function feedPet() {
   if (state.dead) return false;
   if (petDistToPlayer() > PET_FEED_DIST) return false;
-  if ((state.inv.rawMeat || 0) <= 0) { toast(state.pet.name + ' is hungry — hunt chicken, pig or cow for raw meat'); return true; }
+  if ((state.inv.rawMeat || 0) <= 0) { toast(state.pet.name + ' is hungry — hunt chicken, pig, cow or turtle for raw meat'); return true; }
   if (state.pet.hunger > 94) { toast(state.pet.name + ' is full and happy'); return true; }
   state.inv.rawMeat--; syncInventorySlots();
   state.pet.hunger = clamp(state.pet.hunger + 45, 0, 100);
@@ -10328,6 +10504,423 @@ function buildPetHouse() {
   startBuild('pethouse');
   return true;
 }
+
+// ---------- v84 weather: clear / cloudy / rain / storm ----------
+// Maa chose rain + thunder, then turtles whose shell crafts a
+// rainwater collector. Weather is a saved state machine with smooth
+// parameter easing (cloud/rain/wind/wet never snap): sky, fog, sun,
+// clouds, water, vegetation sway, wet-dark surfaces, rain streaks +
+// splashes, lightning/thunder, mild survival effects and shelter
+// all read the same eased values. Rain/wind audio follows the Music
+// ambience toggle (muted in a trip); thunder is an effect (Sound).
+const WEATHER_DEFS = {
+  clear:  { label: 'Clear',  cloud: 0.08, rain: 0,    wind: 0.15, dur: [170, 320], next: [['cloudy', 0.78], ['rain', 0.22]] },
+  cloudy: { label: 'Cloudy', cloud: 0.68, rain: 0,    wind: 0.38, dur: [90, 190],  next: [['clear', 0.45], ['rain', 0.55]] },
+  rain:   { label: 'Rain',   cloud: 1,    rain: 0.65, wind: 0.58, dur: [100, 200], next: [['cloudy', 0.42], ['storm', 0.33], ['clear', 0.25]] },
+  storm:  { label: 'Storm',  cloud: 1,    rain: 1,    wind: 1,    dur: [70, 140],  next: [['rain', 0.62], ['cloudy', 0.38]] }
+};
+let lightningT = 6, lightningFlash = 0, thunderDelay = -1, thunderPower = 0;
+function weatherLabelText() { return WEATHER_DEFS[state.weather.kind].label; }
+function setWeather(kind, instant) {
+  if (!WEATHER_DEFS[kind]) return false;
+  const d = WEATHER_DEFS[kind];
+  state.weather.kind = kind;
+  state.weather.t = d.dur[0] + Math.random() * (d.dur[1] - d.dur[0]);
+  if (instant) {
+    state.weather.cloud = d.cloud; state.weather.rain = d.rain; state.weather.wind = d.wind;
+    state.weather.wet = d.rain > 0 ? 1 : 0;
+  }
+  const el = document.getElementById('weatherLabel');
+  if (el) el.textContent = d.label;
+  return true;
+}
+function nextWeatherKind() {
+  const opts = WEATHER_DEFS[state.weather.kind].next;
+  let r = Math.random();
+  for (const [k, w] of opts) { if (r < w) return k; r -= w; }
+  return opts[opts.length - 1][0];
+}
+// Under a roof/floor/foundation deck (even with the door open) the
+// player stays dry; a stair hatch overhead does not count as cover.
+function shelteredAt(x, z, y) {
+  const gx = Math.round(x / CELL), gz = Math.round(z / CELL);
+  if (Math.abs(x - gx * CELL) > CELL / 2 || Math.abs(z - gz * CELL) > CELL / 2) return false;
+  for (let l = 0; l <= MAX_STOREY; l++) {
+    const slab = l === 0 ? pieceAt('foundation', gx, gz, 0)
+      : (pieceAt('floor', gx, gz, l) || pieceAt('roof', gx, gz, l));
+    if (!slab) continue;
+    const slabY = slab.baseY + l * STOREY;
+    if (slabY > y + 1.65 && !inOpening(slab, x, z)) return true;
+  }
+  return false;
+}
+function playerSheltered() { return shelteredAt(player.position.x, player.position.z, player.position.y); }
+function exposedRain() { return state.weather.rain * (playerSheltered() ? 0 : 1); }
+// Open-air campfire in rain burns lower; under cover it is untouched.
+// It still cooks and still keeps night stalkers off (protection radius
+// is unchanged) -- only flame/light/warmth scale down.
+function campfireRainFactor(c) {
+  if (state.weather.rain < 0.04) return 1;
+  return shelteredAt(c.group.position.x, c.group.position.z, c.group.position.y) ? 1
+    : 1 - 0.45 * state.weather.rain;
+}
+// rain streaks + ground/water splashes, pooled and quality-scaled
+const RAIN_MAX = 900, SPLASH_MAX = 240;
+const rainPos = new Float32Array(RAIN_MAX * 6), rainVel = new Float32Array(RAIN_MAX);
+const rainGeo = new THREE.BufferGeometry();
+rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+const rainLines = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({
+  color: 0xcfe2ee, transparent: true, opacity: 0, depthWrite: false }));
+rainLines.frustumCulled = false; rainLines.visible = false; scene.add(rainLines);
+const splashPos = new Float32Array(SPLASH_MAX * 3);
+const splashGeo = new THREE.BufferGeometry();
+splashGeo.setAttribute('position', new THREE.BufferAttribute(splashPos, 3));
+const splashPts = new THREE.Points(splashGeo, new THREE.PointsMaterial({
+  color: 0xdcecf4, size: 0.09, transparent: true, opacity: 0, depthWrite: false }));
+splashPts.frustumCulled = false; splashPts.visible = false; scene.add(splashPts);
+for (let i = 0; i < RAIN_MAX; i++) {
+  rainPos[i * 6] = (Math.random() - 0.5) * 36; rainPos[i * 6 + 1] = Math.random() * 18;
+  rainPos[i * 6 + 2] = (Math.random() - 0.5) * 36; rainVel[i] = 13 + Math.random() * 7;
+}
+function splashY(x, z) {
+  let y = terrainH(x, z);
+  if (y < 0.04) y = 0.04; // sea surface
+  const nf = nearestFreshBody(x, z);
+  if (nf.norm < 1.0) y = Math.max(y, nf.body.y + 0.02);
+  const si = streamInfo(x, z);
+  if (si.d < 1.4) y = Math.max(y, si.y + 0.02);
+  return y;
+}
+let splashSeedT = 0;
+function updateRainFx(dt) {
+  const rain = state.weather.rain;
+  const show = rain > 0.03 && started;
+  rainLines.visible = splashPts.visible = show;
+  if (!show) return;
+  const q = qualityTier >= 3 ? 0.3 : qualityTier >= 2 ? 0.5 : qualityTier >= 1 ? 0.75 : 1;
+  const n = Math.floor(RAIN_MAX * q * clamp(rain * 1.25, 0.15, 1));
+  rainGeo.setDrawRange(0, n * 2);
+  rainLines.material.opacity = 0.16 + rain * 0.30;
+  const cx = camera.position.x, cz = camera.position.z, cy = player.position.y;
+  const slant = state.weather.wind * 0.35;
+  for (let i = 0; i < n; i++) {
+    const o = i * 6;
+    rainPos[o + 1] -= rainVel[i] * dt;
+    rainPos[o] += slant * rainVel[i] * dt * 0.55;
+    if (rainPos[o + 1] < cy - 2.5 || Math.abs(rainPos[o] - cx) > 20 || Math.abs(rainPos[o + 2] - cz) > 20) {
+      rainPos[o] = cx + (Math.random() - 0.5) * 36;
+      rainPos[o + 1] = cy + 9 + Math.random() * 9;
+      rainPos[o + 2] = cz + (Math.random() - 0.5) * 36;
+    }
+    rainPos[o + 3] = rainPos[o] - slant * 0.55;
+    rainPos[o + 4] = rainPos[o + 1] + 0.55 + rain * 0.35;
+    rainPos[o + 5] = rainPos[o + 2];
+  }
+  rainGeo.attributes.position.needsUpdate = true;
+  const sn = Math.floor(SPLASH_MAX * q * clamp(rain * 1.3, 0.1, 1));
+  splashGeo.setDrawRange(0, sn);
+  splashPts.material.opacity = rain * 0.55;
+  splashSeedT -= dt;
+  if (splashSeedT <= 0) {
+    splashSeedT = 0.09;
+    for (let i = 0; i < sn; i++) {
+      const x = player.position.x + (Math.random() - 0.5) * 26;
+      const z = player.position.z + (Math.random() - 0.5) * 26;
+      splashPos[i * 3] = x; splashPos[i * 3 + 1] = splashY(x, z) + 0.04; splashPos[i * 3 + 2] = z;
+    }
+    splashGeo.attributes.position.needsUpdate = true;
+  }
+}
+// lightning bolt: jagged line, brief, never blinding (flash capped)
+const boltPos = new Float32Array(14 * 3);
+const boltGeo = new THREE.BufferGeometry();
+boltGeo.setAttribute('position', new THREE.BufferAttribute(boltPos, 3));
+const boltLine = new THREE.Line(boltGeo, new THREE.LineBasicMaterial({
+  color: 0xe8f0ff, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+boltLine.frustumCulled = false; boltLine.visible = false; scene.add(boltLine);
+let boltT = 0;
+function strikeLightning() {
+  const a = Math.random() * Math.PI * 2, r = 48 + Math.random() * 55;
+  const bx = player.position.x + Math.sin(a) * r, bz = player.position.z + Math.cos(a) * r;
+  let x = bx, z = bz;
+  for (let i = 0; i < 14; i++) {
+    const f = i / 13;
+    boltPos[i * 3] = x; boltPos[i * 3 + 1] = 58 * (1 - f) + terrainH(bx, bz) * f; boltPos[i * 3 + 2] = z;
+    x += (Math.random() - 0.5) * 4.5; z += (Math.random() - 0.5) * 4.5;
+  }
+  boltGeo.attributes.position.needsUpdate = true;
+  boltLine.visible = true; boltT = 0.16;
+  lightningFlash = 0.75 + Math.random() * 0.45;
+  thunderDelay = clamp(r / 340, 0.2, 1.1); // sound arrives after the flash
+  thunderPower = clamp(1.15 - r / 130, 0.35, 1);
+}
+const wetMats = [];
+function applyWetSurfaces(wet) {
+  if (!wetMats.length) {
+    const seen = new Set();
+    for (const set of [MAT, DETAIL, BMAT]) for (const m of Object.values(set)) {
+      if (!m || !m.isMeshStandardMaterial || seen.has(m)) continue;
+      seen.add(m);
+      m.userData.wetBase = m.color.clone(); m.userData.wetRough = m.roughness;
+      wetMats.push(m);
+    }
+  }
+  const k = 1 - 0.24 * wet;
+  for (const m of wetMats) {
+    m.color.copy(m.userData.wetBase).multiplyScalar(k);
+    m.roughness = m.userData.wetRough * (1 - 0.38 * wet);
+  }
+  if (typeof wetUni !== 'undefined') wetUni.value = wet;
+}
+function updateWeather(dt) {
+  const w = state.weather, d = WEATHER_DEFS[w.kind];
+  const wl = document.getElementById('weatherLabel');
+  if (wl && wl.textContent !== d.label) wl.textContent = d.label;
+  if (started && !paused && !state.dead) {
+    w.t -= dt;
+    if (w.t <= 0) {
+      const nk = nextWeatherKind();
+      setWeather(nk, false);
+      if (nk === 'rain') toast('Rain rolls in over the island');
+      else if (nk === 'storm') toast('Storm! Lightning over the sea');
+      else if (nk === 'clear') toast('The sky is clearing');
+      save();
+    }
+  }
+  const ease = (cur, target, tau) => cur + (target - cur) * Math.min(1, dt / tau);
+  w.cloud = ease(w.cloud, d.cloud, 16);
+  w.rain = ease(w.rain, d.rain, 9);
+  w.wind = ease(w.wind, d.wind, 11);
+  w.wet = ease(w.wet, d.rain > 0 ? 1 : 0, d.rain > 0 ? 22 : 85);
+  tripUni.windI.value = w.wind;
+  applyWetSurfaces(w.wet);
+  updateRainFx(dt);
+  // collectors fill only under open sky
+  if (w.rain > 0.03 && started && !paused) {
+    for (const c of state.collectors) {
+      if (c.water >= COLLECTOR_MAX) continue;
+      if (shelteredAt(c.x, c.z, c.y + 1.2)) continue;
+      c.water = clamp(c.water + w.rain * 0.055 * dt, 0, COLLECTOR_MAX);
+      updateCollectorWater(c);
+    }
+  }
+  // lightning + delayed thunder in storms
+  if (w.kind === 'storm' && w.rain > 0.55 && started && !paused) {
+    lightningT -= dt;
+    if (lightningT <= 0) { strikeLightning(); lightningT = 7 + Math.random() * 12; }
+  }
+  if (thunderDelay > 0) {
+    thunderDelay -= dt;
+    if (thunderDelay <= 0) { SFX.thunder(thunderPower); thunderDelay = -1; }
+  }
+  lightningFlash = Math.max(0, lightningFlash - dt * 5.5);
+  if (boltT > 0) {
+    boltT -= dt;
+    boltLine.material.opacity = clamp(boltT / 0.16, 0, 1) * 0.9;
+    if (boltT <= 0) boltLine.visible = false;
+  }
+  const fl = document.getElementById('weatherFlash');
+  if (fl) fl.style.opacity = (clamp(lightningFlash, 0, 1) * 0.34).toFixed(3);
+}
+
+// ---------- v84 rainwater collector (turtle shell funnel) ----------
+// Maa's recipe: 1 turtle shell + 6 wood + 4 fiber. Placed with the
+// same ghost flow as buildings/pet house (arrows/Rotate/Level/Place,
+// demolish half back). The upturned shell funnel fills in rain under
+// open sky; USE drinks and/or fills the waterskin, level drops.
+const COLLECTOR_COST = { shell: 1, wood: 6, fiber: 4 };
+const COLLECTOR_MAX = 6; // drinks stored
+function makeCollectorMesh(ghostMat, waterFrac) {
+  const g = new THREE.Group();
+  const shellMat = new THREE.MeshStandardMaterial({ color: 0x5d7a4a, roughness: 0.55, side: THREE.DoubleSide });
+  const shellDark = new THREE.MeshStandardMaterial({ color: 0x42592f, roughness: 0.65, side: THREE.DoubleSide });
+  const shellPale = new THREE.MeshStandardMaterial({ color: 0x8aa06a, roughness: 0.6, side: THREE.DoubleSide });
+  // four splayed legs + braces + rope lashings
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    const leg = detailMesh(new THREE.CylinderGeometry(0.035, 0.045, 1.25, 8), DETAIL.woodDark, sx * 0.42, 0.6, sz * 0.42);
+    leg.rotation.set(sz * 0.14, 0, -sx * 0.14); g.add(leg);
+    const lash = detailMesh(new THREE.TorusGeometry(0.055, 0.018, 6, 12), DETAIL.rope, sx * 0.35, 1.08, sz * 0.35);
+    lash.rotation.x = Math.PI / 2; g.add(lash);
+  }
+  for (const sz of [-1, 1]) {
+    const brace = detailMesh(new THREE.CylinderGeometry(0.025, 0.025, 0.95, 7), DETAIL.wood, 0, 0.42, sz * 0.46);
+    brace.rotation.z = Math.PI / 2; g.add(brace);
+  }
+  // upturned turtle-shell funnel (lathe bowl, plate rings on top)
+  const pts = [];
+  for (let i = 0; i <= 10; i++) {
+    const f = i / 10;
+    pts.push(new THREE.Vector2(0.10 + 0.58 * Math.pow(f, 1.35), 1.02 + 0.42 * f));
+  }
+  const funnel = detailMesh(new THREE.LatheGeometry(pts, 26), shellMat, 0, 0, 0);
+  g.add(funnel);
+  const rim = detailMesh(new THREE.TorusGeometry(0.68, 0.035, 8, 30), shellDark, 0, 1.44, 0);
+  rim.rotation.x = Math.PI / 2; g.add(rim);
+  for (const [r, y] of [[0.30, 1.10], [0.47, 1.24], [0.60, 1.36]]) {
+    const ring = detailMesh(new THREE.TorusGeometry(r, 0.016, 6, 26), shellPale, 0, y, 0);
+    ring.rotation.x = Math.PI / 2; g.add(ring);
+  }
+  for (let i = 0; i < 8; i++) { // radial plate seams
+    const a = i / 8 * Math.PI * 2;
+    const seam = detailMesh(new THREE.CylinderGeometry(0.011, 0.011, 0.62, 5), shellDark,
+      Math.cos(a) * 0.40, 1.24, Math.sin(a) * 0.40);
+    seam.rotation.set(Math.sin(a) * 0.85, 0, -Math.cos(a) * 0.85); g.add(seam);
+  }
+  // spout down into the storage shell bowl
+  const spout = detailMesh(new THREE.CylinderGeometry(0.045, 0.06, 0.34, 9), shellDark, 0, 0.88, 0);
+  g.add(spout);
+  const bowl = detailMesh(new THREE.SphereGeometry(0.40, 22, 12, 0, Math.PI * 2, Math.PI * 0.42, Math.PI * 0.58), shellMat, 0, 0.78, 0);
+  bowl.scale.y = 0.82; g.add(bowl);
+  const bowlRim = detailMesh(new THREE.TorusGeometry(0.385, 0.028, 8, 26), shellDark, 0, 0.735, 0);
+  bowlRim.rotation.x = Math.PI / 2; g.add(bowlRim);
+  // stored water disc: height + radius follow the level
+  const water = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.30, 0.03, 22),
+    new THREE.MeshStandardMaterial({ color: 0x4d9db8, roughness: 0.15, transparent: true, opacity: 0.88 }));
+  water.position.y = 0.55; g.add(water);
+  g.userData.waterMesh = water;
+  if (ghostMat) g.traverse(o => {
+    if (o.isMesh) { o.material = ghostMat; o.castShadow = false; o.receiveShadow = false; }
+  });
+  const frac = waterFrac === undefined ? 0 : clamp(waterFrac, 0, 1);
+  water.visible = frac > 0.01 && !ghostMat;
+  water.position.y = 0.50 + frac * 0.20;
+  const ws = 0.55 + frac * 0.45; water.scale.set(ws, 1, ws);
+  return g;
+}
+function updateCollectorWater(c) {
+  if (!c.mesh || !c.waterMesh) return;
+  const frac = clamp(c.water / COLLECTOR_MAX, 0, 1);
+  c.waterMesh.visible = frac > 0.01;
+  c.waterMesh.position.y = 0.50 + frac * 0.20;
+  const ws = 0.55 + frac * 0.45; c.waterMesh.scale.set(ws, 1, ws);
+}
+function attachCollectorMesh(c) {
+  if (c.mesh) scene.remove(c.mesh);
+  const g = makeCollectorMesh(null, c.water / COLLECTOR_MAX);
+  g.position.set(c.x, c.y, c.z); g.rotation.y = c.yaw || 0;
+  scene.add(g); c.mesh = g; c.waterMesh = g.userData.waterMesh;
+  return c;
+}
+function placeCollector(x, z, yaw, y) {
+  const c = { x, z, yaw, y, water: 0, mesh: null, waterMesh: null };
+  state.collectors.push(c);
+  attachCollectorMesh(c);
+  return c;
+}
+function collectorBounds(x, z) {
+  return { minX: x - 0.78, maxX: x + 0.78, minZ: z - 0.78, maxZ: z + 0.78, cx: x, cz: z, w: 1.56, d: 1.56 };
+}
+function validateCollectorPlacement(x, z, level, ignoreCost) {
+  const fail = reason => ({ ok: false, reason });
+  if (level < 0 || level >= MAX_STOREY) return fail('Level 0-' + (MAX_STOREY - 1));
+  const b = collectorBounds(x, z);
+  // support: reuse the pet-house whole-footprint rule via a temp bounds
+  const support = petHouseSupport(x, z, level, b);
+  if (support.reason) return fail(support.reason.replace('house', 'collector'));
+  const y = support.y, failAt = reason => ({ ok: false, reason, y });
+  const pad = { minX: b.minX - 0.04, maxX: b.maxX + 0.04, minZ: b.minZ - 0.04, maxZ: b.maxZ + 0.04 };
+  for (const p of buildings) {
+    if (p.l !== level) continue;
+    if (p.t === 'wall' || p.t === 'window' || p.t === 'door') {
+      const s = wallSegment(p);
+      if (segRectHit(s.x1, s.z1, s.x2, s.z2, pad)) return failAt('Too close to a wall — nudge it clear');
+    } else if (p.t === 'stairs') {
+      const cx = p.gx * CELL, cz = p.gz * CELL;
+      if (b.minX < cx + CELL / 2 - 0.05 && b.maxX > cx - CELL / 2 + 0.05 &&
+          b.minZ < cz + CELL / 2 - 0.05 && b.maxZ > cz - CELL / 2 + 0.05)
+        return failAt('Stairs in the way');
+    }
+  }
+  const propHit = (px, pz, py, r, label) =>
+    (py === undefined || Math.abs(py - y) < 2.2) && rectCircleHit(b, px, pz, r) ? label : null;
+  for (const c of campfires) { const h = propHit(c.group.position.x, c.group.position.z, c.group.position.y, 0.62, 'Campfire in the way'); if (h) return failAt(h); }
+  for (const [arr, r, label] of [[furnaces, 0.92, 'Furnace in the way'], [anvils, 0.62, 'Anvil in the way'], [workbenches, 0.95, 'Workbench in the way']])
+    for (const st of arr) { const h = propHit(st.x, st.z, st.y, r, label); if (h) return failAt(h); }
+  for (const c of state.collectors) { const h = propHit(c.x, c.z, c.y, 0.85, 'Collector already there'); if (h) return failAt(h); }
+  if (state.pet.house) { const h = propHit(state.pet.house[0], state.pet.house[1], state.pet.house[3], 0.95, 'Pet house in the way'); if (h) return failAt(h); }
+  for (const [pt, r, label] of [[state.bed, 0.85, 'Bed in the way'], [state.sleepingBag, 0.6, 'Sleeping bag in the way']]) {
+    if (!pt) continue;
+    const h = propHit(pt[0], pt[1], pt[3], r, label); if (h) return failAt(h);
+  }
+  if (level === 0) for (const n of nodes)
+    if (n.alive && n.collR && rectCircleHit(b, n.x, n.z, n.collR * 0.8))
+      return failAt('Clear the ' + n.name.toLowerCase() + ' first');
+  if (Math.abs(player.position.y - y) < 2.2 &&
+      player.position.x > b.minX - 0.3 && player.position.x < b.maxX + 0.3 &&
+      player.position.z > b.minZ - 0.3 && player.position.z < b.maxZ + 0.3)
+    return failAt('You are standing in the way');
+  if (!ignoreCost && !canAfford(COLLECTOR_COST)) return failAt('Need ' + costText(COLLECTOR_COST));
+  return { ok: true, reason: '', y, bounds: b, covered: shelteredAt(x, z, y + 1.2) };
+}
+function nearestCollector(maxD = 2.9) {
+  let best = null, bestD = maxD;
+  for (const c of state.collectors) {
+    if (Math.abs(player.position.y - c.y) > 2.4) continue;
+    const d = Math.hypot(c.x - player.position.x, c.z - player.position.z);
+    if (d < bestD) { bestD = d; best = c; }
+  }
+  return best;
+}
+function nearestCollectorToDemolish() {
+  const fx = player.position.x + Math.sin(state.yaw) * 3.2;
+  const fz = player.position.z + Math.cos(state.yaw) * 3.2;
+  let best = null, bestD = 4.6;
+  for (const c of state.collectors) {
+    const d = Math.hypot(c.x - fx, c.z - fz) + Math.abs(c.y + 0.8 - (player.position.y + 1.2)) * 0.55;
+    if (d < bestD) { bestD = d; best = { collector: c, dist: d, x: c.x, z: c.z, y: c.y }; }
+  }
+  return best;
+}
+function removeCollector(c, refund) {
+  if (c.mesh) scene.remove(c.mesh);
+  state.collectors = state.collectors.filter(x => x !== c);
+  if (refund) {
+    const back = {};
+    for (const [k, n] of Object.entries(COLLECTOR_COST)) back[k] = Math.floor(n / 2);
+    payCost(back, 1);
+  }
+}
+function buildCollector() {
+  if (state.dead || !canAfford(COLLECTOR_COST)) return false;
+  startBuild('collector');
+  return true;
+}
+function drinkCollector(c) {
+  if (!c) return false;
+  const canFill = state.waterskin && inHotbar('waterskin') && state.waterskinCharges < 3;
+  if (c.water < 0.25) {
+    toast(shelteredAt(c.x, c.z, c.y + 1.2)
+      ? 'Collector is dry — under cover it cannot catch rain'
+      : 'Collector is dry — it fills while it rains');
+    return true;
+  }
+  if (state.thirst > 96 && !canFill) {
+    toast(state.waterskin ? 'Not thirsty, waterskin already full' : 'You are not thirsty');
+    return true;
+  }
+  gatherAnim = Math.max(gatherAnim, 0.7); SFX.drink();
+  let msg = '';
+  if (state.thirst <= 96 && c.water > 0) {
+    const drink = Math.min(1, c.water);
+    c.water -= drink;
+    state.thirst = clamp(state.thirst + 55 * drink, 0, 100);
+    msg = 'You drink rainwater';
+  }
+  if (canFill && c.water >= 0.5) {
+    const charges = Math.min(3 - state.waterskinCharges, Math.floor(c.water / 0.5));
+    if (charges > 0) {
+      c.water -= charges * 0.5;
+      state.waterskinCharges += charges;
+      msg += (msg ? ' — ' : '') + 'waterskin filled (' + state.waterskinCharges + '/3)';
+    }
+  }
+  if (!msg) msg = 'Not enough rainwater stored yet';
+  msg += ' · collector ' + c.water.toFixed(1) + '/' + COLLECTOR_MAX;
+  updateCollectorWater(c);
+  toast(msg); refreshHUD(); save();
+  return true;
+}
+
 // v65: Maa's screenshot had no pet in customization at all. Root
 // cause: updatePet only runs inside animate's started&&!paused
 // block, so on a new game (started=false) the preview placement
@@ -10532,13 +11125,19 @@ pet.group.position.set(player.position.x + 2, player.position.y, player.position
 
 
 const LOOT_DEFS = {
+  shell: { label: 'Turtle shell', color: 0x7d9a5b },
   rawMeat: { label: 'Raw meat', color: 0xb8454f },
   leather: { label: 'Leather', color: 0x9a6b42 },
   fat: { label: 'Fat', color: 0xe8dcc2 }
 };
 function makeLootMesh(type) {
   const g = new THREE.Group();
-  if (type === 'rawMeat') {
+  if (type === 'shell') {
+    const dome = aBall(aMat(0x5d7a4a, 0.55), 0.34, 1, 0.55, 1.15); dome.position.y = 0.17; g.add(dome);
+    const top = aBall(aMat(0x42592f, 0.6), 0.26, 0.92, 0.45, 1.05); top.position.set(0, 0.24, -0.02); g.add(top);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.03, 7, 22), aMat(0xd8c9a0, 0.8));
+    rim.rotation.x = Math.PI / 2; rim.scale.set(1, 1.15, 1); rim.position.y = 0.10; rim.castShadow = true; g.add(rim);
+  } else if (type === 'rawMeat') {
     const chunk = aBall(aMat(0xa83a44, 0.55), 0.21, 1, 0.78, 1.25); chunk.position.y = 0.16; g.add(chunk);
     const marbling = aBall(aMat(0xd98a92, 0.6), 0.13, 1, 0.6, 1.1); marbling.position.set(0.05, 0.24, 0.04); g.add(marbling);
     const bone = aCapsule(aMat(0xf0e6d2, 0.8), 0.035, 0.22);
@@ -10701,10 +11300,10 @@ function updateAnimals(dt) {
       if (a.glbMixer) a.glbMixer.update(dt); // Death clip plays, then clamps
       // procedural fallback topples over; GLB uses its Death clip
       const topple = Math.min(a.deathT / 0.55, 1);
-      g.rotation.z = a.glbRoot && a.type !== 'crab' ? 0 : topple * Math.PI / 2 * 0.92;
-      if (a.glbRoot && a.type === 'crab') { // death flip onto its back
+      g.rotation.z = a.glbRoot && a.type !== 'crab' && a.type !== 'turtle' ? 0 : topple * Math.PI / 2 * 0.92;
+      if (a.glbRoot && (a.type === 'crab' || a.type === 'turtle')) { // death flip onto its back
         a.glbRoot.rotation.z = topple * Math.PI * 0.92;
-        a.glbRoot.position.y = Math.sin(topple * Math.PI) * 0.10;
+        a.glbRoot.position.y = Math.sin(topple * Math.PI) * (a.type === 'turtle' ? 0.22 : 0.10);
       }
       if (a.type === 'stalker') {
         // shadow corpse dissolves; stalkers never respawn by day
@@ -10866,7 +11465,15 @@ function updateAnimals(dt) {
         ? Math.sin(a.phase * 1.6 + i * 1.7) * (moving ? 0.4 : 0.04)
         : sw * amp * diag;
     });
-    const bob = a.glbRoot && a.type !== 'crab' ? 0 : moving ? Math.abs(Math.sin(a.phase)) * (a.type === 'chicken' ? 0.05 : 0.035) : Math.sin(elapsed * 1.8 + a.phase) * 0.008;
+    const bob = a.glbRoot && a.type !== 'crab' && a.type !== 'turtle' ? 0 : moving ? Math.abs(Math.sin(a.phase)) * (a.type === 'chicken' ? 0.05 : 0.035) : Math.sin(elapsed * 1.8 + a.phase) * 0.008;
+    if (a.glbRoot && a.type === 'turtle') {
+      // beach crawl rock + trip-hostile lunge (no Attack clip shipped)
+      a.glbRoot.rotation.z = moving ? Math.sin(a.phase * 1.4) * 0.045 : 0;
+      a.glbRoot.rotation.x = a.mode === 'hostile' ? -0.10 : 0;
+      const lunge = a.attackAnimT > 0 ? Math.sin((0.55 - a.attackAnimT) / 0.55 * Math.PI) * 0.20 : 0;
+      a.glbRoot.position.z = lunge;
+      a.glbRoot.position.y = 0;
+    }
     if (a.glbRoot && a.type === 'crab') {
       // procedural scuttle: sideways rock, claw-raise tilt, attack lunge
       const scuttle = moving ? Math.sin(a.phase * 1.6) : Math.sin(elapsed * 2 + a.phase) * 0.25;
@@ -10944,6 +11551,10 @@ function collidersNear(x, z, range) {
       const dx = st.x - x, dz = st.z - z;
       if (dx * dx + dz * dz < range * range) out.push({ x: st.x, z: st.z, r });
     }
+  }
+  for (const c of state.collectors) {
+    const dx = c.x - x, dz = c.z - z;
+    if (dx * dx + dz * dz < range * range) out.push({ x: c.x, z: c.z, r: 0.72, y: c.y });
   }
   if (state.pet.house) {
     const dir = ((Math.round((state.pet.house[2] || 0) / (Math.PI / 2)) % 4) + 4) % 4;
@@ -11239,17 +11850,26 @@ function updateSky() {
   skyUni.sunColor.value.copy(sunSunset).lerp(sunDawn, dawnT)
     .lerp(sunDeep, deepT * 0.85)
     .lerp(sunNoon, clamp(elev * 1.7, 0, 1));
-  skyUni.sunI.value = sstep(-0.16, 0.03, elev);
-  skyUni.duskI.value = duskT; skyUni.dawnT.value = dawnT; skyUni.deepI.value = deepT;
+  skyUni.sunI.value = sstep(-0.16, 0.03, elev) * (1 - state.weather.cloud * 0.82);
+  // v84 weather greys/dims sky + sun disc smoothly (cloud eased)
+  {
+    const wc = state.weather.cloud, greyTop = new THREE.Color(0x5a6874), greyHor = new THREE.Color(0x9aa5a8);
+    if (elev < -0.05) { greyTop.set(0x141c28); greyHor.set(0x2c3844); }
+    skyUni.topColor.value.lerp(greyTop, wc * 0.72);
+    skyUni.horizonColor.value.lerp(greyHor, wc * 0.62);
+    skyUni.sunColor.value.lerp(new THREE.Color(0xb8c0c4), wc * 0.55);
+  }
+  skyUni.duskI.value = duskT * (1 - state.weather.cloud * 0.78); skyUni.dawnT.value = dawnT; skyUni.deepI.value = deepT;
   sunDuskNow = duskT;
   // moon rides opposite the sun, highest at midnight
   const moonDir = sunDir.clone().multiplyScalar(-1);
   moonDir.y = Math.max(0.14, -sunDir.y); moonDir.normalize();
   const nightT = 1 - sstep(-0.16, 0.05, elev);
   skyUni.moonDir.value.copy(moonDir);
-  skyUni.moonI.value = nightT;
+  skyUni.moonI.value = nightT * (1 - state.weather.cloud * 0.85);
   skyUni.uTime.value = elapsed;
   scene.fog.color.copy(fogNight).lerp(fogDay, dayT).lerp(fogSunset.clone().lerp(fogDawn, dawnT).lerp(fogDeep, deepT * 0.85), duskT * 0.65);
+  scene.fog.color.lerp(new THREE.Color(elev < -0.05 ? 0x232f3a : 0x8d999e), state.weather.cloud * 0.66);
   waterUni.uFogColor.value.copy(scene.fog.color);
   waterUni.uSunDir.value.copy(sunDir);
   waterUni.uSunColor.value.copy(skyUni.sunColor.value).multiplyScalar(0.25 + dayT * 0.75);
@@ -11263,27 +11883,27 @@ function updateSky() {
   freshUni.uMoonDir.value.copy(moonDir);
   freshUni.uNight.value = nightT; freshUni.uDusk.value = duskT;
   // aerial perspective: long clear day view, warm dusk haze, closer night fog
-  scene.fog.near = lerp(42, 70, dayT) - duskT * 10;
-  scene.fog.far = lerp(185, 285, dayT) - duskT * 35; // v82 bigger island
+  scene.fog.near = lerp(42, 70, dayT) - duskT * 10 - state.weather.rain * 16;
+  scene.fog.far = lerp(185, 285, dayT) - duskT * 35 - state.weather.cloud * 55 - state.weather.rain * 45; // v82 bigger island, v84 rain closes in
   // long golden shadows: light stays on from just below the horizon,
   // lifted a touch so shadow direction stays stable at sunrise/sunset
   const lightDir = sunDir.clone(); lightDir.y = Math.max(lightDir.y, 0.07); lightDir.normalize();
   sun.position.copy(player.position).addScaledVector(lightDir, 110);
   sun.target.position.copy(player.position);
-  sun.intensity = 3.05 * sstep(-0.055, 0.20, elev) * (1 - duskT * 0.10);
+  sun.intensity = 3.05 * sstep(-0.055, 0.20, elev) * (1 - duskT * 0.10) * (1 - state.weather.cloud * 0.72) + lightningFlash * 1.6;
   sun.color.copy(sunSunset).lerp(sunDawn, dawnT).lerp(sunDeep, deepT * 0.85).lerp(sunNoon, clamp(elev * 1.7, 0, 1));
-  hemi.intensity = 0.30 + dayT * 0.42; // moonlit floor: night stays readable
+  hemi.intensity = (0.30 + dayT * 0.42) * (1 - state.weather.cloud * 0.22) + lightningFlash * 0.55; // moonlit floor: night stays readable
   moon.position.copy(player.position).addScaledVector(moonDir, 90);
   moon.target.position.copy(player.position);
-  moon.intensity = nightT * 0.85;
+  moon.intensity = nightT * 0.85 * (1 - state.weather.cloud * 0.8);
   // rim/backlight opposite the sun, strongest at golden hour
   rim.position.copy(player.position).addScaledVector(sunDir, -34); rim.position.y += 13;
   rim.target.position.copy(player.position);
-  rim.intensity = dayT * 0.45 + duskT * 1.15;
+  rim.intensity = (dayT * 0.45 + duskT * 1.15) * (1 - state.weather.cloud * 0.75);
   rim.color.copy(sunSunset).lerp(sunDawn, dawnT).lerp(sunDeep, deepT * 0.85).lerp(sunNoon, clamp(elev * 1.4, 0, 1));
-  scaleEnvironment(dayT);
+  scaleEnvironment(dayT * (1 - state.weather.cloud * 0.45));
   hemi.color.copy(skyUni.topColor.value).lerp(new THREE.Color(0xffffff), 0.45);
-  stars.material.uniforms.uOpacity.value = nightT * 0.95;
+  stars.material.uniforms.uOpacity.value = nightT * 0.95 * (1 - state.weather.cloud * 0.92);
   stars.material.uniforms.uTime.value = elapsed;
   stars.position.copy(camera.position);
   // clouds: white noon, amber dusk, dim blue-grey night
@@ -11299,15 +11919,16 @@ function updateSky() {
     const facing = clamp((cl.position.x / cd) * sunDir.x + (cl.position.z / cd) * sunDir.z, -1, 1);
     const lit = duskT * sstep(-0.35, 0.95, facing);
     const col = cloudCol.clone().lerp(cloudPink, duskT * 0.45).lerp(cloudLit, lit * 0.8);
+    col.lerp(new THREE.Color(elev < -0.05 ? 0x2a3442 : 0x6d7880), state.weather.cloud * 0.82); // v84 storm-grey
     for (const sp of cl.children) {
       sp.material.color.copy(col);
-      sp.material.opacity = sp.material.userData.baseOpacity * (0.62 + dayT * 0.55) * (1 + lit * 0.25);
+      sp.material.opacity = Math.min(0.96, sp.material.userData.baseOpacity * (0.62 + dayT * 0.55) * (1 + lit * 0.25) * (1 + state.weather.cloud * 0.85));
     }
   }
   // exposure: gentle night lift, golden-hour warmth, bright noon
-  renderer.toneMappingExposure = 0.94 + dayT * 0.20 + duskT * 0.05;
+  renderer.toneMappingExposure = 0.94 + dayT * 0.20 + duskT * 0.05 - state.weather.cloud * 0.07 + lightningFlash * 0.10;
   sunElev = elev;
-  airTemp = 15 + dayT * 9 + Math.max(0, elev) * 3.5;
+  airTemp = 15 + dayT * 9 + Math.max(0, elev) * 3.5 - state.weather.cloud * 2.6 - state.weather.rain * 1.8;
   const label = p < 0.04 ? 'SUNRISE' : p < 0.38 ? 'MORNING' : p < 0.55 ? 'MIDDAY' :
     p < DAY_FRAC - 0.035 ? 'AFTERNOON' : p < DAY_FRAC + 0.025 ? 'SUNSET' : p < 0.95 ? 'NIGHT' : 'LATE NIGHT';
   $('phaseLabel').textContent = label;
@@ -11341,7 +11962,7 @@ function updateSunFlare(dt) {
   const fwd = new THREE.Vector3();
   camera.getWorldDirection(fwd);
   const facing = fwd.dot(sunDirNow);
-  const vis = skyUni.sunI.value;
+  const vis = skyUni.sunI.value * (1 - state.weather.cloud * 0.85);
   let target = 0;
   if (facing > 0.72 && vis > 0.02 && started && !lookPreview && !sunOccluded())
     target = Math.pow(sstep(0.72, 0.995, facing), 1.4) * vis;
@@ -11388,13 +12009,14 @@ refreshHUD();
 refreshSoundBtn();
 const params = new URLSearchParams(location.search);
 if (params.has('cycle')) state.cycle = parseFloat(params.get('cycle'));
+if (WEATHER_DEFS[params.get('weather')]) setWeather(params.get('weather'), true); // staging
 if (params.has('low')) { renderer.setPixelRatio(1); sun.shadow.mapSize.set(512, 512); }
 if (params.has('autoplay')) { newGamePending = false; started = true; document.body.classList.add('started'); $('title').style.display = 'none'; if (state.dead) showDeathOverlay(); }
 if (params.get('view') === 'first') { state.view = 'first'; refreshViewmodel(); }
 if (params.get('view') === 'third') { state.view = 'third'; refreshViewmodel(); }
 if (params.has('demo')) {
   state.axe = true; axeG.visible = true; state.torch = true;
-  state.inv = { wood: 14, stone: 9, fiber: 7, berry: 5, mushroom: 3, rawMeat: 2, cookedMeat: 1, leather: 2, fat: 1, rawFish: 0, cookedFish: 0, ore: 4, metalBar: 2, fuel: 2, bandage: 2 };
+  state.inv = { wood: 14, stone: 9, fiber: 7, berry: 5, mushroom: 3, rawMeat: 2, cookedMeat: 1, leather: 2, fat: 1, rawFish: 0, cookedFish: 0, ore: 4, metalBar: 2, fuel: 2, bandage: 2, shell: 2 };
   if (params.has('metal')) { state.pickaxe = 2; state.metalAxe = true; state.sword = true; state.slot = 11; }
   if (params.has('armor')) { state.armor = clamp(parseInt(params.get('armor')) || 3, 1, 3); applyLook(); }
   if (params.has('torch')) { state.torchOn = true; state.slot = 2; }
@@ -11409,10 +12031,10 @@ if (params.has('focus')) { // screenshot staging: stand facing a node type
   if (ANIMAL_DEFS[kind]) {
     // stage all four species in a row in front of the player
     const px = player.position.x, pz = player.position.z;
-    ['crab', 'chicken', 'pig', 'cow'].forEach((t, i) => {
+    ['crab', 'chicken', 'pig', 'cow', 'turtle'].forEach((t, i) => {
       const a = animals.find(x => x.type === t && x.alive);
       if (!a) return;
-      a.group.position.set(px - 3.6 + i * 2.4, 0, pz - 5.2);
+      a.group.position.set(px - 4.8 + i * 2.4, 0, pz - 5.2);
       a.group.position.y = terrainH(a.group.position.x, a.group.position.z);
       a.yaw = 0; a.group.rotation.y = 0; a.mode = 'idle'; a.modeT = 60;
     });
@@ -11521,7 +12143,7 @@ function animate() {
   freshUni.uTime.value = elapsed;
   for (const m of freshMeshes) m.position.y = m.userData.baseY + Math.sin(elapsed * 1.3 + m.position.x) * 0.012;
   cloudGroup.children.forEach((cl, i) => {
-    cl.position.x += dt * (cl.userData.speed || 0.7);
+    cl.position.x += dt * (cl.userData.speed || 0.7) * (0.7 + state.weather.wind * 2.6);
     if (cl.position.x > 270) cl.position.x = -270;
   });
   if (started && !paused && !state.dead) {
@@ -11720,7 +12342,7 @@ function animate() {
       prompt.innerHTML = 'Cook raw fish &mdash; <b>USE</b>';
       prompt.style.display = 'block';
     } else if (petDistToPlayer() <= PET_FEED_DIST && state.pet.hunger < PET_FEED_HUNGER) {
-      prompt.innerHTML = state.pet.name + ' is hungry (' + Math.round(state.pet.hunger) + ') &mdash; hunt chicken, pig or cow for raw meat';
+      prompt.innerHTML = state.pet.name + ' is hungry (' + Math.round(state.pet.hunger) + ') &mdash; hunt chicken, pig, cow or turtle for raw meat';
       prompt.style.display = 'block';
     } else if (animalNear && (!nearNode || animalNear.dist < 2.2)) {
       prompt.innerHTML = (state.tripT > 0 || animalNear.animal.type === 'stalker' ? 'Fight the ' : 'Hunt ') +
@@ -11731,6 +12353,13 @@ function animate() {
       prompt.innerHTML = nearNode.type === 'ore' && !state.pickaxe
         ? 'Metal ore &mdash; needs a pickaxe (kirka), craft one in <b>Craft</b>'
         : verb + ' ' + nearNode.name.toLowerCase() + ' &mdash; <b>SWING</b>';
+      prompt.style.display = 'block';
+    } else if (nearestCollector()) {
+      const c = nearestCollector();
+      prompt.innerHTML = 'Rainwater collector ' + c.water.toFixed(1) + '/' + COLLECTOR_MAX +
+        (c.water >= 0.25 ? ' &mdash; <b>USE</b> drink/fill waterskin'
+          : shelteredAt(c.x, c.z, c.y + 1.2) ? ' &mdash; dry, under cover it cannot catch rain'
+          : ' &mdash; dry, fills while it rains');
       prompt.style.display = 'block';
     } else if (nearFreshwater()) {
       prompt.innerHTML = state.slot === 9 && state.rod
@@ -11760,13 +12389,15 @@ function animate() {
     updateFishing(dt);
     updateFurnaces(dt, true);
     // survival: hunger, thirst, warmth
-    state.hunger = clamp(state.hunger - dt * (100 / 460), 0, 100);
+    const exposed = exposedRain(); // v84: 0 under roof/floor or dry
+    state.hunger = clamp(state.hunger - dt * (100 / 460) * (1 + 0.35 * exposed), 0, 100);
     state.thirst = clamp(state.thirst - dt * (100 / 340), 0, 100);
-    let warmthTarget = 36.8 - clamp((17 - airTemp) * 0.16, 0, 2.6) + clothingWarmth();
+    let warmthTarget = 36.8 - clamp((17 - airTemp) * 0.16, 0, 2.6) + clothingWarmth() - 0.55 * exposed;
     warmthTarget = Math.min(warmthTarget, 37.1);
     for (const c of campfires) {
       const d = Math.hypot(c.group.position.x - player.position.x, c.group.position.z - player.position.z);
-      if (d < 5) warmthTarget = Math.max(warmthTarget, 37.0 - d * 0.06);
+      if (d < 5) warmthTarget = Math.max(warmthTarget,
+        37.0 - d * 0.06 - (1 - campfireRainFactor(c)) * 0.35);
     }
     for (const f of furnaces) {
       if (f.queue <= 0) continue;
@@ -11821,11 +12452,14 @@ function animate() {
   // campfire animation
   for (const c of campfires) {
     const t = elapsed * 9 + c.phase;
+    const rainF = campfireRainFactor(c); // v84: open fire burns lower in rain
     c.flames.forEach((f, i) => {
-      f.scale.set(1 + Math.sin(t + i * 2.1) * 0.16, 1 + Math.sin(t * 1.35 + i * 1.7) * 0.24, 1 + Math.cos(t + i) * 0.16);
+      f.scale.set((1 + Math.sin(t + i * 2.1) * 0.16) * (0.55 + rainF * 0.45),
+        (1 + Math.sin(t * 1.35 + i * 1.7) * 0.24) * rainF,
+        (1 + Math.cos(t + i) * 0.16) * (0.55 + rainF * 0.45));
       f.rotation.y = t * (0.6 + i * 0.25);
     });
-    c.light.intensity = 13 + Math.sin(t * 1.7) * 2.6 + Math.sin(t * 4.3) * 1.4;
+    c.light.intensity = (13 + Math.sin(t * 1.7) * 2.6 + Math.sin(t * 4.3) * 1.4) * (0.45 + rainF * 0.55);
     const ep = c.embers.geometry.attributes.position;
     for (let i = 0; i < ep.count; i++) {
       const life = (elapsed * 0.55 + i / ep.count + c.phase) % 1;
@@ -11850,6 +12484,7 @@ function animate() {
     a.blob.position.set(a.group.position.x, terrainH(a.group.position.x, a.group.position.z) + 0.03, a.group.position.z);
     a.blob.visible = a.alive;
   }
+  updateWeather(dt);
   updateSky();
   updateAmbience(dt);
   // psychedelic trip: gradual onset -> peak -> comedown over 50 s.
@@ -12037,6 +12672,12 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   ITEM_DEFS, addItem, canGainItem, canCraftOutput, findItem, inHotbar, freeSlots, ensureItemSlot, syncInventorySlots, migrateInventory, equipItem, selectHotbarIndex, selectSlot, tapInvSlot, renderHotbar, renderInvGrids, craftSpear, craftBackpack, SPEAR_REACH, SPEAR_DAMAGE, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, FRESH_BODIES, freshNorm, streamInfo, isFreshWaterAt, waterYAt, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, get glbActive() { return glbActive; }, FACE_GLB, FACE_SHAPE, applyFaceMorph, get faceMorphStats() { return faceMorphStats; }, hairClumpMesh, beardClumpMesh, makeHairGeometry, makeBeardGeometry, updateHairBeardClumps, faceDetailG, faceDetailParts, updateFaceDetail, headG, beardSegs, mustacheWings, get lookYawOffset() { return lookYawOffset; }, get lookFaceZoom() { return lookFaceZoom; }, ANIMAL_HOMES, animalSpawnPos, animalResetPose, animalPlay, animalGlbStatus, get glbError() { return glbError; }, get glbGender() { return glbGender; }, get glbCurrent() { return glbCurrent; }, glbEnsure, updateGlb, TEX, HAIR_STYLES, FACE_NAMES, BODY_NAMES, BODY_DEFS, BEARD_STYLES, GENDERS, paintFace, hairExtra, femaleTopG, beardG, clothingWarmth, craftClothing, ARMOR_DEFS, CLOTHING_ARMOR, clothingArmorValue, armorValue, reducedAttackDamage, craftArmor, armorParts, craftBandage, useBandage, BANDAGE_COST, BANDAGE_HEAL, BANDAGE_TIME, get bandageHealLeft() { return bandageHealLeft; }, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
   startGame, beginNewGameCustomization,
   get newGamePending() { return newGamePending; }, CYCLE_LEN, DAY_FRAC, STALKER_WARN_S, STALKER_FIRE_R, STALKER_MAX, stalkerCountForDay, isStalkerNight, secondsToSunset, aliveStalkers, hunterCount, playerInClosedHouse, stalkerProtection, spawnStalkers, updateStalkers, animals, pet, PET_BREEDS, PET_MODEL_BOUNDS, petPatternMix, petIsDetailColour, applyPetLook, PET_HOUSE_COST, feedPet, buildPetHouse, placePetHouse, removePetHouse, makePetHouseMesh, petHouseDims, petHouseBounds, petHouseYaw, validatePetHousePlacement, petHouseTargetPos, nearestPetHouseToDemolish, rebuildPet, updatePet, placePetPreview, petDistToPlayer, petAggro, clearPetCombat, petHitAnimal, petDieWithPlayer, revivePet, get petHouseMesh() { return petHouseMesh; },
+  WEATHER_DEFS, setWeather, nextWeatherKind, updateWeather, shelteredAt, playerSheltered,
+  exposedRain, campfireRainFactor, COLLECTOR_COST, COLLECTOR_MAX, makeCollectorMesh,
+  validateCollectorPlacement, placeCollector, removeCollector, nearestCollector,
+  nearestCollectorToDemolish, drinkCollector, buildCollector, ANIMAL_DEFS, LOOT_DEFS,
+  get rainGain() { return rainGain; }, get windGain() { return windGain; },
+  get lightningFlash() { return lightningFlash; },
   get hadSave() { return hadSave; }, updateSky, get sunDirNow() { return sunDirNow; }, get sunDuskNow() { return sunDuskNow; }, get sunDawnNow() { return sunDawnNow; }, get sunDeepNow() { return sunDeepNow; }, dawnBlendForCycle, twilightDeepForElev, get flareSmooth() { return flareSmooth; },
   start: () => { started = true; document.body.classList.add('started'); $('title').style.display = 'none'; } };
 
