@@ -2633,3 +2633,66 @@ fly in the sky.
 - `BUILD_VERSION = 86`, labels v86, asset tags `?v=86`,
   `version.json` = 86. Assets unchanged (animals 3,058,035 B,
   textures 930,825 B); index 4,349,651 B at build time.
+
+## v87 -- every placeable uses the ghost flow
+
+Maa: workbench and bed placement had no ghost and dropped the item
+where she was looking; make ALL buildable/placeable things place
+like the rest of building, with move/rotate.
+
+- Inventory of placeables: campfire, furnace, workbench, anvil,
+  bed, sleeping bag (new in this flow), plus pet house (v79) and
+  rainwater collector (v84), plus the building pieces
+  (foundation/wall/window/door/floor/stairs/roof). No other
+  placeable exists in the craft/build menus.
+- All eight props now open the same buildMode ghost: green/red
+  preview built by the same mesh maker as the real object (one
+  geometry source, ghost material swap, no light/embers on the
+  campfire/furnace ghost), reason on the build bar, screen-relative
+  arrow pad in 0.5 m steps (calm v71/v72 aim), Rotate in 90-degree
+  steps, Level +/-, Place/Cancel. Cost is charged only on a valid
+  Place (revalidated at Place time); Cancel/invalid charges
+  nothing. Multiple-item props (campfire/furnace/workbench/anvil,
+  collector) stay in build mode to place another; singletons
+  (bed/bag/pet house) exit after Place so it cannot charge twice,
+  and choosing them again moves them for the same cost, with the
+  old one untouched until Place succeeds (moving onto its own
+  spot is allowed).
+- Support: whole footprint on dry gentle terrain, a foundation
+  deck (level 0) or an upper floor slab (Level +/-; stair opening
+  under any part is invalid), indoors or outdoors. Workbench
+  keeps its rule, now as a red-ghost reason: wholly on a
+  foundation or floor, never bare terrain (old ground workbenches
+  from earlier saves still load and work). Walls/windows/doors/
+  stairs on that storey, every other placed prop (including
+  collector and pet house, whose mutual overlap check was also
+  added), resource nodes, fresh water, steep ground and the
+  player standing in the footprint all block with a reason.
+- Demolish now targets every placed prop as well as building
+  pieces, pet house and collector (nearest to the aim point
+  wins), highlights its footprint, refunds half materials
+  (floor), and checks refund slot room first. A furnace with a
+  smelting queue refuses demolish until it finishes. Demolishing
+  bed/bag clears the respawn point.
+- Save format preserved: bed/bag/pet house/collector/stations
+  unchanged; campfires gain an optional 4th yaw value (old
+  3-value saves load with yaw 0). Existing bases/props load
+  exactly where they were.
+- Validation: module + both bundles `node --check` OK, 211 IDs,
+  no duplicates, no `?v=86` tags. Harness on the real extracted
+  placement code 57/57 PASS: every prop valid on terrain (workbench
+  refused there with reason), foundation and upper-floor placement,
+  partial foundation and stair-opening refusal, wall/stairs/prop/
+  collector/pet-house/node/player/cost/water/steep refusal,
+  singleton move onto own spot, rotate footprint swap, demolish
+  candidate + half refunds + bed/bag respawn clearing, and static
+  checks that every craft/build button opens the ghost without
+  paying, Place validates before paying, and no instant
+  front-placement code remains. No in-game screenshot obtained
+  (headless Chrome policy-blocked) -- Maa's Pixel check: ghost for
+  workbench and bed first (green/red + reason), arrows/Rotate/
+  Level on each prop indoors and on an upper floor, Place/Cancel
+  cost behaviour, moving bed/bag, demolishing each prop, v87 label.
+- `BUILD_VERSION = 87`, labels v87, asset tags `?v=87`,
+  `version.json` = 87. Assets unchanged (animals 3,058,035 B,
+  textures 930,825 B).
