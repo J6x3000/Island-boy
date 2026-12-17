@@ -3015,3 +3015,74 @@ camera inside the cave wall, and the torch held the wrong way.
   torch alone, craft the Lantern Helmet, sword + lantern in the
   tunnel/chamber/boss fight, model over hair/hat/armor male/female,
   toggle pill/T, fuel drain/refill, v94 label.
+
+## v95 — storage chests (Maa design)
+
+- Two new ghost deployables, placed exactly like every other
+  placeable (arrows/Rotate/Level/Place, green/red with reason, cost
+  only on Place, indoors on foundation/floor and upper storeys
+  included, solid collision, overlap checks both ways):
+  - **Small Storage Chest** — Maa's recipe, wood + fiber only:
+    **12 wood + 6 fiber**, **12 slots, stacks of 250**.
+  - **Large Storage Chest** — metal bars + wood + fiber:
+    **4 metal bars + 20 wood + 8 fiber**, **24 slots, stacks of
+    500**, iron straps and a brass lock.
+  Up to 48 chests. Plank body with battens, corner posts, feet,
+  side handles and a lid that swings open while the panel is up
+  (and shuts when Maa walks away). One mesh source for ghost and
+  placed chest; no old/second layer.
+- **USE at a chest opens the transfer panel** (corner X and Close,
+  Escape closes, walking away auto-closes): your hotbar/backpack
+  items on top, chest slots below, **Move 1 / 10 / all** amount
+  toggle, tap yours to store, tap a chest slot to take, plus
+  Deposit all / Take all. Resources (food and bandages included)
+  stack and split across slots at the stack cap; depositing tops
+  up existing stacks first. Taking a new stack needs a free
+  hotbar/backpack slot, exactly like gathering; taking into an
+  existing carried stack always works.
+- **Unique tools are storable too** and really leave Maa's
+  ownership while stored, freeing their carried slot: metal
+  axe/pickaxe tier and waterskin charges are kept in the slot and
+  restored on withdrawal; an equipped tool goes back to bare
+  hands, a stored torch goes out, storing the rod cancels
+  fishing, and a duplicate tool cannot be withdrawn while Maa
+  already carries one. Worn clothes, armor, backpack and Lantern
+  Helmet stay on the body. Chest contents autosave with each
+  chest (sanitized on load; old saves have no chests) and survive
+  death/beach respawn.
+- **Move chest** in its own menu repositions it through the same
+  ghost with contents inside and no charge; the old spot stays
+  until Place succeeds, and it may overlap its own current spot.
+  **Demolish works only once a chest is empty** (ghost shows the
+  reason, contents are never silently destroyed) and refunds half
+  — small 6 wood + 3 fiber, large 2 metal bars + 10 wood + 4
+  fiber — single-use like every other demolish (v88 rule).
+- `BUILD_VERSION = 95`, labels v95, asset tags `?v=95`,
+  `version.json` = 95.
+- Validation: module + both bundles `node --check` OK, 228 IDs no
+  duplicates, 473 functions no duplicates, no `?v=94` tags.
+  Harness on the real extracted transfer code 54/54 PASS: recipes
+  and capacities, 600 wood splitting 250/250/100 in a small chest
+  and 500/500/200 in a large, partial Move-10 deposit topping up
+  the partial stack first, partial/full withdrawal, withdrawal
+  blocked with no carried slot for a new stack, metal axe deposit
+  clearing ownership/equipped slot and restoring tier, pickaxe
+  tier and waterskin charges preserved, duplicate-tool guard,
+  full chest rejecting a new item but topping up, Deposit all /
+  Take all, save-slot sanitizing (bad item, stack clamp, tool
+  meta clamps), demolish refused non-empty with no refund, empty
+  demolish half refund exactly once for both sizes. Placement
+  harness 10/10 PASS: terrain, rotated large, upper-floor deck,
+  missing floor, unaffordable, overlap with another chest, move
+  onto own spot and elsewhere with no materials, 48-chest cap.
+  Static wiring checks PASS (craft/build buttons both panels,
+  panel X/amount/Deposit/Take/Move bindings, save/load/attach,
+  USE + prompt priority after loot, demolish guard, collision,
+  collector/pet-house overlap, Help, exports, version). No
+  in-game screenshot obtained (headless Chrome policy-blocked) --
+  Maa's Pixel check: craft and ghost-place both chests indoors
+  and out (arrows/Rotate/Level), USE opens panel with lid swing,
+  Move 1/10/all both ways, Deposit/Take all, store a metal tool
+  and waterskin and take them back, walk-away auto-close, Move
+  chest with contents, demolish refused non-empty then half
+  refund empty, reload keeps contents, v95 label.
