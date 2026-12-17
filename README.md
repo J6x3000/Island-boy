@@ -2777,3 +2777,66 @@ like the rest of building, with move/rotate.
   rotate, v89 label.
 - `BUILD_VERSION = 89`, labels v89, asset tags `?v=89`,
   `version.json` = 89. Assets unchanged.
+
+## v90 — secret cave treasure, Alpha Stalker boss, Ancient Greatsword
+
+- Maa's design: a hidden cave in the NW highland cliff (bones +
+  crystal glint at the mouth), crystal-lit tunnel, night stalkers
+  inside, and an especially big scary boss guarding a treasure
+  chest with a strong big sword. Hint for Maa: rocky northwest
+  highlands, look for bones and a faint crystal glint.
+- Interior is a sealed tunnel (3.4 m wide) + chamber (17x15 m,
+  6.8 m ceiling) far from the island, entered by USE at the mouth,
+  so terrain, base and saves are untouched. Daylight dies with
+  depth (sun/hemi/moon/rim/fog/exposure scaled in updateSky);
+  torch, 3 crystal point lights and the chest glow carry it.
+  Rain/weather sheltered, ambience muffled, building disabled,
+  camera boom capped inside, cave-wall clamp with sliding.
+- Cave pack per loot cycle: 3 night stalkers (tunnel + chamber)
+  and the Alpha Stalker boss. Boss model: Polyfork Wolf CC BY 4.0
+  modified (welded, smooth normals, shadow repaint, resampled/
+  quantized, 2,874 tris, Idle/Walk/Run; glowing red eyes + bone
+  spine spikes in code), scaled x2.45 (~2.6 m head height, 3.3 m
+  long), 60 HP, 16 dmg before armor, procedural lunge, big health
+  bar, drops 3 metal bars + 2 leather + 2 fat. Honest limit:
+  smooth stylized low-poly like the other Polyfork animals, not
+  photorealistic; no free photorealistic rigged monster with a
+  redistribution-safe licence was found (Quaternius CC0 monsters
+  are blocky, Sketchfab CC BY monsters need account download and
+  are far heavier).
+- Treasure chest: first open grants the Ancient Greatsword
+  (1.62 m, broad rune blade, crystal guard; 8 damage, 3.4 m reach,
+  0.48 s swing, held straight in the fist in third + first person,
+  auto-switch prefers it) + 4 metal bars + 2 bandages + 3 leather.
+  Chest refills every 3 in-game days (resources only after the
+  sword) and the pack + boss return with it; dead pack stays dead
+  until refill, fleeing/dying heals the boss, full pack never
+  loses treasure (checked before opening). State saved in
+  state.cave; old saves default to an unlooted cave. Greatsword
+  survives save/load and drops on the corpse like other tools.
+- Buddy follows into the cave and fights the pack/boss; the
+  rainbow dragon waits on the ground outside the entrance and
+  cannot breathe through cave rock. Outside night stalkers pace
+  around the entrance instead of following underground; a night
+  starting underground spawns its pack on exit.
+- `BUILD_VERSION = 90`, labels v90, asset tags `?v=90`,
+  `version.json` = 90. Boss GLB added to assets-animals.js.
+- Validation (Maa asked to test everything before upload): module +
+  both bundles `node --check` OK, 211 IDs no duplicates, no `?v=89`
+  tags. Logic harness on the real extracted cave code 36/36 PASS
+  (entrance prompt/enter/exit, tunnel+chamber clamp, darkness,
+  pack spawn/no duplicates, stalker aggro+attack, boss chamber
+  aggro, chest locked while boss alive, flee heals boss, pet in/out,
+  greatsword 8 dmg = 8 hits, full-pack no-loss, loot+auto-equip,
+  cooldown, day+3 refill pack+boss+resources, death reset, dragon
+  waits outside; harness caught and fixed a refill-cycle bug and a
+  clamp edge). Asset/geometry check 19/19 PASS (boss GLB in bundle,
+  Idle/Walk/Run, skin, CC BY copyright in GLB, 2.62 m scaled head
+  height; greatsword 2.08 m overall measured, grip at origin blade
+  +Y; version/hooks/Help present). No in-game screenshot obtained
+  (headless Chrome policy-blocked) -- Maa's Pixel check: find the
+  NW highland mouth (bones/crystal glint), enter/exit, tunnel and
+  chamber dark with/without torch, crystals, 3 stalkers, boss
+  fight + Buddy inside, dragon waits outside, chest loot/cooldown,
+  greatsword held first/third person male/female, camera in tunnel
+  and chamber, save/reload inside cave, death/respawn, v90 label.
