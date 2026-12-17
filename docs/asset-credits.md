@@ -149,3 +149,11 @@ The Quaternius CC0 dog/cat integrated in v63 were replaced in v66
   patterns painted as vertex colours over these base models, with
   the models' eye/nose/tongue detail colours preserved; no external
   breed assets.
+
+## v78 night stalker (procedural, no external asset)
+
+The night stalker is original procedural geometry generated in
+code (low-segment smooth capsules/spheres/cones, dark shadow
+materials, emissive red eyes) with procedural WebAudio
+growl/hiss sounds. No external model or sound asset is shipped;
+nothing to credit.
