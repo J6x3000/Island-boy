@@ -196,7 +196,7 @@
 <div id="deathShade"></div>
 <div id="tripFx"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v72 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v73 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -353,7 +353,7 @@
   <p><b>Companion:</b> your dog or cat follows you around the island. Feed it <b>raw meat</b> (chicken, pig or cow) with <b>USE</b> when it is close — watch its pink hunger bar under ARMOR. It fights beside you: when you attack an animal, or one attacks you, your companion rushes in to bite or scratch the same target. It has no health of its own and cannot be killed separately — it only falls when you die, and revives beside you when you respawn. A hungry pet slows down and sits. Build it a <b>dog house / cat house</b> (12 wood + 6 fiber + 2 leather, Craft or Build menu) and it will return there to sleep at night. Change species, breed, name, coat and size any time from the pause menu (Character).</p>
   <p><b>Pet models:</b> Dog by Polyfork (https://polyfork.dev/asset/dog-base) and Cat by Polyfork (https://polyfork.dev/asset/cat-option-b-base), CC BY 4.0, modified (welded, smooth normals, keyframe resample, attribute quantization); breed coats are painted onto the model surface in code.</p>
   <p><b>Craft &amp; build:</b> stone axe, torch, campfire, fiber clothing (shirt, pants, hat — each piece keeps you warmer at night), and a sleeping bag or bed to set your respawn point. Starting a new game opens character customization automatically; change your look later from the pause menu (Character). Your island autosaves as you play.</p>
-  <p><b>Building:</b> Build menu (B) — foundation, wall, window wall, door, floor, stairs and roof, up to <b>10 storeys</b> tall. A ghost preview shows where the piece goes (green = can place); press <b>Place</b> to confirm. The arrow pad nudges the ghost one grid step in the screen direction of the arrow, whatever way the camera faces (hold to repeat slowly), Rotate turns walls/stairs, Level +/- aims at higher storeys, and you keep moving, turning and sprinting normally while building. Walls stand on foundation/floor edges, floors and roofs need walls below, and adjacent roofs join into one unified roof. Stairs climb through a <b>stair opening</b> that automatically appears in the floor or roof above them (and closes again if you demolish the stairs). Doors open/close with USE — a closed door keeps animals, even trip-hostile ones, outside. Demolish refunds half the materials but refuses to remove pieces that hold others up.</p>
+  <p><b>Building:</b> Build menu (B) — foundation, wall, window wall, door, floor, stairs and roof, up to <b>10 storeys</b> tall. A ghost preview shows where the piece goes (green = can place); press <b>Place</b> to confirm. The arrow pad nudges the ghost one grid step in the screen direction of the arrow, whatever way the camera faces (hold to repeat slowly), Rotate turns walls/stairs, Level +/- aims at higher storeys, and you keep moving, turning and sprinting normally while building. Walls stand on foundation/floor edges, floors and roofs need walls below, and adjacent roofs join into one unified roof. Stairs climb through a <b>stair opening</b> that automatically appears in the floor or roof above them (and closes again if you demolish the stairs). Doors open/close with USE — a closed door keeps animals, even trip-hostile ones, outside. Demolish refunds half the materials but refuses to remove pieces that hold others up. Inside a house the third-person camera pulls in close, and any wall, floor or roof that would block your view of yourself fades out until it no longer does.</p>
   <p><b>Death &amp; respawn:</b> if your health hits zero you die — there is no auto-respawn. Choose where to wake: your bed (10 s, keep items), your sleeping bag (30 s, keep items), or the beach (20 s, but everything you carried stays on your corpse where you fell — walk back and loot it with USE). Your look, worn clothes and armor stay with you either way.</p>
   <p id="glbDiag"><b>Character:</b> loading…</p>
   <button class="closeBtn" id="helpClose">Close</button>
@@ -419,14 +419,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v72 · GLB…</div>
+  <div class="ver" id="titleVer">v73 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=72"></script>
-<script src="assets-animals.js?v=72"></script>
+<script src="assets-textures.js?v=73"></script>
+<script src="assets-animals.js?v=73"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 72;
+const BUILD_VERSION = 73;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -5598,6 +5598,8 @@ const BUILD_DEFS = {
 };
 const buildings = [];            // {t,gx,gz,l,d,baseY,open,group,doorPivot}
 const buildMap = new Map();      // occupancy key -> piece
+const camFadedPieces = new Set(); // pieces faded by the indoor camera (v73)
+const camFadeMats = new Map();    // original material -> faded clone
 let buildMode = null;            // {type,dir,level,offX,offZ,demolish,cellX,cellZ,valid,reason,piece}
 let ghostGroup = null, ghostKey = '', demolishHi = null;
 
@@ -5965,6 +5967,7 @@ function makePieceMesh(p, ghostMat) {
   return g;
 }
 function rebuildPieceMesh(p) {
+  p._camFaded = false; camFadedPieces.delete(p); // fresh mesh, not faded
   if (p.group) scene.remove(p.group);
   p.group = makePieceMesh(p);
   scene.add(p.group);
@@ -6121,6 +6124,7 @@ function removePiece(p, refund) {
   const i = buildings.indexOf(p);
   if (i < 0) return;
   buildings.splice(i, 1);
+  p._camFaded = false; camFadedPieces.delete(p);
   buildMap.delete(buildKey(p.t, p.gx, p.gz, p.l, p.d));
   if (p.group) scene.remove(p.group);
   if (refund) {
@@ -9842,6 +9846,163 @@ function cameraBoomLimit(fromX, fromZ, toX, toZ) {
   return tMin;
 }
 
+// ---------- v73 indoor third-person camera ----------
+// Maa inside his house saw only brown wall filling the screen. Causes:
+// the boom only tested walls in 2D at feet height (roof/floor slabs
+// never shortened it), its minimum distance (1.4 m) pushed the camera
+// through/behind the wall of a 1x1 house or when standing near a wall,
+// and the smoothed camera lerped through walls. Now the boom is a 3D
+// segment test against wall/window/door/floor/roof/foundation boxes:
+// with room to spare the camera pulls in front of the obstruction;
+// in a tight interior (hit closer than 2.3 m) it stays back at a
+// readable distance and the obstructing pieces fade to a ghost, so
+// the survivor stays visible in the centre. Fading is also applied
+// from the camera's actual (lerping) position, so passing through a
+// wall never fills the screen, and pieces are restored as soon as
+// they stop blocking. First person / preview restore everything.
+function pieceCamBounds(p) {
+  const cx = p.gx * CELL, cz = p.gz * CELL, surfY = p.baseY + p.l * STOREY;
+  if (p.t === 'wall' || p.t === 'window' || p.t === 'door') {
+    const seg = wallSegment(p), t = 0.17; // wall thickness + battens/posts
+    return { minX: Math.min(seg.x1, seg.x2) - t, maxX: Math.max(seg.x1, seg.x2) + t,
+      minY: surfY, maxY: surfY + STOREY,
+      minZ: Math.min(seg.z1, seg.z2) - t, maxZ: Math.max(seg.z1, seg.z2) + t };
+  }
+  if (p.t === 'floor') return { minX: cx - CELL / 2, maxX: cx + CELL / 2,
+    minY: surfY - 0.46, maxY: surfY, minZ: cz - CELL / 2, maxZ: cz + CELL / 2 };
+  if (p.t === 'roof') return { minX: cx - CELL / 2 - 0.3, maxX: cx + CELL / 2 + 0.3,
+    minY: surfY - 0.05, maxY: surfY + 1.4, minZ: cz - CELL / 2 - 0.3, maxZ: cz + CELL / 2 + 0.3 };
+  if (p.t === 'foundation') return { minX: cx - CELL / 2, maxX: cx + CELL / 2,
+    minY: surfY - 2.9, maxY: surfY, minZ: cz - CELL / 2, maxZ: cz + CELL / 2 };
+  return null; // stairs: open structure, never blocks the whole view
+}
+function segBoxHitT(a, b, box) {
+  // slab method; returns entry t in [0,1] (0 if a is inside) or null
+  let t0 = 0, t1 = 1;
+  for (const ax of ['x', 'y', 'z']) {
+    const lo = box['min' + ax.toUpperCase()], hi = box['max' + ax.toUpperCase()];
+    const d = b[ax] - a[ax];
+    if (Math.abs(d) < 1e-9) { if (a[ax] < lo || a[ax] > hi) return null; continue; }
+    let ta = (lo - a[ax]) / d, tb = (hi - a[ax]) / d;
+    if (ta > tb) { const tmp = ta; ta = tb; tb = tmp; }
+    t0 = Math.max(t0, ta); t1 = Math.min(t1, tb);
+    if (t0 > t1) return null;
+  }
+  return t0;
+}
+function pieceCamHit(p, a, b) {
+  const box = pieceCamBounds(p);
+  if (!box) return null;
+  const t = segBoxHitT(a, b, box);
+  if (t === null) return null;
+  const hx = a.x + (b.x - a.x) * t, hy = a.y + (b.y - a.y) * t, hz = a.z + (b.z - a.z) * t;
+  const surfY = p.baseY + p.l * STOREY;
+  // real openings do not block: open doorway, window glass, stair hatch
+  if (p.t === 'door' && p.open) {
+    const along = p.d === 1 ? Math.abs(hz - p.gz * CELL) : Math.abs(hx - p.gx * CELL);
+    if (along < 0.55 && hy < surfY + 2.25) return null;
+  }
+  if (p.t === 'window') {
+    const along = p.d === 1 ? Math.abs(hz - p.gz * CELL) : Math.abs(hx - p.gx * CELL);
+    if (along < 0.575 && hy > surfY + 1.045 && hy < surfY + 2.195) return null;
+  }
+  if ((p.t === 'floor' || p.t === 'roof') && inOpening(p, hx, hz)) return null;
+  return { p, t, x: hx, y: hy, z: hz };
+}
+function buildingCameraHit(a, b) {
+  let best = null;
+  const len = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+  for (const p of buildings) {
+    if (Math.abs(p.gx * CELL - a.x) > 11 || Math.abs(p.gz * CELL - a.z) > 11) continue;
+    const hit = pieceCamHit(p, a, b);
+    if (hit && (!best || hit.t < best.t)) best = hit;
+  }
+  if (best) best.dist = best.t * len;
+  return best;
+}
+function fadedCamMat(mat) {
+  let f = camFadeMats.get(mat);
+  if (!f) {
+    f = mat.clone();
+    f.transparent = true;
+    f.opacity = Math.min(mat.opacity === undefined ? 1 : mat.opacity, 0.16);
+    f.depthWrite = false;
+    camFadeMats.set(mat, f);
+  }
+  return f;
+}
+function setPieceCamFaded(p, on) {
+  if (!!p._camFaded === on) return;
+  p._camFaded = on;
+  if (on) camFadedPieces.add(p); else camFadedPieces.delete(p);
+  if (!p.group) return;
+  p.group.traverse(o => {
+    if (!o.isMesh) return;
+    if (on) {
+      if (o.userData._camMat === undefined) {
+        o.userData._camMat = o.material;
+        o.userData._camShadow = o.castShadow;
+      }
+      o.material = fadedCamMat(o.userData._camMat);
+      o.castShadow = false;
+    } else if (o.userData._camMat !== undefined) {
+      o.material = o.userData._camMat;
+      o.castShadow = o.userData._camShadow;
+      delete o.userData._camMat;
+      delete o.userData._camShadow;
+    }
+  });
+}
+function updateCameraOcclusion(camPos, aimPos, enabled) {
+  if (!enabled || !camPos || !aimPos) {
+    for (const p of [...camFadedPieces]) setPieceCamFaded(p, false);
+    return 0;
+  }
+  const want = new Set();
+  const segLen = Math.hypot(aimPos.x - camPos.x, aimPos.y - camPos.y, aimPos.z - camPos.z);
+  for (const p of buildings) {
+    const cx = p.gx * CELL, cz = p.gz * CELL;
+    if (Math.abs(cx - aimPos.x) > 10 || Math.abs(cz - aimPos.z) > 10) continue;
+    const box = pieceCamBounds(p);
+    if (!box) continue;
+    const hit = pieceCamHit(p, camPos, aimPos);
+    // piece between camera and survivor, near enough to matter
+    if (hit && (1 - hit.t) * segLen <= 5.2) { want.add(p); continue; }
+    // piece right against the camera (fills the screen edge / camera
+    // inside its box) even if the centre ray misses it
+    const qx = clamp(camPos.x, box.minX, box.maxX);
+    const qy = clamp(camPos.y, box.minY, box.maxY);
+    const qz = clamp(camPos.z, box.minZ, box.maxZ);
+    const dx = qx - camPos.x, dy = qy - camPos.y, dz = qz - camPos.z;
+    // only if it is in front of the camera (a wall behind the camera
+    // inside a larger house must stay solid) or the camera is inside it
+    const facing = dx * (aimPos.x - camPos.x) + dy * (aimPos.y - camPos.y) +
+      dz * (aimPos.z - camPos.z);
+    if (dx * dx + dy * dy + dz * dz < 0.55 * 0.55 && facing >= 0 &&
+        Math.hypot(cx - aimPos.x, cz - aimPos.z) <= 6) want.add(p);
+  }
+  for (const p of [...camFadedPieces]) if (!want.has(p)) setPieceCamFaded(p, false);
+  for (const p of want) setPieceCamFaded(p, true);
+  return want.size;
+}
+// Desired third-person boom length from origin along dir (unit vector).
+// Returns {dist, fade, hitDist}: pull in front of obstructions when
+// there is room; in tight interiors stay back and fade instead.
+function thirdPersonCamDist(origin, dir) {
+  const FULL = 7.6;
+  const desired = { x: origin.x + dir.x * FULL, y: origin.y + dir.y * FULL, z: origin.z + dir.z * FULL };
+  const hit = buildingCameraHit(origin, desired);
+  let dist = FULL, fade = false;
+  if (hit) {
+    if (hit.dist >= 2.3) dist = hit.dist - 0.35;
+    else { dist = clamp(hit.dist + 1.7, 2.7, 4.3); fade = true; }
+  }
+  // trees / rocks still shorten the boom (existing 2D test)
+  const treeT = cameraBoomLimit(origin.x, origin.z, desired.x, desired.z);
+  if (treeT < 1) dist = Math.min(dist, Math.max(1.15, FULL * treeT - 0.25));
+  return { dist, fade, hitDist: hit ? hit.dist : null };
+}
+
 // ---------- day / night ----------
 const CYCLE_LEN = 600, DAY_FRAC = 0.65;
 const skyDayTop = new THREE.Color(0x5d8fae), skyDayHor = new THREE.Color(0xdfe7e2);
@@ -10526,18 +10687,23 @@ function animate() {
     if (!keys.KeyW && !keys.KeyA && !keys.KeyS && !keys.KeyD && Math.hypot(joyVec.x, joyVec.y) <= 0.12)
       state.yaw = Math.atan2(fwd.x, fwd.z);
   } else {
-    let camDist = 7.6;
-    const boomT = cameraBoomLimit(player.position.x, player.position.z,
-      player.position.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist,
-      player.position.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist);
-    camDist = Math.max(1.4, camDist * boomT);
-    const cx = player.position.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist;
-    const cz = player.position.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist;
-    let cy = player.position.y + 1.7 + Math.sin(camPitch) * camDist;
+    // v73: 3D boom + occlusion fade so the survivor stays visible
+    // inside a house (see thirdPersonCamDist / updateCameraOcclusion).
+    const origin = { x: player.position.x, y: player.position.y + 1.7, z: player.position.z };
+    const dir = { x: Math.sin(camYaw) * Math.cos(camPitch), y: Math.sin(camPitch),
+      z: Math.cos(camYaw) * Math.cos(camPitch) };
+    const camDist = thirdPersonCamDist(origin, dir).dist;
+    const cx = origin.x + dir.x * camDist;
+    const cz = origin.z + dir.z * camDist;
+    let cy = origin.y + dir.y * camDist;
     cy = Math.max(cy, terrainH(cx, cz) + 0.55);
     camera.position.lerp(new THREE.Vector3(cx, cy, cz), started ? Math.min(1, dt * 7) : 1);
     camera.lookAt(player.position.x, player.position.y + 1.55, player.position.z);
+    updateCameraOcclusion(camera.position,
+      { x: player.position.x, y: player.position.y + 1.55, z: player.position.z }, true);
   }
+  if (lookPreview || (state.view === 'first' && started))
+    updateCameraOcclusion(null, null, false); // first person / preview unchanged
   if (tripIntensityNow > 0) camera.rotation.z += Math.sin(elapsed * 1.05) * 0.055 * tripIntensityNow;
   sky.position.copy(camera.position);
   renderer.render(scene, camera);
@@ -10557,7 +10723,7 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   validatePlacement, addPiece, removePiece, canDemolish, groundHeightAt, playerStorey,
   nearestDoor, toggleDoor, lineBlockedByBuilding, resolveBuildingCollisions, openingBelow,
   inOpening, serializeBuildings, BUILD_DEFS, CELL, STOREY, MAX_STOREY,
-  get buildMode() { return buildMode; }, get grounded() { return grounded; }, updateAnimals, hitAnimal, animalTarget, collectLoot, cookMeat, eatMeat, nearestLoot, nearestCampfireDist, spawnLoot, resolveCollisions, cameraBoomLimit, collidersNear, die, damagePlayer, chooseRespawn, doRespawn, placeBed, placeSleepingBag, collectCorpse, nearestCorpse, showDeathOverlay, buildBed, buildSleepingBag, PLAYER_R, scene, renderer,
+  get buildMode() { return buildMode; }, get grounded() { return grounded; }, updateAnimals, hitAnimal, animalTarget, collectLoot, cookMeat, eatMeat, nearestLoot, nearestCampfireDist, spawnLoot, resolveCollisions, cameraBoomLimit, buildingCameraHit, thirdPersonCamDist, updateCameraOcclusion, pieceCamBounds, camFadedPieces, collidersNear, die, damagePlayer, chooseRespawn, doRespawn, placeBed, placeSleepingBag, collectCorpse, nearestCorpse, showDeathOverlay, buildBed, buildSleepingBag, PLAYER_R, scene, renderer,
   vegetationStats, setVegetationDensity, decorColliders,
   ITEM_DEFS, addItem, canGainItem, canCraftOutput, findItem, inHotbar, freeSlots, ensureItemSlot, syncInventorySlots, migrateInventory, equipItem, selectHotbarIndex, selectSlot, tapInvSlot, renderHotbar, renderInvGrids, craftSpear, craftBackpack, SPEAR_REACH, SPEAR_DAMAGE, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, FRESH_BODIES, freshNorm, streamInfo, isFreshWaterAt, waterYAt, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, get glbActive() { return glbActive; }, FACE_GLB, FACE_SHAPE, applyFaceMorph, get faceMorphStats() { return faceMorphStats; }, hairClumpMesh, beardClumpMesh, makeHairGeometry, makeBeardGeometry, updateHairBeardClumps, faceDetailG, faceDetailParts, updateFaceDetail, headG, beardSegs, mustacheWings, get lookYawOffset() { return lookYawOffset; }, get lookFaceZoom() { return lookFaceZoom; }, ANIMAL_HOMES, animalSpawnPos, animalResetPose, animalPlay, animalGlbStatus, get glbError() { return glbError; }, get glbGender() { return glbGender; }, get glbCurrent() { return glbCurrent; }, glbEnsure, updateGlb, TEX, HAIR_STYLES, FACE_NAMES, BODY_NAMES, BODY_DEFS, BEARD_STYLES, GENDERS, paintFace, hairExtra, femaleTopG, beardG, clothingWarmth, craftClothing, ARMOR_DEFS, armorValue, reducedAttackDamage, craftArmor, armorParts, craftBandage, useBandage, BANDAGE_COST, BANDAGE_HEAL, BANDAGE_TIME, get bandageHealLeft() { return bandageHealLeft; }, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
   startGame, beginNewGameCustomization,
