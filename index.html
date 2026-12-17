@@ -211,7 +211,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v84 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v89 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -443,14 +443,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v88 · GLB…</div>
+  <div class="ver" id="titleVer">v89 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=88"></script>
-<script src="assets-animals.js?v=88"></script>
+<script src="assets-textures.js?v=89"></script>
+<script src="assets-animals.js?v=89"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 88;
+const BUILD_VERSION = 89;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -4037,24 +4037,100 @@ spearG.rotation.set(Math.PI - 0.45, 0, -0.18);
 spearG.visible = false;
 armR.el.add(spearG);
 
-// makeshift backpack worn on the back (fiber + leather, visible model)
+// Makeshift backpack (fiber + leather), rebuilt in v89 from Maa's
+// female screenshot: the old pack was a 0.65 m tall narrow sack whose
+// top/bedroll reached the head, hung behind the back, and whose
+// "straps" were two big green torus rings floating beside the
+// shoulders. The group origin is now the pack centre. On the
+// procedural torso it sits at local y 0.26; on the GLB it is placed
+// explicitly on Spine2 (see glbRegisterOverlays), whose origin is
+// lower on the female skeleton, so one measured size -- 0.34 wide,
+// 0.45 tall, 0.185 deep -- ends below the neck and above the hips
+// on both genders instead of inheriting male torso coordinates.
+// Straps are real tubes following the body: pack top -> over the
+// shoulder -> down the chest -> under the arm -> pack bottom.
 const backpackG = new THREE.Group();
+backpackG.position.set(0, 0.26, 0);
+const backpackBodyG = new THREE.Group(); backpackG.add(backpackBodyG);
+const backpackStrapG = new THREE.Group(); backpackG.add(backpackStrapG);
 {
-  const body = capsule(0.185, 0.28, new THREE.MeshStandardMaterial({ color: 0x7d5533, roughness: 1 }));
-  body.scale.set(1.05, 1, 0.62); body.position.set(0, 0.3, -0.24); body.castShadow = true; backpackG.add(body);
-  const flap = capsule(0.17, 0.13, new THREE.MeshStandardMaterial({ color: 0x9a6b42, roughness: 1 }));
-  flap.scale.set(1.05, 0.8, 0.55); flap.position.set(0, 0.5, -0.26); flap.castShadow = true; backpackG.add(flap);
-  const pocket = capsule(0.1, 0.11, new THREE.MeshStandardMaterial({ color: 0x5d3d22, roughness: 1 }));
-  pocket.scale.set(1, 1, 0.5); pocket.position.set(0, 0.18, -0.35); backpackG.add(pocket);
+  const leather = new THREE.MeshStandardMaterial({ color: 0x7d5533, roughness: 1 });
+  const leatherLight = new THREE.MeshStandardMaterial({ color: 0x9a6b42, roughness: 1 });
+  const leatherDark = new THREE.MeshStandardMaterial({ color: 0x5d3d22, roughness: 1 });
+  const strapMat = new THREE.MeshStandardMaterial({ color: 0x66713f, roughness: 1 });
+  const body = capsule(0.165, 0.12, leather);
+  body.scale.set(1.03, 1, 0.56); body.castShadow = true; backpackBodyG.add(body);
+  const flap = capsule(0.155, 0.07, leatherLight);
+  flap.scale.set(1.02, 0.62, 0.52); flap.position.set(0, 0.098, -0.018); // top flush with pack body, not a lid above it
+  flap.castShadow = true; backpackBodyG.add(flap);
+  const pocket = capsule(0.095, 0.07, leatherDark);
+  pocket.scale.set(1, 1, 0.45); pocket.position.set(0, -0.105, -0.082);
+  pocket.castShadow = true; backpackBodyG.add(pocket);
+  // closure straps + buckles lying on the outer face, not rings
   for (const sx of [-1, 1]) {
-    const strap = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.022, 6, 14),
-      new THREE.MeshStandardMaterial({ color: 0x6d9a52, roughness: 1 }));
-    strap.position.set(sx * 0.16, 0.42, -0.08); strap.rotation.y = Math.PI / 2.4; backpackG.add(strap);
+    const closure = capsule(0.016, 0.24, strapMat);
+    closure.scale.set(1, 1, 0.45); closure.position.set(sx * 0.085, 0.015, -0.098);
+    backpackBodyG.add(closure);
+    const buckle = detailMesh(new THREE.BoxGeometry(0.045, 0.035, 0.016), DETAIL.brass, sx * 0.085, -0.055, -0.108);
+    backpackBodyG.add(buckle);
   }
-  const roll = capsule(0.07, 0.27, new THREE.MeshStandardMaterial({ color: 0x8a9a5b, roughness: 1 }));
-  roll.rotation.z = Math.PI / 2; roll.position.set(0, 0.62, -0.24); backpackG.add(roll);
+  for (const sx of [-1, 1]) {
+    const pts = [
+      [sx * 0.110, 0.185, -0.165], // sewn to the pack top
+      [sx * 0.132, 0.238, -0.070], // up the shoulder blade
+      [sx * 0.138, 0.250, 0.012],  // over the shoulder (trap slope)
+      [sx * 0.130, 0.120, 0.108],  // down the chest
+      [sx * 0.156, -0.040, 0.058], // ribs
+      [sx * 0.164, -0.130, -0.028],// under the arm
+      [sx * 0.140, -0.190, -0.155] // sewn to the pack bottom
+    ].map(p => new THREE.Vector3(...p));
+    const strap = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 36, 0.017, 8), strapMat);
+    strap.castShadow = true; strap.name = sx < 0 ? 'backpackStrapL' : 'backpackStrapR';
+    backpackStrapG.add(strap);
+    const chestBuckle = detailMesh(new THREE.BoxGeometry(0.040, 0.032, 0.014), DETAIL.brass, sx * 0.142, -0.005, 0.088);
+    chestBuckle.rotation.set(-0.25, sx * 0.35, sx * 0.15); backpackStrapG.add(chestBuckle);
+  }
   backpackG.visible = false;
   torso.add(backpackG);
+}
+// Fit the pack against the outermost worn layer. The pack front is
+// parked ~4 mm behind the measured back surface (skin / shirt /
+// armor cuirass), and the straps widen/deepen over shirt and armor
+// (pauldrons included) instead of sinking into them. GLB body
+// shapes already scale the whole skeleton (pack included); the
+// procedural fallback scales straps with the torso and the pack
+// body only part-way, so a heavy shape gets a fitting pack, not a
+// giant one. Called from applyLook, glbApplyLook, refreshViewmodel.
+function updateBackpackFit() {
+  if (typeof state === 'undefined' || typeof BODY_DEFS === 'undefined') return;
+  const gender = state.look.gender ? 1 : 0;
+  const B = BODY_DEFS[gender][state.look.body] || [1, 1];
+  const layer = state.armor > 0 ? 2 : state.clothes.shirt ? 1 : 0;
+  const glb = typeof glbActive !== 'undefined' && glbActive;
+  let backZ, strapScale;
+  if (glb) {
+    // back surface in Spine2 space (garment profile measured in v62,
+    // Spine2 origin male z-0.027 / female z+0.010): male back is
+    // closer to the bone origin than female, hence the gender term
+    backZ = (gender ? -0.108 : -0.070) - [0, 0.012, 0.032][layer];
+    strapScale = [[1, 1, 1], [1.03, 1.05, 1.05], [1.08, 1.12, 1.13]][layer];
+    strapScale[1] *= gender ? 1 : 1.08; // male trap slope sits higher over Spine2
+    backpackBodyG.scale.set(1, 1, 1);
+    // chest front sits further from Spine2 on the male skeleton
+    backpackStrapG.position.set(0, 0, gender ? 0 : 0.030);
+  } else {
+    backZ = -(0.104 * B[1] + [0, 0.010, 0.022][layer]);
+    const ls = [[1, 1.12, 1], [1.03, 1.17, 1.05], [1.08, 1.25, 1.13]][layer];
+    strapScale = [B[0] * ls[0], ls[1], B[1] * ls[2]];
+    backpackBodyG.scale.set(1 + (B[0] - 1) * 0.4, 1, 1 + (B[1] - 1) * 0.55);
+    backpackStrapG.position.set(0, 0, 0);
+  }
+  backpackStrapG.scale.set(...strapScale);
+  const depthHalf = 0.165 * 0.56 * backpackBodyG.scale.z;
+  backpackBodyG.position.set(0, 0, backZ - depthHalf + 0.004);
+  backpackG.userData.fit = { gender, body: state.look.body, layer, glb, backZ,
+    packFrontZ: backpackBodyG.position.z + depthHalf, strapScale: [...strapScale] };
 }
 
 // fishing rod in right hand (slot 9): segmented tapered pole, cork grip,
@@ -4241,6 +4317,7 @@ function refreshViewmodel() {
   swordG.visible = state.sword && state.slot === 11;
   spearG.visible = state.spear && state.slot === 14;
   updateGarmentLayers(); // v62: one shirt/cuirass layer per body type
+  updateBackpackFit(); // v89: pack/straps over the outermost layer
   backpackG.visible = !!state.backpack;
   rodG.visible = state.rod && state.slot === 9;
   $('viewLabel').textContent = fp ? 'First person' : 'Third person';
@@ -4326,7 +4403,7 @@ function glbRegisterOverlays() {
   // inside the forehead with the bun floating at the back of the skull).
   glbOverlay(headG, 'Head', [1.10, 0.94, 1.10], { pos: [0, -0.012, 0.010], rot: [0, 0, 0] }); // v57: shell must clear the GLB crown (was 0.84 scale in applyLook, inside the skull = bald top)
   glbOverlay(shirtG, 'Spine2'); // v62: measured GLB garment, no shrink fit (the 0.94/0.86 fit sank the front into the chest)
-  glbOverlay(backpackG, 'Spine2', [0.92, 0.96, 0.92]);
+  glbOverlay(backpackG, 'Spine2', null, { pos: [0, 0.035, 0], rot: [0, 0, 0] }); // v89: explicit bone-space fit, no attach-preserved male torso coords / shrink
   glbOverlay(pantsG, 'Hips'); // v76: measured seat, no shrink fit (the 0.96/0.88 fit sank it into the pelvis)
   // Sleeves align to the arm bone axis (+Y toward the elbow), not the
   // attach-preserved vertical: the GLB upper arm angles down-out, so a
@@ -4654,6 +4731,7 @@ function glbApplyLook() {
   const B = BODY_DEFS[L.gender][L.body];
   const hScale = L.gender ? 1.07 : 0.99; // female 1.63m -> ~1.74, male 1.81 -> ~1.79
   if (glbRoot) glbRoot.scale.set(Math.min(1.08, 1 + (B[0] - 1) * 0.45), hScale, Math.min(1.10, 1 + (B[1] - 1) * 0.45)); // capped: heavy shape must not squash the GLB into lumps
+  updateBackpackFit(); // v89: gender/layer fit on the skeleton
   const skinHex = SKIN_TONES[L.skin] ?? SKIN_TONES[2];
   const hairHex = HAIR_COLORS[L.hairColor] ?? HAIR_COLORS[1];
   // With a map, colour is a multiplier over the baked texture (skin tex
@@ -5327,7 +5405,7 @@ function applyLook() {
   }
   loin.scale.set(B[4], 1, B[1]);
   if (!glbActive) pantsG.scale.set(B[4], 1, B[1]);
-  if (!glbActive) backpackG.position.z = -0.035 * (B[1] - 1);
+  updateBackpackFit(); // v89: body shape / clothing / armor fit
   const beardRow = document.getElementById('lookBeardRow');
   if (beardRow) beardRow.style.display = L.gender ? 'none' : '';
   shirtG.visible = state.clothes.shirt;
@@ -13481,7 +13559,7 @@ updateSky(); refreshHUD();
   camera.lookAt(player.position.x, player.position.y + 1.55, player.position.z);
 }
 animate();
-window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches, torchLight, handTorch, vmTorch, torchHeldLit, torchEquipped, equippedItem, shirtG, METAL_COSTS, SMELT_TIME, placeFurnace, placeAnvil, placeWorkbench, queueSmelt, updateFurnaces, nearestFurnace, nearestStation, atMetalStation, foundationUnder, buildFurnace, buildAnvil, buildWorkbench, craftStonePickaxe, craftFuel, craftMetalTool, save, load, refreshHUD, refreshViewmodel, animals, lootDrops, buildings, buildMap,
+window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches, torchLight, handTorch, vmTorch, torchHeldLit, torchEquipped, equippedItem, shirtG, backpackG, backpackBodyG, backpackStrapG, updateBackpackFit, METAL_COSTS, SMELT_TIME, placeFurnace, placeAnvil, placeWorkbench, queueSmelt, updateFurnaces, nearestFurnace, nearestStation, atMetalStation, foundationUnder, buildFurnace, buildAnvil, buildWorkbench, craftStonePickaxe, craftFuel, craftMetalTool, save, load, refreshHUD, refreshViewmodel, animals, lootDrops, buildings, buildMap,
   startBuild, cancelBuild, confirmBuild, nudgeBuild, nudgeBuildScreen, buildNudgeDelta, rotateBuild, levelBuild, updateBuildGhost,
   PROP_DEFS, isPropType, isGhostType, propBounds, makePropGhost, placedProps, propLabel, validatePropPlacement, placeProp, removeProp, nearestPropToDemolish, buildCampfire,
   validatePlacement, addPiece, removePiece, canDemolish, groundHeightAt, playerGroundHeightAt, playerStorey,
