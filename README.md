@@ -2696,3 +2696,37 @@ like the rest of building, with move/rotate.
 - `BUILD_VERSION = 87`, labels v87, asset tags `?v=87`,
   `version.json` = 87. Assets unchanged (animals 3,058,035 B,
   textures 930,825 B).
+
+## v88 — collector demolish fix
+
+- Maa bug: demolishing a rainwater collector left it in place and
+  refunded 3 wood + 2 fiber on every repeat, farming wood. Root
+  cause: demolish targeting returns an aim wrapper
+  `{collector, dist, x, z, y}`, and `buildMode.collectorRef` stored
+  that wrapper instead of the real collector, so `removeCollector`
+  filtered state by an object that was never in `state.collectors`
+  and removed no mesh. Targeting now stores `colRef.collector`
+  (and carries `yaw` for the highlight).
+- Single-use refund audit for every demolishable thing: collector,
+  campfire, furnace, workbench, anvil, bed, sleeping bag, pet
+  house and building pieces. Removal functions identity-check the
+  live state/array first and return false without refunding for a
+  stale or repeated target (including a replaced bed/bag
+  singleton); confirm honours that and retargets instead of
+  bursting/toasting/saving a phantom demolish. Collector removal
+  splices `state.collectors` (the same source save, prompt,
+  collision/overlap and placed-props read) and removes/clears its
+  mesh and water mesh.
+- Validation: module + both bundles `node --check` OK, 211 IDs no
+  duplicates, no `?v=87` tags. Harness on the real extracted
+  removal/targeting code 21/21 PASS: collector candidate identity,
+  first demolish removes state/mesh and refunds exactly once
+  (3 wood + 2 fiber, 0 shell), repeat and wrapper demolish refund
+  nothing and it is no longer targeted; campfire/furnace/
+  workbench/anvil/bed/bag/pet house/building piece first-vs-repeat
+  and stale-bed identity. No in-game screenshot obtained
+  (headless Chrome policy-blocked) -- Maa's Pixel check: demolish
+  the collector once, it disappears, second demolish finds
+  nothing there, v88 label.
+- `BUILD_VERSION = 88`, labels v88, asset tags `?v=88`,
+  `version.json` = 88. Assets unchanged.
