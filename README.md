@@ -1966,3 +1966,24 @@ climb further with authored GLTF models later.
   across a boundary, v71 label.
 - `BUILD_VERSION = 71`, labels v71, asset script tags `?v=71`,
   `version.json` 71.
+
+## v72 — slower build ghost (2026-12-17)
+- Maa: v71 arrows/ghost a bit better but still moved a little too fast.
+- Placement slowed noticeably: aim low-pass 0.20 -> 0.34 s, snap
+  hysteresis 0.85 -> 1.05 m past the boundary, candidate dwell
+  0.16 -> 0.28 s, and walking-driven cell changes rate-limited to
+  one per 0.35 s. Arrow hold: initial delay 0.45 -> 0.65 s, repeat
+  0.24 -> 0.40 s (keyboard auto-repeat likewise); tap still exactly
+  one cell, screen-relative directions unchanged.
+- Character speed unchanged (walk 4.9 m/s, sprint 7.6 m/s); save/base
+  untouched.
+- Validated: module + both bundles `node --check`, 200 IDs no dupes;
+  harness on real `buildTargetCell`: boundary oscillation (+-0.6 m
+  and +-1.0 m, 2 Hz, 3 s) never flickers; deliberate walk at
+  4.9 m/s transitions every ~0.61 s (5 cells in 4 s, first at
+  1.12 s); settling past hysteresis arrives in 0.83 s; hold 2 s =
+  5 steps (v71: 7). 11/11 pass. No in-game screenshot obtained
+  (headless Chrome policy-blocked); Maa Pixel check: walk ghost
+  across boundary, tap/hold arrows, v72 label.
+- `BUILD_VERSION = 72`, labels v72, asset tags `?v=72`,
+  `version.json` 72.
