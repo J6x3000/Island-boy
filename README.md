@@ -2730,3 +2730,50 @@ like the rest of building, with move/rotate.
   nothing there, v88 label.
 - `BUILD_VERSION = 88`, labels v88, asset tags `?v=88`,
   `version.json` = 88. Assets unchanged.
+
+## v89 — backpack fit (female screenshot)
+
+- Maa's v88 screenshot showed the makeshift backpack on the female
+  character as a tall narrow sack reaching the head, hanging behind
+  the back, with two big green torus rings floating beside the
+  shoulders instead of straps. Root cause: the pack was designed in
+  male procedural torso coordinates (0.65 m tall body + bedroll at
+  neck/head height, strap rings of 0.15 m radius) and attach()-
+  preserved onto Spine2 with a shrink fit, so the shorter female
+  torso wore it at head height.
+- Rebuilt: group origin is the pack centre; one measured size
+  (0.32 wide, 0.46 tall incl. pocket, 0.185 deep body) placed
+  explicitly on Spine2 (local y +0.035, no shrink fit), whose origin
+  sits lower on the female skeleton, so the top ends below the neck
+  and the bottom at the hips on both genders. Procedural fallback
+  keeps the same pack at torso-local y 0.26. Flap top is flush with
+  the pack body; the bedroll and torus rings are gone.
+- Straps are real tubes following the body: pack top -> shoulder
+  blade -> over the shoulder/trap slope -> down the chest -> ribs
+  -> under the arm -> pack bottom, with chest buckles; closure
+  straps and buckles lie on the outer face. Muted fiber colour.
+- `updateBackpackFit()` (called from applyLook, glbApplyLook and
+  refreshViewmodel) parks the pack front ~4 mm behind the measured
+  back surface for skin / fiber shirt / armor cuirass, widens and
+  deepens the straps over shirt and armor (pauldrons included), and
+  accounts for the male chest sitting further from Spine2. GLB body
+  shapes scale the skeleton and pack together; the procedural
+  fallback scales straps with the torso and the pack body part-way.
+  Exactly one pack layer; no old sack/ring layer remains.
+- Validation: module + both bundles `node --check` OK, 211 IDs no
+  duplicates, no `?v=88` tags. Harness on the real extracted pack
+  code 253/253 PASS: measured size, no torus geometry, two tube
+  straps, and the full fit matrix (GLB/procedural x male/female x
+  4 body shapes x skin/shirt/armor) with the pack front 4 mm behind
+  the back surface and strap top/bottom in range; armor pushes the
+  pack back and widens straps vs bare on both genders. Animation
+  check on both GLBs (Idle/Walk/Run/Jump/Pick up/Sword slash, 21
+  samples each): pack top stays below the neck bone in every clip
+  (worst -0.012 m female Pick up, -0.013 m male), bottom stays at
+  the hips. No in-game screenshot obtained (headless Chrome
+  policy-blocked) -- Maa's Pixel check: female and male from
+  side/back/front, straps over shoulders and chest, shirt and
+  armor tiers, walking/running/jumping/slashing, customization
+  rotate, v89 label.
+- `BUILD_VERSION = 89`, labels v89, asset tags `?v=89`,
+  `version.json` = 89. Assets unchanged.
