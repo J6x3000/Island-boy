@@ -2421,3 +2421,36 @@ climb further with authored GLTF models later.
   performance, v82 label.
 - `BUILD_VERSION = 82`, labels v82, asset tags `?v=82`,
   `version.json` = 82.
+
+## v83 — smooth sunrise/sunset (2026-12-17)
+- Maa's screenshot: sunrise was pink before the sun appeared, then
+  switched suddenly to orange; asked for a smooth dark -> red/orange
+  dawn and the same in reverse at dusk.
+- Root cause: `dawnT` (orange sunrise vs pink/red sunset palette)
+  was held at 0 all night and snapped to 1 when the cycle wrapped
+  to p=0, while the twilight glow was already up -- pink, then
+  suddenly orange.
+- `dawnBlendForCycle(p)` is now continuous over the whole cycle:
+  1 at sunrise, easing to 0 across the day, then easing back to 1
+  through deep night while `duskT` is 0, so the palette cross-fade
+  itself is invisible. New deep-twilight stage
+  (`twilightDeepForElev`, sky `deepI` uniform): below the horizon
+  every twilight consumer -- sky gradient, horizon fire/pink band,
+  fog, sea/freshwater (via fog/sun/horizon colours), clouds,
+  sun/rim light, flare hue -- blends through deep reds, so dawn
+  runs dark -> deep red -> orange and dusk runs pink/red -> deep
+  red -> dark. No consumer switches colour at any boundary.
+- Validation: continuity harness on the real helpers/palette,
+  sampling the full 900 s cycle every 1 s and every frame (1/30 s):
+  worst 1 s colour step 0.049 RGB (horizon, just before sunrise),
+  worst frame step 0.0023; dawnT continuous at wrap and sunset;
+  stage samples -- 05:20 glow deep red (200,62,37), 06:00 sunrise
+  orange (244,118,40), 18:30 sunset pink (255,92,107), 19:40 deep
+  red (200,53,53), 20:30 dark. Module + both bundles
+  `node --check` OK, no duplicate IDs.
+- No in-game screenshot obtained (headless Chrome policy-blocked) --
+  Maa's Pixel check: watch a full sunrise (dark -> deep red ->
+  orange, no pink-then-switch) and sunset (pink/red -> deep red ->
+  dark), clouds/water/flare following smoothly, v83 label.
+- `BUILD_VERSION = 83`, labels v83, asset tags `?v=83`,
+  `version.json` = 83.
