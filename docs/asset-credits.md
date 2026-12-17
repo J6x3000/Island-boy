@@ -211,3 +211,35 @@ nothing to credit.
   the public GitHub repo would do; Quaternius dragon is CC0 but
   blocky. No free photorealistic rigged dragon with a
   redistribution-safe licence was found.
+
+## v90 cave boss (Polyfork, CC BY 4.0)
+
+- Wolf by Polyfork (https://polyfork.dev/asset/wolf-base), CC BY 4.0,
+  modified: welded by position/colour/joints/weights (8,622 ->
+  2,572 verts), smooth normals recomputed, vertex colours repainted
+  to shadow blue-black (bone teeth, dark-red mouth kept),
+  Idle/Walk/Run animations resampled to 15 fps with constant
+  channels dropped, vertex attributes quantized. Rigged head/jaw/
+  ears, four legs, tail; 2,874 triangles, one material, vertex
+  colours, no textures. Raw 1,451,672 B -> optimized 177,356 B.
+- Licence: Polyfork free-model mesh files are CC BY 4.0 (share/
+  modify/re-upload allowed with credit and change note) per
+  https://polyfork.dev/licensing; credit also in the in-game
+  Help panel and in the GLB's `asset.copyright`.
+- In game it is the Alpha Stalker: scaled x2.45 (about 2.6 m head
+  height, 3.3 m nose-to-tail), glowing red eyes and bone spine
+  spikes added in code, procedural lunge/death over the Run clip.
+- Source copies in `assets/boss/wolf-raw.glb` (raw) and
+  `assets/boss/boss-wolf.glb` (optimized), not pushed (binary);
+  shipped base64 in `assets-animals.js`.
+- Honest limit: smooth stylized low-poly like the other Polyfork
+  animals, not photorealistic. No free photorealistic rigged
+  monster with a redistribution-safe licence was found:
+  Quaternius Ultimate Monsters are CC0 and animated but blocky
+  (Maa rejected that style); Sketchfab CC BY rigged monsters
+  exist but downloads need an account and models run 15k-100k+
+  triangles; several itch.io boss packs forbid redistributing
+  the files, which the public GitHub repo would do.
+- Cave entrance/interior, crystals, chest and the Ancient
+  Greatsword are original procedural code; rock surfaces reuse
+  the CC0 Poly Haven mossy-rock texture above.
