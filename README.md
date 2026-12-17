@@ -2971,3 +2971,47 @@ camera inside the cave wall, and the torch held the wrong way.
   junction to boss/chest, drag look deeper at the mouth and in the
   tunnel/chamber (camera stays behind, character visible), walk
   back out, v93 label.
+
+## v94 — cave torch light + Lantern Helmet (Maa design)
+
+- Maa: the cave worked, but with a torch she could see nothing in
+  the dark, and a torch means no sword (metal sword damage matters
+  against the cave pack/boss). Two fixes:
+  1. Torch light rebuilt: intensity 11 -> 26, distance 15 -> 27 m,
+     decay 1.8 -> 1.55, positioned up and a step toward facing.
+     Illuminance at 5 m is ~3.5x the old torch (2.15 vs 0.61 in
+     intensity/d^decay terms), still ~1.04 at 8 m. Cave fog/exposure
+     no longer crush it (fog 10-60 m, exposure cut 22% -> 8% at full
+     depth) and the crystal guide lights are brighter.
+  2. New craftable **Lantern Helmet** — Maa's recipe:
+     **2 metal bars + 2 low-grade fuel + 4 fiber**. Worn on the head
+     over hair, fiber hat and every armor helmet (open metal frame,
+     forehead lantern cage with glowing core, side fuel tanks, fiber
+     straps), so both hands stay free and the sword/greatsword stays
+     equipped and usable in the cave. Light = warm point glow
+     (14, 17 m) + forward spot down the facing direction (44, 32 m,
+     no shadows); ahead illuminance ~5.4 at 5 m, ~2.7 at 8 m,
+     ~1.5 at 12 m. Crafted lit with a full 15-minute tank; burns
+     fuel only while lit in play, warns at 1 minute, goes out at
+     zero. Refill in Craft: 1 low-grade fuel = +7.5 minutes (cap
+     15). Toggle with the shared Torch/Lantern pill or T (torch in
+     hand -> pill toggles the torch; otherwise it toggles the
+     lantern). Worn like clothes/armor/backpack: stays on through
+     death/beach respawn. Owned/on/fuel seconds autosave; old saves
+     load with no lantern.
+- `BUILD_VERSION = 94`, labels v94, asset tags `?v=94`,
+  `version.json` = 94.
+- Validation: module + both bundles `node --check` OK, 213 IDs no
+  duplicates, no `?v=93` tags. Harness on the real extracted model /
+  craft / toggle / lighting code 33/33 PASS: model bounds clear the
+  hat brim (front z 0.283), armor dome and crest, sane scaled size
+  on male/female head fits; exact recipe paid once, crafted lit at
+  900 s with sword still equipped, toggle on/off hands-free, fuel
+  burn/refill/full/empty rules, craft refused when a bar is
+  missing, torch-in-hand pill still toggles the torch; lighting
+  values above parsed from the shipped code; save/load/applyLook/
+  burn wiring present. No in-game screenshot obtained (headless
+  Chrome policy-blocked) -- Maa's Pixel check: cave visibility with
+  torch alone, craft the Lantern Helmet, sword + lantern in the
+  tunnel/chamber/boss fight, model over hair/hat/armor male/female,
+  toggle pill/T, fuel drain/refill, v94 label.
