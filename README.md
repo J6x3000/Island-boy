@@ -2224,3 +2224,73 @@ climb further with authored GLTF models later.
   Buddy helping, dawn flight, longer day feel, v78 label.
 - `BUILD_VERSION = 78`, labels v78, asset tags `?v=78`,
   `version.json` 78.
+
+## v79 — pet house placement like other buildings (2026-12-17)
+
+- Maa's screenshot showed Buddy's house indoors beside the stairs
+  and Maa asked for it to be placeable like the other buildings.
+  The Craft/Build **Dog House / Cat House** button no longer drops
+  the house instantly in front of the player; it opens the same
+  build flow as building pieces: translucent ghost preview (green =
+  valid, red = invalid with the reason on the build bar),
+  screen-relative arrow pad, **Rotate**, **Level +/-**,
+  **Place / Cancel**. Because the house is only ~1.4 m wide and is
+  kept indoors, it aims on a **0.5 m sub-grid** (one arrow tap =
+  0.5 m, up to 6 m offset) with the same calm aim as v71/v72
+  (low-pass, snap hysteresis, candidate dwell, rate-limited cell
+  changes); character movement/sprint stay normal. The doorway
+  starts facing the player; Rotate turns it in 90-degree steps.
+- Placement surfaces: dry, gentle terrain outdoors; a foundation
+  deck indoors at level 0; an upper **floor** slab at level 1-9
+  (adjacent floors with the same base height are fine). The whole
+  footprint — including the dog's water bowl / cat's scratching
+  post and roof overhang — must be supported: partial foundation,
+  stair opening under any part, freshwater/stream/sea, steep
+  ground, walls/windows/doors and stairs on that storey, campfire,
+  furnace, anvil, workbench, bed, sleeping bag, gather nodes, and
+  the player standing in the footprint are all invalid with a
+  reason. Roof-top placement is not offered (Level aims at floors).
+- Cost is unchanged (**12 wood + 6 fiber + 2 leather**) for building
+  and for moving; it is charged only on a valid Place. Cancel and
+  invalid Place charge nothing and leave an existing house exactly
+  where it was. After Place the build bar closes (one house only,
+  so Place cannot charge twice). The **Demolish** tool now also
+  targets the pet house (nearest of building piece vs pet house to
+  the aim point wins), highlights its footprint, and refunds half
+  (**6 wood + 3 fiber + 1 leather**); the pet then has no house
+  until a new one is placed.
+- Save/migration: the house keeps its existing save slot
+  `state.pet.house = [x, z, yaw, y]`; a valid existing house is
+  preserved exactly (no re-snap to the new grid), old 2-value
+  houses still load, and only corrupt values are dropped. Species
+  switch still rebuilds the house in place. The pet still returns
+  to the house centre to sleep at night, now settling onto the
+  saved house Y when the house is on an upper floor. The placed
+  house also collides with the player (Y-aware, so another floor
+  does not collide through the slab); the pet itself is not blocked
+  from entering to sleep.
+- Ghost and real house share one mesh builder
+  (`makePetHouseMesh`), so the preview is exactly the placed object
+  with materials swapped green/red — no second/old layer.
+- Validated: module + both bundles `node --check`, duplicate-ID
+  check clean, no `?v=78` tags; harness extracting the real
+  `petHouseBounds`/`petHouseSupport`/`validatePetHousePlacement`/
+  `petHouseTargetPos`/`buildNudgeDelta`/`nudgeBuild`/`rotateBuild`/
+  `levelBuild`/`nearestPetHouseToDemolish`/`sanitizePet`/
+  `removePetHouse` code, 45/45 PASS (outdoors flat, sea/fresh/
+  stream/steep invalid, foundation indoors, partial foundation
+  invalid, upper floor, stair opening invalid, wall/stairs/prop/
+  node/player overlap invalid, cost, move onto own spot, level
+  bounds, rotate footprint swap, cat bounds, doorway facing,
+  arrows screen-relative at 8 camera yaws, 0.5 m tap, offset clamp,
+  calm aim, demolish candidate, save preservation, half refund);
+  16 static flow checks (buttons open ghost, no instant placement,
+  shared mesh builder, revalidate + single charge on Place, cancel
+  removes ghost, demolish branch, load restores house, sleep Y,
+  Y-aware collision, version refs). No in-game screenshot obtained
+  (headless Chrome policy-blocked); Maa Pixel check: ghost indoors
+  and outdoors, arrows/Rotate/Level, red/green reasons, Place and
+  Cancel, moving the existing house, demolish refund, Buddy
+  sleeping in the placed house, v79 label.
+- `BUILD_VERSION = 79`, labels v79, asset tags `?v=79`,
+  `version.json` 79.
