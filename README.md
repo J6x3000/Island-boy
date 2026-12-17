@@ -2134,3 +2134,31 @@ climb further with authored GLTF models later.
   shirt, each armor tier and backpack, v76 label.
 - `BUILD_VERSION = 76`, labels v76, asset tags `?v=76`,
   `version.json` 76.
+
+## v77 — fiber clothes count as armor (2026-12-17)
+
+- Maa wore the full fiber outfit and the HUD still showed ARMOR 0:
+  `armorValue()` only counted the separate armor set, while the
+  fiber shirt/pants/hat only gave warmth.
+- Fix: fiber clothes give armor — shirt +2, pants +2, hat +1 — so
+  partial outfits show 1-4 and the full fiber outfit is armor 5,
+  matching the fiber armor set. Clothes and an armor set do not
+  stack; HUD and attack-damage reduction use whichever is higher,
+  so leather stays armor 12 (-24%) and metal armor 20 (-40%),
+  full fiber outfit -10%.
+- Crafting any clothing piece or armor set toasts the new total
+  armor and damage reduction, and `refreshHUD()` updates the ARMOR
+  bar immediately; save/load already persisted `clothes` + `armor`,
+  so existing saves show the correct value on load with no migration.
+- Recipe cards and Help now state the per-piece armor values and
+  the no-stacking rule.
+- Validated: module + both bundles `node --check`, 200 IDs no
+  dupes, no `?v=76` tags; harness on the real
+  `CLOTHING_ARMOR`/`armorValue`/`reducedAttackDamage` code 18/18
+  PASS (none/shirt/pants/hat/partials/full outfit, each tier alone
+  and over full clothes, damage 100 -> 90/76/60, save/load
+  roundtrip). No in-game screenshot obtained (headless Chrome
+  policy-blocked); Maa Pixel check: ARMOR shows 5 in the full fiber
+  outfit, partial pieces add up, leather/metal show 12/20, v77 label.
+- `BUILD_VERSION = 77`, labels v77, asset tags `?v=77`,
+  `version.json` 77.
