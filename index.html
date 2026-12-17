@@ -211,7 +211,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v89 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v90 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -366,6 +366,8 @@
   <p><b>Weather:</b> the island cycles through <b>clear, cloudy, rain and storm</b> — grey clouds, wet dark ground, stronger wind in the trees, and in a storm occasional <b>lightning and thunder</b>. Getting rained on outdoors slowly chills you and makes you hungrier; <b>under a roof or floor indoors you stay dry</b>. A campfire in the open rain burns lower (less warmth and light, still cooks, still keeps stalkers off); under cover it burns normally.</p>
   <p><b>Turtles &amp; rainwater:</b> <b>sea turtles</b> crawl the beaches. Hunt one for <b>raw meat and a turtle shell</b>. Craft a <b>Rainwater Collector</b> (1 shell + 6 wood + 4 fiber) and place it with the ghost like a building — the upturned shell funnel <b>fills while it rains</b> (faster in a storm, it must stand under open sky). Stand by it and press <b>USE</b> to drink or fill your waterskin (pläsku); each drink or fill lowers the water level, and rain refills it. Demolish gives half materials back.</p>
   <p><b>Night stalkers:</b> the day is long — <b>11 minutes of daylight, 4 minutes of night</b> (15-minute cycle) — so build your base before dark. At dusk you get a <b>30-second warning</b>, then shadow stalkers with glowing eyes hunt you: <b>2 on the first night, one more every night after</b> (3, 4, 5… up to 8) (watch the HUNTERS row). They flee at dawn. Firelight protects you — stay within about 6 m of a <b>campfire</b> or a <b>smelting furnace</b> — and so does a <b>house with the door closed</b>. Fight back with sword, spear or axe; your companion helps. A dead stalker drops <b>2 raw meat, 1 leather and 1 fat</b>.</p>
+  <p><b>Secret cave:</b> somewhere in the <b>rocky northwest highlands</b> a dark opening hides in a cliff face — look for bones and a faint crystal glint. Inside: a crystal-lit tunnel, <b>night stalkers</b>, and a treasure chamber guarded by the <b>Alpha Stalker</b>, an especially big shadow wolf. Bring a <b>torch</b> — daylight dies with depth. The chest holds the <b>Ancient Greatsword</b> (8 damage, long reach) and refills every 3 days, but so does its guard. Your companion follows you in; as a dragon it waits outside.</p>
+  <p><b>Boss model:</b> Wolf by Polyfork (https://polyfork.dev/asset/wolf-base), CC BY 4.0, modified (welded, smooth normals, shadow repaint, resampled/quantized; glowing eyes and bone spine spikes added in code, scaled up as the Alpha Stalker). Smooth stylized low-poly like the other Polyfork animals, not photorealistic.</p>
   <p><b>Mushrooms:</b> red mushroom patches grow in the grass. Swing to gather, tap the mushroom in the top resource bar to eat. Tasty and filling &mdash; but 1 in 4 is psychedelic: colours melt, the world breathes and warps, shamanic psytrance pulses for about 50 seconds — and the animals turn hostile and hunt YOU until it wears off. Your companion transforms too: dog or cat becomes a <b>huge dragon</b> for the whole trip, walking on the ground beside you and breathing <b>rainbows instead of fire</b> at anything that attacks you (or that you attack). Same name, same hunger — and when the colours settle, your dog or cat is back.</p>
   <p><b>Sound:</b> chop, footsteps and other effects toggle with the Sound button. <b>Music</b> toggles the background ambience (birds, crickets, waves, campfire, furnace); it switches off automatically during a mushroom trip so only the psytrance and deep breathing play, and the picture swells with each breath. Rain and wind follow the <b>Music</b> ambience toggle (and mute during a trip); <b>thunder</b> is an effect, so it plays whenever Sound is on.</p>
   <p><b>Sound credits:</b> effects and ambience are clean Freesound recordings (CC0) by super8ude, birdswkaren, NoisyRedFox, ecfike, ahriik, nonamethefish, RyanKingArt, HighPeakEmma, BlondPanda, Ali_6868, Luthien22, FaKexxChaos, Benthran, OwlStorm, iwanPlays, GemstoneProductions99, Montacue, j1987, onehugeeye, Artmasterrich, MBPL, JarredGibb, TheKingOfGeeks360 and KL_Falcon, el_boss, BranndyBottle, loganzsound (anvil clangs) and myLoop (furnace fire). Full list with links in docs/sound-credits.md. Ground, bark, rock and plank photo textures are Poly Haven CC0 (Rob Tuytel, Charlotte Baglioni, Dimitrios Savva/Rico Cilliers); cow/crab models are Quaternius CC0; pig/chicken by Polyfork (https://polyfork.dev/asset/pig-base, https://polyfork.dev/asset/chicken-base), CC BY 4.0, modified. See docs/asset-credits.md.</p>
@@ -443,14 +445,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v89 · GLB…</div>
+  <div class="ver" id="titleVer">v90 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=89"></script>
-<script src="assets-animals.js?v=89"></script>
+<script src="assets-textures.js?v=90"></script>
+<script src="assets-animals.js?v=90"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 89;
+const BUILD_VERSION = 90;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -622,6 +624,64 @@ function terrainH(x, z) {
     h = si.s === 1 ? lerp(h, carved, sstep(47, 54, r)) : carved;
   }
   return h;
+}
+
+// ---------- v90 secret cave (Maa's pick) ----------
+// Hidden entrance in the NW highland cliff; the interior is a sealed
+// tunnel + chamber far below/behind the island (teleport through the
+// mouth) so the heightfield terrain, Maa's base and every save stay
+// exactly as they were. Local cave coords: tunnel runs +z (exit) to
+// the chamber at -z; floor is CAVE.y everywhere inside.
+const CAVE = { x: 0, z: 190, y: -24, entX: -44, entZ: -34 };
+const CAVE_TUNNEL = { hw: 1.7, z0: -2.5, z1: 13.5, h: 3.6 };
+const CAVE_CHAMBER = { cx: 0, cz: -10, rx: 8.6, rz: 7.6, h: 6.8 };
+const CAVE_CHEST = { x: 0, z: -15.6 };
+const CAVE_BOSS_POST = { x: 0, z: -11.2 };
+function caveLocal(x, z) { return { x: x - CAVE.x, z: z - CAVE.z }; }
+function inCaveXZ(x, z) {
+  const l = caveLocal(x, z);
+  if (Math.abs(l.x) <= CAVE_TUNNEL.hw + 0.6 && l.z >= CAVE_TUNNEL.z0 - 0.6 && l.z <= CAVE_TUNNEL.z1 + 0.6) return true;
+  const ex = (l.x - CAVE_CHAMBER.cx) / (CAVE_CHAMBER.rx + 0.6);
+  const ez = (l.z - CAVE_CHAMBER.cz) / (CAVE_CHAMBER.rz + 0.6);
+  return ex * ex + ez * ez <= 1;
+}
+function playerInCave() { return inCaveXZ(player.position.x, player.position.z); }
+// 0 at the mouth (daylight spills in) -> 1 deep in the chamber
+function caveDepthAt(x, z) {
+  if (!inCaveXZ(x, z)) return 0;
+  const l = caveLocal(x, z);
+  return clamp((10.5 - l.z) / 13, 0, 1);
+}
+function caveDarkness() { return caveDepthAt(player.position.x, player.position.z); }
+// keep a circle inside the tunnel/chamber union (slide along walls)
+function clampToCave(pos, r) {
+  if (!inCaveXZ(pos.x, pos.z)) return pos;
+  let lx = pos.x - CAVE.x, lz = pos.z - CAVE.z;
+  const inTunnel = Math.abs(lx) <= CAVE_TUNNEL.hw + 0.6 && lz >= CAVE_TUNNEL.z0 - 0.6 && lz <= CAVE_TUNNEL.z1 + 0.6;
+  const ex = (lx - CAVE_CHAMBER.cx) / CAVE_CHAMBER.rx, ez = (lz - CAVE_CHAMBER.cz) / CAVE_CHAMBER.rz;
+  const inChamber = ex * ex + ez * ez <= 1.15;
+  if (inTunnel && lz > CAVE_CHAMBER.cz + 2.5) {
+    lx = clamp(lx, -CAVE_TUNNEL.hw + r, CAVE_TUNNEL.hw - r);
+    lz = clamp(lz, CAVE_TUNNEL.z0 + r, CAVE_TUNNEL.z1 - r);
+  } else if (inChamber || lz <= CAVE_CHAMBER.cz + 2.5) {
+    // ellipse clamp with radius margin; tunnel mouth stays open
+    const k = Math.sqrt(Math.pow((lx - CAVE_CHAMBER.cx) / (CAVE_CHAMBER.rx - r), 2) +
+                        Math.pow((lz - CAVE_CHAMBER.cz) / (CAVE_CHAMBER.rz - r), 2));
+    if (k > 1 && !(Math.abs(lx) < CAVE_TUNNEL.hw - r && lz > CAVE_CHAMBER.cz)) {
+      lx = CAVE_CHAMBER.cx + (lx - CAVE_CHAMBER.cx) / k;
+      lz = CAVE_CHAMBER.cz + (lz - CAVE_CHAMBER.cz) / k;
+    }
+    if (lz > CAVE_TUNNEL.z0 && Math.abs(lx) < CAVE_TUNNEL.hw + 0.6)
+      lx = clamp(lx, -CAVE_TUNNEL.hw + r, CAVE_TUNNEL.hw - r);
+    lz = Math.min(lz, CAVE_TUNNEL.z1 - r);
+  } else {
+    // outside both shapes on the tunnel side (knockback/separation):
+    // pull back into the tunnel rather than leaving rock space
+    lx = clamp(lx, -CAVE_TUNNEL.hw + r, CAVE_TUNNEL.hw - r);
+    lz = clamp(lz, CAVE_TUNNEL.z0 + r, CAVE_TUNNEL.z1 - r);
+  }
+  pos.x = CAVE.x + lx; pos.z = CAVE.z + lz;
+  return pos;
 }
 
 // ---------- renderer / scene ----------
@@ -3992,6 +4052,47 @@ function buildSwordMesh(s) {
   tip.scale.x = 0.27; tip.rotation.y = Math.PI / 4; g.add(tip);
   return g;
 }
+// v90 treasure: the Ancient Greatsword -- much bigger than the forged
+// sword (1.62 m overall, broad blade, crystal in the guard), same
+// straight grip-at-origin +Y convention so it sits in the fist with
+// the tip forward in both the GLB WeaponR socket and the viewmodel.
+const greatBladeMat = new THREE.MeshStandardMaterial({ color: 0xe8eef4, roughness: 0.18, metalness: 0.95, flatShading: true, emissive: 0x0d2a33, emissiveIntensity: 0.55 });
+function buildGreatswordMesh(s) {
+  const g = new THREE.Group();
+  const grip = detailMesh(new THREE.CylinderGeometry(0.034 * s, 0.04 * s, 0.42 * s, 10), DETAIL.leather, 0, 0.03 * s, 0);
+  g.add(grip);
+  gripWraps(g, -0.15 * s, 0.2 * s, 0.038 * s, DETAIL.rope, 7);
+  const pommel = detailMesh(new THREE.OctahedronGeometry(0.075 * s, 0), DETAIL.brass, 0, -0.24 * s, 0);
+  pommel.scale.y = 1.25; g.add(pommel);
+  const guard = detailMesh(new THREE.BoxGeometry(0.46 * s, 0.055 * s, 0.09 * s), DETAIL.brass, 0, 0.27 * s, 0);
+  g.add(guard);
+  for (const sx of [-1, 1]) {
+    const arm = detailMesh(new THREE.CylinderGeometry(0.024 * s, 0.034 * s, 0.18 * s, 8), DETAIL.brass, sx * 0.26 * s, 0.32 * s, 0);
+    arm.rotation.z = sx * 1.05; g.add(arm);
+    g.add(detailMesh(new THREE.OctahedronGeometry(0.05 * s, 0), DETAIL.brass, sx * 0.34 * s, 0.38 * s, 0));
+  }
+  const gem = detailMesh(new THREE.OctahedronGeometry(0.055 * s, 0),
+    new THREE.MeshStandardMaterial({ color: 0x7fd8e8, roughness: 0.15, metalness: 0.1, emissive: 0x1d7d96, emissiveIntensity: 1.6, flatShading: true }),
+    0, 0.27 * s, 0.055 * s);
+  gem.scale.set(0.8, 1.3, 0.55); g.add(gem);
+  const ricasso = detailMesh(new THREE.BoxGeometry(0.04 * s, 0.14 * s, 0.15 * s), DETAIL.steel, 0, 0.37 * s, 0);
+  g.add(ricasso);
+  const blade = detailMesh(new THREE.BoxGeometry(0.034 * s, 1.02 * s, 0.165 * s), greatBladeMat, 0, 0.94 * s, 0);
+  g.add(blade);
+  for (const sx of [-1, 1]) {
+    const fuller = detailMesh(new THREE.BoxGeometry(0.005 * s, 0.86 * s, 0.04 * s), DETAIL.iron, sx * 0.019 * s, 0.92 * s, 0);
+    g.add(fuller);
+    const edge = detailMesh(new THREE.BoxGeometry(0.006 * s, 1.0 * s, 0.02 * s), DETAIL.steel, sx * 0.018 * s, 0.94 * s, 0.078 * s);
+    g.add(edge);
+    const rune = detailMesh(new THREE.BoxGeometry(0.005 * s, 0.5 * s, 0.016 * s),
+      new THREE.MeshStandardMaterial({ color: 0x9fe8f4, emissive: 0x2a9db8, emissiveIntensity: 1.3, roughness: 0.3 }),
+      sx * 0.02 * s, 0.86 * s, -0.045 * s);
+    g.add(rune);
+  }
+  const tip = detailMesh(new THREE.ConeGeometry(0.083 * s, 0.3 * s, 4), greatBladeMat, 0, 1.6 * s, 0);
+  tip.scale.x = 0.22; tip.rotation.y = Math.PI / 4; g.add(tip);
+  return g;
+}
 const pickG = buildPickMesh(pickHeadMat, 1);
 pickG.position.set(0.04, -0.32, 0.035);
 pickG.rotation.set(Math.PI - 0.45, 0, -0.18);
@@ -4002,6 +4103,11 @@ swordG.position.set(0.04, -0.32, 0.035);
 swordG.rotation.set(Math.PI - 0.45, 0, -0.18);
 swordG.visible = false;
 armR.el.add(swordG);
+const greatswordG = buildGreatswordMesh(1);
+greatswordG.position.set(0.04, -0.32, 0.035);
+greatswordG.rotation.set(Math.PI - 0.45, 0, -0.18);
+greatswordG.visible = false;
+armR.el.add(greatswordG);
 
 // primitive spear: long straight shaft, knapped stone tip lashed with fiber
 function buildSpearMesh(sc) {
@@ -4266,6 +4372,10 @@ const vmSword = buildSwordMesh(0.88);
 vmSword.rotation.set(0.15, 0, 0.08);
 vmSword.visible = false;
 viewmodel.add(vmSword);
+const vmGreatsword = buildGreatswordMesh(0.8);
+vmGreatsword.rotation.set(0.15, 0, 0.08);
+vmGreatsword.visible = false;
+viewmodel.add(vmGreatsword);
 const vmSpear = buildSpearMesh(0.72);
 vmSpear.rotation.set(0.15, 0, 0.08);
 vmSpear.visible = false;
@@ -4308,6 +4418,7 @@ function refreshViewmodel() {
   vmAxe.visible = state.slot === 1 && (state.axe || state.metalAxe);
   vmPick.visible = state.slot === 10 && state.pickaxe > 0;
   vmSword.visible = state.slot === 11 && state.sword;
+  vmGreatsword.visible = state.slot === 15 && state.greatsword;
   vmSpear.visible = state.slot === 14 && state.spear;
   vmTorch.visible = torchEquipped();
   vmRod.visible = state.slot === 9 && state.rod;
@@ -4315,6 +4426,7 @@ function refreshViewmodel() {
   axeG.visible = (state.axe || state.metalAxe) && state.slot === 1;
   pickG.visible = state.pickaxe > 0 && state.slot === 10;
   swordG.visible = state.sword && state.slot === 11;
+  greatswordG.visible = state.greatsword && state.slot === 15;
   spearG.visible = state.spear && state.slot === 14;
   updateGarmentLayers(); // v62: one shirt/cuirass layer per body type
   updateBackpackFit(); // v89: pack/straps over the outermost layer
@@ -4449,6 +4561,7 @@ function glbRegisterOverlays() {
   glbOverlay(axeG, 'WeaponR', null, { pos: [0, 0, 0], rot: [-1.22, 0, 0] });
   glbOverlay(pickG, 'WeaponR', null, { pos: [0, 0, 0], rot: [-1.22, 0, 0] });
   glbOverlay(swordG, 'WeaponR', null, { pos: [0, 0, 0], rot: [0, 0, 0] });
+  glbOverlay(greatswordG, 'WeaponR', null, { pos: [0, 0, 0], rot: [0, 0, 0] }); // v90: same straight grip as the sword
   glbOverlay(spearG, 'WeaponR', null, { pos: [0, 0, 0], rot: [-0.38, 0, 0] }); // shaft through fist, tip forward/up at rest
   glbOverlay(rodG, 'WeaponR', null, { pos: [0, 0, 0], rot: [-0.55, 0, 0] });
   glbOverlay(handTorch, 'LeftHand', null, { pos: [0, 0, 0], rot: [-Math.PI / 2, 0, 0] }); // +Y up in fist
@@ -5101,7 +5214,7 @@ try {
 } catch (e) { /* private mode: Play with no save still opens customization */ }
 const state = {
   inv: { wood: 0, stone: 0, fiber: 0, berry: 0, mushroom: 0, rawMeat: 0, cookedMeat: 0, leather: 0, fat: 0, rawFish: 0, cookedFish: 0, ore: 0, metalBar: 0, fuel: 0, bandage: 0, shell: 0 },
-  axe: false, metalAxe: false, pickaxe: 0, sword: false, spear: false, backpack: false, torch: false, torchOn: false, rod: false, waterskin: false, waterskinCharges: 0, health: 100, hunger: 100, thirst: 100, warmth: 36.8,
+  axe: false, metalAxe: false, pickaxe: 0, sword: false, greatsword: false, spear: false, backpack: false, torch: false, torchOn: false, rod: false, waterskin: false, waterskinCharges: 0, health: 100, hunger: 100, thirst: 100, warmth: 36.8,
   hotbar: [null, null, null, null, null, null, null, null], backpackSlots: [null, null, null, null, null, null, null, null, null, null], overflow: [], hotbarIdx: 0,
   day: 1, view: 'third', slot: 1, sound: true, music: true, tripT: 0,
   look: { gender: 0, face: 0, body: 1, beard: 1, skin: 2, hairStyle: 0, hairColor: 1, shirtColor: 0, pantsColor: 3, hatColor: 2 },
@@ -5112,7 +5225,8 @@ const state = {
   pet: { species: 0, breed: 0, name: 'Buddy', coat: 0, size: 1, collar: 0, ears: 0, tail: 0, hunger: 80, chosen: false, house: null },
   stalkerNight: -1, stalkerWarned: -1, stalkerLeft: 0, // v78 night stalkers, persisted so reloads neither duplicate nor resurrect them
   weather: { kind: 'clear', t: 170, cloud: 0.08, rain: 0, wind: 0.15, wet: 0 }, // v84 weather, saved
-  collectors: [] // v84 rainwater collectors {x,z,yaw,y,water}
+  collectors: [], // v84 rainwater collectors {x,z,yaw,y,water}
+  cave: { found: false, chestDay: -99, packFor: -999, bossDownFor: -999, lootedFor: -999, visits: 0 } // v90 secret cave
 };
 let airTemp = 21, sunElev = 0.5, paused = false;
 // v78 longer day (Maa: time to build a base before night):
@@ -5154,13 +5268,14 @@ const ITEM_DEFS = {
   axe:{label:'Axe',tool:1,code:1,icon:'<rect x="10.6" y="6" width="3" height="16" rx="1.4" transform="rotate(24 12 14)" fill="#a9743f"/><path d="M7 2 L17 4 L16 11 L8 10 Z" fill="#b9c1c9"/>'},
   pickaxe:{label:'Pick',tool:1,code:10,icon:'<rect x="10.8" y="7" width="2.8" height="15" rx="1.3" transform="rotate(20 12 14)" fill="#a9743f"/><path d="M3 8 C7 3.5 17 3.5 21 8 C16.5 5.5 7.5 5.5 3 8Z" fill="#b9c1c9"/>'},
   sword:{label:'Sword',tool:1,code:11,icon:'<path d="M5 19 L16.5 7.5 L20 4 L20.5 8.5 L9 20Z" fill="#d7dee4"/><path d="M4 15 L9 20 L7 22 L2 17Z" fill="#e8b45a"/>'},
+  greatsword:{label:'Greatsword',tool:1,code:15,icon:'<path d="M4 20 L15 9 L21 2 L21.5 8 L10 19Z" fill="#e8eef4"/><path d="M3 14 L10 21 L7.5 23.5 L1 17Z" fill="#8a4a2c"/><circle cx="13.5" cy="10.5" r="1.8" fill="#7fd8e8"/>'},
   spear:{label:'Spear',tool:1,code:14,icon:'<path d="M4 20 L15.5 8.5" stroke="#a9743f" stroke-width="2.4" stroke-linecap="round"/><path d="M14 3 L21 3 L21 10 L15.5 8.5Z" fill="#b9c1c9"/><path d="M13.5 10.5 L10.5 7.5" stroke="#6d9a52" stroke-width="2"/>'},
   rod:{label:'Rod',tool:1,code:9,icon:'<path d="M4 21 L19 3" stroke="#a9743f" stroke-width="2.2" stroke-linecap="round"/><path d="M19 3 C21 8 20 13 17 16" stroke="#d8e2e2" stroke-width="1.2" fill="none"/><circle cx="17" cy="17.5" r="2" fill="#c23b2e"/>'},
   torch:{label:'Torch',tool:1,code:2,icon:'<rect x="10.8" y="10" width="2.8" height="12" rx="1.3" transform="rotate(14 12 16)" fill="#8a5a33"/><path d="M12 1.5 C14.5 5 16.5 6.8 16.5 10 a4.5 4.5 0 1 1 -9 0 C7.5 6.8 9.5 5 12 1.5Z" fill="#e8943a"/>'},
   waterskin:{label:'Water',quick:1,code:13,icon:'<path d="M10 3 h4 l1 4 c3 1.5 5 4.5 5 8 a8 6.5 0 1 1 -16 0 c0-3.5 2-6.5 5-8Z" fill="#8a5f36"/><rect x="9.5" y="1.5" width="5" height="3" rx="1" fill="#6e4a2c"/>'}
 };
 const RESOURCE_KEYS = ['wood','stone','fiber','berry','mushroom','rawMeat','cookedMeat','leather','fat','rawFish','cookedFish','ore','metalBar','fuel','bandage','shell'];
-const TOOL_KEYS = ['axe','pickaxe','sword','spear','rod','torch','waterskin'];
+const TOOL_KEYS = ['axe','pickaxe','sword','greatsword','spear','rod','torch','waterskin'];
 function itemOwned(item) {
   if (RESOURCE_KEYS.includes(item)) return (state.inv[item] || 0) > 0;
   if (item === 'axe') return !!(state.axe || state.metalAxe);
@@ -5261,7 +5376,7 @@ function equipItem(item) {
 function migrateInventory(grantIfNeeded) {
   const items = [...TOOL_KEYS, ...RESOURCE_KEYS].filter(itemOwned);
   // usable things first so the hotbar stays practical
-  const prio = ['sword','spear','axe','pickaxe','rod','torch','bandage','waterskin','cookedMeat','cookedFish','berry','mushroom','wood','stone','fiber','leather','rawMeat','rawFish','ore','metalBar','fuel','fat','shell'];
+  const prio = ['greatsword','sword','spear','axe','pickaxe','rod','torch','bandage','waterskin','cookedMeat','cookedFish','berry','mushroom','wood','stone','fiber','leather','rawMeat','rawFish','ore','metalBar','fuel','fat','shell'];
   items.sort((a, b) => prio.indexOf(a) - prio.indexOf(b));
   if (grantIfNeeded && items.length > 8 && !state.backpack) state.backpack = true;
   state.hotbar = Array(8).fill(null);
@@ -5453,7 +5568,7 @@ function save() {
   if (newGamePending) return; // fresh game not confirmed with Done yet
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
-      inv: state.inv, axe: state.axe, metalAxe: state.metalAxe, pickaxe: state.pickaxe, sword: state.sword, spear: state.spear, backpack: state.backpack, hotbar: state.hotbar, backpackSlots: state.backpackSlots, overflow: state.overflow, hotbarIdx: state.hotbarIdx, slot: state.slot, torch: state.torch, rod: state.rod, waterskin: state.waterskin, waterskinCharges: state.waterskinCharges, health: state.health, hunger: state.hunger,
+      inv: state.inv, axe: state.axe, metalAxe: state.metalAxe, pickaxe: state.pickaxe, sword: state.sword, greatsword: state.greatsword, spear: state.spear, backpack: state.backpack, hotbar: state.hotbar, backpackSlots: state.backpackSlots, overflow: state.overflow, hotbarIdx: state.hotbarIdx, slot: state.slot, torch: state.torch, rod: state.rod, waterskin: state.waterskin, waterskinCharges: state.waterskinCharges, health: state.health, hunger: state.hunger,
       thirst: state.thirst, day: state.day, view: state.view, sound: state.sound, music: state.music,
       pos: [player.position.x, player.position.z, player.position.y], yaw: state.yaw, cycle: state.cycle,
       buildings: serializeBuildings(),
@@ -5465,7 +5580,7 @@ function save() {
       dead: state.dead, deathCause: state.deathCause, stalkerNight: state.stalkerNight, stalkerWarned: state.stalkerWarned, stalkerLeft: state.stalkerLeft,
       respawnChoice: state.respawnChoice, respawnT: state.respawnT,
       tripT: Math.round(state.tripT * 10) / 10, // v85: reload mid-trip resumes the trip + dragon
-      weather: state.weather, collectors: state.collectors.map(c => [c.x, c.z, c.yaw, c.y, Math.round(c.water * 100) / 100])
+      weather: state.weather, cave: state.cave, collectors: state.collectors.map(c => [c.x, c.z, c.yaw, c.y, Math.round(c.water * 100) / 100])
     }));
   } catch (e) { /* private mode */ }
 }
@@ -5475,7 +5590,7 @@ function load() {
     if (!raw) return false;
     const d = JSON.parse(raw);
     Object.assign(state.inv, d.inv || {});
-    state.axe = !!d.axe; state.metalAxe = !!d.metalAxe; state.pickaxe = clamp(d.pickaxe || 0, 0, 2); state.sword = !!d.sword; state.spear = !!d.spear; state.backpack = !!d.backpack; state.torch = !!d.torch; state.rod = !!d.rod; state.waterskin = !!d.waterskin; state.waterskinCharges = clamp(d.waterskinCharges || 0, 0, 3); state.health = d.health ?? 100; state.hunger = d.hunger ?? 100;
+    state.axe = !!d.axe; state.metalAxe = !!d.metalAxe; state.pickaxe = clamp(d.pickaxe || 0, 0, 2); state.sword = !!d.sword; state.greatsword = !!d.greatsword; state.spear = !!d.spear; state.backpack = !!d.backpack; state.torch = !!d.torch; state.rod = !!d.rod; state.waterskin = !!d.waterskin; state.waterskinCharges = clamp(d.waterskinCharges || 0, 0, 3); state.health = d.health ?? 100; state.hunger = d.hunger ?? 100;
     if (Array.isArray(d.hotbar)) {
       state.hotbar = Array.from({ length: 8 }, (_, i) => d.hotbar[i] || null);
       state.backpackSlots = Array.from({ length: 10 }, (_, i) => (d.backpackSlots || [])[i] || null);
@@ -5519,6 +5634,7 @@ function load() {
         state.collectors.push({ x: c[0], z: c[1], yaw: c[2] || 0,
           y: isFinite(c[3]) ? c[3] : terrainH(c[0], c[1]), water: clamp(c[4] ?? 0, 0, COLLECTOR_MAX), mesh: null, waterMesh: null });
     state.stalkerLeft = clamp(Math.round(d.stalkerLeft || 0), 0, 8); // v81 cap
+    if (d.cave) Object.assign(state.cave, d.cave); // v90: old saves default to an unlooted cave
     sanitizePet();
     if (state.pet.house) placePetHouse(state.pet.house[0], state.pet.house[1], state.pet.house[2] || 0, state.pet.house[3]);
     for (const c of state.collectors) attachCollectorMesh(c);
@@ -5776,6 +5892,7 @@ function collectCorpse() {
   takeTool('pickaxe', (c.pickaxe || 0) >= 2 ? 'metal pickaxe' : 'stone pickaxe', () => { state.pickaxe = Math.max(state.pickaxe, c.pickaxe || 0); });
   if ((c.pickaxe || 0) > state.pickaxe && state.pickaxe > 0) state.pickaxe = c.pickaxe;
   takeTool('sword', 'metal sword', () => { state.sword = true; });
+  takeTool('greatsword', 'Ancient Greatsword', () => { state.greatsword = true; });
   takeTool('spear', 'spear', () => { state.spear = true; });
   takeTool('torch', 'torch', () => { state.torch = true; });
   takeTool('rod', 'fishing rod', () => { state.rod = true; });
@@ -6819,6 +6936,7 @@ function stairRampY(p, x, z) {
 function groundHeightAt(x, z, maxY) {
   // highest walkable surface at (x,z) not above maxY (step-up allowance
   // is applied by the caller through maxY)
+  if (inCaveXZ(x, z)) return CAVE.y; // v90 cave floor
   let best = terrainH(x, z);
   const gx = Math.round(x / CELL), gz = Math.round(z / CELL);
   for (let l = 0; l <= MAX_STOREY; l++) {
@@ -7392,6 +7510,7 @@ function nearestPropToDemolish() {
 // ----- build mode / ghost -----
 function startBuild(type) {
   if (state.dead) return;
+  if (playerInCave()) { toast('You cannot build inside the cave'); return; } // v90
   const storey = playerStorey();
   buildMode = {
     type, demolish: type === 'demolish',
@@ -8438,8 +8557,8 @@ const SFX = {
     if (bank && playSampleHit(bank[0], bank[1], x, z, bank[2], death ? 0.72 : 1)) return;
     // procedural fallback calls (stalkers are procedural-only, v78)
     const out = sfxOut(x, z);
-    if (type === 'stalker') { // low shadow growl + breathy hiss, no sample
-      const base = death ? 52 : ar(68, 82);
+    if (type === 'stalker' || type === 'boss') { // low shadow growl + breathy hiss, no sample (boss deeper)
+      const base = type === 'boss' ? (death ? 34 : ar(42, 50)) : death ? 52 : ar(68, 82);
       oscLayer({ out, f0: base, f1: base * 0.62, dur: death ? 0.9 : 0.62, type: 'sawtooth', vol: 0.16, filter: 'lowpass', ff: 420, attack: 0.05 });
       oscLayer({ out, f0: base * 1.5, f1: base * 0.9, dur: death ? 0.8 : 0.5, type: 'triangle', vol: 0.07, filter: 'bandpass', ff: 650, q: 2.2, attack: 0.04 });
       noiseLayer({ out, dur: death ? 0.7 : 0.45, ff: 2400, ff1: 900, vol: 0.045, filter: 'bandpass', q: 1.1, white: true, attack: 0.06 });
@@ -8632,10 +8751,11 @@ function updateAmbience(dt) {
   const amb = ambienceOn();
   // v84 rain/wind are ambience: Music toggle + trip mute apply; under
   // a roof the rain is muffled, not silent
+  const caveMuffle = 1 - caveDarkness() * 0.88; // v90 underground hush
   if (rainGain) rainGain.gain.setTargetAtTime(
-    amb ? state.weather.rain * 0.34 * (playerSheltered() ? 0.45 : 1) : 0, AC.currentTime, 0.5);
+    amb ? state.weather.rain * 0.34 * (playerSheltered() ? 0.45 : 1) * caveMuffle : 0, AC.currentTime, 0.5);
   if (windGain) windGain.gain.setTargetAtTime(
-    amb ? Math.max(0, state.weather.wind - 0.18) * 0.20 : 0, AC.currentTime, 0.7);
+    amb ? Math.max(0, state.weather.wind - 0.18) * 0.20 * caveMuffle : 0, AC.currentTime, 0.7);
   ambT -= dt;
   if (ambT <= 0) {
     if (amb && sunElev > 0.06 && state.weather.rain < 0.25) { if (!birdBufs.length) SFX.bird(); ambT = 3.5 + Math.random() * 6; }
@@ -8645,15 +8765,15 @@ function updateAmbience(dt) {
   // birds ambience: full in day, fading through dawn/dusk, silent at night
   if (birdSampleGain) {
     const dayF = clamp((sunElev + 0.02) / 0.14, 0, 1);
-    birdSampleGain.gain.setTargetAtTime(amb ? dayF * 0.34 * (1 - state.weather.rain * 0.9) : 0, AC.currentTime, amb ? 0.8 : 0.25);
+    birdSampleGain.gain.setTargetAtTime(amb ? dayF * 0.34 * (1 - state.weather.rain * 0.9) * caveMuffle : 0, AC.currentTime, amb ? 0.8 : 0.25);
   }
   if (cricketSampleGain) {
     const nightF = clamp((-sunElev - 0.01) / 0.12, 0, 1);
-    cricketSampleGain.gain.setTargetAtTime(amb ? nightF * 0.3 * (1 - state.weather.rain * 0.85) : 0, AC.currentTime, amb ? 0.8 : 0.25);
+    cricketSampleGain.gain.setTargetAtTime(amb ? nightF * 0.3 * (1 - state.weather.rain * 0.85) * caveMuffle : 0, AC.currentTime, amb ? 0.8 : 0.25);
   }
   const h = terrainH(player.position.x, player.position.z);
   const shore = clamp(1 - Math.max(0, h - 0.1) / 2.6, 0, 1);
-  if (waveSampleGain) waveSampleGain.gain.setTargetAtTime(amb ? shore * 0.5 : 0, AC.currentTime, amb ? 0.6 : 0.25);
+  if (waveSampleGain) waveSampleGain.gain.setTargetAtTime(amb ? shore * 0.5 * caveMuffle : 0, AC.currentTime, amb ? 0.6 : 0.25);
   if (waveGain) waveGain.gain.setTargetAtTime(amb && !waveBufs.length ? shore * (0.1 + 0.05 * Math.sin(elapsed * 0.55)) : 0, AC.currentTime, 0.4);
   let nearFire = 1e9;
   for (const c of campfires)
@@ -9107,7 +9227,7 @@ function selectSlot(n) {
   if (!itemOwned(item)) {
     togglePanel('craftPanel', true);
     toast({ axe:'Craft a stone axe first', pickaxe:'Craft a stone pickaxe (kirka): 3 stone + 2 wood + 1 fiber',
-      sword:'Forge a metal sword at a workbench + anvil', spear:'Craft a spear: 4 wood + 2 stone + 2 fiber',
+      sword:'Forge a metal sword at a workbench + anvil', greatsword:'The Ancient Greatsword sleeps somewhere dark...', spear:'Craft a spear: 4 wood + 2 stone + 2 fiber',
       rod:'Craft a fishing rod: 4 wood + 3 fiber', torch:'Craft a torch: 2 wood + 1 fiber' }[item] || 'Craft it first');
     return;
   }
@@ -9565,6 +9685,7 @@ function doUse() {
   // hotbar, backpack or overflow alike (state.inv is the total), and the
   // selected slot does not matter.
   if (canFeedPetNow() && feedPet()) return;
+  if (caveUse()) return; // v90: enter / exit / treasure chest
   const doorNear = nearestDoor();
   if (doorNear) { toggleDoor(doorNear); return; }
   if (nearestCorpse()) { collectCorpse(); return; }
@@ -9594,12 +9715,12 @@ function doSwing() {
   const target = animalTarget();
   if (target && (!nearNode || !nearNode.alive ||
       target.dist < Math.hypot(nearNode.x - player.position.x, nearNode.z - player.position.z) + 0.9)) {
-    gatherCd = state.slot === 11 && state.sword ? 0.34 : state.slot === 14 && state.spear ? 0.38 : 0.42; gatherAnim = 1; playGlbAction(state.slot === 14 && state.spear ? 'thrust' : state.slot === 11 && state.sword ? 'slash' : 'chop'); SFX.swing();
+    gatherCd = state.slot === 15 && state.greatsword ? 0.48 : state.slot === 11 && state.sword ? 0.34 : state.slot === 14 && state.spear ? 0.38 : 0.42; gatherAnim = 1; playGlbAction(state.slot === 14 && state.spear ? 'thrust' : (state.slot === 11 && state.sword) || (state.slot === 15 && state.greatsword) ? 'slash' : 'chop'); SFX.swing();
     hitAnimal(target.animal);
     return;
   }
   if (nearNode && nearNode.alive) { doGather(); return; }
-  gatherCd = 0.42; gatherAnim = 1; playGlbAction(state.slot === 14 && state.spear ? 'thrust' : state.slot === 11 && state.sword ? 'slash' : 'chop'); SFX.swing();
+  gatherCd = state.slot === 15 && state.greatsword ? 0.48 : 0.42; gatherAnim = 1; playGlbAction(state.slot === 14 && state.spear ? 'thrust' : (state.slot === 11 && state.sword) || (state.slot === 15 && state.greatsword) ? 'slash' : 'chop'); SFX.swing();
 }
 
 // ---------- gameplay ----------
@@ -9859,6 +9980,7 @@ function die(cause) {
   if (Math.abs(camera.fov - 55) > 0.01) { camera.fov = 55; camera.updateProjectionMatrix(); }
   for (const a of animals) if (a.alive) { a.mode = 'idle'; a.fleeT = 0; a.modeT = 2 + Math.random() * 3; }
   petDieWithPlayer(); // v67: no separate pet health -- it falls only with you
+  caveOnPlayerDeath(); // v90
   // lock controls, close everything
   joyVec = { x: 0, y: 0 }; joyId = null; joyBase.style.display = 'none';
   for (const k in keys) keys[k] = false;
@@ -9916,12 +10038,12 @@ function doRespawn() {
     // everything carried stays on the corpse where you fell (merged with
     // any older unlooted corpse so nothing is ever lost)
     const inv = { ...state.inv };
-    let axe = state.axe, metalAxe = state.metalAxe, pickaxe = state.pickaxe, sword = state.sword, spear = state.spear, torch = state.torch, rod = state.rod;
+    let axe = state.axe, metalAxe = state.metalAxe, pickaxe = state.pickaxe, sword = state.sword, greatsword = state.greatsword, spear = state.spear, torch = state.torch, rod = state.rod;
     let waterskin = state.waterskin, waterskinCharges = state.waterskinCharges;
     if (state.corpse) {
       for (const [k, n] of Object.entries(state.corpse.inv || {})) inv[k] = (inv[k] || 0) + n;
       axe = axe || state.corpse.axe; metalAxe = metalAxe || state.corpse.metalAxe;
-      pickaxe = Math.max(pickaxe, state.corpse.pickaxe || 0); sword = sword || state.corpse.sword;
+      pickaxe = Math.max(pickaxe, state.corpse.pickaxe || 0); sword = sword || state.corpse.sword; greatsword = greatsword || state.corpse.greatsword;
       spear = spear || state.corpse.spear;
       torch = torch || state.corpse.torch;
       rod = rod || state.corpse.rod;
@@ -9929,10 +10051,10 @@ function doRespawn() {
     }
     // worn backpack itself stays on you (like clothes/armor); its
     // contents drop with everything else
-    state.corpse = { x: player.position.x, z: player.position.z, y: player.position.y, yaw: state.yaw, inv, axe, metalAxe, pickaxe, sword, spear, torch, rod, waterskin, waterskinCharges };
+    state.corpse = { x: player.position.x, z: player.position.z, y: player.position.y, yaw: state.yaw, inv, axe, metalAxe, pickaxe, sword, greatsword, spear, torch, rod, waterskin, waterskinCharges };
     spawnCorpseMesh();
     for (const k in state.inv) state.inv[k] = 0;
-    state.axe = false; state.metalAxe = false; state.pickaxe = 0; state.sword = false; state.spear = false; state.torch = false; state.torchOn = false; state.rod = false; state.waterskin = false; state.waterskinCharges = 0; state.slot = 8; state.hotbarIdx = 0;
+    state.axe = false; state.metalAxe = false; state.pickaxe = 0; state.sword = false; state.greatsword = false; state.spear = false; state.torch = false; state.torchOn = false; state.rod = false; state.waterskin = false; state.waterskinCharges = 0; state.slot = 8; state.hotbarIdx = 0;
     state.hotbar = Array(8).fill(null); state.backpackSlots = Array(10).fill(null); state.overflow = [];
     cancelFishing();
     const sp = spawnPoint(); player.position.copy(sp);
@@ -9953,6 +10075,7 @@ function doRespawn() {
   document.body.classList.remove('dead');
   $('deathPanel').style.display = 'none';
   revivePet(); // v67: companion wakes beside you, upright and following
+  caveOnRespawn(); // v90: cave pack resets, boss heals
   refreshViewmodel(); refreshHUD(); save();
 }
 for (const key of Object.keys(RESPAWN_DEFS))
@@ -9971,7 +10094,7 @@ $('respawnBtn').addEventListener('click', doRespawn);
 // models stay as the instant fallback if the asset script is missing or
 // a parse fails. See docs/asset-credits.md.
 const ANIMAL_GLB_B64 = window.IB_ANIMAL_GLB_B64 || {}; // assets-animals.js (fallback: procedural animals)
-const ANIMAL_GLB_SCALE = { chicken: 0.85, pig: 0.78, cow: 0.38, crab: 2.3, dog: 0.92, cat: 1.12, turtle: 0.62, dragon: 2.45 }; // v86 dragon ~9.0 m long, ~7.0 m tall, wings folded on the ground // pig ~0.86 m, hen ~0.55 m, crab ~0.46 m, dog ~0.72 m high, cat ~0.37 m, turtle ~1.0 m long
+const ANIMAL_GLB_SCALE = { chicken: 0.85, pig: 0.78, cow: 0.38, crab: 2.3, dog: 0.92, cat: 1.12, turtle: 0.62, dragon: 2.45, boss: 2.45 } // v90 boss wolf ~2.6 m at the head, ~3.3 m long; // v86 dragon ~9.0 m long, ~7.0 m tall, wings folded on the ground // pig ~0.86 m, hen ~0.55 m, crab ~0.46 m, dog ~0.72 m high, cat ~0.37 m, turtle ~1.0 m long
 const ANIMAL_CLIPS = {
   chicken: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: 'Attack', death: 'Death', hit: null },
   pig: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: 'Attack', death: 'Death', hit: null },
@@ -9980,7 +10103,8 @@ const ANIMAL_CLIPS = {
   turtle: { idle: 'Idle', graze: 'Idle', walk: 'Swim', run: 'Swim fast', attack: null, death: null, hit: null }, // Polyfork sea turtle: paddle clips read as beach crawl; death flip + lunge procedural
   dog: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: null, death: null, hit: null },
   cat: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: null, death: null, hit: null },
-  dragon: { idle: 'Idle', run: 'Run', fire: 'FireBreath' } // v86: Run clip slowed = walk, full speed = run; wings folded, occasional stretch in code
+  dragon: { idle: 'Idle', run: 'Run', fire: 'FireBreath' },
+  boss: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: null, death: null, hit: null } // v90: lunge/death procedural // v86: Run clip slowed = walk, full speed = run; wings folded, occasional stretch in code
 };
 const animalGlbCache = {}, animalGlbStatus = {};
 function cloneSkinned(src) {
@@ -10040,6 +10164,28 @@ async function animalAttachGlb(a) {
     root.scale.setScalar(ANIMAL_GLB_SCALE[a.type] || 1);
     root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
     a.group.add(root);
+    if (a.type === 'boss') { // v90: glowing red eyes + bone spine spikes on the wolf
+      const bones = {};
+      root.traverse(o => { if (o.isBone) bones[o.name] = o; });
+      const eyeMat = new THREE.MeshStandardMaterial({ color: 0xff2a1a, emissive: 0xff1a08, emissiveIntensity: 3.2, roughness: 0.3 });
+      a.eyes = [];
+      if (bones.Head) for (const sx of [-1, 1]) {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), eyeMat);
+        eye.position.set(sx * 0.062, 0.015, 0.135); bones.Head.add(eye); a.eyes.push(eye);
+      }
+      const spikeMat = new THREE.MeshStandardMaterial({ color: 0xd8cbb2, roughness: 0.85, flatShading: true });
+      const spikeAt = (bone, y, z, h, tilt) => {
+        if (!bone) return;
+        const sp = new THREE.Mesh(new THREE.ConeGeometry(0.045, h, 6), spikeMat);
+        sp.position.set(0, y, z); sp.rotation.x = tilt; sp.castShadow = true; bone.add(sp);
+      };
+      spikeAt(bones.Neck, 0.16, -0.02, 0.34, -0.5);
+      spikeAt(bones.Chest, 0.17, 0.02, 0.42, -0.55);
+      spikeAt(bones.Chest, 0.16, -0.12, 0.38, -0.6);
+      spikeAt(bones.Spine, 0.16, 0.02, 0.34, -0.6);
+      spikeAt(bones.Hips, 0.15, -0.02, 0.28, -0.65);
+      spikeAt(bones.Head, 0.13, -0.05, 0.22, -0.7);
+    }
     a.glbRoot = root;
     a.glbMixer = new THREE.AnimationMixer(root);
     a.glbActions = {};
@@ -10069,7 +10215,11 @@ const ANIMAL_DEFS = {
   // drops 2 meat + 1 leather + 1 fat. Not part of the daytime herd:
   // spawned by updateStalkers() after sunset, flees at dawn, never
   // respawns like a farm animal.
-  stalker: { name: 'Night stalker', hp: 12, speed: 1.6, flee: 5.4, chase: 4.35, dmg: 8, r: 0.46, minH: -0.25, maxH: 6.5, drops: { rawMeat: 2, leather: 1, fat: 1 } }
+  stalker: { name: 'Night stalker', hp: 12, speed: 1.6, flee: 5.4, chase: 4.35, dmg: 8, r: 0.46, minH: -0.25, maxH: 6.5, drops: { rawMeat: 2, leather: 1, fat: 1 } },
+  // v90 cave boss (Maa: especially big and scary): the Alpha Stalker,
+  // a giant shadow wolf guarding the treasure. 60 HP, 16 dmg before
+  // armor -- the greatsword (8/hit) needs 8 clean hits, Buddy helps.
+  boss:    { name: 'Alpha Stalker', hp: 60, speed: 1.4, flee: 4.2, chase: 3.7, dmg: 16, r: 1.05, minH: -99, maxH: 99, drops: { metalBar: 3, leather: 2, fat: 2 } }
 };
 const aMat = (c, rough = 0.92) => new THREE.MeshStandardMaterial({ color: c, roughness: rough });
 const AMAT = {
@@ -10301,7 +10451,7 @@ function makeStalker() {
   return { group: g, legs, arms, head: headG, tail, bodyY: 0,
            eyes: [headG.userData.eyeL, headG.userData.eyeR] };
 }
-const ANIMAL_MAKERS = { crab: makeCrab, chicken: makeChicken, pig: makePig, cow: makeCow, turtle: makeTurtle, stalker: makeStalker };
+const ANIMAL_MAKERS = { crab: makeCrab, chicken: makeChicken, pig: makePig, cow: makeCow, turtle: makeTurtle, stalker: makeStalker, boss: makeStalker }; // v90 boss fallback = big stalker until wolf GLB lands
 // v57 home zones: pigs/crabs used to scatter anywhere (crabs r>30 all
 // round the shore, pigs up in the hills), so Maa saw none. Each animal
 // now owns a habitat patch -- pigs on grass near the beach/plateau,
@@ -10346,8 +10496,9 @@ function spawnAnimal(type, atPos) {
   scene.add(built.group);
   // health bar (billboarded planes, shown once hurt)
   const bar = new THREE.Group();
-  const barY = type === 'cow' ? 2.25 : type === 'stalker' ? 2.45 : type === 'pig' ? 1.2 : type === 'chicken' ? 0.9 : type === 'turtle' ? 0.95 : 0.85;
+  const barY = type === 'boss' ? 3.15 : type === 'cow' ? 2.25 : type === 'stalker' ? 2.45 : type === 'pig' ? 1.2 : type === 'chicken' ? 0.9 : type === 'turtle' ? 0.95 : 0.85;
   bar.position.y = barY;
+  if (type === 'boss') bar.scale.setScalar(2.3); // v90: boss bar readable across the chamber
   const bg = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.1),
     new THREE.MeshBasicMaterial({ color: 0x14201e, transparent: true, opacity: 0.72, depthWrite: false }));
   const fg = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.065),
@@ -10363,7 +10514,7 @@ function spawnAnimal(type, atPos) {
     hp: def.hp, maxHp: def.hp, alive: true, yaw: Math.random() * Math.PI * 2,
     mode: 'idle', modeT: 1 + Math.random() * 3, phase: Math.random() * 10,
     fleeT: 0, attackCd: 0, callT: 4 + Math.random() * 14, hitFlash: 0,
-    deathT: 0, respawnT: 0, bar, barFg: fg, home, baseScale: type === 'stalker' ? 1 : 0.92 + Math.random() * 0.18
+    deathT: 0, respawnT: 0, bar, barFg: fg, home, baseScale: type === 'stalker' || type === 'boss' ? 1 : 0.92 + Math.random() * 0.18
   };
   built.group.scale.setScalar(a.baseScale);
   built.group.rotation.y = a.yaw;
@@ -10399,7 +10550,7 @@ const STALKER_MAX = 8; // v81 performance cap (reached on night 7)
 function stalkerCountForDay(day) { return clamp(day + 1, 2, STALKER_MAX); }
 function isStalkerNight() { return state.cycle >= DAY_FRAC; }
 function secondsToSunset() { return (DAY_FRAC - state.cycle) * CYCLE_LEN; }
-function aliveStalkers() { return animals.filter(a => a.type === 'stalker' && a.alive); }
+function aliveStalkers() { return animals.filter(a => a.type === 'stalker' && !a.cave && a.alive); } // v90 cave pack is separate
 function hunterCount() { return aliveStalkers().length; }
 function playerInClosedHouse() {
   // Enclosed building region at the player's storey: flood-fill the
@@ -10472,6 +10623,7 @@ function spawnStalkers(n) {
 }
 function updateStalkers(dt) {
   if (state.dead) return;
+  if (playerInCave()) return; // v90: night pack waits outside; spawns on exit
   const day = state.day;
   if (!isStalkerNight()) {
     const toSunset = secondsToSunset();
@@ -10731,7 +10883,14 @@ function dragonOutsideAnchor(out, focusX, focusZ) {
   out.set(best[0], best[1], best[2]);
   return out;
 }
+function caveEntranceAnchor(out) {
+  // v90: dragon waits on the ground outside the hidden entrance
+  const x = CAVE.entX + 6.5, z = CAVE.entZ + 7.5;
+  out.set(x, terrainH(x, z), z);
+  return out;
+}
 function dragonAnchor(out) {
+  if (playerInCave()) return caveEntranceAnchor(out); // v90: too big for the cave
   // v86 ground anchor: beside the player on the ground, on the
   // side AWAY from the camera, so the big body never sits between
   // camera and player filling the screen (Maa's v85 screenshot).
@@ -10880,8 +11039,8 @@ function updateDragonPet(dt, hungry) {
       }
       const dT = Math.hypot(a.group.position.x - g.position.x,
         a.group.position.z - g.position.z);
-      const lineClear = !lineBlockedByBuilding(g.position.x, g.position.z,
-        a.group.position.x, a.group.position.z, g.position.y + 0.4);
+      const lineClear = !playerInCave() && !lineBlockedByBuilding(g.position.x, g.position.z,
+        a.group.position.x, a.group.position.z, g.position.y + 0.4); // v90: no breath through cave rock
       if (dT <= DRAGON_BREATH_RANGE && lineClear &&
           pet.attackCd <= 0 && pet.breathT <= 0) {
         pet.attackCd = DRAGON_BREATH_CD;
@@ -10915,6 +11074,8 @@ function updateDragonPet(dt, hungry) {
   // walk/run on the ground toward the anchor. Speed grows with
   // distance so it keeps up with a sprinting player (7.6 m/s) at a
   // run, ambles at a walk beside a walking player, and settles.
+  if (playerInCave() && Math.hypot(_dragonAnchor.x - g.position.x, _dragonAnchor.z - g.position.z) > 20)
+    g.position.copy(_dragonAnchor); // v90: snap to the entrance, never walk through the island
   const dx = _dragonAnchor.x - g.position.x;
   const dz = _dragonAnchor.z - g.position.z;
   const dist = Math.hypot(dx, dz);
@@ -11243,8 +11404,10 @@ function petHitAnimal(a, dragon = false) {
   const d = Math.max(Math.hypot(dx, dz), 0.001);
   const kb = dragon ? 0.45 : 0.22;
   a.group.position.x += dx / d * kb; a.group.position.z += dz / d * kb;
+  if (a.cave) clampToCave(a.group.position, a.def.r);
   a.yaw = Math.atan2(dx, dz);
-  if (a.type === 'stalker') { a.fleeT = 0; a.mode = 'hostile'; }
+  if (a.cave) { a.caveAggro = true; a.fleeT = 0; a.mode = 'hostile'; }
+  else if (a.type === 'stalker') { a.fleeT = 0; a.mode = 'hostile'; }
   else { a.fleeT = a.type === 'crab' ? 1.6 : 3.2; a.mode = 'flee'; } // hostile trip animals override this back to hostile
   SFX.animalHit(a.type, a.group.position.x, a.group.position.z);
   if (dragon) rainbowBurst(a.group.position.x, a.group.position.y + 0.6, a.group.position.z, 26, 2.6);
@@ -11418,6 +11581,7 @@ function nextWeatherKind() {
 // Under a roof/floor/foundation deck (even with the door open) the
 // player stays dry; a stair hatch overhead does not count as cover.
 function shelteredAt(x, z, y) {
+  if (inCaveXZ(x, z)) return true; // v90: dry underground
   const gx = Math.round(x / CELL), gz = Math.round(z / CELL);
   if (Math.abs(x - gx * CELL) > CELL / 2 || Math.abs(z - gz * CELL) > CELL / 2) return false;
   for (let l = 0; l <= MAX_STOREY; l++) {
@@ -11469,7 +11633,7 @@ function splashY(x, z) {
 let splashSeedT = 0;
 function updateRainFx(dt) {
   const rain = state.weather.rain;
-  const show = rain > 0.03 && started;
+  const show = rain > 0.03 && started && !playerInCave(); // v90 no rain underground
   rainLines.visible = splashPts.visible = show;
   if (!show) return;
   const q = qualityTier >= 3 ? 0.3 : qualityTier >= 2 ? 0.5 : qualityTier >= 1 ? 0.75 : 1;
@@ -11965,6 +12129,7 @@ function updatePet(dt) {
     pet.yaw += dy * Math.min(1, dt * 5);
   }
   resolvePillarCollisions(g.position, 0.32, g.position.y); // v80: not through pillars
+  if (playerInCave() && !dragonFormActive()) clampToCave(g.position, 0.34); // v90 Buddy stays in the cave
   let groundY = groundHeightAt(g.position.x, g.position.z, g.position.y + 0.8);
   // v79: a house on an upper floor is the sleep surface even when the
   // pet approaches from below — settle onto the saved house Y nearby
@@ -12011,6 +12176,8 @@ pet.group.position.set(player.position.x + 2, player.position.y, player.position
 
 
 const LOOT_DEFS = {
+  metalBar: { label: 'Metal bar', color: 0xb9c1c9 },
+  ore: { label: 'Metal ore', color: 0xc96a3a },
   shell: { label: 'Turtle shell', color: 0x7d9a5b },
   rawMeat: { label: 'Raw meat', color: 0xb8454f },
   leather: { label: 'Leather', color: 0x9a6b42 },
@@ -12032,29 +12199,37 @@ function makeLootMesh(type) {
   } else if (type === 'leather') {
     const hide = aBox(aMat(0x9a6b42, 1), 0.55, 0.07, 0.72); hide.position.y = 0.1; hide.rotation.y = 0.4; g.add(hide);
     const fold = aBox(aMat(0x7d5533, 1), 0.4, 0.06, 0.5); fold.position.set(0.05, 0.17, 0.02); fold.rotation.y = -0.25; g.add(fold);
+  } else if (type === 'metalBar') {
+    const bar = aBox(aMat(0xb9c1c9, 0.35), 0.42, 0.14, 0.2); bar.position.y = 0.1; bar.rotation.y = 0.4; g.add(bar);
+    const bar2 = aBox(aMat(0xd7dee4, 0.3), 0.42, 0.14, 0.2); bar2.position.set(0.04, 0.24, 0.02); bar2.rotation.y = -0.2; g.add(bar2);
+  } else if (type === 'ore') {
+    const rock = aBall(aMat(0x7a4a38, 0.85), 0.24, 1, 0.8, 1); rock.position.y = 0.17; g.add(rock);
+    const chunk = aBall(aMat(0xc96a3a, 0.45), 0.11); chunk.position.set(0.1, 0.3, 0.06); g.add(chunk);
   } else {
     const blob = aBall(aMat(0xe8dcc2, 0.5), 0.19, 1.1, 0.75, 1); blob.position.y = 0.14; g.add(blob);
     const blob2 = aBall(aMat(0xf2ead6, 0.5), 0.12, 1, 0.8, 1); blob2.position.set(0.14, 0.2, 0.08); g.add(blob2);
   }
   return g;
 }
-function spawnLoot(type, x, z) {
+function spawnLoot(type, x, z, y) {
   const mesh = makeLootMesh(type);
   const lx = x + (Math.random() - 0.5) * 1.1, lz = z + (Math.random() - 0.5) * 1.1;
-  mesh.position.set(lx, terrainH(lx, lz), lz);
+  const baseY = y !== undefined ? y : inCaveXZ(lx, lz) ? CAVE.y : terrainH(lx, lz); // v90 cave loot on cave floor
+  mesh.position.set(lx, baseY, lz);
   scene.add(mesh);
-  lootDrops.push({ type, mesh, x: lx, z: lz, t: 0, life: 150 });
+  lootDrops.push({ type, mesh, x: lx, z: lz, baseY, t: 0, life: 150 });
 }
 function nearestLoot(maxD = 2.6) {
   let best = null, bestD = maxD;
   for (const l of lootDrops) {
+    if (Math.abs((l.baseY ?? 0) - player.position.y) > 2.6) continue; // v90: no cave/surface cross-talk
     const d = Math.hypot(l.x - player.position.x, l.z - player.position.z);
     if (d < bestD) { bestD = d; best = l; }
   }
   return best;
 }
 function collectLoot() {
-  const near = lootDrops.filter(l => Math.hypot(l.x - player.position.x, l.z - player.position.z) < 2.8);
+  const near = lootDrops.filter(l => Math.hypot(l.x - player.position.x, l.z - player.position.z) < 2.8 && Math.abs((l.baseY ?? 0) - player.position.y) <= 2.6);
   if (!near.length) return false;
   const gains = {};
   let leftBehind = null;
@@ -12062,7 +12237,7 @@ function collectLoot() {
     if (!addItem(l.type, 1)) { leftBehind = l.type; continue; }
     gains[l.type] = (gains[l.type] || 0) + 1;
     scene.remove(l.mesh); l.collected = true;
-    burst(l.x, terrainH(l.x, l.z) + 0.5, l.z, LOOT_DEFS[l.type].color, 10, 1.6);
+    burst(l.x, (l.baseY ?? terrainH(l.x, l.z)) + 0.5, l.z, LOOT_DEFS[l.type].color, 10, 1.6);
   }
   for (let i = lootDrops.length - 1; i >= 0; i--)
     if (lootDrops[i].collected) lootDrops.splice(i, 1);
@@ -12078,9 +12253,10 @@ function animalTarget() {
   // nearest living animal in swing range and in front of the player;
   // the spear reaches further than axe/sword
   const fx = Math.sin(state.yaw), fz = Math.cos(state.yaw);
-  let best = null, bestD = (state.slot === 14 && state.spear) ? SPEAR_REACH : 2.9;
+  let best = null, bestD = (state.slot === 14 && state.spear) ? SPEAR_REACH : (state.slot === 15 && state.greatsword) ? 3.4 : 2.9; // v90 greatsword reach
   for (const a of animals) {
     if (!a.alive) continue;
+    if (Math.abs(a.group.position.y - player.position.y) > 2.8) continue;
     const dx = a.group.position.x - player.position.x, dz = a.group.position.z - player.position.z;
     const d = Math.hypot(dx, dz);
     if (d > bestD) continue;
@@ -12092,7 +12268,8 @@ function animalTarget() {
 function killAnimal(a) {
   if (!a.alive) return;
   a.alive = false; a.deathT = 0; a.respawnT = 45 + Math.random() * 35;
-  if (a.type === 'stalker') {
+  if (a.cave) caveAnimalKilled(a); // v90: boss death unlocks the chest
+  if (a.type === 'stalker' && !a.cave) {
     state.stalkerLeft = Math.max(0, (state.stalkerLeft || 0) - 1);
     burst(a.group.position.x, a.group.position.y + 1.2, a.group.position.z, 0x3a4060, 30, 2.8);
     save();
@@ -12102,14 +12279,15 @@ function killAnimal(a) {
   SFX.animalCall(a.type, a.group.position.x, a.group.position.z, true);
   burst(a.group.position.x, a.group.position.y + 0.6, a.group.position.z, 0xc94f4f, 22, 2.6);
   for (const [type, n] of Object.entries(a.def.drops))
-    for (let i = 0; i < n; i++) spawnLoot(type, a.group.position.x, a.group.position.z);
+    for (let i = 0; i < n; i++) spawnLoot(type, a.group.position.x, a.group.position.z, a.cave ? CAVE.y : undefined);
   toast(a.def.name + ' down — USE to gather loot');
   refreshHUD();
 }
 function hitAnimal(a) {
   a.lastPlayerHitAt = elapsed; // v68: companion scan + immediate aggro
   petAggro(a, 'playerHit');
-  const dmg = (state.slot === 11 && state.sword) ? 4
+  const dmg = (state.slot === 15 && state.greatsword) ? 8 // v90 Ancient Greatsword
+    : (state.slot === 11 && state.sword) ? 4
     : (state.slot === 14 && state.spear) ? SPEAR_DAMAGE
     : (state.slot === 1 && state.metalAxe) ? 3
     : (state.slot === 1 && state.axe) ? 2
@@ -12118,12 +12296,15 @@ function hitAnimal(a) {
   if (a.hp > 0 && (ANIMAL_CLIPS[a.type] || {}).hit) animalPlay(a, 'hit', 0.05, 1.6, true);
   const dx = a.group.position.x - player.position.x, dz = a.group.position.z - player.position.z;
   const d = Math.max(Math.hypot(dx, dz), 0.001);
-  a.group.position.x += dx / d * 0.35; a.group.position.z += dz / d * 0.35;
+  const kb = a.type === 'boss' ? 0.12 : 0.35; // v90: the Alpha barely budges
+  a.group.position.x += dx / d * kb; a.group.position.z += dz / d * kb;
+  if (a.cave) clampToCave(a.group.position, a.def.r);
   a.yaw = Math.atan2(dx, dz);
-  if (a.type === 'stalker') { a.fleeT = 0; a.mode = 'hostile'; } // it hunts back
+  if (a.cave) { a.caveAggro = true; a.fleeT = 0; a.mode = 'hostile'; }
+  else if (a.type === 'stalker') { a.fleeT = 0; a.mode = 'hostile'; } // it hunts back
   else { a.fleeT = a.type === 'crab' ? 1.6 : 3.2; a.mode = 'flee'; }
   SFX.animalHit(a.type, a.group.position.x, a.group.position.z);
-  if (state.slot === 11 && state.sword) SFX.clang(a.group.position.x, a.group.position.z);
+  if ((state.slot === 11 && state.sword) || (state.slot === 15 && state.greatsword)) SFX.clang(a.group.position.x, a.group.position.z);
   burst(a.group.position.x, a.group.position.y + 0.55, a.group.position.z, 0xc94f4f, 12, 2.0);
   if (a.hp <= 0) { a.lastPlayerHitAt = -999; killAnimal(a); clearPetCombat(); }
   else {
@@ -12180,6 +12361,7 @@ function updateAnimals(dt) {
   const protection = stalkerNight && animals.some(a => a.type === 'stalker' && a.alive)
     ? stalkerProtection() : null;
   for (const a of animals) {
+    if (a.cave) continue; // v90: updateCaveAnimals owns the cave pack
     const g = a.group;
     if (!a.alive) {
       a.deathT += dt; a.respawnT -= dt;
@@ -12219,6 +12401,25 @@ function updateAnimals(dt) {
     }
     let speed = 0, moving = false;
     const isStalker = a.type === 'stalker';
+    if (isStalker && playerInCave()) {
+      // v90: the night pack cannot follow underground -- it paces
+      // around the hidden entrance, waiting for you to come out
+      a.mode = 'stalkWait';
+      const ex = CAVE.entX + Math.sin(elapsed * 0.4 + a.phase) * 5;
+      const ez = CAVE.entZ + Math.cos(elapsed * 0.4 + a.phase) * 5;
+      a.yaw = Math.atan2(ex - g.position.x, ez - g.position.z);
+      speed = Math.hypot(ex - g.position.x, ez - g.position.z) > 2 ? a.def.chase * 0.8 : 1.2;
+      moving = true;
+      const nx2 = g.position.x + Math.sin(a.yaw) * speed * dt;
+      const nz2 = g.position.z + Math.cos(a.yaw) * speed * dt;
+      if (terrainH(nx2, nz2) > 0.3) { g.position.x = nx2; g.position.z = nz2; }
+      a.phase += dt * speed * 3.4;
+      g.position.y = terrainH(g.position.x, g.position.z);
+      g.rotation.y = a.yaw;
+      a.legs.forEach((leg, i) => { leg.rotation.x = Math.sin(a.phase) * 0.6 * ((i === 0 || i === 3) ? 1 : -1); });
+      if (a.bar.visible) a.bar.lookAt(camera.position.x, g.position.y + a.bar.position.y, camera.position.z);
+      continue;
+    }
     if (isStalker && !stalkerNight) {
       // dawn: flee the light and despawn (also covers a stalker
       // somehow alive in daytime -- it never hunts by day)
@@ -12408,10 +12609,557 @@ function updateAnimals(dt) {
     const l = lootDrops[i];
     l.t += dt; l.life -= dt;
     l.mesh.rotation.y += dt * 1.4;
-    l.mesh.position.y = terrainH(l.x, l.z) + Math.sin(elapsed * 2.6 + l.x) * 0.05;
+    l.mesh.position.y = (l.baseY ?? terrainH(l.x, l.z)) + Math.sin(elapsed * 2.6 + l.x) * 0.05;
     if (l.life < 8) l.mesh.visible = Math.sin(elapsed * 9) > -0.2;
     if (l.life <= 0) { scene.remove(l.mesh); lootDrops.splice(i, 1); }
   }
+}
+
+
+// ---------- v90 secret cave: entrance, interior, pack, boss, chest ----------
+// Maa's design: hidden cave in the highlands, night stalkers inside,
+// an especially big scary boss (Alpha Stalker, giant shadow wolf)
+// guarding a treasure chest with a strong big sword. Interior is a
+// sealed tunnel + chamber far from the island (see CAVE above) so
+// terrain/base/save are untouched. Torch matters: daylight dies with
+// depth (updateSky), crystals + chest glow are only guides.
+const caveRockMat = new THREE.MeshStandardMaterial({ map: cloneTex(TEX.rock, 2.2, 2.2),
+  normalMap: cloneTex(TEX.rockNor, 2.2, 2.2), color: 0x8d939c, roughness: 1, flatShading: true, side: THREE.DoubleSide });
+const caveFloorMat = new THREE.MeshStandardMaterial({ map: cloneTex(TEX.rock, 3.2, 3.2),
+  normalMap: cloneTex(TEX.rockNor, 3.2, 3.2), color: 0x6d7278, roughness: 1 });
+const caveDarkMat = new THREE.MeshBasicMaterial({ color: 0x020306 });
+const crystalMat = new THREE.MeshStandardMaterial({ color: 0x9fe8f4, roughness: 0.18, metalness: 0.05,
+  emissive: 0x1d7d96, emissiveIntensity: 1.15, flatShading: true, transparent: true, opacity: 0.94 });
+const crystalMat2 = new THREE.MeshStandardMaterial({ color: 0xc9a8f4, roughness: 0.18, metalness: 0.05,
+  emissive: 0x5a2a96, emissiveIntensity: 1.0, flatShading: true, transparent: true, opacity: 0.94 });
+let caveChestLid = null, caveChestGlow = null, caveChestSword = null;
+const caveLights = [];
+function caveMesh(geo, mat, x, y, z, parent) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z); m.castShadow = false; m.receiveShadow = true;
+  (parent || scene).add(m); return m;
+}
+function crystalCluster(parent, x, y, z, s, mat) {
+  const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
+  const shards = [[0, 0.55, 0, 0.16, 1.1, 0.08], [0.24, 0.36, 0.1, 0.11, 0.72, 0.42],
+    [-0.22, 0.3, 0.06, 0.1, 0.6, -0.45], [0.08, 0.24, -0.2, 0.08, 0.48, 0.2], [-0.1, 0.2, 0.22, 0.07, 0.4, -0.25]];
+  for (const [sx, sy, sz, r, h, tilt] of shards) {
+    const c = new THREE.Mesh(new THREE.ConeGeometry(r * s, h * s, 6), mat || crystalMat);
+    c.position.set(sx * s, sy * s, sz * s); c.rotation.z = tilt; c.rotation.y = sx * 7;
+    g.add(c);
+  }
+  const base = new THREE.Mesh(rockGeo(x * 3 + z, 1), caveRockMat);
+  base.scale.set(0.55 * s, 0.3 * s, 0.55 * s); base.position.y = 0.05 * s; g.add(base);
+  return g;
+}
+function buildCaveEntrance() {
+  // Cliff-face facade on the NW highland slope, mouth facing SE
+  // (downhill). Boulders + a dark recess; screened by the slope and
+  // nearby trees, with bones and a faint crystal glint as the tell.
+  const ex = CAVE.entX, ez = CAVE.entZ, ey = terrainH(ex, ez);
+  const g = new THREE.Group();
+  g.position.set(ex, ey - 0.25, ez);
+  g.rotation.y = Math.atan2(0.65, 0.76); // local +z = out of the mouth (SE)
+  scene.add(g);
+  // dark mouth recess (the actual opening you USE to enter)
+  const mouth = caveMesh(new THREE.CircleGeometry(1.55, 22), caveDarkMat, 0, 1.55, -0.55, g);
+  mouth.scale.set(0.82, 1.12, 1);
+  const throat = caveMesh(new THREE.CylinderGeometry(1.5, 1.7, 1.6, 18, 1, true),
+    new THREE.MeshStandardMaterial({ color: 0x23262c, roughness: 1, side: THREE.BackSide }), 0, 1.55, -0.7, g);
+  throat.rotation.x = Math.PI / 2; throat.scale.set(0.82, 1, 1.12);
+  // boulder arch: two jambs, lintel, flanking cliff rocks
+  const rocks = [
+    [-1.75, 1.5, 0.1, 1.55, 2.1, 1.3], [1.75, 1.45, 0.05, 1.5, 2.0, 1.25],
+    [-0.85, 3.35, -0.15, 1.7, 1.15, 1.35], [0.9, 3.45, -0.2, 1.75, 1.2, 1.4],
+    [0, 4.25, -0.55, 2.5, 1.5, 1.7], [-3.3, 1.15, -0.5, 2.0, 1.7, 1.7],
+    [3.35, 1.05, -0.55, 2.05, 1.6, 1.75], [-2.6, 2.9, -0.9, 1.9, 1.7, 1.6],
+    [2.65, 3.0, -0.95, 1.85, 1.75, 1.6], [-4.6, 0.8, -1.2, 1.7, 1.25, 1.6],
+    [4.65, 0.75, -1.25, 1.75, 1.2, 1.65], [0, 5.5, -1.3, 3.1, 1.7, 2.0]
+  ];
+  rocks.forEach(([x, y, z, sx, sy, sz], i) => {
+    const r = caveMesh(rockGeo(i * 17 + 5, 2), MAT.rock, x, y, z, g);
+    r.scale.set(sx, sy, sz); r.rotation.set(i * 0.6, i * 1.7, i * 0.35);
+    r.castShadow = true;
+  });
+  // rubble + bones at the threshold, one crystal glint inside the lip
+  for (let i = 0; i < 7; i++) {
+    const r = caveMesh(rockGeo(i * 31 + 2, 1), MAT.rock,
+      (hash(i, 7) - 0.5) * 3.4, 0.12, 0.9 + hash(i, 11) * 1.6, g);
+    const sc = 0.22 + hash(i, 13) * 0.3; r.scale.set(sc, sc * 0.7, sc); r.castShadow = true;
+  }
+  const boneMat = new THREE.MeshStandardMaterial({ color: 0xe6dcc2, roughness: 0.9 });
+  for (let i = 0; i < 4; i++) {
+    const b = caveMesh(new THREE.CapsuleGeometry(0.035, 0.5, 3, 7), boneMat,
+      -1.1 + i * 0.55, 0.1, 1.35 + (i % 2) * 0.4, g);
+    b.rotation.set(Math.PI / 2, 0, i * 1.1);
+  }
+  const skull = caveMesh(new THREE.SphereGeometry(0.17, 12, 10), boneMat, 1.25, 0.16, 1.5, g);
+  skull.scale.set(0.9, 0.95, 1.1);
+  crystalCluster(g, -1.05, 0.05, 0.35, 0.55);
+  return g;
+}
+function buildCaveInterior() {
+  const g = new THREE.Group();
+  g.position.set(CAVE.x, CAVE.y, CAVE.z);
+  scene.add(g);
+  const T = CAVE_TUNNEL, CH = CAVE_CHAMBER;
+  // floors
+  const tFloor = caveMesh(new THREE.PlaneGeometry(T.hw * 2 + 1.6, T.z1 - T.z0 + 2), caveFloorMat,
+    0, 0, (T.z0 + T.z1) / 2, g);
+  tFloor.rotation.x = -Math.PI / 2;
+  const cFloor = caveMesh(new THREE.CircleGeometry(1, 36), caveFloorMat, CH.cx, 0.01, CH.cz, g);
+  cFloor.rotation.x = -Math.PI / 2; cFloor.scale.set(CH.rx + 1.2, CH.rz + 1.2, 1);
+  // tunnel walls + ceiling (rock slabs with boulder dressing)
+  for (const sx of [-1, 1]) {
+    const wall = caveMesh(new THREE.BoxGeometry(1.4, T.h + 1.4, T.z1 - T.z0 + 2), caveRockMat,
+      sx * (T.hw + 0.7), (T.h + 1.4) / 2 - 0.4, (T.z0 + T.z1) / 2, g);
+    wall.rotation.y = sx * 0.012;
+  }
+  caveMesh(new THREE.BoxGeometry(T.hw * 2 + 2.6, 1.3, T.z1 - T.z0 + 2), caveRockMat,
+    0, T.h + 0.62, (T.z0 + T.z1) / 2, g);
+  // exit end wall with a daylight slit (the way out)
+  caveMesh(new THREE.BoxGeometry(T.hw * 2 + 2.6, T.h + 1.4, 1.2), caveRockMat, 0, (T.h + 1.4) / 2 - 0.4, T.z1 + 0.9, g);
+  const slit = caveMesh(new THREE.PlaneGeometry(1.7, 2.7),
+    new THREE.MeshBasicMaterial({ color: 0xbfd4de }), 0, 1.45, T.z1 + 0.28, g);
+  slit.rotation.y = Math.PI;
+  // chamber shell: displaced sphere, BackSide
+  const shellGeo = new THREE.SphereGeometry(1, 30, 20);
+  {
+    const p = shellGeo.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      v.set(p.getX(i), p.getY(i), p.getZ(i));
+      const n = hash(Math.round(v.x * 6) + 40, Math.round(v.y * 6) * 3 + Math.round(v.z * 6));
+      v.multiplyScalar(0.94 + n * 0.13);
+      p.setXYZ(i, v.x, v.y, v.z);
+    }
+    shellGeo.computeVertexNormals();
+  }
+  const shell = caveMesh(shellGeo, caveRockMat, CH.cx, 0.4, CH.cz, g);
+  shell.scale.set(CH.rx + 1.3, CH.h, CH.rz + 1.3);
+  // tunnel/chamber boulders, stalactites, stalagmites
+  const dressing = [
+    [-1.45, 0, 9.5, 0.75], [1.5, 0, 6.5, 0.65], [-1.5, 0, 3.0, 0.8], [1.45, 0, 0.5, 0.7],
+    [-6.8, 0, -5.5, 1.5], [6.9, 0, -6.0, 1.4], [-7.4, 0, -12.5, 1.7], [7.3, 0, -13.0, 1.6],
+    [-4.2, 0, -16.2, 1.3], [4.4, 0, -16.0, 1.25], [-2.8, 0, -3.2, 0.9], [3.0, 0, -3.4, 0.85]
+  ];
+  dressing.forEach(([x, y, z, sc], i) => {
+    const r = caveMesh(rockGeo(i * 23 + 9, 2), caveRockMat, x, y + sc * 0.32, z, g);
+    r.scale.set(sc, sc * 0.85, sc); r.rotation.set(i * 0.8, i * 2.1, i * 0.5);
+  });
+  const spikeMat = new THREE.MeshStandardMaterial({ map: cloneTex(TEX.rock, 1, 1),
+    color: 0x7d838c, roughness: 1, flatShading: true });
+  const stalactites = [[-0.9, 10.5, 1.1], [0.8, 7.5, 0.9], [-0.6, 4.2, 1.2], [0.9, 1.2, 0.8],
+    [-3.5, -6.5, 1.8], [2.8, -8.5, 2.1], [-1.5, -12.5, 1.6], [4.5, -13.5, 1.9], [0.5, -15.5, 1.4], [-5.5, -10.5, 1.7]];
+  for (const [x, z, h] of stalactites) {
+    const inChamber = z < -2;
+    const topY = inChamber ? CH.h - 0.6 : T.h;
+    const c = caveMesh(new THREE.ConeGeometry(0.24 + h * 0.08, h, 7), spikeMat, x, topY - h / 2, z, g);
+    c.rotation.x = Math.PI; c.rotation.z = (hash(x, z) - 0.5) * 0.16;
+  }
+  const stalagmites = [[-1.35, 8.0, 0.8], [1.35, 2.2, 0.95], [-5.8, -8.8, 1.3], [5.9, -9.4, 1.2], [-3.4, -15.0, 1.0], [3.6, -14.6, 0.9]];
+  for (const [x, z, h] of stalagmites) {
+    caveMesh(new THREE.ConeGeometry(0.3 + h * 0.1, h, 7), spikeMat, x, h / 2, z, g);
+  }
+  // crystals: guide lights down the tunnel, big clusters in chamber
+  crystalCluster(g, -1.35, 0, 11.8, 0.8);
+  crystalCluster(g, 1.4, 0, 5.2, 0.95, crystalMat2);
+  crystalCluster(g, -1.4, 0, -0.8, 1.05);
+  crystalCluster(g, -6.4, 0, -9.5, 1.9);
+  crystalCluster(g, 6.5, 0, -10.5, 1.8, crystalMat2);
+  crystalCluster(g, -3.2, 0, -16.4, 1.5, crystalMat2);
+  crystalCluster(g, 3.3, 0, -16.3, 1.55);
+  crystalCluster(g, 0, 0, -17.3, 1.2);
+  // bones of earlier visitors
+  const boneMat = new THREE.MeshStandardMaterial({ color: 0xd8cdb0, roughness: 0.95 });
+  for (let i = 0; i < 6; i++) {
+    const bx = -5.5 + hash(i, 21) * 11, bz = -5 - hash(i, 23) * 10;
+    const b = caveMesh(new THREE.CapsuleGeometry(0.04, 0.55, 3, 7), boneMat, bx, 0.08, bz, g);
+    b.rotation.set(Math.PI / 2, 0, i * 1.3);
+  }
+  // treasure chest on a stone dais
+  const dais = caveMesh(new THREE.CylinderGeometry(1.7, 2.0, 0.42, 9), caveRockMat, CAVE_CHEST.x, 0.21, CAVE_CHEST.z, g);
+  dais.rotation.y = 0.3;
+  const chest = new THREE.Group();
+  chest.position.set(CAVE_CHEST.x, 0.42, CAVE_CHEST.z);
+  g.add(chest);
+  const chestWood = new THREE.MeshStandardMaterial({ map: cloneTex(TEX.planks, 1.4, 0.8),
+    normalMap: cloneTex(TEX.planksNor, 1.4, 0.8), color: 0x9a7a52, roughness: 0.85 });
+  const chestIron = new THREE.MeshStandardMaterial({ color: 0x3d434a, roughness: 0.45, metalness: 0.85 });
+  const base = caveMesh(new THREE.BoxGeometry(1.5, 0.72, 0.95), chestWood, 0, 0.36, 0, chest);
+  base.castShadow = true;
+  caveChestLid = new THREE.Group();
+  caveChestLid.position.set(0, 0.72, -0.475);
+  chest.add(caveChestLid);
+  const lid = caveMesh(new THREE.CylinderGeometry(0.5, 0.5, 1.5, 14, 1, false, 0, Math.PI), chestWood, 0, 0, 0.475, caveChestLid);
+  lid.rotation.z = Math.PI / 2; lid.rotation.y = Math.PI / 2; lid.scale.set(1, 1, 0.95);
+  const lidTop = caveMesh(new THREE.BoxGeometry(1.5, 0.1, 0.95), chestWood, 0, 0.02, 0.475, caveChestLid);
+  for (const bx of [-0.55, 0, 0.55]) {
+    caveMesh(new THREE.BoxGeometry(0.13, 0.78, 1.0), chestIron, bx, 0.38, 0, chest);
+    caveMesh(new THREE.BoxGeometry(0.13, 0.34, 1.0), chestIron, bx, 0.1, 0.475, caveChestLid);
+  }
+  caveMesh(new THREE.BoxGeometry(0.3, 0.38, 0.1), DETAIL.brass, 0, 0.62, 0.52, chest);
+  const lockGem = caveMesh(new THREE.OctahedronGeometry(0.09, 0), crystalMat, 0, 0.62, 0.6, chest);
+  lockGem.scale.set(0.8, 1.3, 0.5);
+  // gold + the greatsword resting inside, revealed when the lid opens
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xe8b45a, roughness: 0.3, metalness: 0.9,
+    emissive: 0x5a3a08, emissiveIntensity: 0.7 });
+  const gold = caveMesh(new THREE.SphereGeometry(0.62, 16, 10), goldMat, 0, 0.62, 0, chest);
+  gold.scale.set(1.1, 0.42, 0.68);
+  caveChestSword = buildGreatswordMesh(0.92);
+  caveChestSword.position.set(0, 0.78, 0.05);
+  caveChestSword.rotation.set(0.25, 0.5, 1.25);
+  chest.add(caveChestSword);
+  caveChestGlow = new THREE.PointLight(0xffc46a, 0, 9, 1.7);
+  caveChestGlow.position.set(CAVE_CHEST.x, 1.6, CAVE_CHEST.z + 0.6);
+  g.add(caveChestGlow);
+  // crystal lights (3 point lights max, no shadows: phone budget)
+  const mkLight = (color, x, y, z, i, d) => {
+    const L = new THREE.PointLight(color, i, d, 1.8);
+    L.position.set(x, y, z); g.add(L); caveLights.push(L); return L;
+  };
+  mkLight(0x5fc8e8, -1.2, 1.4, 5.2, 5.5, 11);
+  mkLight(0x6fd8f0, -5.6, 2.2, -10.5, 9, 17);
+  mkLight(0xb48af0, 5.8, 2.2, -11.5, 8, 17);
+  return g;
+}
+buildCaveEntrance();
+buildCaveInterior();
+// clear gather nodes out of the entrance mouth (generation order and
+// the seeded layout elsewhere are untouched; these just never show)
+for (const n of nodes) {
+  if (Math.hypot(n.x - CAVE.entX, n.z - CAVE.entZ) < 4.6) {
+    n.alive = false; n.respawnT = 1e9; n.collR = 0;
+    if (typeof setNodeVisible === 'function') setNodeVisible(n, false);
+  }
+}
+function caveCycle() { return state.cave.chestDay; } // pack/boss belong to the last looted cycle
+function caveChestReady() { return state.day >= state.cave.chestDay + 3; }
+function caveBossAlive() { return animals.some(a => a.cave && a.type === 'boss' && a.alive); }
+function cavePackAlive() { return animals.filter(a => a.cave && a.alive).length; }
+function spawnCaveAnimal(type, lx, lz) {
+  const a = spawnAnimal(type, { x: CAVE.x + lx, z: CAVE.z + lz, h: CAVE.y });
+  a.cave = true; a.caveAggro = false;
+  a.post = { x: CAVE.x + lx, z: CAVE.z + lz };
+  a.group.position.set(CAVE.x + lx, CAVE.y, CAVE.z + lz);
+  a.yaw = 0; a.group.rotation.y = 0; // face the tunnel mouth (+z)
+  a.mode = 'idle'; a.modeT = 3;
+  if (type === 'boss') a.bar.visible = true; // boss bar always up in the chamber
+  return a;
+}
+function ensureCavePack() {
+  // one pack per loot cycle: kill them and they stay dead until the
+  // chest refills (3 days), so the cave cannot be farmed by re-entry
+  const refill = caveChestReady() && state.cave.lootedFor === caveCycle();
+  if (!refill && state.cave.packFor === caveCycle() && animals.some(a => a.cave)) return;
+  if (refill) { state.cave.lootedFor = -999; state.cave.bossDownFor = -999; }
+  for (let i = animals.length - 1; i >= 0; i--) {
+    if (!animals[i].cave) continue;
+    scene.remove(animals[i].group);
+    if (animals[i].blob) scene.remove(animals[i].blob);
+    animals.splice(i, 1);
+  }
+  state.cave.packFor = caveCycle();
+  spawnCaveAnimal('stalker', 0.9, 1.6);       // tunnel guard
+  spawnCaveAnimal('stalker', -4.6, -6.2);     // chamber left
+  spawnCaveAnimal('stalker', 4.6, -6.2);      // chamber right
+  if (state.cave.bossDownFor !== caveCycle())
+    spawnCaveAnimal('boss', CAVE_BOSS_POST.x, CAVE_BOSS_POST.z);
+}
+function caveAnimalKilled(a) {
+  if (a.type === 'boss') {
+    state.cave.bossDownFor = caveCycle();
+    toast('The Alpha Stalker is down — the treasure is yours!');
+    burst(a.group.position.x, a.group.position.y + 1.6, a.group.position.z, 0x7fd8e8, 42, 3.4);
+    SFX.animalCall('boss', a.group.position.x, a.group.position.z, true);
+    save();
+  }
+}
+function caveResetAggro(healBoss) {
+  for (const a of animals) {
+    if (!a.cave) continue;
+    a.caveAggro = false; a.mode = 'idle'; a.modeT = 3; a.attackCd = 0;
+    if (a.alive && a.post) {
+      a.group.position.set(a.post.x, CAVE.y, a.post.z);
+      a.yaw = 0; a.group.rotation.y = 0;
+      if (healBoss && a.type === 'boss') {
+        a.hp = a.maxHp;
+        a.barFg.scale.x = 1; a.barFg.position.x = 0;
+      }
+    }
+  }
+}
+function caveOnPlayerDeath() { caveResetAggro(true); }
+function caveOnRespawn() { caveResetAggro(true); }
+function caveEntranceDist() {
+  return Math.hypot(player.position.x - CAVE.entX, player.position.z - CAVE.entZ);
+}
+function cavePromptText() {
+  if (state.dead) return '';
+  if (!playerInCave()) {
+    if (caveEntranceDist() < 3.6 && Math.abs(player.position.y - terrainH(CAVE.entX, CAVE.entZ)) < 3)
+      return state.cave.found ? 'Secret cave &mdash; <b>USE</b> enter'
+        : 'A dark opening in the cliff... &mdash; <b>USE</b> enter';
+    return '';
+  }
+  const l = caveLocal(player.position.x, player.position.z);
+  const chestD = Math.hypot(l.x - CAVE_CHEST.x, l.z - CAVE_CHEST.z);
+  if (chestD < 3.1) {
+    if (caveBossAlive()) return 'Treasure chest &mdash; guarded by the Alpha Stalker!';
+    if (caveChestReady()) return 'Treasure chest &mdash; <b>USE</b> open';
+    return 'Treasure chest &mdash; empty, refills in ' +
+      Math.max(1, state.cave.chestDay + 3 - state.day) + ' day(s)';
+  }
+  if (l.z > 10.6) return 'Cave mouth &mdash; <b>USE</b> climb out';
+  return '';
+}
+function enterCave() {
+  ensureCavePack();
+  caveResetAggro(true);
+  const first = !state.cave.found;
+  state.cave.found = true; state.cave.visits++;
+  player.position.set(CAVE.x, CAVE.y, CAVE.z + 11.6);
+  state.yaw = Math.PI; player.rotation.y = state.yaw;
+  camYaw = state.yaw + Math.PI; camPitch = 0.24;
+  vy = 0; grounded = true;
+  if (dragonFormActive()) {
+    caveEntranceAnchor(_dragonAnchor);
+    pet.group.position.copy(_dragonAnchor);
+    toast(state.pet.name + ' is too big for the cave and waits outside');
+  } else {
+    pet.group.position.set(CAVE.x + 1.1, CAVE.y, CAVE.z + 12.4);
+    pet.mode = 'follow';
+    if (first) toast('A secret cave... something growls in the dark. Torch ready?');
+    else toast('The secret cave');
+  }
+  SFX.animalCall('stalker', CAVE.x, CAVE.z + 2, false);
+  refreshHUD(); save();
+}
+function exitCave() {
+  const ey = terrainH(CAVE.entX, CAVE.entZ);
+  const ox = CAVE.entX + 2.6, oz = CAVE.entZ + 3.1; // SE of the mouth, downhill
+  player.position.set(ox, terrainH(ox, oz), oz);
+  state.yaw = Math.atan2(0.65, 0.76); player.rotation.y = state.yaw;
+  camYaw = state.yaw + Math.PI; camPitch = 0.27;
+  vy = 0; grounded = true;
+  caveResetAggro(true); // boss heals if you flee; dead pack stays dead
+  if (!dragonFormActive()) {
+    pet.group.position.set(ox + 1.4, terrainH(ox + 1.4, oz + 0.8), oz + 0.8);
+    pet.mode = 'follow';
+  }
+  toast('Fresh air again');
+  refreshHUD(); save();
+}
+function openCaveChest() {
+  if (caveBossAlive()) {
+    const boss = animals.find(a => a.cave && a.type === 'boss' && a.alive);
+    if (boss) boss.caveAggro = true;
+    SFX.animalCall('boss', CAVE.x + CAVE_BOSS_POST.x, CAVE.z + CAVE_BOSS_POST.z, false);
+    toast('The Alpha Stalker guards the chest — defeat it first!');
+    return true;
+  }
+  if (!caveChestReady()) {
+    toast('Empty — the cave refills its treasure in ' +
+      Math.max(1, state.cave.chestDay + 3 - state.day) + ' day(s)');
+    return true;
+  }
+  const firstSword = !state.greatsword;
+  const loot = firstSword
+    ? { metalBar: 4, bandage: 2, leather: 3 }
+    : { metalBar: 4, ore: 6, bandage: 2, leather: 3 };
+  // never lose treasure to a full pack: check every stack first
+  if (firstSword && !canGainItem('greatsword')) { fullToast('greatsword'); return true; }
+  for (const k of Object.keys(loot))
+    if (!canGainItem(k)) { fullToast(k); return true; }
+  state.cave.chestDay = state.day;
+  state.cave.packFor = state.day; // next pack comes with the refill
+  state.cave.bossDownFor = state.day;
+  state.cave.lootedFor = state.day;
+  const gains = [];
+  if (firstSword) {
+    state.greatsword = true;
+    ensureItemSlot('greatsword', false);
+    gains.push('ANCIENT GREATSWORD');
+  }
+  for (const [k, n] of Object.entries(loot)) {
+    addItem(k, n);
+    gains.push('+' + n + ' ' + ITEM_DEFS[k].label.toLowerCase());
+  }
+  burst(CAVE.x + CAVE_CHEST.x, CAVE.y + 1.5, CAVE.z + CAVE_CHEST.z, 0xffc46a, 46, 3.2);
+  SFX.craft();
+  toast('Treasure: ' + gains.join('  '));
+  if (firstSword && inHotbar('greatsword')) equipItem('greatsword');
+  refreshViewmodel(); refreshHUD(); save();
+  return true;
+}
+function caveUse() {
+  if (state.dead) return false;
+  if (!playerInCave()) {
+    if (caveEntranceDist() < 3.6 && Math.abs(player.position.y - terrainH(CAVE.entX, CAVE.entZ)) < 3) {
+      enterCave(); return true;
+    }
+    return false;
+  }
+  const l = caveLocal(player.position.x, player.position.z);
+  if (Math.hypot(l.x - CAVE_CHEST.x, l.z - CAVE_CHEST.z) < 3.1) return openCaveChest();
+  if (l.z > 10.6) { exitCave(); return true; }
+  return false;
+}
+function updateCaveAnimals(dt) {
+  const inside = playerInCave() && !state.dead;
+  for (const a of animals) {
+    if (!a.cave) continue;
+    const g = a.group;
+    if (!a.alive) {
+      a.deathT += dt;
+      if (a.glbMixer) a.glbMixer.update(dt);
+      const topple = Math.min(a.deathT / 0.7, 1);
+      if (a.glbRoot) { // wolf falls on its side, then dissolves
+        a.glbRoot.rotation.z = topple * Math.PI / 2 * 0.92;
+        a.glbRoot.position.y = Math.sin(topple * Math.PI) * 0.3;
+      } else g.rotation.z = topple * Math.PI / 2 * 0.92;
+      if (a.deathT > 8) g.position.y -= dt * 0.28;
+      if (a.deathT > 11) a.removeMe = true;
+      continue;
+    }
+    a.attackCd = Math.max(0, a.attackCd - dt);
+    a.hitFlash = Math.max(0, a.hitFlash - dt * 5);
+    a.attackAnimT = Math.max(0, (a.attackAnimT || 0) - dt);
+    const dxp = player.position.x - g.position.x, dzp = player.position.z - g.position.z;
+    const distP = Math.hypot(dxp, dzp);
+    const l = caveLocal(player.position.x, player.position.z);
+    // aggro: stalkers sense you close, the boss wakes when you enter
+    // its chamber (or touch its chest / hit it -- caveAggro set there)
+    if (inside && !a.caveAggro) {
+      if (a.type === 'boss' && (l.z < -3.2 || distP < 11)) {
+        a.caveAggro = true;
+        toast('The Alpha Stalker rises to guard its treasure!');
+        SFX.animalCall('boss', g.position.x, g.position.z, false);
+        petAggro(a, 'threat');
+      } else if (a.type === 'stalker' && distP < 9.5) {
+        a.caveAggro = true;
+        SFX.animalCall('stalker', g.position.x, g.position.z, false);
+      }
+    }
+    a.callT -= dt;
+    if (a.callT <= 0) {
+      a.callT = 6 + Math.random() * 10;
+      if (inside && distP < 24) SFX.animalCall(a.type, g.position.x, g.position.z, false);
+    }
+    let speed = 0, moving = false;
+    if (inside && a.caveAggro) {
+      a.mode = 'hostile';
+      if (distP < 11) petAggro(a, 'threat');
+      a.yaw = Math.atan2(dxp, dzp);
+      const reach = a.def.r + 1.0;
+      if (distP > reach) { speed = a.def.chase; moving = true; }
+      else if (a.attackCd <= 0) {
+        a.attackCd = a.type === 'boss' ? 1.45 : 1.15;
+        a.attackAnimT = 0.55;
+        damagePlayer(a.def.dmg, a.type === 'boss'
+          ? 'The Alpha Stalker got you. Its treasure stays guarded.'
+          : 'A cave stalker got you in the dark.', true);
+        a.lastAttackedPlayerAt = elapsed;
+        if (!state.dead) petAggro(a, 'attackedPlayer');
+        SFX.animalHit(a.type, g.position.x, g.position.z);
+        burst(player.position.x, player.position.y + 1.1, player.position.z, 0xc94f4f, 16, 2.3);
+        if (elapsed > hurtToastT) {
+          hurtToastT = elapsed + 3.5;
+          toast('The ' + a.def.name.toLowerCase() + ' attacks you!');
+        }
+        refreshHUD();
+      }
+    } else {
+      // idle at post / drift back to it
+      a.mode = 'idle';
+      const dx = a.post.x - g.position.x, dz = a.post.z - g.position.z;
+      const dPost = Math.hypot(dx, dz);
+      if (dPost > 0.5) { a.yaw = Math.atan2(dx, dz); speed = a.def.speed; moving = true; }
+      else a.yaw = Math.sin(elapsed * 0.35 + a.phase) * 0.5; // watch the tunnel
+    }
+    if (moving && speed > 0) {
+      g.position.x += Math.sin(a.yaw) * speed * dt;
+      g.position.z += Math.cos(a.yaw) * speed * dt;
+      clampToCave(g.position, a.def.r);
+      a.phase += dt * speed * (a.type === 'boss' ? 2.6 : 3.4);
+    }
+    // separation from pack mates + player body
+    for (const b of animals) {
+      if (b === a || !b.cave || !b.alive) continue;
+      const dx = g.position.x - b.group.position.x, dz = g.position.z - b.group.position.z;
+      const minD = a.def.r + b.def.r + 0.25, d2 = dx * dx + dz * dz;
+      if (d2 < minD * minD && d2 > 0.0001) {
+        const d = Math.sqrt(d2);
+        g.position.x = b.group.position.x + dx / d * minD;
+        g.position.z = b.group.position.z + dz / d * minD;
+        clampToCave(g.position, a.def.r);
+      }
+    }
+    if (inside && distP < a.def.r + PLAYER_R && distP > 0.001) {
+      g.position.x = player.position.x - dxp / distP * (a.def.r + PLAYER_R);
+      g.position.z = player.position.z - dzp / distP * (a.def.r + PLAYER_R);
+      clampToCave(g.position, a.def.r);
+    }
+    g.position.y = CAVE.y;
+    g.rotation.x = 0; g.rotation.z = 0;
+    let dy = a.yaw - g.rotation.y;
+    while (dy > Math.PI) dy -= Math.PI * 2;
+    while (dy < -Math.PI) dy += Math.PI * 2;
+    g.rotation.y += dy * Math.min(1, dt * 5);
+    if (a.glbMixer) {
+      if (a.attackAnimT > 0) animalPlay(a, 'run', 0.08, 1.5);
+      else if (moving) animalPlay(a, speed > 2.6 ? 'run' : 'walk', 0.14, a.type === 'boss' ? 1.05 : 1.15);
+      else animalPlay(a, 'idle', 0.2, 1);
+      a.glbMixer.update(dt);
+      // procedural lunge over the Run clip (no Attack clip shipped)
+      if (a.glbRoot) {
+        const lunge = a.attackAnimT > 0 ? Math.sin((0.55 - a.attackAnimT) / 0.55 * Math.PI) : 0;
+        a.glbRoot.position.z = lunge * 0.55;
+        a.glbRoot.position.y = lunge * 0.16;
+        a.glbRoot.rotation.x = -lunge * 0.14;
+      }
+    }
+    if (a.type === 'stalker' || (a.type === 'boss' && !a.glbRoot)) {
+      const sw = moving ? Math.sin(a.phase) : 0;
+      const lunge = a.attackAnimT > 0 ? Math.sin((0.55 - a.attackAnimT) / 0.55 * Math.PI) : 0;
+      a.legs.forEach((leg, i) => { leg.rotation.x = sw * 0.7 * ((i === 0 || i === 3) ? 1 : -1); });
+      a.arms.forEach((arm, i) => {
+        arm.rotation.x = (moving ? Math.sin(a.phase) * 0.55 * (i === 0 ? -1 : 1)
+          : Math.sin(elapsed * 1.7 + a.phase + i * 2.4) * 0.10) - lunge * 1.15;
+        arm.rotation.z = (i === 0 ? -1 : 1) * (0.16 + lunge * 0.25);
+      });
+      if (a.head) a.head.rotation.x = 0.18 + lunge * 0.4 + Math.sin(elapsed * 2.3 + a.phase) * 0.05;
+    }
+    const glow = 2.7 + Math.sin(elapsed * 5.2 + a.phase) * 0.7 + a.hitFlash * 2.4;
+    for (const eye of a.eyes) if (eye.material) eye.material.emissiveIntensity = glow;
+    g.scale.setScalar(a.baseScale * (1 + a.hitFlash * 0.05));
+    if (a.bar.visible) a.bar.lookAt(camera.position.x, g.position.y + a.bar.position.y, camera.position.z);
+  }
+  for (let i = animals.length - 1; i >= 0; i--) {
+    if (!animals[i].removeMe) continue;
+    scene.remove(animals[i].group);
+    if (animals[i].blob) scene.remove(animals[i].blob);
+    if (pet.combatTarget === animals[i]) clearPetCombat();
+    animals.splice(i, 1);
+  }
+}
+function updateCave(dt) {
+  updateCaveAnimals(dt);
+  // chest lid + glow follow loot state
+  const ready = caveChestReady();
+  const targetLid = ready ? 0 : -1.85;
+  if (caveChestLid) caveChestLid.rotation.x += (targetLid - caveChestLid.rotation.x) * Math.min(1, dt * 3.5);
+  if (caveChestSword) caveChestSword.visible = ready && !state.greatsword;
+  if (caveChestGlow) caveChestGlow.intensity = ready
+    ? 7 + Math.sin(elapsed * 2.6) * 1.6 : 1.2;
+  const dk = caveDarkness();
+  caveLights.forEach((L, i) => {
+    L.intensity = (i === 0 ? 5.5 : 8.5) * (0.35 + dk * 0.85) *
+      (1 + Math.sin(elapsed * 1.9 + i * 2.4) * 0.08);
+  });
+  // drips in the dark (procedural, Sound toggle via animalCall path)
+  if (dk > 0.45 && Math.random() < dt * 0.35)
+    SFX.animalCall('turtle', player.position.x + (Math.random() - 0.5) * 8,
+      player.position.z + (Math.random() - 0.5) * 8, false);
 }
 
 // ---------- collision: player circle vs trunks/rocks/bushes/campfires ----------
@@ -12467,6 +13215,7 @@ function collidersNear(x, z, range) {
 // trunks and rocks instead of sticking.
 function resolveCollisions(pos, feetY) {
   resolveBuildingCollisions(pos, PLAYER_R, feetY !== undefined ? feetY : pos.y);
+  if (inCaveXZ(pos.x, pos.z)) clampToCave(pos, PLAYER_R); // v90 cave walls
   for (let iter = 0; iter < 3; iter++) {
     let pushed = false;
     for (const c of collidersNear(pos.x, pos.z, 3)) {
@@ -12663,6 +13412,10 @@ function thirdPersonCamDist(origin, dir) {
     if (hit.dist >= 2.3) dist = hit.dist - 0.35;
     else { dist = clamp(hit.dist + 1.7, 2.7, 4.3); fade = true; }
   }
+  if (playerInCave()) { // v90: boom stays inside tunnel/chamber
+    const l = caveLocal(player.position.x, player.position.z);
+    return { dist: Math.min(dist, l.z > -2 ? 4.4 : 6.2), fade: false, hitDist: null };
+  }
   // trees / rocks still shorten the boom (existing 2D test)
   const treeT = cameraBoomLimit(origin.x, origin.z, desired.x, desired.z);
   if (treeT < 1) dist = Math.min(dist, Math.max(1.15, FULL * treeT - 0.25));
@@ -12815,6 +13568,24 @@ function updateSky() {
   renderer.toneMappingExposure = 0.94 + dayT * 0.20 + duskT * 0.05 - state.weather.cloud * 0.07 + lightningFlash * 0.10;
   sunElev = elev;
   airTemp = 15 + dayT * 9 + Math.max(0, elev) * 3.5 - state.weather.cloud * 2.6 - state.weather.rain * 1.8;
+  // v90 cave darkness: daylight dies with depth -- torch, crystals and
+  // the chest glow carry the chamber. Mouth keeps a spill of daylight.
+  {
+    const dk = caveDarkness();
+    if (dk > 0) {
+      const keep = 1 - dk * 0.97;
+      sun.intensity *= keep; hemi.intensity *= 1 - dk * 0.92;
+      moon.intensity *= keep; rim.intensity *= keep;
+      skyUni.sunI.value *= keep; skyUni.moonI.value *= keep;
+      stars.material.uniforms.uOpacity.value *= keep;
+      scene.fog.color.lerp(new THREE.Color(0x05070c), dk * 0.92);
+      scene.fog.near = lerp(scene.fog.near, 6, dk);
+      scene.fog.far = lerp(scene.fog.far, 42, dk);
+      waterUni.uFogColor.value.copy(scene.fog.color);
+      renderer.toneMappingExposure *= 1 - dk * 0.22;
+      airTemp = lerp(airTemp, 11, dk); // cold underground
+    }
+  }
   const label = p < 0.04 ? 'SUNRISE' : p < 0.38 ? 'MORNING' : p < 0.55 ? 'MIDDAY' :
     p < DAY_FRAC - 0.035 ? 'AFTERNOON' : p < DAY_FRAC + 0.025 ? 'SUNSET' : p < 0.95 ? 'NIGHT' : 'LATE NIGHT';
   $('phaseLabel').textContent = label;
@@ -12887,6 +13658,7 @@ pet.group.position.set(player.position.x + 2, player.position.y, player.position
 syncDragonForm('load');
 if (state.dead) petDieWithPlayer();
 player.position.y = groundHeightAt(player.position.x, player.position.z, player.position.y + 0.65);
+if (playerInCave()) ensureCavePack(); // v90: save made inside the cave reloads its pack/boss
 camYaw = state.yaw + Math.PI;
 refreshViewmodel();
 player.rotation.y = state.yaw;
@@ -12915,8 +13687,11 @@ if (params.has('demo')) {
   if (params.has('torch')) { state.torchOn = true; state.slot = 2; }
   if (params.has('trip')) { state.tripT = 50; syncDragonForm('demo'); } // v85 staging
   if (params.has('spear')) state.spear = true;
+  if (params.has('greatsword')) state.greatsword = true;
+  if (params.has('cave')) { ensureCavePack(); player.position.set(CAVE.x, CAVE.y, CAVE.z - 1); state.yaw = Math.PI; camYaw = 0; }
   migrateInventory(true);
   if (params.has('spear') && inHotbar('spear')) equipItem('spear');
+  if (params.has('greatsword') && inHotbar('greatsword')) equipItem('greatsword');
   refreshViewmodel(); refreshHUD();
 }
 if (params.has('focus')) { // screenshot staging: stand facing a node type
@@ -13053,8 +13828,8 @@ function animate() {
     const sprint = mag > 0.92 || keys.ShiftLeft || keys.ShiftRight;
     // v80: wading the deeper river (or a pond) slows you down;
     // standing on a pillar deck above the water does not.
-    const wadeDepth = grounded
-      ? waterYAt(player.position.x, player.position.z) - player.position.y : 0;
+    const wadeDepth = grounded && !playerInCave()
+      ? waterYAt(player.position.x, player.position.z) - player.position.y : 0; // v90 dry cave floor
     const wadeSlow = wadeDepth > 1.05 ? 0.42 : wadeDepth > 0.55 ? 0.58 : 1;
     const speed = (sprint ? 7.6 : 4.9) * mag * wadeSlow;
     let moving = mag > 0.12;
@@ -13185,10 +13960,11 @@ function animate() {
     // context auto-switch: rod at water, sword for animals, axe for
     // wood, pickaxe for stone/ore. Never overrides the torch slot.
     const animalForSwitch = animalTarget();
-    const toolSlot = [1, 8, 9, 10, 11, 14].includes(state.slot);
+    const toolSlot = [1, 8, 9, 10, 11, 14, 15].includes(state.slot);
     if (!fishing.active && toolSlot) {
       let wantItem = null;
-      if (animalForSwitch && state.sword && inHotbar('sword')) wantItem = 'sword';
+      if (animalForSwitch && state.greatsword && inHotbar('greatsword')) wantItem = 'greatsword';
+      else if (animalForSwitch && state.sword && inHotbar('sword')) wantItem = 'sword';
       else if (animalForSwitch && state.spear && inHotbar('spear')) wantItem = 'spear';
       else if (nearNode && nearNode.type === 'wood' && (state.axe || state.metalAxe) && inHotbar('axe')) wantItem = 'axe';
       else if (nearNode && (nearNode.type === 'stone' || nearNode.type === 'ore') && state.pickaxe && inHotbar('pickaxe')) wantItem = 'pickaxe';
@@ -13209,6 +13985,9 @@ function animate() {
       prompt.innerHTML = fishing.phase === 'bite' ? 'A BITE! &mdash; <b>USE</b> to reel in!'
         : fishing.phase === 'cast' ? 'Casting...'
         : 'Waiting for a bite... <b>USE</b> reels in';
+      prompt.style.display = 'block';
+    } else if (cavePromptText()) {
+      prompt.innerHTML = cavePromptText();
       prompt.style.display = 'block';
     } else if (canFeedPetNow()) {
       prompt.innerHTML = 'Feed ' + state.pet.name + ' raw meat (' + Math.round(state.pet.hunger) + ') &mdash; <b>USE</b>';
@@ -13238,7 +14017,7 @@ function animate() {
       prompt.innerHTML = state.pet.name + ' is hungry (' + Math.round(state.pet.hunger) + ') &mdash; hunt chicken, pig, cow or turtle for raw meat';
       prompt.style.display = 'block';
     } else if (animalNear && (!nearNode || animalNear.dist < 2.2)) {
-      prompt.innerHTML = (state.tripT > 0 || animalNear.animal.type === 'stalker' ? 'Fight the ' : 'Hunt ') +
+      prompt.innerHTML = (state.tripT > 0 || animalNear.animal.type === 'stalker' || animalNear.animal.type === 'boss' ? 'Fight the ' : 'Hunt ') +
         animalNear.animal.def.name.toLowerCase() + ' &mdash; <b>SWING</b>';
       prompt.style.display = 'block';
     } else if (nearNode) {
@@ -13278,6 +14057,7 @@ function animate() {
     }
     updateStalkers(dt);
     updateAnimals(dt);
+    updateCave(dt); // v90 cave pack, boss, chest, crystals
     updatePet(dt);
     updateFishing(dt);
     updateFurnaces(dt, true);
@@ -13375,7 +14155,7 @@ function animate() {
   }
   for (const a of animals) {
     if (!a.blob) a.blob = makeContactShadow(a.def.r * 1.5);
-    a.blob.position.set(a.group.position.x, terrainH(a.group.position.x, a.group.position.z) + 0.03, a.group.position.z);
+    a.blob.position.set(a.group.position.x, (a.cave ? CAVE.y : terrainH(a.group.position.x, a.group.position.z)) + 0.03, a.group.position.z);
     a.blob.visible = a.alive;
   }
   updateWeather(dt);
@@ -13536,7 +14316,8 @@ function animate() {
     const cx = origin.x + dir.x * camDist;
     const cz = origin.z + dir.z * camDist;
     let cy = origin.y + dir.y * camDist;
-    cy = Math.max(cy, terrainH(cx, cz) + 0.55);
+    cy = playerInCave() ? clamp(cy, CAVE.y + 0.45, CAVE.y + 5.6) // v90 cave ceiling
+      : Math.max(cy, terrainH(cx, cz) + 0.55);
     camera.position.lerp(new THREE.Vector3(cx, cy, cz), started ? Math.min(1, dt * 7) : 1);
     camera.lookAt(player.position.x, player.position.y + 1.55, player.position.z);
     updateCameraOcclusion(camera.position,
@@ -13571,6 +14352,7 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   ITEM_DEFS, addItem, canGainItem, canCraftOutput, findItem, inHotbar, freeSlots, ensureItemSlot, syncInventorySlots, migrateInventory, equipItem, selectHotbarIndex, selectSlot, tapInvSlot, renderHotbar, renderInvGrids, craftSpear, craftBackpack, SPEAR_REACH, SPEAR_DAMAGE, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, FRESH_BODIES, freshNorm, streamInfo, isFreshWaterAt, waterYAt, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, get glbActive() { return glbActive; }, FACE_GLB, FACE_SHAPE, applyFaceMorph, get faceMorphStats() { return faceMorphStats; }, hairClumpMesh, beardClumpMesh, makeHairGeometry, makeBeardGeometry, updateHairBeardClumps, faceDetailG, faceDetailParts, updateFaceDetail, headG, beardSegs, mustacheWings, get lookYawOffset() { return lookYawOffset; }, get lookFaceZoom() { return lookFaceZoom; }, ANIMAL_HOMES, animalSpawnPos, animalResetPose, animalPlay, animalGlbStatus, get glbError() { return glbError; }, get glbGender() { return glbGender; }, get glbCurrent() { return glbCurrent; }, glbEnsure, updateGlb, TEX, HAIR_STYLES, FACE_NAMES, BODY_NAMES, BODY_DEFS, BEARD_STYLES, GENDERS, paintFace, hairExtra, femaleTopG, beardG, clothingWarmth, craftClothing, ARMOR_DEFS, CLOTHING_ARMOR, clothingArmorValue, armorValue, reducedAttackDamage, craftArmor, armorParts, craftBandage, useBandage, BANDAGE_COST, BANDAGE_HEAL, BANDAGE_TIME, get bandageHealLeft() { return bandageHealLeft; }, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
   startGame, beginNewGameCustomization,
   get newGamePending() { return newGamePending; }, CYCLE_LEN, DAY_FRAC, STALKER_WARN_S, STALKER_FIRE_R, STALKER_MAX, stalkerCountForDay, isStalkerNight, secondsToSunset, aliveStalkers, hunterCount, playerInClosedHouse, stalkerProtection, spawnStalkers, updateStalkers, animals, pet, PET_BREEDS, PET_MODEL_BOUNDS, petPatternMix, petIsDetailColour, applyPetLook, PET_HOUSE_COST, feedPet, buildPetHouse, placePetHouse, removePetHouse, makePetHouseMesh, petHouseDims, petHouseBounds, petHouseYaw, validatePetHousePlacement, petHouseTargetPos, nearestPetHouseToDemolish, rebuildPet, updatePet, placePetPreview, petDistToPlayer, petAggro, clearPetCombat, petHitAnimal, petDieWithPlayer, revivePet, dragonFormActive, syncDragonForm, updateDragonPet, dragonAnchor, dragonGroundY, dragonOutsideAnchor, DRAGON_SCALE, DRAGON_DAMAGE, DRAGON_BREATH_CD, DRAGON_BREATH_RANGE, rainbowBurst, updateRainbowParticles, get rainbowAlive() { let n = 0; for (let k = 0; k < RMAX; k++) if (rLife[k] > 0) n++; return n; }, RMAX, get petHouseMesh() { return petHouseMesh; },
+  CAVE, inCaveXZ, playerInCave, caveDepthAt, caveDarkness, clampToCave, cavePromptText, caveUse, enterCave, exitCave, openCaveChest, caveChestReady, caveBossAlive, cavePackAlive, ensureCavePack, updateCave, updateCaveAnimals, caveResetAggro, greatswordG, vmGreatsword, buildGreatswordMesh,
   WEATHER_DEFS, setWeather, nextWeatherKind, updateWeather, shelteredAt, playerSheltered,
   exposedRain, campfireRainFactor, COLLECTOR_COST, COLLECTOR_MAX, makeCollectorMesh,
   validateCollectorPlacement, placeCollector, removeCollector, nearestCollector,
