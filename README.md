@@ -2099,3 +2099,38 @@ climb further with authored GLTF models later.
   green), try a floor with no wall below, v75 label.
 - `BUILD_VERSION = 75`, labels v75, asset tags `?v=75`,
   `version.json` 75.
+
+## v76 — fiber pants actually on the legs (2026-12-17)
+- Maa's screenshot: fiber pants were thin red strips on bare legs.
+  Root cause: the trouser leg tubes (and armor leg guards) were
+  attach()-preserved at the procedural leg position while the GLB
+  Idle clip was still near the splayed bind pose; when the clip
+  brought the legs together, the tubes rotated into the thighs and
+  shins and only a strip protruded.
+- Fix: trouser thighs/shins and armor cuisses/greaves/knee cops are
+  bone-aligned in `glbRegisterOverlays` (like the v62 sleeves),
+  flipped so the wide hip end sits at the joint, centres offset to
+  the measured skin centre in bone space (mirrored per side), and
+  sized from the GLB skin cross-sections of both genders (thigh
+  radius up to ~0.088, calf ~0.060, plus centre offset): elliptical
+  trouser tubes (thigh 0.120→0.083, shin 0.089→0.053, ankle cuff),
+  armor guards one size over them, measured seat/waistband with no
+  shrink fit, seat top under the shirt hem, armor fauld widened to
+  clear the seat front/back, and the GLB loincloth/briefs layer
+  hides while pants are worn (no old layer over or under).
+- Other clothing checked: shirt garment/sleeves already measured
+  and bone-aligned (v62), armor cuirass measured garment inflated
+  over the shirt, helmet on the head bone, backpack behind the
+  torso clear of the seat; procedural fallback keeps the same
+  trouser/armor meshes on its own legs.
+- Validated: module + both bundles `node --check`, 200 IDs no
+  dupes, no `?v=75` tags; coverage harness on the real GLB skin
+  vertices in bone space, 16/16 PASS (male/female × left/right ×
+  thigh/shin × pants/armor, min margin 7.0 mm pants, 18.2 mm
+  armor); software silhouette render of the trouser tubes
+  front/side reviewed. No in-game screenshot obtained (headless
+  Chrome policy-blocked); Maa Pixel check: pants front/side/back
+  standing, walking, running and jumping, both genders, with
+  shirt, each armor tier and backpack, v76 label.
+- `BUILD_VERSION = 76`, labels v76, asset tags `?v=76`,
+  `version.json` 76.
