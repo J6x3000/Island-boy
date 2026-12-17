@@ -2840,3 +2840,49 @@ like the rest of building, with move/rotate.
   fight + Buddy inside, dragon waits outside, chest loot/cooldown,
   greatsword held first/third person male/female, camera in tunnel
   and chamber, save/reload inside cave, death/respawn, v90 label.
+
+## v91 — walk-through cave mouth, cave camera, torch grip
+
+Maa's v90 screenshots: a white rectangle at the cave mouth, the
+camera inside the cave wall, and the torch held the wrong way.
+
+- The cave mouth is a walk-through portal: walking into the arch
+  enters, walking to the tunnel's daylight end exits; USE is only
+  the treasure chest now. Portal checks the facade axis (crossing
+  the mouth plane inside the arch, at entrance height), so side or
+  cliff-top approaches do not trigger it, and a 1 s cooldown stops
+  bounce. Prompts read "walk in" / "walk out to leave".
+- The flat 1.7x2.7 daylight plane is an arched opening with rock
+  jambs and muted blue-grey daylight, not a white rectangle.
+- Cave camera: the boom point is projected into the tunnel box /
+  chamber ellipse with wall margin and slid along the tunnel (or
+  swept around the chamber wall) when projection would end too
+  close to the survivor; the lerped camera position is re-projected
+  every frame, and enter/exit snap the camera instead of lerping it
+  through rock from the other side of the map.
+- Torch grip: GLB LeftHand +Z is up/forward in Idle, so the old
+  rot.x=-PI/2 pointed the flame down and back through the arm
+  (measured on both GLBs). Socket rotation is now 1.95 rad and
+  `updateTorchGrip()` keeps the torch world-upright with a forward
+  lean every frame, so arm swing cannot dip the flame sideways;
+  grip stays in the fist, male and female. First-person torch
+  tilts forward (-0.30). Held-tool audit: axe/pick blade forward
+  with handle upright, sword/greatsword tip forward/up, spear and
+  rod tip forward/up (WeaponR axes measured in v44/v90) -- only
+  the torch was wrong.
+- `BUILD_VERSION = 91`, labels v91, asset tags `?v=91`,
+  `version.json` = 91.
+- Validation: module + both bundles `node --check` OK, 211 IDs no
+  duplicates, no `?v=90` tags. Harness on the real extracted
+  portal/camera code 8465/8465 PASS (enter only crossing the arch,
+  side/cliff-top approaches rejected, exit only at the daylight
+  end through the arch width, cooldown; camera point inside the
+  tunnel/chamber free space at 11 spots x 24 yaws x 4 pitches,
+  framing distance 2.39-6.20 m, re-projected lerp path inside).
+  Torch direction measured from both GLBs' LeftHand axes
+  (Idle flame dir y 0.73-0.76, z 0.64-0.68 before the per-frame
+  upright lock). No in-game screenshot obtained (headless Chrome
+  policy-blocked) -- Maa's Pixel check: walk in/out without USE,
+  arch instead of white rectangle, camera in tunnel and chamber
+  at all angles, torch flame up/forward male/female first/third
+  person walking and running, v91 label.
