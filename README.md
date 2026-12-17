@@ -2454,3 +2454,63 @@ climb further with authored GLTF models later.
   dark), clouds/water/flare following smoothly, v83 label.
 - `BUILD_VERSION = 83`, labels v83, asset tags `?v=83`,
   `version.json` = 83.
+
+## v84 — weather, beach turtles, rainwater collector (2026-12-17)
+- Maa chose "Ilm: vihm ja äike", then added beach turtles whose
+  shell crafts a rainwater collector (shell + fiber + wood), with
+  drink / fill-waterskin (pläsku) use.
+- Dynamic weather clear/cloudy/rain/storm with eased cloud/rain/
+  wind/wet parameters (no switches): grey sky/clouds, dimmed sun/
+  moon/stars/flare, nearer fog, cooler air, rain streaks +
+  splashes (quality-scaled 900/675/450/270), wet terrain and
+  materials darken, vegetation sway and cloud drift strengthen
+  with wind, storm lightning bolt + capped flash + delayed
+  procedural thunder. Durations: clear 170-320 s, cloudy
+  90-190 s, rain 100-200 s, storm 70-140 s; transitions weighted
+  (e.g. rain -> cloudy/storm/clear). Weather state autosaves;
+  old v83 saves load as clear. HUD air row shows the weather.
+- Survival: exposed rain drains hunger x1.35 and lowers warmth
+  target 0.55 deg; under a roof/floor (even with the door open)
+  you stay dry. Open campfire flames/light/warmth scale down in
+  rain (x0.55 in storm) but it still cooks and still keeps night
+  stalkers off; under cover it burns normally. Rain/wind audio
+  is procedural and follows the Music ambience toggle (muffled
+  under a roof, muted in the mushroom trip); thunder is an
+  effect under the Sound toggle. Birds/crickets fade in rain.
+- Sea turtles: 4 on beaches (south/east/west shores), Polyfork
+  sea-turtle-base (CC BY 4.0, modified; same smooth family as
+  pig/chicken/dog/cat -- stylized low-poly, not photorealistic;
+  no free photorealistic rigged turtle with a redistribution-safe
+  licence was found). ~1.0 m long, 6 HP, slow crawl, drops
+  1 turtle shell + 2 raw meat, respawns 45-80 s at its beach;
+  Buddy helps fight it like any animal; death flip + trip-hostile
+  lunge procedural (no Death/Attack clip shipped). Shell is a
+  top-bar resource (16 resources now).
+- Rainwater Collector: 1 turtle shell + 6 wood + 4 fiber, in
+  Craft and Build menus. Ghost placement like the pet house
+  (0.5 m calm aim, screen-relative arrows, Rotate, Level +/-,
+  Place/Cancel, charged only on valid Place; whole footprint on
+  foundation/floor/dry gentle ground, not in water/on stairs/
+  inside props). Shell funnel on lashed legs over a storage
+  shell; holds 6 drinks, fills only under open sky while raining
+  (~168 s to full in rain, ~110 s in storm; ghost warns when
+  placed under cover). USE drinks (+55 thirst per unit) and/or
+  fills the waterskin (0.5 unit per charge); level drops and
+  refills in rain; prompt shows the level. Demolish refunds
+  3 wood + 2 fiber (shell 0). Collectors + water level autosave
+  (max 24); old saves load with none.
+- Validation: module + bundles `node --check` OK, no duplicate
+  IDs/functions, logic harness 43/43 (weather transitions/easing,
+  collector fill/drink/fill/refund math, turtle hits, campfire
+  factor, quality rain counts, static wiring), bundle entries
+  byte-identical to local GLBs, turtle GLB parsed (clips
+  Idle/Swim/Swim fast, copyright credit, bounds ~1.66 m raw).
+- No in-game screenshot obtained (headless Chrome policy-blocked)
+  -- Maa's Pixel check: weather transitions, rain streaks/
+  splashes, wet ground, grey clouds, stronger sway, lightning/
+  thunder, dry under roof vs wet outside, campfire in rain,
+  turtle on beach (size/animation/death/loot), collector ghost/
+  place/fill/drink/fill waterskin, top bar with shell, v84 label.
+- `BUILD_VERSION = 84`, labels v84, asset tags `?v=84`,
+  `version.json` = 84. `assets-animals.js` regenerated with the
+  turtle (2,861,595 B); index 4,321,860 B at build time.
