@@ -2886,3 +2886,32 @@ camera inside the cave wall, and the torch held the wrong way.
   arch instead of white rectangle, camera in tunnel and chamber
   at all angles, torch flame up/forward male/female first/third
   person walking and running, v91 label.
+
+## v92 — red flap on the armor butt (Maa screenshot)
+
+- What it was: the rust-red fiber-pants seat. The armor set had a
+  fauld skirt and cuisse leg guards but no seat piece, and the pants
+  seatBall back (-0.135 in hips space) sits behind the cuisse back
+  (-0.111) in the centre gap, so the pants colour bulged out between
+  fauld and cuisses as a stray red diamond on the butt.
+- Fix: armor seat guard -- the measured trouser seat inflated
+  (r 0.182, back -0.150, bottom -0.311, half-width 0.204, all beyond
+  the pants seat), in the tier armor material, riding the Hips bone
+  like the trousers so it follows the pelvis in every animation,
+  male/female and body shapes (fallback scales with the trousers).
+  Without armor the pants seat shows as before.
+- Audit finds fixed: the pants seat cylinder scale and the thigh
+  piece `leg.hip.add()` were swallowed by trailing comments on their
+  lines (seat poked through the fauld back; procedural-fallback
+  trouser thighs were never added). No other comment-swallowed code
+  in the file. GLB loincloth now also hides under armor, bikini top
+  hides under shirt/cuirass, procedural loincloth hides under armor.
+- `BUILD_VERSION = 92`, labels v92, asset tags `?v=92`,
+  `version.json` = 92.
+- Validation: module + both bundles `node --check` OK, 211 IDs no
+  duplicates, no `?v=91` tags. Geometry harness PASS (seat cylinder
+  back inside fauld, seatBall protrusion confirmed, guard covers it
+  on back/bottom/width). No in-game screenshot obtained (headless
+  Chrome policy-blocked) -- Maa's Pixel check: fiber/leather/metal
+  armor from behind walking/running, pants without armor unchanged,
+  male/female, v92 label.
