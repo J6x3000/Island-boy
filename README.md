@@ -1931,3 +1931,38 @@ climb further with authored GLTF models later.
   with raw meat anywhere and press USE, v70 label.
 - `BUILD_VERSION = 70`, labels v70, asset script tags `?v=70`,
   `version.json` 70.
+
+## v71 — building ghost arrows follow the screen, calmer placement
+- Maa: the arrow pad moved the ghost in the wrong directions and
+  placement control was too sensitive. Root cause: arrows nudged on
+  fixed world axes (left = -X, up = -Z), which only matches the screen
+  at one camera angle.
+- Arrows are now screen-relative (`buildNudgeDelta`/`nudgeBuildScreen`):
+  up = away from camera, down = toward, left/right = screen left/right
+  at any camera yaw. The desired step is snapped to the grid (dominant
+  axis, both axes near diagonals), so one tap is exactly one cell.
+  Keyboard arrows use the same mapping.
+- Calmer ghost: aim point low-pass filtered (0.20 s), snap hysteresis
+  widened 0.38 -> 0.85 m past the boundary, and a neighbouring cell
+  must stay candidate 0.16 s before the ghost moves. Boundary jitter
+  no longer flickers the ghost; deliberate walking still carries it.
+- Arrow pad hold: tap = one cell, hold repeats after 0.45 s then every
+  0.24 s (pointer events, click suppressed so no double-fire);
+  keyboard auto-repeat throttled to the same 0.24 s.
+- Invariants: character movement speed unchanged (walk 4.9 m/s,
+  sprint 7.6 m/s), save/base untouched, build bar still a bottom
+  strip, pet untouched.
+- Validated: module + both bundles `node --check`; harness extracting
+  the real `buildTargetCell`/`nudgeBuild`/`buildNudgeDelta` code —
+  8 camera yaws (0/45/.../315) x 4 arrows: step always has a strong
+  component in the arrow's screen direction, exactly one cell;
+  cardinal yaws match the expected world steps; tap moves exactly one
+  cell; simulated boundary jitter (aim oscillating across the cell
+  edge for 2 s) never moves the ghost, settling just past the edge
+  holds, deliberate move past hysteresis follows within 1 s, no
+  flicker back; 120/120 pass, no duplicate IDs. No in-game screenshot
+  obtained (headless Chrome policy-blocked); Maa's Pixel check: face
+  four directions, tap each arrow, hold an arrow, walk the ghost
+  across a boundary, v71 label.
+- `BUILD_VERSION = 71`, labels v71, asset script tags `?v=71`,
+  `version.json` 71.
