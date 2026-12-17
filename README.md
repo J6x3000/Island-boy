@@ -2022,3 +2022,45 @@ climb further with authored GLTF models later.
   first person, v73 label.
 - `BUILD_VERSION = 73`, labels v73, asset tags `?v=73`,
   `version.json` 73.
+
+## v74 — second-floor landing (2026-12-17)
+- Maa: jumping from the stairs onto the second-storey floor fell
+  through it. Cause: the landing check queried the ground with
+  `maxY = newY + 0.05` after integrating the fall, so any fall step
+  over 0.05 m (jump landing vy ~ -5.4 m/s, dt up to 0.05 s -> up to
+  0.27 m/frame) overshot the slab top, the slab was excluded as
+  above maxY, and the fall continued through the floor. Support was
+  also sampled only at the exact centre point, so a slab edge or the
+  0.5 m side strip beside a stair hatch dropped the player as soon
+  as his centre crossed the opening.
+- Fix: swept landing — the ground is queried from the previous
+  frame's feet height (plus the same 0.65 m step-up allowance
+  grounded walking uses, so jumping from the stairs with feet just
+  below the floor top steps up instead of slipping over the slab
+  edge and falling inside the house); rising never lands, so
+  jumping up through the hatch is unaffected. Player support is
+  sampled under the feet (centre + ring at 0.28 m, inside
+  PLAYER_R 0.36): floor/roof edges and hatch side strips carry the
+  player while part of the body is over them, while the 2.0 m hatch
+  middle still lets him fall through onto the stairs. Pet, animals
+  and placement keep the plain centre-point ground query. Save,
+  base and the v73 indoor camera untouched.
+- Validated: module + both bundles `node --check`, 200 IDs no
+  dupes, no `?v=73` tags; harness extracting the real
+  `groundHeightAt`/`playerGroundHeightAt`/`inOpening`/
+  `resolveBuildingCollisions` code, 133/133: big single fall step
+  onto a floor (the old query demonstrably missed it), stairs jumps
+  forward/sideways/in place at dt 1/60, 1/30 and 0.05, speeds
+  2/4.9/7.6 m/s, three start heights; drop/jump/walk on floors
+  level 1-9 and on a roof; 24 m fall onto a floor; hatch side
+  strips stand and jump-land, hatch middle falls to the ramp,
+  walking into the hatch descends the stairs, walking up the
+  stairs reaches the floor; slab edge 0.2 m beyond stands, 0.4 m
+  beyond falls, sprint off the edge falls, jump landing at the
+  edge; low jump into a slab edge is blocked, not through it;
+  terrain and foundation jump/walk unchanged. No in-game
+  screenshot obtained (headless Chrome policy-blocked); Maa Pixel
+  check: jump from the stairs onto the second floor, jump in place
+  upstairs and on the roof, walk over the hatch edge, v74 label.
+- `BUILD_VERSION = 74`, labels v74, asset tags `?v=74`,
+  `version.json` 74.
