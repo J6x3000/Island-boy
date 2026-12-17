@@ -443,14 +443,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v87 · GLB…</div>
+  <div class="ver" id="titleVer">v88 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=87"></script>
-<script src="assets-animals.js?v=87"></script>
+<script src="assets-textures.js?v=88"></script>
+<script src="assets-animals.js?v=88"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 87;
+const BUILD_VERSION = 88;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -6702,7 +6702,7 @@ function addPiece(t, gx, gz, l, d, baseY, open, free) {
 }
 function removePiece(p, refund) {
   const i = buildings.indexOf(p);
-  if (i < 0) return;
+  if (i < 0) return false; // v88: stale target cannot refund twice
   buildings.splice(i, 1);
   p._camFaded = false; camFadedPieces.delete(p);
   buildMap.delete(buildKey(p.t, p.gx, p.gz, p.l, p.d));
@@ -6714,6 +6714,7 @@ function removePiece(p, refund) {
   }
   if (p.t === 'roof') rebuildRoofsAround(p.gx, p.gz, p.l);
   if (p.t === 'stairs') refreshOpeningAbove(p.gx, p.gz, p.l);  // hatch closes back to solid
+  return true;
 }
 function canDemolish(p) {
   // block if anything else would lose its support
@@ -7266,31 +7267,35 @@ function placeProp(type, x, z, dir, y) {
   placeSleepingBag(x, z, yaw, y); return state.sleepingBag;
 }
 function removeProp(cand, refund) {
+  // v88 audit: refund is single-use. A stale/repeated demolish target
+  // (already removed, or a singleton replaced since targeting) must
+  // remove nothing and refund nothing.
+  if (!cand || !PROP_DEFS[cand.type]) return false;
   const type = cand.type;
-  if (type === 'campfire') {
-    scene.remove(cand.ref.group);
-    const i = campfires.indexOf(cand.ref); if (i >= 0) campfires.splice(i, 1);
-  } else if (type === 'furnace') {
-    scene.remove(cand.ref.group);
-    const i = furnaces.indexOf(cand.ref); if (i >= 0) furnaces.splice(i, 1);
-  } else if (type === 'workbench') {
-    scene.remove(cand.ref.group);
-    const i = workbenches.indexOf(cand.ref); if (i >= 0) workbenches.splice(i, 1);
-  } else if (type === 'anvil') {
-    scene.remove(cand.ref.group);
-    const i = anvils.indexOf(cand.ref); if (i >= 0) anvils.splice(i, 1);
+  const arrays = { campfire: campfires, furnace: furnaces,
+    workbench: workbenches, anvil: anvils };
+  if (arrays[type]) {
+    const i = arrays[type].indexOf(cand.ref);
+    if (i < 0) return false;
+    arrays[type].splice(i, 1);
+    if (cand.ref.group) scene.remove(cand.ref.group);
   } else if (type === 'bed') {
+    if (!state.bed || state.bed !== cand.ref) return false;
+    state.bed = null;
     if (bedMesh) scene.remove(bedMesh);
-    bedMesh = null; state.bed = null;
+    bedMesh = null;
   } else if (type === 'bag') {
+    if (!state.sleepingBag || state.sleepingBag !== cand.ref) return false;
+    state.sleepingBag = null;
     if (sleepingBagMesh) scene.remove(sleepingBagMesh);
-    sleepingBagMesh = null; state.sleepingBag = null;
+    sleepingBagMesh = null;
   }
   if (refund) {
     const back = {};
     for (const [k, n] of Object.entries(PROP_DEFS[type].cost)) back[k] = Math.floor(n / 2);
     payCost(back, 1);
   }
+  return true;
 }
 function nearestPropToDemolish() {
   const fx = player.position.x + Math.sin(state.yaw) * 3.2;
@@ -7438,7 +7443,7 @@ function updateBuildGhost(force) {
     const propDist = propCand ? propCand.dist : 1e9;
     buildMode.demolishCollector = !!colRef && colDist < pieceDist && colDist <= propDist &&
       (!petCand || colDist <= petCand.dist);
-    buildMode.collectorRef = buildMode.demolishCollector ? colRef : null;
+    buildMode.collectorRef = buildMode.demolishCollector ? colRef.collector : null; // v88: actual collector, not aim wrapper
     buildMode.demolishPetHouse = !buildMode.demolishCollector &&
       !!petCand && petCand.dist < pieceDist && petCand.dist <= propDist;
     buildMode.demolishProp = !buildMode.demolishCollector && !buildMode.demolishPetHouse &&
@@ -7642,7 +7647,7 @@ function confirmBuild() {
         .filter(([k, n]) => Math.floor(n / 2) > 0 && !findItem(k)).length;
       if (refundNew > freeSlots()) { toast('No room for the refunded materials — free a slot first'); return; }
       const dy = dp.y !== undefined ? dp.y : player.position.y;
-      removeProp(dp, true);
+      if (!removeProp(dp, true)) { toast('Nothing to demolish'); updateBuildGhost(true); return; }
       SFX.craft();
       burst(dp.x, dy + 0.7, dp.z, 0xc9a06a, 20, 2.4);
       toast(PROP_DEFS[dp.type].label + ' demolished — half materials back');
@@ -7653,7 +7658,7 @@ function confirmBuild() {
       const c = buildMode.collectorRef;
       const refundNew = [['wood', 3], ['fiber', 2]].filter(([k]) => !findItem(k)).length;
       if (refundNew > freeSlots()) { toast('No room for the refunded materials — free a slot first'); return; }
-      removeCollector(c, true);
+      if (!removeCollector(c, true)) { toast('Nothing to demolish'); updateBuildGhost(true); return; }
       SFX.craft();
       burst(c.x, c.y + 0.7, c.z, 0x9ab87a, 20, 2.4);
       toast('Rainwater Collector demolished — half materials back');
@@ -7667,7 +7672,7 @@ function confirmBuild() {
         .filter(([k, n]) => Math.floor(n / 2) > 0 && !findItem(k)).length;
       if (refundNew > freeSlots()) { toast('No room for the refunded materials — free a slot first'); return; }
       const hx = house[0], hz = house[1], hy = house[3] !== undefined ? house[3] : player.position.y;
-      removePetHouse(true);
+      if (!removePetHouse(true)) { toast('Nothing to demolish'); updateBuildGhost(true); return; }
       SFX.craft();
       burst(hx, hy + 0.7, hz, 0xc9a06a, 20, 2.4);
       toast(petHouseLabel() + ' demolished — half materials back');
@@ -7679,7 +7684,7 @@ function confirmBuild() {
     const refundNew = Object.entries(BUILD_DEFS[p.t].cost)
       .filter(([k, n]) => Math.floor(n / 2) > 0 && !findItem(k)).length;
     if (refundNew > freeSlots()) { toast('No room for the refunded materials — free a slot first'); return; }
-    removePiece(p, true);
+    if (!removePiece(p, true)) { toast('Nothing to demolish'); updateBuildGhost(true); return; }
     SFX.craft();
     burst(p.gx * CELL, p.baseY + p.l * STOREY + 1, p.gz * CELL, 0xc9a06a, 20, 2.4);
     toast(BUILD_DEFS[p.t].label + ' demolished — half materials back');
@@ -11278,14 +11283,16 @@ function placePetHouse(x, z, yaw, y) {
   state.pet.house = [x, z, yaw, y];
 }
 function removePetHouse(refund) {
+  if (!state.pet.house) return false; // v88: no house, no repeat refund
+  state.pet.house = null;
   if (petHouseMesh) scene.remove(petHouseMesh);
   petHouseMesh = null;
-  state.pet.house = null;
   if (refund) {
     const back = {};
     for (const [k, n] of Object.entries(PET_HOUSE_COST)) back[k] = Math.floor(n / 2);
     payCost(back, 1);
   }
+  return true;
 }
 function buildPetHouse() {
   // v79: Craft/Build buttons now open the same ghost placement as
@@ -11657,18 +11664,25 @@ function nearestCollectorToDemolish() {
   let best = null, bestD = 4.6;
   for (const c of state.collectors) {
     const d = Math.hypot(c.x - fx, c.z - fz) + Math.abs(c.y + 0.8 - (player.position.y + 1.2)) * 0.55;
-    if (d < bestD) { bestD = d; best = { collector: c, dist: d, x: c.x, z: c.z, y: c.y }; }
+    if (d < bestD) { bestD = d; best = { collector: c, dist: d, x: c.x, z: c.z, y: c.y, yaw: c.yaw || 0 }; }
   }
   return best;
 }
 function removeCollector(c, refund) {
+  // v88 Maa bug: demolish passed the aim wrapper {collector:c,...},
+  // so the real collector stayed in state/mesh/save and refunded on
+  // every repeat. Identity guard also makes refund single-use.
+  const i = state.collectors.indexOf(c);
+  if (i < 0) return false;
+  state.collectors.splice(i, 1);
   if (c.mesh) scene.remove(c.mesh);
-  state.collectors = state.collectors.filter(x => x !== c);
+  c.mesh = null; c.waterMesh = null;
   if (refund) {
     const back = {};
     for (const [k, n] of Object.entries(COLLECTOR_COST)) back[k] = Math.floor(n / 2);
     payCost(back, 1);
   }
+  return true;
 }
 function buildCollector() {
   if (state.dead || !canAfford(COLLECTOR_COST)) return false;
