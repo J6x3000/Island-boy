@@ -2294,3 +2294,45 @@ climb further with authored GLTF models later.
   sleeping in the placed house, v79 label.
 - `BUILD_VERSION = 79`, labels v79, asset tags `?v=79`,
   `version.json` 79.
+
+## v80 — stone-pillar foundations + deeper river (2026-12-17)
+- Maa's screenshot: a foundation beside his house on the stream bank was
+  refused with "Ground too steep here". Foundations may now stand on
+  steep ground, across the stream, on a pond/lake edge or as a short
+  pier over the shore: the level deck is carried by four open stone
+  corner pillars (footing, rubble courses, capital, timber ring beams)
+  measured down to the ground or riverbed at each corner, so the river
+  flows between them and the player, animals and Buddy can pass
+  underneath (pillar columns collide with a tangential slide; the deck
+  is walkable; camera bounds shrink to the deck band). Flat dry
+  foundations keep the old solid stone skirt unchanged. Cost unchanged
+  (6 wood + 4 stone); demolish/refund and load-bearing rules unchanged;
+  pillar mode is derived from terrain, so the save format is untouched
+  and an existing foundation near the stream gains pillars with its
+  saved baseY preserved. Refusals left: water deeper than the pillars
+  reach, ground steeper than ~6 m across a cell, and standalone decks
+  far offshore (a pier must grow out from land, cell by cell).
+- The stream channel is deeper, as Maa asked: the bed is now a flat
+  -0.78 m, below sea level everywhere (was surface-0.42, above the sea
+  for most of its length), rising through inner banks to -0.43 m at the
+  water's edge under a wider 2.7 m water ribbon; depth is 1.1-1.8 m.
+  Crossing means wading (movement slows to 58% over 0.55 m deep, 42%
+  over 1.05 m) or a pillar-foundation bridge; drinking/fishing at the
+  stream unchanged, reeds moved out to the new banks.
+- Validation: module + both bundles `node --check` OK, 203 IDs, no
+  duplicates, no `?v=79` tags. Harness on the real terrain/build/
+  collision code 56/56 PASS: bed below sea and >1 m deep at every
+  stream point, water edge below surface, banks above; steep stream
+  cell, dry steep slope, pond edge and shore pier all valid on pillars
+  with deck clearing the water; 4 corner pillars embedded in the
+  riverbed, no skirt mesh, flat foundation skirt unchanged; deck
+  walkable, riverbed under deck; player/Buddy/cow pass under the
+  bridge, pillar push-out, no push on deck; wall on pillar foundation,
+  load-bearing demolish block, half refund, save round-trip, old-save
+  baseY preserved with pillars gained; deep sea refused.
+- No in-game screenshot obtained (headless Chrome policy-blocked) —
+  Maa's Pixel check: foundation ghost on the steep bank by his house,
+  pillars into the stream, river flowing under the deck, wading the
+  deeper channel, v80 label.
+- `BUILD_VERSION = 80`, labels v80, asset tags `?v=80`,
+  `version.json` = 80.
