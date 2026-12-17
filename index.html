@@ -211,7 +211,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v93 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v94 · GLB…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -296,6 +296,7 @@
   <button class="recipe" id="craftMetalPickaxe"><svg viewBox="0 0 24 24"><rect x="10.8" y="7" width="2.8" height="15" rx="1.3" transform="rotate(20 12 14)" fill="#7d5533"/><path d="M3 8 C7 3.5 17 3.5 21 8 C16.5 5.5 7.5 5.5 3 8Z" fill="#d7dee4"/></svg><span><b>Metal Pickaxe</b><small>3 metal bars + 2 wood at workbench + anvil — mines stone and ore fast</small></span></button>
   <button class="recipe" id="craftSword"><svg viewBox="0 0 24 24"><path d="M5 19 L16.5 7.5 L20 4 L20.5 8.5 L9 20Z" fill="#d7dee4"/><path d="M4 15 L9 20 L7 22 L2 17Z" fill="#e8b45a"/><rect x="1.5" y="18.5" width="6" height="2.8" rx="1.4" transform="rotate(45 4.5 20)" fill="#6e4a2c"/></svg><span><b>Metal Sword</b><small>2 metal bars + 1 wood at workbench + anvil — heavy damage to animals</small></span></button>
   <button class="recipe" id="craftTorch"><svg viewBox="0 0 24 24"><rect x="10.8" y="10" width="2.8" height="12" rx="1.3" transform="rotate(14 12 16)" fill="#8a5a33"/><path d="M12 1.5 C14.5 5 16.5 6.8 16.5 10 a4.5 4.5 0 1 1 -9 0 C7.5 6.8 9.5 5 12 1.5Z" fill="#e8943a"/><path d="M12 6 C13.4 8.2 14.2 9.2 14.2 11 a2.2 2.2 0 1 1 -4.4 0 C9.8 9.2 10.6 8.2 12 6Z" fill="#f4cf7d"/></svg><span><b>Torch</b><small>2 wood + 1 fiber — carry light and warmth at night</small></span></button>
+  <button class="recipe" id="craftLantern"><svg viewBox="0 0 24 24"><path d="M5 15 C5 8 8 4.5 12 4.5 C16 4.5 19 8 19 15 L16.5 15 C16.5 10 14.8 7.5 12 7.5 C9.2 7.5 7.5 10 7.5 15Z" fill="#5d666e"/><rect x="8" y="12" width="8" height="8" rx="1.6" fill="#454d54"/><rect x="9.6" y="13.6" width="4.8" height="4.8" rx="1" fill="#ffc46a"/><path d="M12 14.2 C13 15.6 13.4 16.3 13.4 17.3 a1.4 1.4 0 1 1 -2.8 0 C10.6 16.3 11 15.6 12 14.2Z" fill="#fff0bd"/><path d="M4 16.5 H20" stroke="#8a5f36" stroke-width="1.8" stroke-linecap="round"/></svg><span><b>Lantern Helmet</b><small id="lanternHint">2 metal bars + 2 low-grade fuel + 4 fiber — hands-free head light, sword stays usable; Torch/Lantern button or T toggles it</small></span></button>
   <button class="recipe" id="craftFire"><svg viewBox="0 0 24 24"><path d="M12 2.5 C15 7 18 9.2 18 14 a6 6 0 1 1 -12 0 C6 9.2 9 7 12 2.5Z" fill="#e07f2e"/><path d="M12 9.5 C14 12 15 13.2 15 15.5 a3 3 0 1 1 -6 0 C9 13.2 10.5 11.8 12 9.5Z" fill="#f4cf7d"/></svg><span><b>Campfire</b><small>5 wood + 3 stone — aim the ghost, arrows/Rotate, Place; light and warmth at night</small></span></button>
   <button class="recipe" id="craftCook"><svg viewBox="0 0 24 24"><path d="M7 15 C3 11 5 4 11 3 C17 2 21 7 19 12 C17 17 10 19 7 15Z" fill="#8a4a2c"/><path d="M9 8 C11 6 15 6 16 9 C14 12 10 12 9 8Z" fill="#c97e4a"/><rect x="4" y="15" width="7" height="3" rx="1.5" transform="rotate(38 7 16)" fill="#f0e6d2"/></svg><span><b>Cook Meat</b><small>1 raw meat at a campfire — +45 hunger, restores health</small></span></button>
   <button class="recipe" id="craftRod"><svg viewBox="0 0 24 24"><path d="M4 21 L19 3" stroke="#a9743f" stroke-width="2.2" stroke-linecap="round"/><path d="M19 3 C21 8 20 13 17 16" stroke="#d8e2e2" stroke-width="1.2" fill="none"/><circle cx="17" cy="17.5" r="2" fill="#c23b2e"/></svg><span><b>Fishing Rod</b><small>4 wood + 3 fiber — cast at the sea, lake, pond or stream, tap USE when it bites</small></span></button>
@@ -366,7 +367,7 @@
   <p><b>Weather:</b> the island cycles through <b>clear, cloudy, rain and storm</b> — grey clouds, wet dark ground, stronger wind in the trees, and in a storm occasional <b>lightning and thunder</b>. Getting rained on outdoors slowly chills you and makes you hungrier; <b>under a roof or floor indoors you stay dry</b>. A campfire in the open rain burns lower (less warmth and light, still cooks, still keeps stalkers off); under cover it burns normally.</p>
   <p><b>Turtles &amp; rainwater:</b> <b>sea turtles</b> crawl the beaches. Hunt one for <b>raw meat and a turtle shell</b>. Craft a <b>Rainwater Collector</b> (1 shell + 6 wood + 4 fiber) and place it with the ghost like a building — the upturned shell funnel <b>fills while it rains</b> (faster in a storm, it must stand under open sky). Stand by it and press <b>USE</b> to drink or fill your waterskin (pläsku); each drink or fill lowers the water level, and rain refills it. Demolish gives half materials back.</p>
   <p><b>Night stalkers:</b> the day is long — <b>11 minutes of daylight, 4 minutes of night</b> (15-minute cycle) — so build your base before dark. At dusk you get a <b>30-second warning</b>, then shadow stalkers with glowing eyes hunt you: <b>2 on the first night, one more every night after</b> (3, 4, 5… up to 8) (watch the HUNTERS row). They flee at dawn. Firelight protects you — stay within about 6 m of a <b>campfire</b> or a <b>smelting furnace</b> — and so does a <b>house with the door closed</b>. Fight back with sword, spear or axe; your companion helps. A dead stalker drops <b>2 raw meat, 1 leather and 1 fat</b>.</p>
-  <p><b>Secret cave:</b> somewhere in the <b>rocky northwest highlands</b> a dark opening hides in a cliff face — look for bones and a faint crystal glint. Inside: a crystal-lit tunnel, <b>night stalkers</b>, and a treasure chamber guarded by the <b>Alpha Stalker</b>, an especially big shadow wolf. Just <b>walk into the mouth</b> to enter and walk back out to leave — no button needed. Bring a <b>torch</b> — daylight dies with depth. The chest holds the <b>Ancient Greatsword</b> (8 damage, long reach) and refills every 3 days, but so does its guard. Your companion follows you in; as a dragon it waits outside.</p>
+  <p><b>Secret cave:</b> somewhere in the <b>rocky northwest highlands</b> a dark opening hides in a cliff face — look for bones and a faint crystal glint. Inside: a crystal-lit tunnel, <b>night stalkers</b>, and a treasure chamber guarded by the <b>Alpha Stalker</b>, an especially big shadow wolf. Just <b>walk into the mouth</b> to enter and walk back out to leave — no button needed. Bring a <b>torch</b> or a <b>Lantern Helmet</b> (2 metal bars + 2 low-grade fuel + 4 fiber) — daylight dies with depth, and the lantern leaves both hands free for a sword. Toggle it with the Lantern button or T; it burns fuel while lit and can be refilled in Craft with 1 low-grade fuel. The chest holds the <b>Ancient Greatsword</b> (8 damage, long reach) and refills every 3 days, but so does its guard. Your companion follows you in; as a dragon it waits outside.</p>
   <p><b>Boss model:</b> Wolf by Polyfork (https://polyfork.dev/asset/wolf-base), CC BY 4.0, modified (welded, smooth normals, shadow repaint, resampled/quantized; glowing eyes and bone spine spikes added in code, scaled up as the Alpha Stalker). Smooth stylized low-poly like the other Polyfork animals, not photorealistic.</p>
   <p><b>Mushrooms:</b> red mushroom patches grow in the grass. Swing to gather, tap the mushroom in the top resource bar to eat. Tasty and filling &mdash; but 1 in 4 is psychedelic: colours melt, the world breathes and warps, shamanic psytrance pulses for about 50 seconds — and the animals turn hostile and hunt YOU until it wears off. Your companion transforms too: dog or cat becomes a <b>huge dragon</b> for the whole trip, walking on the ground beside you and breathing <b>rainbows instead of fire</b> at anything that attacks you (or that you attack). Same name, same hunger — and when the colours settle, your dog or cat is back.</p>
   <p><b>Sound:</b> chop, footsteps and other effects toggle with the Sound button. <b>Music</b> toggles the background ambience (birds, crickets, waves, campfire, furnace); it switches off automatically during a mushroom trip so only the psytrance and deep breathing play, and the picture swells with each breath. Rain and wind follow the <b>Music</b> ambience toggle (and mute during a trip); <b>thunder</b> is an effect, so it plays whenever Sound is on.</p>
@@ -378,7 +379,7 @@
   <p><b>Turtle model:</b> Sea turtle by Polyfork (https://polyfork.dev/asset/sea-turtle-base), CC BY 4.0, modified (welded, smooth normals, keyframe resample, attribute quantization, hips grounded for the beach crawl).</p>
   <p><b>Pet models:</b> Dog by Polyfork (https://polyfork.dev/asset/dog-base) and Cat by Polyfork (https://polyfork.dev/asset/cat-option-b-base), CC BY 4.0, modified (welded, smooth normals, keyframe resample, attribute quantization); breed coats are painted onto the model surface in code.</p>
   <p><b>Dragon model:</b> Red fire dragon by Polyfork (https://polyfork.dev/asset/red-fire-dragon-base), CC BY 4.0, modified (welded, smooth normals, keyframe resample, attribute quantization, Walk clip pruned; occasional wing stretch and rainbow breath are in code). Scaled to about 9 m nose-to-tail and 7 m tall, wings folded while it walks.</p>
-  <p><b>Craft &amp; build:</b> stone axe, torch, campfire, fiber clothing (shirt +2 armor, pants +2, hat +1 — each piece also keeps you warmer at night), and a sleeping bag or bed to set your respawn point. Starting a new game opens character customization automatically; change your look later from the pause menu (Character). Your island autosaves as you play.</p>
+  <p><b>Craft &amp; build:</b> stone axe, torch, Lantern Helmet (2 metal bars + 2 low-grade fuel + 4 fiber; hands-free light, refill with 1 fuel), campfire, fiber clothing (shirt +2 armor, pants +2, hat +1 — each piece also keeps you warmer at night), and a sleeping bag or bed to set your respawn point. Starting a new game opens character customization automatically; change your look later from the pause menu (Character). Your island autosaves as you play.</p>
   <p><b>Building:</b> Build menu (B) — foundation, wall, window wall, door, floor, stairs and roof, up to <b>10 storeys</b> tall. A ghost preview shows where the piece goes (green = can place); press <b>Place</b> to confirm. The arrow pad nudges the ghost one grid step in the screen direction of the arrow, whatever way the camera faces (hold to repeat slowly), Rotate turns walls/stairs and the pet house, Level +/- aims at higher storeys, and you keep moving, turning and sprinting normally while building. Walls stand on foundation/floor edges, a floor needs just one wall below, roofs need walls below, and adjacent roofs join into one unified roof. On a steep bank, across the stream, on a pond edge or over the shore a foundation stands on open <b>stone pillars</b> down to the ground or riverbed, so the river keeps flowing underneath — you can wade between the pillars, and the deck stays level with its neighbours. Stairs climb through a <b>stair opening</b> that automatically appears in the floor or roof above them (and closes again if you demolish the stairs). Doors open/close with USE — a closed door keeps animals, even trip-hostile ones, outside. Demolish refunds half the materials but refuses to remove pieces that hold others up. Inside a house the third-person camera pulls in close, and any wall, floor or roof that would block your view of yourself fades out until it no longer does. <b>Every placeable item</b> — campfire, furnace, workbench, anvil, bed, sleeping bag, pet house and rainwater collector — is placed the same way: a green/red ghost with the reason on the build bar, arrow pad nudges in 0.5 m steps, Rotate turns it, Level +/- aims at another floor, Place confirms (cost is charged only then) and Cancel charges nothing. A workbench must stand wholly on a foundation or floor. Demolish removes any placed item for half the materials back (a smelting furnace must finish first); choosing bed, sleeping bag or pet house again moves it.</p>
   <p><b>Death &amp; respawn:</b> if your health hits zero you die — there is no auto-respawn. Choose where to wake: your bed (10 s, keep items), your sleeping bag (30 s, keep items), or the beach (20 s, but everything you carried stays on your corpse where you fell — walk back and loot it with USE). Your look, worn clothes and armor stay with you either way.</p>
   <p id="glbDiag"><b>Character:</b> loading…</p>
@@ -445,14 +446,14 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v93 · GLB…</div>
+  <div class="ver" id="titleVer">v94 · GLB…</div>
 </div>
 
-<script src="assets-textures.js?v=93"></script>
-<script src="assets-animals.js?v=93"></script>
+<script src="assets-textures.js?v=94"></script>
+<script src="assets-animals.js?v=94"></script>
 <script type="module">
 import * as THREE from 'three';
-const BUILD_VERSION = 93;
+const BUILD_VERSION = 94;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -3873,6 +3874,60 @@ const hatG = new THREE.Group(); hatG.visible = false; headG.add(hatG);
   band.rotation.x = Math.PI / 2; band.position.y = 0.150; hatG.add(band);
   hatG.rotation.x = -0.06;
 }
+// v94 Lantern Helmet (Maa: cave torch too weak, and a torch means no
+// sword). An open metal frame + forehead lantern worn OVER hair, the
+// fiber hat and every armor helmet, so no layer has to be removed and
+// the lamp clears the hat brim / armor crest. The glowing core is the
+// visible source for lanternLight/lanternSpot in the main loop.
+const lanternHatG = new THREE.Group(); lanternHatG.visible = false; headG.add(lanternHatG);
+const lanternCoreMat = new THREE.MeshStandardMaterial({ color: 0xffc46a, emissive: 0xff9a2d,
+  emissiveIntensity: 0.25, roughness: 0.35, metalness: 0.05 });
+{
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x59636c, roughness: 0.38, metalness: 0.88 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x343b42, roughness: 0.5, metalness: 0.82 });
+  const strapMat = new THREE.MeshStandardMaterial({ color: 0x7a5c34, roughness: 0.95 });
+  const add = (mesh, x, y, z) => { mesh.position.set(x, y, z); mesh.castShadow = true; lanternHatG.add(mesh); return mesh; };
+  // head band outside the armor dome (r~0.118) and under/over the hat
+  // brim edge; fiber straps read against hair and every armor tier
+  const band = add(new THREE.Mesh(new THREE.TorusGeometry(0.148, 0.017, 8, 28), frameMat), 0, 0.148, -0.004);
+  band.rotation.x = Math.PI / 2 - 0.05; band.scale.set(0.94, 1.06, 1);
+  const strap = add(new THREE.Mesh(new THREE.TorusGeometry(0.151, 0.009, 6, 28), strapMat), 0, 0.126, -0.004);
+  strap.rotation.x = Math.PI / 2 - 0.05; strap.scale.set(0.94, 1.06, 1);
+  // top bridge over hair/hat crown/armor crest, side arms to the lamp
+  const bridge = add(new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.014, 7, 24, Math.PI), frameMat), 0, 0.150, -0.006);
+  bridge.rotation.z = 0; bridge.scale.set(0.94, 1, 1);
+  for (const sx of [-1, 1]) {
+    const arm = add(new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.19, 7), frameMat), sx * 0.128, 0.158, 0.105);
+    arm.rotation.x = Math.PI / 2 - 0.10; arm.rotation.z = sx * 0.16;
+    const tank = add(ball(0.034, darkMat, 0.82, 1.25, 0.82), sx * 0.148, 0.112, -0.045);
+    tank.castShadow = true;
+    const cheekStrap = add(new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.13, 0.034), strapMat), sx * 0.137, 0.075, 0.018);
+    cheekStrap.rotation.z = sx * 0.08;
+    add(new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.026, 0.012), darkMat), sx * 0.142, 0.035, 0.020);
+  }
+  // forehead lantern cage, in front of the hat brim (brim front z~0.205)
+  const lamp = new THREE.Group(); lamp.position.set(0, 0.178, 0.218); lanternHatG.add(lamp);
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.072, 0.055, 10), frameMat);
+  cap.position.y = 0.072; cap.castShadow = true; lamp.add(cap);
+  const topRing = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.010, 7, 18), darkMat);
+  topRing.rotation.x = Math.PI / 2; topRing.position.y = 0.047; lamp.add(topRing);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.047, 0.028, 12), darkMat);
+  base.position.y = -0.062; base.castShadow = true; lamp.add(base);
+  const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.096, 14, 1, true),
+    new THREE.MeshPhysicalMaterial({ color: 0xffd9a0, roughness: 0.12, metalness: 0,
+      transparent: true, opacity: 0.34, emissive: 0xff9a2d, emissiveIntensity: 0.35, side: THREE.DoubleSide }));
+  glass.position.y = -0.004; lamp.add(glass);
+  const core = ball(0.031, lanternCoreMat, 0.82, 1.35, 0.82);
+  core.name = 'lanternCore'; core.position.y = -0.006; lamp.add(core);
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2;
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.112, 6), frameMat);
+    bar.position.set(Math.sin(a) * 0.052, -0.004, Math.cos(a) * 0.052); lamp.add(bar);
+  }
+  const bail = new THREE.Mesh(new THREE.TorusGeometry(0.038, 0.007, 6, 16, Math.PI), frameMat);
+  bail.position.y = 0.096; lamp.add(bail);
+  lanternHatG.rotation.x = -0.03;
+}
 // armor set (helmet, chest plate, shoulder/forearm/leg guards) worn over
 // clothing; one mesh set, material recoloured per tier in applyLook:
 // 1 fiber (woven green-tan), 2 leather (brown), 3 metal (bright steel).
@@ -4403,8 +4458,25 @@ const vmSpear = buildSpearMesh(0.72);
 vmSpear.rotation.set(0.15, 0, 0.08);
 vmSpear.visible = false;
 viewmodel.add(vmSpear);
-const torchLight = new THREE.PointLight(0xff9a3d, 0, 15, 1.8);
+// v94: Maa could see nothing in the cave with the old torch
+// (intensity 11, distance 15, decay 1.8 -- under 0.6 at 5 m on dark
+// rock, before fog/exposure cuts). The torch is now a real cave light:
+// ~3x intensity, longer reach, gentler decay (see main loop values).
+const torchLight = new THREE.PointLight(0xff9a3d, 0, 27, 1.55);
 scene.add(torchLight);
+// Lantern Helmet: warm point glow around the survivor + a forward spot
+// down the facing direction, so the boss/chest ahead is lit while the
+// sword stays in hand. No shadows (phone budget, like the cave lights).
+const lanternLight = new THREE.PointLight(0xffb45e, 0, 17, 1.55);
+scene.add(lanternLight);
+const lanternSpot = new THREE.SpotLight(0xffc98a, 0, 32, 0.64, 0.68, 1.45);
+scene.add(lanternSpot); scene.add(lanternSpot.target);
+const LANTERN_COST = { metalBar: 2, fuel: 2, fiber: 4 }; // Maa's recipe
+const LANTERN_MAX_FUEL = 900; // seconds lit per full tank (15 min)
+const LANTERN_REFILL = 450;   // +7.5 min per low-grade fuel in Craft
+function lanternLit() {
+  return !!(state.lantern && state.lanternOn && state.lanternFuel > 0 && !state.dead);
+}
 // The torch only burns while it is actually held. The equipped item's
 // IDENTITY is authoritative (the item sitting in the selected hotbar
 // slot), not just the legacy slot code: if hotbarIdx/slot ever desync
@@ -5239,7 +5311,7 @@ try {
 } catch (e) { /* private mode: Play with no save still opens customization */ }
 const state = {
   inv: { wood: 0, stone: 0, fiber: 0, berry: 0, mushroom: 0, rawMeat: 0, cookedMeat: 0, leather: 0, fat: 0, rawFish: 0, cookedFish: 0, ore: 0, metalBar: 0, fuel: 0, bandage: 0, shell: 0 },
-  axe: false, metalAxe: false, pickaxe: 0, sword: false, greatsword: false, spear: false, backpack: false, torch: false, torchOn: false, rod: false, waterskin: false, waterskinCharges: 0, health: 100, hunger: 100, thirst: 100, warmth: 36.8,
+  axe: false, metalAxe: false, pickaxe: 0, sword: false, greatsword: false, spear: false, backpack: false, torch: false, torchOn: false, lantern: false, lanternOn: false, lanternFuel: 0, rod: false, waterskin: false, waterskinCharges: 0, health: 100, hunger: 100, thirst: 100, warmth: 36.8,
   hotbar: [null, null, null, null, null, null, null, null], backpackSlots: [null, null, null, null, null, null, null, null, null, null], overflow: [], hotbarIdx: 0,
   day: 1, view: 'third', slot: 1, sound: true, music: true, tripT: 0,
   look: { gender: 0, face: 0, body: 1, beard: 1, skin: 2, hairStyle: 0, hairColor: 1, shirtColor: 0, pantsColor: 3, hatColor: 2 },
@@ -5555,6 +5627,7 @@ function applyLook() {
   for (const k of ['L', 'R']) if (pantsG.userData[k]) for (const m of pantsG.userData[k]) m.visible = state.clothes.pants;
   loin.visible = !glbActive && !state.clothes.pants && !(typeof state !== 'undefined' && state.armor); // v92: armor seat guard covers it // GLB wears its own loincloth
   hatG.visible = hat;
+  lanternHatG.visible = !!state.lantern; // v94: worn over hair/hat/armor
   const armorDef = state.armor > 0 ? ARMOR_DEFS[state.armor] : null;
   if (armorDef) {
     armorMat.color.set(armorDef.color); armorMat.roughness = armorDef.roughness; armorMat.metalness = armorDef.metalness;
@@ -5595,7 +5668,7 @@ function save() {
   if (newGamePending) return; // fresh game not confirmed with Done yet
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
-      inv: state.inv, axe: state.axe, metalAxe: state.metalAxe, pickaxe: state.pickaxe, sword: state.sword, greatsword: state.greatsword, spear: state.spear, backpack: state.backpack, hotbar: state.hotbar, backpackSlots: state.backpackSlots, overflow: state.overflow, hotbarIdx: state.hotbarIdx, slot: state.slot, torch: state.torch, rod: state.rod, waterskin: state.waterskin, waterskinCharges: state.waterskinCharges, health: state.health, hunger: state.hunger,
+      inv: state.inv, axe: state.axe, metalAxe: state.metalAxe, pickaxe: state.pickaxe, sword: state.sword, greatsword: state.greatsword, spear: state.spear, backpack: state.backpack, hotbar: state.hotbar, backpackSlots: state.backpackSlots, overflow: state.overflow, hotbarIdx: state.hotbarIdx, slot: state.slot, torch: state.torch, lantern: state.lantern, lanternOn: state.lanternOn, lanternFuel: Math.round(state.lanternFuel), rod: state.rod, waterskin: state.waterskin, waterskinCharges: state.waterskinCharges, health: state.health, hunger: state.hunger,
       thirst: state.thirst, day: state.day, view: state.view, sound: state.sound, music: state.music,
       pos: [player.position.x, player.position.z, player.position.y], yaw: state.yaw, cycle: state.cycle,
       buildings: serializeBuildings(),
@@ -5617,7 +5690,7 @@ function load() {
     if (!raw) return false;
     const d = JSON.parse(raw);
     Object.assign(state.inv, d.inv || {});
-    state.axe = !!d.axe; state.metalAxe = !!d.metalAxe; state.pickaxe = clamp(d.pickaxe || 0, 0, 2); state.sword = !!d.sword; state.greatsword = !!d.greatsword; state.spear = !!d.spear; state.backpack = !!d.backpack; state.torch = !!d.torch; state.rod = !!d.rod; state.waterskin = !!d.waterskin; state.waterskinCharges = clamp(d.waterskinCharges || 0, 0, 3); state.health = d.health ?? 100; state.hunger = d.hunger ?? 100;
+    state.axe = !!d.axe; state.metalAxe = !!d.metalAxe; state.pickaxe = clamp(d.pickaxe || 0, 0, 2); state.sword = !!d.sword; state.greatsword = !!d.greatsword; state.spear = !!d.spear; state.backpack = !!d.backpack; state.torch = !!d.torch; state.lantern = !!d.lantern; state.lanternFuel = clamp(+d.lanternFuel || 0, 0, LANTERN_MAX_FUEL); state.lanternOn = !!d.lanternOn && state.lantern && state.lanternFuel > 0; state.rod = !!d.rod; state.waterskin = !!d.waterskin; state.waterskinCharges = clamp(d.waterskinCharges || 0, 0, 3); state.health = d.health ?? 100; state.hunger = d.hunger ?? 100;
     if (Array.isArray(d.hotbar)) {
       state.hotbar = Array.from({ length: 8 }, (_, i) => d.hotbar[i] || null);
       state.backpackSlots = Array.from({ length: 10 }, (_, i) => (d.backpackSlots || [])[i] || null);
@@ -9094,7 +9167,25 @@ function refreshHUD(popType) {
   $('craftCollector').disabled = $('buildCollector').disabled = !canAfford(COLLECTOR_COST);
   $('craftCollector').querySelector('b').textContent = $('buildCollector').querySelector('b').textContent =
     'Rainwater Collector' + (state.collectors.length ? ' (' + state.collectors.length + ' placed)' : '');
-  $('btnTorch').classList.toggle('on', torchHeldLit());
+  { // v94 Lantern Helmet recipe/refill + shared Torch/Lantern pill
+    const btn = $('craftLantern');
+    if (!state.lantern) {
+      btn.disabled = !canAfford(LANTERN_COST);
+      btn.querySelector('b').textContent = 'Lantern Helmet';
+      $('lanternHint').textContent = '2 metal bars + 2 low-grade fuel + 4 fiber — hands-free head light, sword stays usable; Torch/Lantern button or T toggles it';
+    } else if (state.lanternFuel >= LANTERN_MAX_FUEL - 1) {
+      btn.disabled = true;
+      btn.querySelector('b').textContent = 'Lantern Helmet (worn, full)';
+      $('lanternHint').textContent = 'Fuel full — about ' + Math.ceil(state.lanternFuel / 60) + ' min of light; toggle with the Lantern button or T';
+    } else {
+      btn.disabled = !(state.inv.fuel > 0);
+      btn.querySelector('b').textContent = 'Refill Lantern Helmet';
+      $('lanternHint').textContent = '1 low-grade fuel = +' + Math.round(LANTERN_REFILL / 60 * 10) / 10 + ' min light (now about ' + Math.ceil(state.lanternFuel / 60) + ' min left)';
+    }
+    const pill = $('btnTorch');
+    pill.textContent = torchEquipped() || !state.lantern ? 'Torch' : 'Lantern';
+    pill.classList.toggle('on', torchHeldLit() || lanternLit());
+  }
   renderHotbar();
   if ($('backpackPanel').style.display === 'block') renderInvGrids();
   if (popType) {
@@ -9286,6 +9377,20 @@ function toggleView() {
 }
 function toggleTorch() {
   if (state.dead) return;
+  // v94: the pill/T toggles whichever light is in use. Torch in hand ->
+  // torch. Otherwise an owned Lantern Helmet toggles hands-free, so the
+  // sword stays equipped in the cave. No lantern -> old torch flow.
+  if (state.lantern && !torchEquipped()) {
+    if (!state.lanternOn && state.lanternFuel <= 0) {
+      togglePanel('craftPanel', true);
+      toast('Lantern is out of fuel — refill it in Craft (1 low-grade fuel)');
+      return;
+    }
+    state.lanternOn = !state.lanternOn;
+    toast(state.lanternOn ? 'Lantern lit — about ' + Math.ceil(state.lanternFuel / 60) + ' min of fuel' : 'Lantern off');
+    refreshHUD(); save();
+    return;
+  }
   if (!state.torch) { togglePanel('craftPanel', true); toast('Craft a torch: 2 wood + 1 fiber'); return; }
   if (!inHotbar('torch')) { requireHotbar('torch'); togglePanel('backpackPanel', true); return; }
   // Not held: take it in hand and light it. Held and lit: put it out.
@@ -9293,6 +9398,26 @@ function toggleTorch() {
   else { state.torchOn = !state.torchOn; refreshViewmodel(); }
   refreshHUD();
 }
+function craftLantern() {
+  if (state.dead) return false;
+  if (!state.lantern) {
+    if (!canAfford(LANTERN_COST)) return false;
+    payCost(LANTERN_COST, -1);
+    state.lantern = true; state.lanternFuel = LANTERN_MAX_FUEL; state.lanternOn = true;
+    applyLook(); SFX.craft();
+    toast('Lantern Helmet worn and lit — hands free for your sword (T toggles)');
+  } else {
+    if (state.lanternFuel >= LANTERN_MAX_FUEL - 1 || !(state.inv.fuel > 0)) return false;
+    payCost({ fuel: 1 }, -1);
+    state.lanternFuel = Math.min(LANTERN_MAX_FUEL, state.lanternFuel + LANTERN_REFILL);
+    if (!state.lanternOn) state.lanternOn = true;
+    SFX.craft();
+    toast('Lantern refilled — about ' + Math.ceil(state.lanternFuel / 60) + ' min of light');
+  }
+  refreshHUD(); save();
+  return true;
+}
+$('craftLantern').addEventListener('click', craftLantern);
 function togglePause(force) {
   if (state.dead) return;
   paused = force !== undefined ? force : !paused;
@@ -12875,9 +13000,9 @@ function buildCaveInterior() {
     const L = new THREE.PointLight(color, i, d, 1.8);
     L.position.set(x, y, z); g.add(L); caveLights.push(L); return L;
   };
-  mkLight(0x5fc8e8, -1.2, 1.4, 5.2, 5.5, 11);
-  mkLight(0x6fd8f0, -5.6, 2.2, -10.5, 9, 17);
-  mkLight(0xb48af0, 5.8, 2.2, -11.5, 8, 17);
+  mkLight(0x5fc8e8, -1.2, 1.4, 5.2, 10, 14); // v94 brighter guides
+  mkLight(0x6fd8f0, -5.6, 2.2, -10.5, 16, 20);
+  mkLight(0xb48af0, 5.8, 2.2, -11.5, 15, 20);
   return g;
 }
 buildCaveEntrance();
@@ -13801,10 +13926,10 @@ function updateSky() {
       skyUni.sunI.value *= keep; skyUni.moonI.value *= keep;
       stars.material.uniforms.uOpacity.value *= keep;
       scene.fog.color.lerp(new THREE.Color(0x05070c), dk * 0.92);
-      scene.fog.near = lerp(scene.fog.near, 6, dk);
-      scene.fog.far = lerp(scene.fog.far, 42, dk);
+      scene.fog.near = lerp(scene.fog.near, 10, dk); // v94: torch/lantern reach must read
+      scene.fog.far = lerp(scene.fog.far, 60, dk);
       waterUni.uFogColor.value.copy(scene.fog.color);
-      renderer.toneMappingExposure *= 1 - dk * 0.22;
+      renderer.toneMappingExposure *= 1 - dk * 0.08; // v94: was crushing torch light
       airTemp = lerp(airTemp, 11, dk); // cold underground
     }
   }
@@ -13907,6 +14032,7 @@ if (params.has('demo')) {
   if (params.has('metal')) { state.pickaxe = 2; state.metalAxe = true; state.sword = true; state.slot = 11; }
   if (params.has('armor')) { state.armor = clamp(parseInt(params.get('armor')) || 3, 1, 3); applyLook(); }
   if (params.has('torch')) { state.torchOn = true; state.slot = 2; }
+  if (params.has('lantern')) { state.lantern = true; state.lanternFuel = LANTERN_MAX_FUEL; state.lanternOn = true; applyLook(); } // v94 staging
   if (params.has('trip')) { state.tripT = 50; syncDragonForm('demo'); } // v85 staging
   if (params.has('spear')) state.spear = true;
   if (params.has('greatsword')) state.greatsword = true;
@@ -14296,7 +14422,7 @@ function animate() {
       const d = Math.hypot(f.x - player.position.x, f.z - player.position.z);
       if (d < 5) warmthTarget = Math.max(warmthTarget, 37.0 - d * 0.06);
     }
-    if (torchHeldLit()) warmthTarget = Math.max(warmthTarget, 36.55);
+    if (torchHeldLit() || lanternLit()) warmthTarget = Math.max(warmthTarget, 36.55); // v94 lantern warmth too
     state.warmth += (warmthTarget - state.warmth) * Math.min(1, dt * 0.08);
     if (bandageHealLeft > 0 && state.health > 0) {
       const healStep = Math.min(bandageHealLeft, dt * BANDAGE_HEAL / BANDAGE_TIME, 100 - state.health);
@@ -14443,8 +14569,43 @@ function animate() {
   const torchActive = torchHeldLit();
   if (!torchActive) state.torchOn = state.torchOn && torchEquipped();
   torchLight.visible = torchActive;
-  torchLight.intensity = torchActive ? 11 + Math.sin(elapsed * 11) * 1.8 + Math.sin(elapsed * 23) * 0.9 : 0;
-  torchLight.position.set(player.position.x, player.position.y + 1.8, player.position.z);
+  // v94 (Maa: see nothing in the cave): 11 -> ~26 base intensity with
+  // distance 27 / decay 1.55, held up and a step toward facing so the
+  // tunnel ahead, walls and floor all read; gentle flicker only.
+  torchLight.intensity = torchActive ? 26 + Math.sin(elapsed * 11) * 3.2 + Math.sin(elapsed * 23) * 1.6 : 0;
+  torchLight.position.set(
+    player.position.x + Math.sin(state.yaw) * 0.35,
+    player.position.y + 1.95,
+    player.position.z + Math.cos(state.yaw) * 0.35);
+  // v94 Lantern Helmet: burns fuel only while lit in play; point glow
+  // for the immediate cave + forward spot for boss/chest ahead. Sword
+  // (or any tool) stays equipped -- the light is on the head.
+  if (started && !paused && lanternLit()) {
+    const before = state.lanternFuel;
+    state.lanternFuel = Math.max(0, state.lanternFuel - dt);
+    if (before > 60 && state.lanternFuel <= 60) toast('Lantern fuel low — about 1 minute left');
+    if (state.lanternFuel <= 0) {
+      state.lanternOn = false;
+      toast('Lantern ran out of fuel — refill in Craft (1 low-grade fuel)');
+      refreshHUD(); save();
+    }
+  }
+  const lanternActive = lanternLit();
+  const flick = 1 + Math.sin(elapsed * 9.3) * 0.045 + Math.sin(elapsed * 21.7) * 0.025;
+  lanternLight.visible = lanternActive;
+  lanternLight.intensity = lanternActive ? 14 * flick : 0;
+  lanternLight.position.set(
+    player.position.x + Math.sin(state.yaw) * 0.28,
+    player.position.y + 1.86,
+    player.position.z + Math.cos(state.yaw) * 0.28);
+  lanternSpot.visible = lanternActive;
+  lanternSpot.intensity = lanternActive ? 44 * flick : 0;
+  lanternSpot.position.copy(lanternLight.position);
+  lanternSpot.target.position.set(
+    player.position.x + Math.sin(state.yaw) * 10,
+    player.position.y + 0.75,
+    player.position.z + Math.cos(state.yaw) * 10);
+  lanternCoreMat.emissiveIntensity = lanternActive ? 3.4 * flick : 0.22;
   handTorch.visible = torchEquipped();
   vmTorch.visible = torchEquipped();
   const vmF = vmTorch.getObjectByName('vmFlame'), vmF2 = vmTorch.getObjectByName('vmFlame2');
@@ -14578,7 +14739,7 @@ updateSky(); refreshHUD();
   camera.lookAt(player.position.x, player.position.y + 1.55, player.position.z);
 }
 animate();
-window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches, torchLight, handTorch, vmTorch, torchHeldLit, torchEquipped, equippedItem, shirtG, backpackG, backpackBodyG, backpackStrapG, updateBackpackFit, METAL_COSTS, SMELT_TIME, placeFurnace, placeAnvil, placeWorkbench, queueSmelt, updateFurnaces, nearestFurnace, nearestStation, atMetalStation, foundationUnder, buildFurnace, buildAnvil, buildWorkbench, craftStonePickaxe, craftFuel, craftMetalTool, save, load, refreshHUD, refreshViewmodel, animals, lootDrops, buildings, buildMap,
+window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches, torchLight, lanternLight, lanternSpot, lanternHatG, lanternCoreMat, LANTERN_COST, LANTERN_MAX_FUEL, LANTERN_REFILL, lanternLit, craftLantern, toggleTorch, handTorch, vmTorch, torchHeldLit, torchEquipped, equippedItem, shirtG, backpackG, backpackBodyG, backpackStrapG, updateBackpackFit, METAL_COSTS, SMELT_TIME, placeFurnace, placeAnvil, placeWorkbench, queueSmelt, updateFurnaces, nearestFurnace, nearestStation, atMetalStation, foundationUnder, buildFurnace, buildAnvil, buildWorkbench, craftStonePickaxe, craftFuel, craftMetalTool, save, load, refreshHUD, refreshViewmodel, animals, lootDrops, buildings, buildMap,
   startBuild, cancelBuild, confirmBuild, nudgeBuild, nudgeBuildScreen, buildNudgeDelta, rotateBuild, levelBuild, updateBuildGhost,
   PROP_DEFS, isPropType, isGhostType, propBounds, makePropGhost, placedProps, propLabel, validatePropPlacement, placeProp, removeProp, nearestPropToDemolish, buildCampfire,
   validatePlacement, addPiece, removePiece, canDemolish, groundHeightAt, playerGroundHeightAt, playerStorey,
