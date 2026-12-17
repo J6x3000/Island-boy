@@ -327,9 +327,10 @@ climb further with authored GLTF models later.
   Character movement, joystick, turning and sprint stay fully normal
   while building; the guide lives in Help.
 - Support rules: foundations level themselves to neighbours; walls
-  stand on foundation/floor edges or the wall below; floors and roofs
-  need walls on at least two sides (or one wall plus a neighbouring
-  floor/roof); stairs need a foundation/floor beneath. Occupancy,
+  stand on foundation/floor edges or the wall below; a floor needs
+  just one wall below any edge (v75), roofs need walls on at least
+  two sides (or one wall plus a neighbouring roof); stairs need a
+  foundation/floor beneath. Occupancy,
   terrain steepness/water, trees/rocks and standing-in-the-way are
   all checked. Piece cap 600.
 - Up to 10 storeys: wall levels 0-9, floor slabs 1-9, roofs 1-10,
@@ -2064,3 +2065,37 @@ climb further with authored GLTF models later.
   upstairs and on the roof, walk over the hatch edge, v74 label.
 - `BUILD_VERSION = 74`, labels v74, asset tags `?v=74`,
   `version.json` 74.
+
+## v75 — floor needs one support wall (2026-12-17)
+- Maa: building a floor should not need two support walls, one is
+  enough. `supportBaseY('floor')` now returns the base height from
+  the first wall/window/door edge below any side of the cell; the
+  old rule (two walls, or one wall plus a neighbouring floor) is
+  gone. No wall below still means unsupported, even next to another
+  floor, so floors cannot cantilever into the air cell by cell; the
+  same single wall carries a floor on either side of its edge.
+- Ghost/placement share the same `validatePlacement` path, so the
+  ghost turns green on one wall; the blocked reason now reads
+  "Needs one wall below". Floor cost unchanged (8 wood). Roofs keep
+  the two-wall rule (Maa asked about floors only). Demolish follows
+  automatically through `canDemolish`: the sole wall under a floor
+  cannot be removed, one of two corner walls can, and old bases
+  with redundant walls load and demolish as before. Multi-storey
+  chains, stairs and the hatch floor above them work on single
+  walls. Save format untouched.
+- Validated: module + both bundles `node --check`, 200 IDs no
+  dupes, no `?v=74` tags; harness extracting the real
+  `buildKey`/`pieceAt`/`edgePiece`/`surfacePiece`/`supportBaseY`/
+  `canDemolish` code, 29/29: zero walls and foundation-only
+  invalid, one wall on each of the four edges valid, single
+  window/door counts, same wall supports floors on both sides,
+  adjacent-floor-only cantilever invalid, corner two walls with
+  demolish-one allowed and demolish-last blocked, sole-wall
+  demolish blocked, multi-storey L1/L2 single-wall chain with
+  demolish blocked at both levels, stairs + hatch floor on one
+  wall, roof still needs two walls, old four-wall base unchanged.
+  No in-game screenshot obtained (headless Chrome policy-blocked);
+  Maa Pixel check: build one wall, place a floor on it (ghost
+  green), try a floor with no wall below, v75 label.
+- `BUILD_VERSION = 75`, labels v75, asset tags `?v=75`,
+  `version.json` 75.
