@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Island Boy</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -248,7 +251,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v100 · loading…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v105 · loading…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -593,12 +596,18 @@
     <div id="bootTrack"><div id="bootBar"></div></div>
     <button id="bootRetry" type="button">RELOAD GAME</button>
   </div>
-  <div class="ver" id="titleVer">v100 · loading…</div>
+  <div class="ver" id="titleVer">v105 · loading…</div>
 </div>
 
 <script>
 (function () {
+  var BUILD_VERSION = 105;
+  window.__IB_BUILD_VERSION = BUILD_VERSION;
   var startedAt = Date.now(), ready = false, failed = false;
+  ['verLabel', 'titleVer'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = 'v' + BUILD_VERSION + ' \u00b7 loading\u2026';
+  });
   var statusEl = document.getElementById('bootStatus');
   var barEl = document.getElementById('bootBar');
   var retryEl = document.getElementById('bootRetry');
@@ -614,7 +623,12 @@
     if (retryEl) retryEl.style.display = 'inline-block';
     if (playEl) { playEl.disabled = true; playEl.textContent = 'LOAD FAILED'; }
   }
-  if (retryEl) retryEl.addEventListener('click', function () { location.reload(); });
+  if (retryEl) retryEl.addEventListener('click', function () {
+    var u = new URL(location.href);
+    u.searchParams.set('v', BUILD_VERSION);
+    u.searchParams.set('cb', Date.now());
+    location.replace(u.toString());
+  });
   window.__ibBoot = {
     stage: function (text, pct) { if (!ready && !failed) show(text, pct); },
     ready: function () {
@@ -646,13 +660,36 @@
     if (secs >= 20 && statusEl && statusEl.textContent.indexOf('still loading') < 0)
       statusEl.textContent += ' — still loading (' + secs + 's), slow connection or phone busy';
   }, 5000);
+  // v105: check for a newer build in this tiny pre-module script, before
+  // textures/world/save boot can crash. A stale cached page that knows
+  // this check therefore escapes to the newest build on its own; the
+  // cache-busting query also defeats GitHub Pages' 10-minute HTML cache.
+  if (/^https?:$/.test(location.protocol) && window.fetch) {
+    fetch('version.json?cb=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var latest = d && parseInt(d.version, 10);
+        if (!latest || latest <= BUILD_VERSION) return;
+        var urlV = parseInt(new URLSearchParams(location.search).get('v') || '0', 10);
+        if (urlV >= latest) return;
+        try {
+          if (sessionStorage.getItem('island-boy-update-tried') === String(latest)) return;
+          sessionStorage.setItem('island-boy-update-tried', String(latest));
+        } catch (e) {}
+        show('Updating to v' + latest + '\u2026', 8);
+        var u = new URL(location.href);
+        u.searchParams.set('v', latest);
+        u.searchParams.set('cb', Date.now());
+        location.replace(u.toString());
+      }).catch(function () {});
+  }
   show('Loading island…', 6);
 })();
 </script>
-<script src="assets-textures.js?v=104" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
+<script src="assets-textures.js?v=105" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
 <script type="module" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load game engine')">
 import * as THREE from 'three';
-const BUILD_VERSION = 104;
+const BUILD_VERSION = 105;
 const bootStage = (text, pct) => { try { window.__ibBoot && window.__ibBoot.stage(text, pct); } catch (e) {} };
 const bootYield = async (text, pct) => {
   bootStage(text, pct);
@@ -674,7 +711,7 @@ let updateBtn = null;
 async function checkForUpdate() {
   try {
     if (!/^https?:$/.test(location.protocol)) return;
-    const r = await fetch('version.json', { cache: 'no-store' });
+    const r = await fetch('version.json?cb=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) return;
     const d = await r.json();
     const latest = parseInt(d.version, 10);
@@ -683,7 +720,7 @@ async function checkForUpdate() {
     if (urlV >= latest) return;
     const go = () => {
       try { if (typeof save === 'function') save(); } catch (e) {}
-      const u = new URL(location.href); u.searchParams.set('v', latest);
+      const u = new URL(location.href); u.searchParams.set('v', latest); u.searchParams.set('cb', Date.now());
       location.replace(u.toString());
     };
     if (typeof started === 'undefined' || !started) {
@@ -712,6 +749,10 @@ function vnoise(x, z) {
 }
 function fbm(x, z) { return vnoise(x, z) * 0.55 + vnoise(x * 2.1 + 5, z * 2.1 + 5) * 0.3 + vnoise(x * 4.3 + 9, z * 4.3 + 9) * 0.15; }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// v105: every formatted number goes through fmt -- a missing/NaN save
+// field can never crash boot with "reading 'toFixed'" again.
+const fmt = (v, d = 1) => (Number.isFinite(+v) ? +v : 0).toFixed(d);
+const fin = (v, fallback) => Number.isFinite(+v) ? +v : fallback;
 const lerp = (a, b, t) => a + (b - a) * t;
 const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 let seed = 1234567;
@@ -5587,7 +5628,8 @@ try {
 const state = {
   inv: { wood: 0, stone: 0, fiber: 0, berry: 0, mushroom: 0, rawMeat: 0, cookedMeat: 0, leather: 0, fat: 0, rawFish: 0, cookedFish: 0, ore: 0, metalBar: 0, fuel: 0, bandage: 0, shell: 0, potato: 0, carrot: 0, pumpkin: 0, cookedPotato: 0, cookedCarrot: 0, cookedPumpkin: 0, potatoSeed: 0, carrotSeed: 0, pumpkinSeed: 0 }, // v100: seeds are inventory items (hotbar/backpack/chest)
   plots: [], // v99 garden plots {type,x,z,yaw,y,moisture,slots:[null|{crop,growth}]}
-  axe: false, metalAxe: false, gnomeAxe: false, gnomeHat: false, pickaxe: 0, // v102 gnome specials (pickaxe 3 = gnome kirka) sword: false, greatsword: false, spear: false, backpack: false, torch: false, torchOn: false, lantern: false, lanternOn: false, lanternFuel: 0, rod: false, waterskin: false, waterskinCharges: 0, health: 100, hunger: 100, thirst: 100, warmth: 36.8,
+  axe: false, metalAxe: false, gnomeAxe: false, gnomeHat: false, pickaxe: 0, // v102 gnome specials (pickaxe 3 = gnome kirka)
+  sword: false, greatsword: false, spear: false, backpack: false, torch: false, torchOn: false, lantern: false, lanternOn: false, lanternFuel: 0, rod: false, waterskin: false, waterskinCharges: 0, health: 100, hunger: 100, thirst: 100, warmth: 36.8,
   hotbar: [null, null, null, null, null, null, null, null], backpackSlots: [null, null, null, null, null, null, null, null, null, null], overflow: [], hotbarIdx: 0,
   day: 1, view: 'third', slot: 1, sound: true, music: true, tripT: 0,
   look: { gender: 0, face: 0, body: 1, beard: 1, skin: 2, hairStyle: 0, hairColor: 1, shirtColor: 0, pantsColor: 3, hatColor: 2 },
@@ -5978,7 +6020,7 @@ function save() {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       inv: state.inv, axe: state.axe, metalAxe: state.metalAxe, gnomeAxe: state.gnomeAxe, gnomeHat: state.gnomeHat, pickaxe: state.pickaxe, sword: state.sword, greatsword: state.greatsword, spear: state.spear, backpack: state.backpack, hotbar: state.hotbar, backpackSlots: state.backpackSlots, overflow: state.overflow, hotbarIdx: state.hotbarIdx, slot: state.slot, torch: state.torch, lantern: state.lantern, lanternOn: state.lanternOn, lanternFuel: Math.round(state.lanternFuel), rod: state.rod, waterskin: state.waterskin, waterskinCharges: state.waterskinCharges, health: state.health, hunger: state.hunger,
-      thirst: state.thirst, day: state.day, view: state.view, sound: state.sound, music: state.music,
+      thirst: state.thirst, warmth: state.warmth, day: state.day, view: state.view, sound: state.sound, music: state.music,
       pos: [player.position.x, player.position.z, player.position.y], yaw: state.yaw, cycle: state.cycle,
       buildings: serializeBuildings(),
       campfires: campfires.map(c => [c.group.position.x, c.group.position.z, c.group.position.y, c.group.rotation.y]), // v87 yaw (old saves have none)
@@ -6010,13 +6052,16 @@ function load() {
     if (!raw) return false;
     const d = JSON.parse(raw);
     Object.assign(state.inv, d.inv || {});
+    for (const k of Object.keys(state.inv))
+      state.inv[k] = clamp(Math.floor(fin(state.inv[k], 0)), 0, 99999);
     // v100 migration: v99 saves kept seeds in d.seeds with no inv
     // seed keys -- move them into the inventory (never double-count
     // a v100 save, whose inv already carries the seed stacks)
     if (d.seeds && !CROP_KEYS.some(k => seedItem(k) in (d.inv || {})))
       for (const k of CROP_KEYS)
         state.inv[seedItem(k)] = clamp(Math.floor(+d.seeds[k] || 0), 0, 9999);
-    state.axe = !!d.axe; state.metalAxe = !!d.metalAxe; state.gnomeAxe = !!d.gnomeAxe; state.gnomeHat = !!d.gnomeHat; state.pickaxe = clamp(d.pickaxe || 0, 0, 3); // v102 gnome tiers state.sword = !!d.sword; state.greatsword = !!d.greatsword; state.spear = !!d.spear; state.backpack = !!d.backpack; state.torch = !!d.torch; state.lantern = !!d.lantern; state.lanternFuel = clamp(+d.lanternFuel || 0, 0, LANTERN_MAX_FUEL); state.lanternOn = !!d.lanternOn && state.lantern && state.lanternFuel > 0; state.rod = !!d.rod; state.waterskin = !!d.waterskin; state.waterskinCharges = clamp(d.waterskinCharges || 0, 0, 3); state.health = d.health ?? 100; state.hunger = d.hunger ?? 100;
+    state.axe = !!d.axe; state.metalAxe = !!d.metalAxe; state.gnomeAxe = !!d.gnomeAxe; state.gnomeHat = !!d.gnomeHat; state.pickaxe = clamp(d.pickaxe || 0, 0, 3); // v102 gnome tiers
+    state.sword = !!d.sword; state.greatsword = !!d.greatsword; state.spear = !!d.spear; state.backpack = !!d.backpack; state.torch = !!d.torch; state.lantern = !!d.lantern; state.lanternFuel = clamp(+d.lanternFuel || 0, 0, LANTERN_MAX_FUEL); state.lanternOn = !!d.lanternOn && state.lantern && state.lanternFuel > 0; state.rod = !!d.rod; state.waterskin = !!d.waterskin; state.waterskinCharges = clamp(d.waterskinCharges || 0, 0, 3); state.health = clamp(fin(d.health, 100), 0, 100); state.hunger = clamp(fin(d.hunger, 100), 0, 100);
     if (Array.isArray(d.hotbar)) {
       state.hotbar = Array.from({ length: 8 }, (_, i) => d.hotbar[i] || null);
       state.backpackSlots = Array.from({ length: 10 }, (_, i) => (d.backpackSlots || [])[i] || null);
@@ -6029,13 +6074,14 @@ function load() {
       // fit the 8 hotbar slots, overflow storage covers the rest
       migrateInventory(true);
     }
-    state.thirst = d.thirst ?? 100; state.day = d.day ?? 1;
-    state.tripT = clamp(+d.tripT || 0, 0, 50); // v85 (old saves: no tripT -> 0) state.view = d.view || 'third';
+    state.thirst = clamp(fin(d.thirst, 100), 0, 100); state.warmth = clamp(fin(d.warmth, 36.8), 30, 40); state.day = Math.max(1, Math.round(fin(d.day, 1)));
+    state.tripT = clamp(+d.tripT || 0, 0, 50); // v85 (old saves: no tripT -> 0)
+    state.view = d.view || 'third';
     state.sound = d.sound !== false; state.music = d.music !== false;
     if (d.look) Object.assign(state.look, d.look);
     if (d.clothes) Object.assign(state.clothes, d.clothes);
     state.armor = clamp(Math.round(d.armor || 0), 0, 3);
-    state.yaw = d.yaw ?? Math.PI; state.cycle = d.cycle ?? 0.08;
+    state.yaw = fin(d.yaw, Math.PI); state.cycle = ((fin(d.cycle, 0.08) % 1) + 1) % 1;
     loadBuildings(d.buildings || []);
     if (d.pos) player.position.set(d.pos[0],
       d.pos[2] !== undefined ? d.pos[2] : terrainH(d.pos[0], d.pos[1]), d.pos[1]);
@@ -6815,7 +6861,7 @@ function buildKey(t, gx, gz, l, d) {
 function pieceAt(t, gx, gz, l, d) { return buildMap.get(buildKey(t, gx, gz, l, d || 0)) || null; }
 function pieceKey(p) {
   if (p.cx !== undefined && p.cx !== null)
-    return p.t + '@' + p.cx.toFixed(2) + ',' + p.cz.toFixed(2) + ',' + p.l + ',' + (p.rot || 0).toFixed(3);
+    return p.t + '@' + fmt(p.cx, 2) + ',' + fmt(p.cz, 2) + ',' + p.l + ',' + fmt(p.rot || 0, 3);
   return buildKey(p.t, p.gx, p.gz, p.l, p.d);
 }
 function edgePiece(gx, gz, l, d) { return buildMap.get(buildKey('wall', gx, gz, l, d)) || null; }
@@ -6884,7 +6930,7 @@ function socketWallCandidates(l, aimX, aimZ) {
   const cat = l === 0 ? 'foundation' : 'floor';
   const byKey = new Map();
   const add = (seg, baseY, neighbor, nx, nz) => {
-    const key = seg.cx.toFixed(2) + ',' + seg.cz.toFixed(2) + ',' + seg.rot.toFixed(3);
+    const key = fmt(seg.cx, 2) + ',' + fmt(seg.cz, 2) + ',' + fmt(seg.rot, 3);
     if (byKey.has(key)) return;
     byKey.set(key, { cx: seg.cx, cz: seg.cz, rot: seg.rot, baseY, neighbor,
       normal: [nx, nz], dist: Math.hypot(seg.cx - aimX, seg.cz - aimZ) });
@@ -8625,15 +8671,15 @@ function demolishTargetKey() {
   if (!buildMode || !buildMode.demolish) return '';
   if (buildMode.demolishProp) {
     const dp = buildMode.demolishProp;
-    return 'prop:' + dp.type + ':' + dp.x.toFixed(2) + ':' + dp.z.toFixed(2) +
-      ':' + (dp.y || 0).toFixed(2);
+    return 'prop:' + dp.type + ':' + fmt(dp.x, 2) + ':' + fmt(dp.z, 2) +
+      ':' + fmt(dp.y || 0, 2);
   }
   if (buildMode.demolishCollector && buildMode.collectorRef)
-    return 'collector:' + buildMode.collectorRef.x.toFixed(2) + ':' +
-      buildMode.collectorRef.z.toFixed(2);
+    return 'collector:' + fmt(buildMode.collectorRef.x, 2) + ':' +
+      fmt(buildMode.collectorRef.z, 2);
   if (buildMode.demolishPetHouse && state.pet.house)
-    return 'pethouse:' + state.pet.house[0].toFixed(2) + ':' +
-      state.pet.house[1].toFixed(2);
+    return 'pethouse:' + fmt(state.pet.house[0], 2) + ':' +
+      fmt(state.pet.house[1], 2);
   if (buildMode.piece) {
     const p = buildMode.piece;
     return 'piece:' + pieceKey(p);
@@ -8971,7 +9017,7 @@ function updateBuildGhost(force) {
       buildMode.canonDir = 0;
       buildMode.valid = v.ok; buildMode.reason = v.reason || '';
       buildMode.baseY = v.baseY !== undefined ? v.baseY : (sock.baseY ?? terrainH(sock.cx, sock.cz));
-      const key = ['sockwall', t, sock.cx.toFixed(2), sock.cz.toFixed(2), l, sock.rot.toFixed(3), v.ok].join(':');
+      const key = ['sockwall', t, fmt(sock.cx, 2), fmt(sock.cz, 2), l, fmt(sock.rot, 3), v.ok].join(':');
       if (force || key !== ghostKey) {
         ghostKey = key;
         if (ghostGroup) scene.remove(ghostGroup);
@@ -9022,7 +9068,7 @@ function updateBuildGhost(force) {
       buildMode.canonDir = buildMode.dir;
       buildMode.valid = v.ok; buildMode.reason = v.reason || '';
       buildMode.baseY = v.baseY !== undefined ? v.baseY : (sock.baseY ?? terrainH(sock.cx, sock.cz));
-      const key = ['sock', t, sock.cx.toFixed(2), sock.cz.toFixed(2), l, sock.rot.toFixed(3), v.ok].join(':');
+      const key = ['sock', t, fmt(sock.cx, 2), fmt(sock.cz, 2), l, fmt(sock.rot, 3), v.ok].join(':');
       if (force || key !== ghostKey) {
         ghostKey = key;
         if (ghostGroup) scene.remove(ghostGroup);
@@ -10305,7 +10351,7 @@ function refreshHUD(popType) {
   $('healthVal').textContent = Math.round(state.health);
   $('hungerVal').textContent = Math.round(state.hunger);
   $('thirstVal').textContent = Math.round(state.thirst);
-  $('warmthVal').innerHTML = state.warmth.toFixed(1) + '&deg;';
+  $('warmthVal').innerHTML = fmt(state.warmth, 1) + '&deg;';
   $('armorFill').style.width = clamp(armorValue() / 20 * 100, 0, 100) + '%';
   $('armorVal').textContent = armorValue();
   $('dayLabel').textContent = 'DAY ' + state.day;
@@ -13964,7 +14010,7 @@ function updateWeather(dt) {
     if (boltT <= 0) boltLine.visible = false;
   }
   const fl = document.getElementById('weatherFlash');
-  if (fl) fl.style.opacity = (clamp(lightningFlash, 0, 1) * 0.34).toFixed(3);
+  if (fl) fl.style.opacity = fmt(clamp(lightningFlash, 0, 1) * 0.34, 3);
 }
 
 // ---------- v84 rainwater collector (turtle shell funnel) ----------
@@ -14168,7 +14214,7 @@ function drinkCollector(c) {
     }
   }
   if (!msg) msg = 'Not enough rainwater stored yet';
-  msg += ' · collector ' + c.water.toFixed(1) + '/' + COLLECTOR_MAX;
+  msg += ' · collector ' + fmt(c.water, 1) + '/' + COLLECTOR_MAX;
   updateCollectorWater(c);
   toast(msg); refreshHUD(); save();
   return true;
@@ -17430,17 +17476,17 @@ function updateSunFlare(dt) {
   const p = camera.position.clone().addScaledVector(sunDirNow, 300).project(camera);
   const sx = (p.x * 0.5 + 0.5) * innerWidth, sy = (-p.y * 0.5 + 0.5) * innerHeight;
   const warm = sunDawnNow; // sunrise orange, sunset pink (v83: continuous)
-  sunFlareEl.style.transform = 'translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px) scale(' +
-    (0.8 + flareSmooth * 0.9 + sunDuskNow * 0.35).toFixed(3) + ')';
-  sunFlareEl.style.opacity = (flareSmooth * 0.62).toFixed(3);
-  sunFlareEl.style.filter = 'hue-rotate(' + ((1 - warm) * -18).toFixed(1) + 'deg)';
+  sunFlareEl.style.transform = 'translate(' + fmt(sx, 1) + 'px,' + fmt(sy, 1) + 'px) scale(' +
+    fmt(0.8 + flareSmooth * 0.9 + sunDuskNow * 0.35, 3) + ')';
+  sunFlareEl.style.opacity = fmt(flareSmooth * 0.62, 3);
+  sunFlareEl.style.filter = 'hue-rotate(' + fmt((1 - warm) * -18, 1) + 'deg)';
   const ghosts = sunGhostsEl.children;
-  sunGhostsEl.style.opacity = qualityTier >= 3 ? '0' : (flareSmooth * 0.5).toFixed(3);
+  sunGhostsEl.style.opacity = qualityTier >= 3 ? '0' : fmt(flareSmooth * 0.5, 3);
   const cx = innerWidth / 2, cy = innerHeight / 2;
   [[0.45, 54], [0.95, 92], [1.55, 140]].forEach(([k, size], i) => {
     const g = ghosts[i]; if (!g) return;
-    g.style.left = (cx + (cx - sx) * k).toFixed(1) + 'px';
-    g.style.top = (cy + (cy - sy) * k).toFixed(1) + 'px';
+    g.style.left = fmt(cx + (cx - sx) * k, 1) + 'px';
+    g.style.top = fmt(cy + (cy - sy) * k, 1) + 'px';
     g.style.width = g.style.height = size + 'px';
   });
 }
@@ -17874,7 +17920,7 @@ function animate() {
       prompt.style.display = 'block';
     } else if (nearestCollector()) {
       const c = nearestCollector();
-      prompt.innerHTML = 'Rainwater collector ' + c.water.toFixed(1) + '/' + COLLECTOR_MAX +
+      prompt.innerHTML = 'Rainwater collector ' + fmt(c.water, 1) + '/' + COLLECTOR_MAX +
         (c.water >= 0.25 ? ' &mdash; <b>USE</b> drink/fill waterskin'
           : shelteredAt(c.x, c.z, c.y + 1.2) ? ' &mdash; dry, under cover it cannot catch rain'
           : ' &mdash; dry, fills while it rains');
@@ -18041,8 +18087,8 @@ function animate() {
     skyUni.tripI.value = ti; skyUni.tripTime.value = elapsed;
     const hueDeg = Math.round(Math.sin(elapsed * 0.55) * 95 * ti + Math.sin(elapsed * 0.13) * 35 * ti);
     renderer.domElement.style.filter = ti > 0.003
-      ? 'saturate(' + (1 + ti * 1.65).toFixed(3) + ') contrast(' + (1 + ti * 0.22).toFixed(3) +
-        ') brightness(' + (1 + ti * 0.07 + beat * ti * 0.035).toFixed(3) + ') hue-rotate(' + hueDeg + 'deg)'
+      ? 'saturate(' + fmt(1 + ti * 1.65, 3) + ') contrast(' + fmt(1 + ti * 0.22, 3) +
+        ') brightness(' + fmt(1 + ti * 0.07 + beat * ti * 0.035, 3) + ') hue-rotate(' + hueDeg + 'deg)'
       : '';
     // breathing swell synced to the breath loop: inhale expands the
     // picture, exhale relaxes it (segment time of the 2.6 s breath cycle)
@@ -18052,10 +18098,10 @@ function animate() {
     breathSwellNow = swell * ti;
     const warp = 1 + ti * (0.038 * swell + 0.010 * beat);
     renderer.domElement.style.transform = ti > 0.003
-      ? 'scale(' + warp.toFixed(4) + ') rotate(' + (Math.sin(elapsed * 0.7) * 0.45 * ti).toFixed(3) + 'deg)' : '';
+      ? 'scale(' + fmt(warp, 4) + ') rotate(' + fmt(Math.sin(elapsed * 0.7) * 0.45 * ti, 3) + 'deg)' : '';
     const fx = $('tripFx');
-    fx.style.opacity = (ti * (0.34 + beat * 0.16)).toFixed(3);
-    fx.style.transform = 'rotate(' + (elapsed * 7 * ti).toFixed(2) + 'deg) scale(' + (1 + ti * 0.10 * Math.sin(elapsed * 0.9) + beat * ti * 0.025).toFixed(4) + ')';
+    fx.style.opacity = fmt(ti * (0.34 + beat * 0.16), 3);
+    fx.style.transform = 'rotate(' + fmt(elapsed * 7 * ti, 2) + 'deg) scale(' + fmt(1 + ti * 0.10 * Math.sin(elapsed * 0.9) + beat * ti * 0.025, 4) + ')';
     const targetFov = 55 + ti * (4.6 * swell + 1.6 * beat);
     if (Math.abs(camera.fov - targetFov) > 0.01) { camera.fov = targetFov; camera.updateProjectionMatrix(); }
     if (ti > 0.04) {
