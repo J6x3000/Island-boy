@@ -3135,3 +3135,43 @@ camera inside the cave wall, and the torch held the wrong way.
   on you; campfire holds them off), hit one wolf (whole pack
   attacks, Buddy helps), fox fleeing and snatching dropped raw
   meat, loot, respawn, v96 label.
+
+## v97 -- loading fix (Maa: game does not load, blank title)
+
+- Root cause found in the v96 loader: `animalGlbLoad` cached a
+  species only after parsing finished and kept no in-flight
+  promise. Spawning 32 animals therefore started repeated
+  concurrent parses of the same species GLBs (5 crabs, 5 chickens,
+  5 pigs, 5 cows, 4 turtles, 4 wolves, 4 foxes), on top of the
+  blocking 3.78 MB `assets-animals.js` script and a fully
+  synchronous world build before the first frame. Maa's screenshot
+  showed the static title with the initial `v96 · GLB...` label
+  and no island behind it.
+- The animal bundle is no longer a blocking script tag. It loads
+  after the first rendered frame; animals use their procedural
+  fallback until their model lands, exactly as before if the
+  bundle fails. In-flight loads are deduped per species (32 spawn
+  calls -> 7 species parses) and all GLB parsing (character,
+  Buddy, dragon, boss, wild animals) is serialized through one
+  priority queue, character first, then Buddy, then dragon/boss.
+  Parsed species release their base64 copy. GLB parse timeouts
+  are 9 s with the existing textureless/procedural fallbacks.
+- Visible boot progress on the title (stage text + bar), PLAY
+  stays disabled as LOADING until the first frame renders, world
+  construction yields between major stages so the title can
+  paint, and a boot error or 20 s stall shows the reason/still-
+  loading note with a RELOAD GAME button instead of a blank
+  gradient. Save format and gameplay are unchanged.
+- `BUILD_VERSION = 97`, labels v97, texture tag `?v=97`, animal
+  bundle requested as `assets-animals.js?v=97` after first frame,
+  `version.json` = 97.
+- Validation: module + both bundles `node --check` OK, 233 IDs
+  no duplicates, no `?v=96` tags. Harness on the real extracted
+  boot/loader code PASS: boot stage/ready/error states, animal
+  bundle waits for the first-frame gate, 32 concurrent spawn
+  calls produce 1 bundle download and 7 serialized parses
+  (max 1 active), bundle failure rejects and a later retry
+  succeeds. No in-game screenshot obtained (headless Chrome
+  policy-blocked) -- Maa's Pixel check: title shows loading
+  stages then the island, PLAY enables, Continue loads the save,
+  animals/Buddy swap from fallback to smooth models, v97 label.
