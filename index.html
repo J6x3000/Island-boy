@@ -258,7 +258,7 @@
   <div class="stat"><span>WARMTH</span><div class="track"><div class="fill" id="warmthFill"></div></div><span class="val" id="warmthVal">36.8&deg;</span></div>
   <div class="stat"><span>ARMOR</span><div class="track"><div class="fill" id="armorFill"></div></div><span class="val" id="armorVal">0</span></div>
   <div class="stat"><span id="petLabel">PET</span><div class="track"><div class="fill" id="petFill"></div></div><span class="val" id="petVal">80</span></div>
-  <div class="stat" id="hunterRow"><span>HUNTERS</span><div class="track"><div class="fill" id="hunterFill"></div></div><span class="val" id="hunterVal">0</span></div>
+  <div class="stat" id="hunterRow"><span id="hunterLabel">HUNTERS</span><div class="track"><div class="fill" id="hunterFill"></div></div><span class="val" id="hunterVal">0</span></div>
 </div>
 
 <div class="hud" id="actions">
@@ -492,6 +492,7 @@
   <p><b>Move:</b> left joystick (push fully to sprint) or WASD + Shift. Drag the right side of the screen to look around. <b>View</b> (V) switches to optional first person; third person is the main view.</p>
   <p><b>Swing:</b> face a tree, rock, hemp plant (fiber) or berry bush and tap SWING (or E). Swing at crabs, chickens, pigs and cows to hunt them — they flee when hit. Gather their meat, leather and fat with USE.</p>
   <p><b>Wolves &amp; foxes:</b> a <b>wolf pack</b> roams the forest and highlands together — the bigger silver-maned <b>pack leader</b> is stronger than the rest. Wolves <b>hunt pigs</b>; do not stand in their way, or the pack turns on you too. Shy <b>foxes</b> flee fast and may snatch loose raw meat or berries from the ground — hit one and it drops its prize. Wolf and fox both give meat and leather.</p>
+  <p><b>Gnome raids:</b> every few days a <b>horn</b> warns you in the morning — a boat of about <b>10 gnomes</b> lands on the beach and they spend the day <b>chopping trees, smashing rocks and bushes, killing animals</b> and attacking you if you get close. Everything they gather goes in their sacks: <b>kill a gnome and its whole sack drops as loot</b>. Now and then one also drops something special — a <b>gnome hat</b> (armor +3, worn at once), a <b>gnome pickaxe (kirka)</b> or a <b>gnome axe</b>, both better than metal — but it is luck, never guaranteed. Survivors run back to the boat in the evening and sail away. Your companion helps you fight them. Watch the GNOMES row while a raid is on.</p>
   <p><b>Use:</b> context action — gather loot, cook at a campfire, drink fresh water, or eat berries (F). Tap food in the top resource bar to eat; cooked is far better than raw.</p>
   <p><b>Inventory:</b> you start with <b>8 hotbar slots</b> — each stack of resources, food or tools takes one slot, and gathering a new kind of item is blocked when every slot is full. Craft a <b>makeshift backpack</b> (12 fiber + 4 leather) for <b>10 extra storage slots</b>; open it with the <b>Pack</b> button (I) and tap an item then a slot to move/swap it. Only items on the <b>bottom hotbar</b> can be equipped or used quickly (food, bandage, waterskin included); the <b>top bar</b> shows totals of everything carried. Crafting can use resources from hotbar and backpack together. A primitive <b>spear</b> (4 wood + 2 stone + 2 fiber) deals 3 damage with longer reach.</p>
   <p><b>Fresh water &amp; fishing:</b> the sea is salt water — you cannot drink it. Drink and fill a waterskin (2 leather + 2 fiber, 3 drinks) at any green <b>fresh water</b>: the <b>northeast lake</b>, <b>west pond</b>, <b>southeast pond</b>, <b>north pond</b>, or the <b>stream</b> running from the north pond into the lake. The stream bed lies below sea level and the water is deep — crossing it means wading slowly, or building a foundation bridge on stone pillars. Craft a fishing rod (4 wood + 3 fiber, hotbar when equipped), face the sea or fresh water and tap SWING to cast; when the bobber dips and splashes, tap <b>USE</b> fast to reel in a fish. Cook fish at a campfire.</p>
@@ -643,10 +644,10 @@
   show('Loading island…', 6);
 })();
 </script>
-<script src="assets-textures.js?v=101" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
+<script src="assets-textures.js?v=102" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
 <script type="module" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load game engine')">
 import * as THREE from 'three';
-const BUILD_VERSION = 101;
+const BUILD_VERSION = 102;
 const bootStage = (text, pct) => { try { window.__ibBoot && window.__ibBoot.stage(text, pct); } catch (e) {} };
 const bootYield = async (text, pct) => {
   bootStage(text, pct);
@@ -4084,6 +4085,24 @@ const hatG = new THREE.Group(); hatG.visible = false; headG.add(hatG);
   band.rotation.x = Math.PI / 2; band.position.y = 0.150; hatG.add(band);
   hatG.rotation.x = -0.06;
 }
+// v102 gnome hat (Maa preview: tall red pointed hat): worn loot,
+// armor +3. One layer only -- it replaces the fiber hat visual and
+// hides under an armor helmet; the lantern frame still fits over it.
+const gnomeHatG = new THREE.Group(); gnomeHatG.visible = false; headG.add(gnomeHatG);
+{
+  const red = new THREE.MeshStandardMaterial({ color: 0xb23a2e, roughness: 0.85 });
+  const redDark = new THREE.MeshStandardMaterial({ color: 0x8c2b21, roughness: 0.9 });
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.185, 0.035, 18), redDark);
+  brim.position.y = 0.135; brim.castShadow = true; gnomeHatG.add(brim);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.145, 0.52, 16), red);
+  cone.position.y = 0.40; cone.rotation.z = 0.06; cone.castShadow = true; gnomeHatG.add(cone);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.22, 12), red);
+  tip.position.set(0.075, 0.68, 0); tip.rotation.z = -0.85; tip.castShadow = true; gnomeHatG.add(tip);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.148, 0.02, 7, 20),
+    new THREE.MeshStandardMaterial({ color: 0x5d3d22, roughness: 0.9 }));
+  band.rotation.x = Math.PI / 2; band.position.y = 0.16; gnomeHatG.add(band);
+  gnomeHatG.rotation.x = -0.05;
+}
 // v94 Lantern Helmet (Maa: cave torch too weak, and a torch means no
 // sword). An open metal frame + forehead lantern worn OVER hair, the
 // fiber hat and every armor helmet, so no layer has to be removed and
@@ -4707,20 +4726,20 @@ function refreshViewmodel() {
   viewmodel.visible = fp;
   player.visible = !fp;
   // tool tiers: stone heads are dull grey, forged metal is bright
-  const metal = !!state.metalAxe, metalPick = state.pickaxe >= 2;
-  axeHeadMat.color.set(metal ? 0x8b96a1 : 0x6f777d);
+  const metal = !!state.metalAxe || !!state.gnomeAxe, metalPick = state.pickaxe >= 2; // v102 gnome tools read as forged, gold-tinted
+  axeHeadMat.color.set(state.gnomeAxe ? 0xc9a15a : metal ? 0x8b96a1 : 0x6f777d);
   axeHeadMat.metalness = metal ? 0.88 : 0.05; axeHeadMat.roughness = metal ? 0.3 : 0.85;
   axeEdgeMat.color.set(metal ? 0xa7b2ba : 0x8d979f);
   axeEdgeMat.metalness = metal ? 0.9 : 0.1; axeEdgeMat.roughness = metal ? 0.22 : 0.55;
-  vmAxeHeadMat.color.set(metal ? 0x8b96a1 : 0x6f777d);
+  vmAxeHeadMat.color.set(state.gnomeAxe ? 0xc9a15a : metal ? 0x8b96a1 : 0x6f777d);
   vmAxeHeadMat.metalness = metal ? 0.88 : 0.05; vmAxeHeadMat.roughness = metal ? 0.3 : 0.8;
-  pickHeadMat.color.set(metalPick ? 0xd7dee4 : 0x9aa3ab);
+  pickHeadMat.color.set(state.pickaxe >= 3 ? 0xe0b45e : metalPick ? 0xd7dee4 : 0x9aa3ab);
   pickHeadMat.metalness = metalPick ? 0.88 : 0.05; pickHeadMat.roughness = metalPick ? 0.3 : 0.85;
-  vmPickHeadMat.color.set(metalPick ? 0xd7dee4 : 0x9aa3ab);
+  vmPickHeadMat.color.set(state.pickaxe >= 3 ? 0xe0b45e : metalPick ? 0xd7dee4 : 0x9aa3ab);
   vmPickHeadMat.metalness = metalPick ? 0.88 : 0.05; vmPickHeadMat.roughness = metalPick ? 0.3 : 0.8;
-  axeG.scale.setScalar(metal ? 1.06 : 1);
-  pickG.scale.setScalar(metalPick ? 1.1 : 1);
-  vmAxe.visible = state.slot === 1 && (state.axe || state.metalAxe);
+  axeG.scale.setScalar(state.gnomeAxe ? 1.12 : metal ? 1.06 : 1);
+  pickG.scale.setScalar(state.pickaxe >= 3 ? 1.16 : metalPick ? 1.1 : 1);
+  vmAxe.visible = state.slot === 1 && (state.axe || state.metalAxe || state.gnomeAxe);
   vmPick.visible = state.slot === 10 && state.pickaxe > 0;
   vmSword.visible = state.slot === 11 && state.sword;
   vmGreatsword.visible = state.slot === 15 && state.greatsword;
@@ -4728,7 +4747,7 @@ function refreshViewmodel() {
   vmTorch.visible = torchEquipped();
   vmRod.visible = state.slot === 9 && state.rod;
   handTorch.visible = torchEquipped();
-  axeG.visible = (state.axe || state.metalAxe) && state.slot === 1;
+  axeG.visible = (state.axe || state.metalAxe || state.gnomeAxe) && state.slot === 1;
   pickG.visible = state.pickaxe > 0 && state.slot === 10;
   swordG.visible = state.sword && state.slot === 11;
   greatswordG.visible = state.greatsword && state.slot === 15;
@@ -5563,7 +5582,7 @@ try {
 const state = {
   inv: { wood: 0, stone: 0, fiber: 0, berry: 0, mushroom: 0, rawMeat: 0, cookedMeat: 0, leather: 0, fat: 0, rawFish: 0, cookedFish: 0, ore: 0, metalBar: 0, fuel: 0, bandage: 0, shell: 0, potato: 0, carrot: 0, pumpkin: 0, cookedPotato: 0, cookedCarrot: 0, cookedPumpkin: 0, potatoSeed: 0, carrotSeed: 0, pumpkinSeed: 0 }, // v100: seeds are inventory items (hotbar/backpack/chest)
   plots: [], // v99 garden plots {type,x,z,yaw,y,moisture,slots:[null|{crop,growth}]}
-  axe: false, metalAxe: false, pickaxe: 0, sword: false, greatsword: false, spear: false, backpack: false, torch: false, torchOn: false, lantern: false, lanternOn: false, lanternFuel: 0, rod: false, waterskin: false, waterskinCharges: 0, health: 100, hunger: 100, thirst: 100, warmth: 36.8,
+  axe: false, metalAxe: false, gnomeAxe: false, gnomeHat: false, pickaxe: 0, // v102 gnome specials (pickaxe 3 = gnome kirka) sword: false, greatsword: false, spear: false, backpack: false, torch: false, torchOn: false, lantern: false, lanternOn: false, lanternFuel: 0, rod: false, waterskin: false, waterskinCharges: 0, health: 100, hunger: 100, thirst: 100, warmth: 36.8,
   hotbar: [null, null, null, null, null, null, null, null], backpackSlots: [null, null, null, null, null, null, null, null, null, null], overflow: [], hotbarIdx: 0,
   day: 1, view: 'third', slot: 1, sound: true, music: true, tripT: 0,
   look: { gender: 0, face: 0, body: 1, beard: 1, skin: 2, hairStyle: 0, hairColor: 1, shirtColor: 0, pantsColor: 3, hatColor: 2 },
@@ -5577,7 +5596,8 @@ const state = {
   collectors: [], // v84 rainwater collectors {x,z,yaw,y,water}
   furniture: [], // v101 table/chair/rug/fireplace/armchair {type,x,z,yaw,y,fuel}
   chests: [], // v95 storage chests {type,x,z,yaw,y,name,slots:[null|{item,count,meta}]} (v100 name sign)
-  cave: { found: false, chestDay: -99, packFor: -999, bossDownFor: -999, lootedFor: -999, visits: 0 } // v90 secret cave
+  cave: { found: false, chestDay: -99, packFor: -999, bossDownFor: -999, lootedFor: -999, visits: 0 }, // v90 secret cave
+  gnomeRaid: { nextDay: 3, warnedDay: -1, raidDay: -1, left: 0 } // v102: persisted schedule, reloads neither duplicate nor resurrect a raid
 };
 let airTemp = 21, sunElev = 0.5, paused = false;
 // v78 longer day (Maa: time to build a base before night):
@@ -5658,7 +5678,7 @@ const MAX_PLOTS = 64;
 const TOOL_KEYS = ['axe','pickaxe','sword','greatsword','spear','rod','torch','waterskin'];
 function itemOwned(item) {
   if (RESOURCE_KEYS.includes(item)) return (state.inv[item] || 0) > 0;
-  if (item === 'axe') return !!(state.axe || state.metalAxe);
+  if (item === 'axe') return !!(state.axe || state.metalAxe || state.gnomeAxe);
   if (item === 'pickaxe') return state.pickaxe > 0;
   return !!state[item];
 }
@@ -5668,8 +5688,8 @@ function itemCountText(item) {
   return '';
 }
 function itemLabel(item) {
-  if (item === 'axe') return state.metalAxe ? 'M.Axe' : 'Axe';
-  if (item === 'pickaxe') return state.pickaxe >= 2 ? 'M.Pick' : 'Pick';
+  if (item === 'axe') return state.gnomeAxe ? 'G.Axe' : state.metalAxe ? 'M.Axe' : 'Axe';
+  if (item === 'pickaxe') return state.pickaxe >= 3 ? 'G.Pick' : state.pickaxe >= 2 ? 'M.Pick' : 'Pick';
   return ITEM_DEFS[item] ? ITEM_DEFS[item].label : item;
 }
 function slotArrays() { return [['hotbar', state.hotbar], ['backpack', state.backpackSlots], ['overflow', state.overflow]]; }
@@ -5818,7 +5838,7 @@ const CLOTHING_ARMOR = { shirt: 2, pants: 2, hat: 1 };
 function clothingArmorValue() {
   return (state.clothes.shirt ? CLOTHING_ARMOR.shirt : 0)
     + (state.clothes.pants ? CLOTHING_ARMOR.pants : 0)
-    + (state.clothes.hat ? CLOTHING_ARMOR.hat : 0);
+    + (state.gnomeHat ? 3 : state.clothes.hat ? CLOTHING_ARMOR.hat : 0); // v102 gnome hat +3
 }
 function armorValue() {
   return Math.max(clothingArmorValue(), state.armor > 0 ? ARMOR_DEFS[state.armor].value : 0);
@@ -5826,7 +5846,7 @@ function armorValue() {
 // each armor point cuts attack damage by 2% (fiber -10%, leather -24%, metal -40%)
 function reducedAttackDamage(amount) { return amount * (1 - armorValue() * 0.02); }
 function clothingWarmth() {
-  return (state.clothes.shirt ? 0.45 : 0) + (state.clothes.pants ? 0.45 : 0) + (state.clothes.hat ? 0.25 : 0)
+  return (state.clothes.shirt ? 0.45 : 0) + (state.clothes.pants ? 0.45 : 0) + (state.gnomeHat ? 0.35 : state.clothes.hat ? 0.25 : 0)
     + (state.armor > 0 ? ARMOR_DEFS[state.armor].warmth : 0); // armor stacks over clothes, warmth cap still applies
 }
 function applyLook() {
@@ -5846,8 +5866,8 @@ function applyLook() {
   tintMat(shirtMat, CLOTH_COLORS[L.shirtColor] ?? CLOTH_COLORS[0], 0x9a7b4f);
   tintMat(pantsMat, CLOTH_COLORS[L.pantsColor] ?? CLOTH_COLORS[0], 0x9a7b4f);
   tintMat(hatMat, CLOTH_COLORS[L.hatColor] ?? CLOTH_COLORS[0], 0x9a7b4f);
-  const st = L.hairStyle, hat = state.clothes.hat && !state.armor; // helmet replaces the hat
-  const headCovered = hat || !!state.armor;
+  const st = L.hairStyle, hat = state.clothes.hat && !state.armor && !state.gnomeHat; // helmet / gnome hat replaces the fiber hat
+  const headCovered = hat || !!state.armor || state.gnomeHat;
   // v61: strand/clump hair carries every style on its own. The old
   // brown shell/base layer under crop/spikes/buzz is removed entirely
   // (Maa's screenshot); those styles use denser, thicker locks instead
@@ -5910,6 +5930,7 @@ function applyLook() {
   for (const k of ['L', 'R']) if (pantsG.userData[k]) for (const m of pantsG.userData[k]) m.visible = state.clothes.pants;
   loin.visible = !glbActive && !state.clothes.pants && !(typeof state !== 'undefined' && state.armor); // v92: armor seat guard covers it // GLB wears its own loincloth
   hatG.visible = hat;
+  gnomeHatG.visible = !!state.gnomeHat && !state.armor; // v102 tall red gnome hat (lantern still fits over it)
   lanternHatG.visible = !!state.lantern; // v94: worn over hair/hat/armor
   const armorDef = state.armor > 0 ? ARMOR_DEFS[state.armor] : null;
   if (armorDef) {
@@ -5951,7 +5972,7 @@ function save() {
   if (newGamePending) return; // fresh game not confirmed with Done yet
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
-      inv: state.inv, axe: state.axe, metalAxe: state.metalAxe, pickaxe: state.pickaxe, sword: state.sword, greatsword: state.greatsword, spear: state.spear, backpack: state.backpack, hotbar: state.hotbar, backpackSlots: state.backpackSlots, overflow: state.overflow, hotbarIdx: state.hotbarIdx, slot: state.slot, torch: state.torch, lantern: state.lantern, lanternOn: state.lanternOn, lanternFuel: Math.round(state.lanternFuel), rod: state.rod, waterskin: state.waterskin, waterskinCharges: state.waterskinCharges, health: state.health, hunger: state.hunger,
+      inv: state.inv, axe: state.axe, metalAxe: state.metalAxe, gnomeAxe: state.gnomeAxe, gnomeHat: state.gnomeHat, pickaxe: state.pickaxe, sword: state.sword, greatsword: state.greatsword, spear: state.spear, backpack: state.backpack, hotbar: state.hotbar, backpackSlots: state.backpackSlots, overflow: state.overflow, hotbarIdx: state.hotbarIdx, slot: state.slot, torch: state.torch, lantern: state.lantern, lanternOn: state.lanternOn, lanternFuel: Math.round(state.lanternFuel), rod: state.rod, waterskin: state.waterskin, waterskinCharges: state.waterskinCharges, health: state.health, hunger: state.hunger,
       thirst: state.thirst, day: state.day, view: state.view, sound: state.sound, music: state.music,
       pos: [player.position.x, player.position.z, player.position.y], yaw: state.yaw, cycle: state.cycle,
       buildings: serializeBuildings(),
@@ -5963,7 +5984,7 @@ function save() {
       dead: state.dead, deathCause: state.deathCause, stalkerNight: state.stalkerNight, stalkerWarned: state.stalkerWarned, stalkerLeft: state.stalkerLeft,
       respawnChoice: state.respawnChoice, respawnT: state.respawnT,
       tripT: Math.round(state.tripT * 10) / 10, // v85: reload mid-trip resumes the trip + dragon
-      weather: state.weather, cave: state.cave, collectors: state.collectors.map(c => [c.x, c.z, c.yaw, c.y, Math.round(c.water * 100) / 100]),
+      weather: state.weather, cave: state.cave, gnomeRaid: state.gnomeRaid, collectors: state.collectors.map(c => [c.x, c.z, c.yaw, c.y, Math.round(c.water * 100) / 100]),
       furniture: state.furniture.map(f => [f.type, f.x, f.z, f.yaw, f.y, Math.round((f.fuel || 0) * 10) / 10]), // v101
       chests: state.chests.map(c => [c.type, c.x, c.z, c.yaw, c.y,
         c.slots.map(e => e ? [e.item, e.count, e.meta || 0] : null),
@@ -5990,7 +6011,7 @@ function load() {
     if (d.seeds && !CROP_KEYS.some(k => seedItem(k) in (d.inv || {})))
       for (const k of CROP_KEYS)
         state.inv[seedItem(k)] = clamp(Math.floor(+d.seeds[k] || 0), 0, 9999);
-    state.axe = !!d.axe; state.metalAxe = !!d.metalAxe; state.pickaxe = clamp(d.pickaxe || 0, 0, 2); state.sword = !!d.sword; state.greatsword = !!d.greatsword; state.spear = !!d.spear; state.backpack = !!d.backpack; state.torch = !!d.torch; state.lantern = !!d.lantern; state.lanternFuel = clamp(+d.lanternFuel || 0, 0, LANTERN_MAX_FUEL); state.lanternOn = !!d.lanternOn && state.lantern && state.lanternFuel > 0; state.rod = !!d.rod; state.waterskin = !!d.waterskin; state.waterskinCharges = clamp(d.waterskinCharges || 0, 0, 3); state.health = d.health ?? 100; state.hunger = d.hunger ?? 100;
+    state.axe = !!d.axe; state.metalAxe = !!d.metalAxe; state.gnomeAxe = !!d.gnomeAxe; state.gnomeHat = !!d.gnomeHat; state.pickaxe = clamp(d.pickaxe || 0, 0, 3); // v102 gnome tiers state.sword = !!d.sword; state.greatsword = !!d.greatsword; state.spear = !!d.spear; state.backpack = !!d.backpack; state.torch = !!d.torch; state.lantern = !!d.lantern; state.lanternFuel = clamp(+d.lanternFuel || 0, 0, LANTERN_MAX_FUEL); state.lanternOn = !!d.lanternOn && state.lantern && state.lanternFuel > 0; state.rod = !!d.rod; state.waterskin = !!d.waterskin; state.waterskinCharges = clamp(d.waterskinCharges || 0, 0, 3); state.health = d.health ?? 100; state.hunger = d.hunger ?? 100;
     if (Array.isArray(d.hotbar)) {
       state.hotbar = Array.from({ length: 8 }, (_, i) => d.hotbar[i] || null);
       state.backpackSlots = Array.from({ length: 10 }, (_, i) => (d.backpackSlots || [])[i] || null);
@@ -6055,6 +6076,12 @@ function load() {
           slots: sanitizePlotSlots(c[6], c[0]), mesh: null, stageKey: '' });
     state.stalkerLeft = clamp(Math.round(d.stalkerLeft || 0), 0, 8); // v81 cap
     if (d.cave) Object.assign(state.cave, d.cave); // v90: old saves default to an unlooted cave
+    if (d.gnomeRaid) { // v102: old saves get the default schedule
+      state.gnomeRaid = { nextDay: clamp(Math.round(d.gnomeRaid.nextDay || 3), 1, 99999),
+        warnedDay: Math.round(d.gnomeRaid.warnedDay ?? -1),
+        raidDay: Math.round(d.gnomeRaid.raidDay ?? -1),
+        left: clamp(Math.round(d.gnomeRaid.left || 0), 0, 10) };
+    }
     sanitizePet();
     if (state.pet.house) placePetHouse(state.pet.house[0], state.pet.house[1], state.pet.house[2] || 0, state.pet.house[3]);
     for (const c of state.collectors) attachCollectorMesh(c);
@@ -6310,9 +6337,10 @@ function collectCorpse() {
     if (!canGainItem(key)) { left = true; return; }
     apply(); ensureItemSlot(key, false); gains.push(label); c[key] = false;
   };
-  takeTool('axe', c.metalAxe ? 'metal axe' : 'stone axe', () => { state.axe = true; if (c.metalAxe) state.metalAxe = true; });
+  takeTool('axe', c.gnomeAxe ? 'gnome axe' : c.metalAxe ? 'metal axe' : 'stone axe', () => { state.axe = true; if (c.metalAxe) state.metalAxe = true; if (c.gnomeAxe) state.gnomeAxe = true; });
   if (c.metalAxe && state.axe && !state.metalAxe) { state.metalAxe = true; }
-  takeTool('pickaxe', (c.pickaxe || 0) >= 2 ? 'metal pickaxe' : 'stone pickaxe', () => { state.pickaxe = Math.max(state.pickaxe, c.pickaxe || 0); });
+  if (c.gnomeAxe && state.axe && !state.gnomeAxe) { state.gnomeAxe = true; }
+  takeTool('pickaxe', (c.pickaxe || 0) >= 3 ? 'gnome pickaxe' : (c.pickaxe || 0) >= 2 ? 'metal pickaxe' : 'stone pickaxe', () => { state.pickaxe = Math.max(state.pickaxe, c.pickaxe || 0); });
   if ((c.pickaxe || 0) > state.pickaxe && state.pickaxe > 0) state.pickaxe = c.pickaxe;
   takeTool('sword', 'metal sword', () => { state.sword = true; });
   takeTool('greatsword', 'Ancient Greatsword', () => { state.greatsword = true; });
@@ -9199,6 +9227,12 @@ const SFX = {
       }
       return;
     }
+    if (type === 'gnome') { // gruff chatter / yelp, no sample
+      const n = death ? 3 : 2;
+      for (let i = 0; i < n; i++)
+        oscLayer({ out, f0: ar(300, 380), f1: death ? 140 : ar(210, 260), dur: 0.13, type: 'sawtooth', vol: 0.09, delay: i * 0.15, filter: 'bandpass', ff: 750, q: 2.4, attack: 0.01 });
+      return;
+    }
     if (type === 'fox') { // sharp yip-bark, no sample
       for (let i = 0; i < (death ? 3 : 2); i++)
         oscLayer({ out, f0: ar(950, 1150), f1: 620, dur: 0.11, type: 'square', vol: 0.055, delay: i * 0.16, filter: 'bandpass', ff: 1700, q: 2 });
@@ -9314,6 +9348,16 @@ const SFX = {
     if (AC && state.sound && playSampleHit(fishReelBufs, lastFishRef, x, z, 0.85)) return;
     for (let i = 0; i < 9; i++)
       noiseLayer({ dur: 0.025, ff: 3400, vol: 0.07, filter: 'bandpass', q: 3, white: true, delay: i * 0.07 });
+  },
+  horn(x, z) { // v102 gnome raid warning horn: two brassy blasts, procedural
+    if (!AC || !state.sound) return;
+    const out = sfxOut(x, z);
+    for (const [delay, dur, vol] of [[0, 0.55, 0.20], [0.72, 0.95, 0.24]]) {
+      oscLayer({ out, f0: 146, f1: 139, dur, type: 'sawtooth', vol, delay, filter: 'lowpass', ff: 900, attack: 0.06 });
+      oscLayer({ out, f0: 220, f1: 208, dur, type: 'sawtooth', vol: vol * 0.55, delay, filter: 'bandpass', ff: 1100, q: 1.6, attack: 0.06 });
+      oscLayer({ out, f0: 293, f1: 278, dur, type: 'triangle', vol: vol * 0.5, delay, filter: 'bandpass', ff: 1500, q: 2, attack: 0.05 });
+      noiseLayer({ out, dur, ff: 700, ff1: 500, vol: 0.03, delay, attack: 0.08 });
+    }
   },
   thunder(power = 0.7) { // v84 procedural thunder: crack + rolling rumble (effect: Sound toggle)
     if (!AC || !state.sound) return;
@@ -9683,11 +9727,19 @@ function refreshHUD(popType) {
   $('craftBed').disabled = $('buildBed').disabled = state.inv.wood < 12 || state.inv.fiber < 8;
   $('craftBed').querySelector('b').textContent = $('buildBed').querySelector('b').textContent =
     state.bed ? 'Bed (move respawn point)' : 'Bed';
-  { const hunters = hunterCount();
+  { const hunters = hunterCount(), gnomes = gnomeCount() + gnomeRt.queue;
     const warn = !isStalkerNight() && secondsToSunset() > 0 && secondsToSunset() <= STALKER_WARN_S;
-    $('hunterRow').style.display = (hunters > 0 || warn) ? 'grid' : 'none';
-    $('hunterVal').textContent = hunters > 0 ? hunters : stalkerCountForDay(state.day);
-    $('hunterFill').style.width = clamp((hunters > 0 ? hunters : stalkerCountForDay(state.day)) / STALKER_MAX * 100, 0, 100) + '%'; }
+    if (gnomes > 0) { // v102 raid counter shares the row
+      $('hunterRow').style.display = 'grid';
+      $('hunterLabel').textContent = 'GNOMES';
+      $('hunterVal').textContent = gnomes;
+      $('hunterFill').style.width = clamp(gnomes / GNOME_COUNT * 100, 0, 100) + '%';
+    } else {
+      $('hunterRow').style.display = (hunters > 0 || warn) ? 'grid' : 'none';
+      $('hunterLabel').textContent = 'HUNTERS';
+      $('hunterVal').textContent = hunters > 0 ? hunters : stalkerCountForDay(state.day);
+      $('hunterFill').style.width = clamp((hunters > 0 ? hunters : stalkerCountForDay(state.day)) / STALKER_MAX * 100, 0, 100) + '%';
+    } }
   $('petLabel').textContent = state.pet.name.toUpperCase().slice(0, 7);
   $('petFill').style.width = clamp(state.pet.hunger, 0, 100) + '%';
   $('petVal').textContent = Math.round(state.pet.hunger);
@@ -10564,10 +10616,10 @@ function doGather() {
   // context tool: pickaxe for stone/ore, best axe for wood (hotbar only)
   if ((node.type === 'stone' || node.type === 'ore') && state.pickaxe && inHotbar('pickaxe') && state.slot !== 10) {
     equipItem('pickaxe');
-  } else if (node.type === 'wood' && (state.axe || state.metalAxe) && inHotbar('axe') && state.slot !== 1 && state.slot !== 2) {
+  } else if (node.type === 'wood' && (state.axe || state.metalAxe || state.gnomeAxe) && inHotbar('axe') && state.slot !== 1 && state.slot !== 2) {
     equipItem('axe');
   }
-  const metalTool = (node.type === 'wood' && state.metalAxe && state.slot === 1) ||
+  const metalTool = (node.type === 'wood' && (state.metalAxe || state.gnomeAxe) && state.slot === 1) ||
     ((node.type === 'stone' || node.type === 'ore') && state.pickaxe >= 2 && state.slot === 10);
   gatherCd = metalTool ? 0.3 : 0.42;
   if (node.type === 'wood') SFX.chop(node.x, node.z);
@@ -10578,13 +10630,16 @@ function doGather() {
   else SFX.rustle(node.x, node.z);
   let dmg = 1, gain = 1;
   if (node.type === 'wood') {
-    if (state.metalAxe && state.slot === 1) { dmg = 3; gain = 3; }
+    if (state.gnomeAxe && state.slot === 1) { dmg = 4; gain = 4; } // v102 gnome axe
+    else if (state.metalAxe && state.slot === 1) { dmg = 3; gain = 3; }
     else if (state.axe && state.slot === 1) { dmg = 2; gain = 2; }
   } else if (node.type === 'stone') {
-    if (state.pickaxe >= 2 && state.slot === 10) { dmg = 3; gain = 2; }
+    if (state.pickaxe >= 3 && state.slot === 10) { dmg = 4; gain = 3; } // v102 gnome kirka
+    else if (state.pickaxe >= 2 && state.slot === 10) { dmg = 3; gain = 2; }
     else if (state.pickaxe === 1 && state.slot === 10) { dmg = 2; gain = 2; }
   } else if (node.type === 'ore') {
-    if (state.pickaxe >= 2 && state.slot === 10) { dmg = 3; gain = 2; }
+    if (state.pickaxe >= 3 && state.slot === 10) { dmg = 4; gain = 2; } // v102 gnome kirka
+    else if (state.pickaxe >= 2 && state.slot === 10) { dmg = 3; gain = 2; }
     else if (state.slot === 10) { dmg = 2; gain = 1; }
     else { gatherCd = 0.5; node.shake = 0.6; SFX.clang(node.x, node.z);
       toast('Equip the pickaxe from your hotbar to mine ore'); return; }
@@ -10878,11 +10933,11 @@ function doRespawn() {
     // everything carried stays on the corpse where you fell (merged with
     // any older unlooted corpse so nothing is ever lost)
     const inv = { ...state.inv };
-    let axe = state.axe, metalAxe = state.metalAxe, pickaxe = state.pickaxe, sword = state.sword, greatsword = state.greatsword, spear = state.spear, torch = state.torch, rod = state.rod;
+    let axe = state.axe, metalAxe = state.metalAxe, gnomeAxe = state.gnomeAxe, pickaxe = state.pickaxe, sword = state.sword, greatsword = state.greatsword, spear = state.spear, torch = state.torch, rod = state.rod;
     let waterskin = state.waterskin, waterskinCharges = state.waterskinCharges;
     if (state.corpse) {
       for (const [k, n] of Object.entries(state.corpse.inv || {})) inv[k] = (inv[k] || 0) + n;
-      axe = axe || state.corpse.axe; metalAxe = metalAxe || state.corpse.metalAxe;
+      axe = axe || state.corpse.axe; metalAxe = metalAxe || state.corpse.metalAxe; gnomeAxe = gnomeAxe || state.corpse.gnomeAxe;
       pickaxe = Math.max(pickaxe, state.corpse.pickaxe || 0); sword = sword || state.corpse.sword; greatsword = greatsword || state.corpse.greatsword;
       spear = spear || state.corpse.spear;
       torch = torch || state.corpse.torch;
@@ -10891,10 +10946,10 @@ function doRespawn() {
     }
     // worn backpack itself stays on you (like clothes/armor); its
     // contents drop with everything else
-    state.corpse = { x: player.position.x, z: player.position.z, y: player.position.y, yaw: state.yaw, inv, axe, metalAxe, pickaxe, sword, greatsword, spear, torch, rod, waterskin, waterskinCharges };
+    state.corpse = { x: player.position.x, z: player.position.z, y: player.position.y, yaw: state.yaw, inv, axe, metalAxe, gnomeAxe, pickaxe, sword, greatsword, spear, torch, rod, waterskin, waterskinCharges };
     spawnCorpseMesh();
     for (const k in state.inv) state.inv[k] = 0;
-    state.axe = false; state.metalAxe = false; state.pickaxe = 0; state.sword = false; state.greatsword = false; state.spear = false; state.torch = false; state.torchOn = false; state.rod = false; state.waterskin = false; state.waterskinCharges = 0; state.slot = 8; state.hotbarIdx = 0;
+    state.axe = false; state.metalAxe = false; state.gnomeAxe = false; state.pickaxe = 0; state.sword = false; state.greatsword = false; state.spear = false; state.torch = false; state.torchOn = false; state.rod = false; state.waterskin = false; state.waterskinCharges = 0; state.slot = 8; state.hotbarIdx = 0;
     state.hotbar = Array(8).fill(null); state.backpackSlots = Array(10).fill(null); state.overflow = [];
     cancelFishing();
     const sp = spawnPoint(); player.position.copy(sp);
@@ -11106,7 +11161,11 @@ const ANIMAL_DEFS = {
   // v96 (Maa): wolf pack hunts pigs; leader stronger + distinguishable.
   wolf:    { name: 'Wolf', hp: 10, speed: 1.55, flee: 4.7, chase: 4.75, dmg: 7, r: 0.48, minH: 0.5, maxH: 7.5, drops: { rawMeat: 2, leather: 2, fat: 1 } },
   fox:     { name: 'Fox', hp: 4, speed: 1.45, flee: 5.15, chase: 4.0, dmg: 3, r: 0.36, minH: 0.5, maxH: 6.5, drops: { rawMeat: 1, leather: 1 } },
-  boss:    { name: 'Alpha Stalker', hp: 60, speed: 1.4, flee: 4.2, chase: 3.7, dmg: 16, r: 1.05, minH: -99, maxH: 99, drops: { metalBar: 3, leather: 2, fat: 2 } }
+  boss:    { name: 'Alpha Stalker', hp: 60, speed: 1.4, flee: 4.2, chase: 3.7, dmg: 16, r: 1.05, minH: -99, maxH: 99, drops: { metalBar: 3, leather: 2, fat: 2 } },
+  // v102 gnome raider (Maa): boat raid every few days; breaks nodes,
+  // kills animals, attacks the player, sack loot drops on death.
+  // Procedural model (red hat + beard, Maa's preview), no GLB.
+  gnome:   { name: 'Gnome', hp: 8, speed: 1.7, flee: 4.6, chase: 3.95, dmg: 5, r: 0.34, minH: 0.15, maxH: 8.5, drops: {} }
 };
 const aMat = (c, rough = 0.92) => new THREE.MeshStandardMaterial({ color: c, roughness: rough });
 const AMAT = {
@@ -11407,7 +11466,85 @@ function makeStalker() {
   return { group: g, legs, arms, head: headG, tail, bodyY: 0,
            eyes: [headG.userData.eyeL, headG.userData.eyeR] };
 }
-const ANIMAL_MAKERS = { crab: makeCrab, chicken: makeChicken, pig: makePig, cow: makeCow, turtle: makeTurtle, wolf: makeWolf, fox: makeFox, stalker: makeStalker, boss: makeStalker }; // v90 boss fallback = big stalker until wolf GLB lands
+function makeGnome() {
+  // v102: stocky raider from Maa's preview -- tall red pointed hat,
+  // big beard, leather vest, pickaxe in hand, loot sack on the back.
+  // Original procedural geometry, smooth capsules/spheres, shared
+  // materials, small parts cast no shadow (10 at once on a phone).
+  const g = new THREE.Group(), legs = [], arms = [];
+  const skin = aMat(0xe0aa7e, 0.8), beardM = aMat(0xd8d2c4, 1), red = aMat(0xb23a2e, 0.85),
+    redDark = aMat(0x8c2b21, 0.9), vest = aMat(0x6e4a2c, 0.95), shirt = aMat(0x5d7a45, 0.95),
+    pants = aMat(0x46545e, 0.95), boot = aMat(0x3a2c22, 0.9), sackM = aMat(0xa98a5a, 1),
+    woodM = aMat(0x8a5a33, 0.9), steel = aMat(0xb9c1c9, 0.35), dark = AMAT.dark;
+  const part = (mesh, x, y, z, shadow = false) => {
+    mesh.position.set(x, y, z); mesh.castShadow = shadow; g.add(mesh); return mesh;
+  };
+  for (const sx of [-1, 1]) {
+    const hip = new THREE.Group(); hip.position.set(sx * 0.13, 0.52, 0); g.add(hip);
+    const leg = aCapsule(pants, 0.085, 0.26); leg.position.y = -0.2; leg.castShadow = false; hip.add(leg);
+    const bt = aBox(boot, 0.13, 0.09, 0.24); bt.position.set(0, -0.47, 0.05); bt.castShadow = false; hip.add(bt);
+    legs.push(hip);
+  }
+  const belly = part(aBall(shirt, 0.30, 1.05, 1.05, 0.92), 0, 0.78, 0, true);
+  const vestM = part(aBall(vest, 0.305, 1.02, 0.92, 0.90), 0, 0.86, -0.015, true);
+  vestM.scale.z = 0.90;
+  const belt = part(new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.045, 7, 18), boot), 0, 0.62, 0);
+  belt.rotation.x = Math.PI / 2; belt.scale.set(1.05, 0.92, 1);
+  const buckle = part(aBox(aMat(0xe8b45a, 0.4), 0.11, 0.09, 0.03), 0, 0.62, 0.285);
+  // loot sack on the back (fills the silhouette Maa asked for)
+  part(aBall(sackM, 0.24, 0.95, 1.1, 0.8), 0, 0.92, -0.30, true);
+  part(aCapsule(sackM, 0.07, 0.1), 0, 1.22, -0.28);
+  const headG = new THREE.Group(); headG.position.set(0, 1.22, 0.02); g.add(headG);
+  const hp = (mesh, x, y, z, shadow = false) => {
+    mesh.position.set(x, y, z); mesh.castShadow = shadow; headG.add(mesh); return mesh;
+  };
+  hp(aBall(skin, 0.21, 0.95, 1.0, 0.95), 0, 0, 0, true);
+  hp(aBall(skin, 0.075, 0.9, 1.05, 1.15), 0, -0.03, 0.20); // big nose
+  for (const sx of [-1, 1]) {
+    hp(aBall(dark, 0.028), sx * 0.075, 0.055, 0.185); // eyes
+    const brow = hp(aCapsule(beardM, 0.022, 0.07), sx * 0.08, 0.115, 0.18);
+    brow.rotation.z = Math.PI / 2 + sx * 0.35; brow.castShadow = false;
+    const ear = hp(new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.17, 8), skin), sx * 0.22, 0.03, 0);
+    ear.rotation.z = sx * -1.25; ear.castShadow = false;
+    const cheek = hp(aBall(skin, 0.07, 1, 0.8, 0.7), sx * 0.13, -0.08, 0.13);
+    cheek.castShadow = false;
+  }
+  // beard: layered cones down the chest + mustache band
+  const beard = hp(new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.62, 12), beardM), 0, -0.34, 0.10, true);
+  beard.rotation.x = Math.PI + 0.10; beard.scale.set(1, 1, 0.72);
+  const beard2 = hp(new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.44, 10), beardM), 0, -0.30, 0.16);
+  beard2.rotation.x = Math.PI + 0.16; beard2.scale.set(1, 1, 0.66);
+  const stache = hp(aCapsule(beardM, 0.045, 0.16), 0, -0.115, 0.20);
+  stache.rotation.z = Math.PI / 2; stache.castShadow = false;
+  // tall red hat with bent tip (the preview silhouette)
+  hp(new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.225, 0.05, 16), redDark), 0, 0.16, 0, true);
+  const cone = hp(new THREE.Mesh(new THREE.ConeGeometry(0.185, 0.62, 16), red), 0, 0.48, 0, true);
+  cone.rotation.z = 0.07;
+  const tip = hp(new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.26, 12), red), 0.10, 0.82, 0);
+  tip.rotation.z = -0.9;
+  for (const sx of [-1, 1]) {
+    const shoulder = new THREE.Group(); shoulder.position.set(sx * 0.32, 1.02, 0); g.add(shoulder);
+    const upper = aCapsule(shirt, 0.085, 0.24); upper.position.y = -0.18; upper.castShadow = false; shoulder.add(upper);
+    const elbow = new THREE.Group(); elbow.position.y = -0.36; shoulder.add(elbow);
+    const fore = aCapsule(skin, 0.065, 0.2); fore.position.y = -0.15; fore.castShadow = false; elbow.add(fore);
+    const hand = aBall(skin, 0.07); hand.position.y = -0.32; hand.castShadow = false; elbow.add(hand);
+    shoulder.rotation.z = sx * 0.22; elbow.rotation.x = -0.35;
+    arms.push(shoulder);
+    if (sx > 0) { // pickaxe gripped in the right hand, head forward
+      const pick = new THREE.Group(); pick.position.set(0, -0.32, 0.03); elbow.add(pick);
+      const handle = aCapsule(woodM, 0.028, 0.5); handle.position.y = 0.08; handle.castShadow = false; pick.add(handle);
+      const headBar = aCapsule(steel, 0.032, 0.34);
+      headBar.position.y = 0.36; headBar.rotation.z = Math.PI / 2; headBar.castShadow = false; pick.add(headBar);
+      for (const px of [-1, 1]) {
+        const point = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.16, 8), steel);
+        point.position.set(px * 0.24, 0.32, 0); point.rotation.z = px * 2.25; pick.add(point);
+      }
+      pick.rotation.x = -0.5;
+    }
+  }
+  return { group: g, legs, arms, head: headG, tail: null, bodyY: 0 };
+}
+const ANIMAL_MAKERS = { crab: makeCrab, chicken: makeChicken, pig: makePig, cow: makeCow, turtle: makeTurtle, wolf: makeWolf, fox: makeFox, stalker: makeStalker, boss: makeStalker, gnome: makeGnome }; // v90 boss fallback = big stalker until wolf GLB lands
 // v57 home zones: pigs/crabs used to scatter anywhere (crabs r>30 all
 // round the shore, pigs up in the hills), so Maa saw none. Each animal
 // now owns a habitat patch -- pigs on grass near the beach/plateau,
@@ -11455,7 +11592,7 @@ function spawnAnimal(type, atPos) {
   // health bar (billboarded planes, shown once hurt)
   const bar = new THREE.Group();
   const packLeader = type === 'wolf' && idx === 0; // v96: first wolf leads the pack
-  const barY = type === 'boss' ? 3.15 : type === 'cow' ? 2.25 : type === 'stalker' ? 2.45 : packLeader ? 1.65 : type === 'wolf' ? 1.3 : type === 'pig' ? 1.2 : type === 'chicken' ? 0.9 : type === 'turtle' ? 0.95 : type === 'fox' ? 0.95 : 0.85;
+  const barY = type === 'boss' ? 3.15 : type === 'cow' ? 2.25 : type === 'stalker' ? 2.45 : type === 'gnome' ? 2.15 : packLeader ? 1.65 : type === 'wolf' ? 1.3 : type === 'pig' ? 1.2 : type === 'chicken' ? 0.9 : type === 'turtle' ? 0.95 : type === 'fox' ? 0.95 : 0.85;
   bar.position.y = barY;
   if (type === 'boss') bar.scale.setScalar(2.3); // v90: boss bar readable across the chamber
   const bg = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.1),
@@ -11479,13 +11616,13 @@ function spawnAnimal(type, atPos) {
     hp: packLeader ? 16 : def.hp, maxHp: packLeader ? 16 : def.hp, alive: true, yaw: Math.random() * Math.PI * 2,
     mode: 'idle', modeT: 1 + Math.random() * 3, phase: Math.random() * 10,
     fleeT: 0, attackCd: 0, callT: 4 + Math.random() * 14, hitFlash: 0,
-    deathT: 0, respawnT: 0, bar, barFg: fg, home, baseScale: packLeader ? 1.28 : type === 'stalker' || type === 'boss' ? 1 : type === 'wolf' ? 0.96 + Math.random() * 0.10 : 0.92 + Math.random() * 0.18
+    deathT: 0, respawnT: 0, bar, barFg: fg, home, baseScale: packLeader ? 1.28 : type === 'stalker' || type === 'boss' ? 1 : type === 'gnome' ? 0.94 + Math.random() * 0.12 : type === 'wolf' ? 0.96 + Math.random() * 0.10 : 0.92 + Math.random() * 0.18
   };
   built.group.scale.setScalar(a.baseScale);
   built.group.rotation.y = a.yaw;
   animals.push(a);
   if (packLeader) addPackLeaderMarkings(a, null); // fallback markings until GLB lands
-  if (type !== 'stalker') animalAttachGlb(a); // async; procedural shows until the GLB lands (stalker is procedural-only)
+  if (type !== 'stalker' && type !== 'gnome') animalAttachGlb(a); // async; procedural shows until the GLB lands (stalker/gnome procedural-only)
   return a;
 }
 // v81: 4 of each species; v82 bigger island: 5 of each, 20 total,
@@ -11619,6 +11756,330 @@ function updateStalkers(dt) {
     // reloaded mid-night: bring back only the ones still alive
     spawnStalkers(state.stalkerLeft);
     toast(state.stalkerLeft + ' night stalkers are hunting you!');
+  }
+}
+
+// ---------- v102 gnome raid (Maa design) ----------
+// Every few days a horn warns in the morning, a boat lands about 10
+// gnomes, and they spend the day breaking trees/bushes/rocks, killing
+// animals and attacking the player up close. Everything they gather
+// goes in their sacks; killing one drops the whole sack as loot, and
+// now and then a special (gnome hat / pickaxe / axe -- random, never
+// guaranteed). Survivors run back to the boat in the evening.
+// state.gnomeRaid persists the schedule so a reload mid-raid brings
+// back only the gnomes still alive, never duplicates the raid.
+const GNOME_COUNT = 10;
+const GNOME_WARN_CYCLE = 0.05;   // morning horn
+const GNOME_LEAVE_CYCLE = 0.66;  // evening: survivors flee to the boat
+const GNOME_SPECIAL_CHANCE = { gnomeHat: 0.11, gnomePickaxe: 0.10, gnomeAxe: 0.10 };
+const gnomeRt = { phase: 'idle', boat: null, land: null, sea: null,
+  queue: 0, spawnT: 0, leaveT: 0 };
+function gnomeCount() { return animals.filter(a => a.type === 'gnome' && a.alive).length; }
+function gnomeLanding() {
+  // a beach with deep water offshore, preferring the south/east
+  for (const off of [0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.4, -2.4, 3.1]) {
+    for (let r = 34; r <= 88; r += 2) {
+      const x = Math.sin(off) * r, z = Math.cos(off) * r, h = terrainH(x, z);
+      if (h < 0.28 || h > 1.05) continue;
+      const sx = Math.sin(off) * (r + 30), sz = Math.cos(off) * (r + 30);
+      if (terrainH(sx, sz) > -0.8) continue;
+      if (freshNorm(x, z) < 1.2 || streamInfo(x, z).d < 3) continue;
+      return { land: { x, z }, sea: { x: sx, z: sz } };
+    }
+  }
+  return { land: { x: 8, z: 44 }, sea: { x: 8, z: 80 } };
+}
+function makeGnomeBoat() {
+  const g = new THREE.Group();
+  const hullM = aMat(0x6e4a2c, 0.9), darkM = aMat(0x4a3220, 0.95),
+    sailM = new THREE.MeshStandardMaterial({ color: 0xb23a2e, roughness: 0.9, side: THREE.DoubleSide }),
+    sailM2 = new THREE.MeshStandardMaterial({ color: 0xf0e6d2, roughness: 0.9, side: THREE.DoubleSide });
+  const hull = aCapsule(hullM, 0.85, 3.4); hull.rotation.x = Math.PI / 2;
+  hull.scale.set(1.15, 1, 0.62); hull.position.y = 0.32; g.add(hull);
+  const deck = aBox(darkM, 1.7, 0.16, 4.4); deck.position.y = 0.78; g.add(deck);
+  for (const sz of [-1, 1]) {
+    const bow = new THREE.Mesh(new THREE.ConeGeometry(0.62, 1.5, 10), hullM);
+    bow.position.set(0, 0.85, sz * 2.55); bow.rotation.x = sz * 1.15; bow.castShadow = true; g.add(bow);
+    const lamp = aBall(new THREE.MeshStandardMaterial({ color: 0xffc46a, emissive: 0xff9a2d, emissiveIntensity: 1.6, roughness: 0.4 }), 0.13);
+    lamp.position.set(0, 1.55, sz * 2.9); lamp.castShadow = false; g.add(lamp);
+  }
+  const mast = aCapsule(darkM, 0.07, 3.1); mast.position.y = 2.3; g.add(mast);
+  const yard = aCapsule(darkM, 0.045, 2.2); yard.rotation.z = Math.PI / 2; yard.position.y = 3.55; g.add(yard);
+  for (let i = 0; i < 4; i++) {
+    const stripe = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 2.1), i % 2 ? sailM2 : sailM);
+    stripe.position.set(-0.93 + i * 0.62, 2.45, 0.06); stripe.castShadow = true; g.add(stripe);
+  }
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 0.42), sailM);
+  flag.position.set(0.45, 4.05, 0); g.add(flag);
+  for (const [cx, cz] of [[-0.45, -1.5], [0.45, -1.7], [0, 1.6]]) {
+    const crate = aBox(aMat(0xa9743f, 0.95), 0.62, 0.55, 0.62);
+    crate.position.set(cx, 1.1, cz); crate.rotation.y = cx; g.add(crate);
+  }
+  const sack = aBall(aMat(0xa98a5a, 1), 0.42, 1, 0.9, 1); sack.position.set(-0.4, 1.15, 0.9); g.add(sack);
+  return g;
+}
+function startGnomeArrival(count) {
+  const spot = gnomeLanding();
+  gnomeRt.land = spot.land; gnomeRt.sea = spot.sea;
+  if (gnomeRt.boat) scene.remove(gnomeRt.boat);
+  gnomeRt.boat = makeGnomeBoat();
+  gnomeRt.boat.position.set(spot.sea.x, 0.05, spot.sea.z);
+  gnomeRt.boat.rotation.y = Math.atan2(spot.land.x - spot.sea.x, spot.land.z - spot.sea.z);
+  scene.add(gnomeRt.boat);
+  gnomeRt.queue = count; gnomeRt.spawnT = 0.4; gnomeRt.leaveT = 0;
+  gnomeRt.phase = 'arriving';
+}
+function spawnGnome() {
+  const land = gnomeRt.land || { x: 8, z: 44 };
+  const x = land.x + (Math.random() - 0.5) * 4, z = land.z + (Math.random() - 0.5) * 4;
+  const a = spawnAnimal('gnome', { x, z, h: terrainH(x, z) });
+  a.mode = 'raid'; a.loot = {}; a.aggroT = 0; a.thinkT = Math.random() * 0.5;
+  a.targetNode = null; a.targetAnimal = null; a.swingCd = 0; a.raidLeave = false;
+  a.yaw = Math.atan2(-x, -z); // head inland
+  a.group.rotation.y = a.yaw;
+  SFX.animalCall('gnome', x, z, false);
+  return a;
+}
+function gnomeLootTotal(a) {
+  let n = 0; for (const k in (a.loot || {})) n += a.loot[k];
+  return n;
+}
+function gnomeGain(a, type, n) {
+  if (!a.loot) a.loot = {};
+  if (gnomeLootTotal(a) >= 70) return; // sack full
+  a.loot[type] = (a.loot[type] || 0) + n;
+}
+function gnomePickTarget(a) {
+  const g = a.group;
+  let bestNode = null, bestNodeD = 58;
+  for (const n of nodes) {
+    if (!n.alive) continue;
+    const d = Math.hypot(n.x - g.position.x, n.z - g.position.z) -
+      (n.type === 'wood' ? 4 : n.type === 'berry' ? 2 : 0);
+    if (d < bestNodeD) { bestNodeD = d; bestNode = n; }
+  }
+  let bestAnimal = null, bestAnimalD = 42;
+  for (const o of animals) {
+    if (!o.alive || o.cave || o.type === 'gnome' || o.type === 'stalker' ||
+        o.type === 'boss' || o.type === 'wolf') continue;
+    const d = Math.hypot(o.group.position.x - g.position.x, o.group.position.z - g.position.z);
+    if (d < bestAnimalD) { bestAnimalD = d; bestAnimal = o; }
+  }
+  // animals are tastier: take one that is not much further than a node
+  if (bestAnimal && bestAnimalD < bestNodeD * 0.85 + 6) {
+    a.targetAnimal = bestAnimal; a.targetNode = null;
+  } else { a.targetNode = bestNode; a.targetAnimal = null; }
+}
+function gnomeThink(a, dt, distP, dxp, dzp) {
+  // returns [speed, moving]; sets a.yaw / a.mode. Runs inside
+  // updateAnimals so movement, collision and animation stay shared.
+  const g = a.group;
+  a.aggroT = Math.max(0, (a.aggroT || 0) - dt);
+  a.swingCd = Math.max(0, (a.swingCd || 0) - dt);
+  if (a.raidLeave) {
+    const land = gnomeRt.land || { x: 8, z: 44 };
+    a.mode = 'fleeBoat';
+    a.yaw = Math.atan2(land.x - g.position.x, land.z - g.position.z);
+    return [a.def.flee, true];
+  }
+  // they attack you too: close player (or a hit gnome) turns them hostile
+  if (!state.dead && distP < 10.5 && Math.abs(player.position.y - g.position.y) < 2.2 &&
+      !lineBlockedByBuilding(g.position.x, g.position.z, player.position.x, player.position.z, g.position.y))
+    a.aggroT = Math.max(a.aggroT, 3);
+  if (a.aggroT > 0 && !state.dead) {
+    a.mode = 'hostile';
+    if (distP < 12) petAggro(a, 'threat'); // Buddy intercepts
+    a.yaw = Math.atan2(dxp, dzp);
+    const blocked = player.position.y - g.position.y > 1.35 ||
+      lineBlockedByBuilding(g.position.x, g.position.z, player.position.x, player.position.z, g.position.y);
+    if (distP > a.def.r + 0.95 || blocked) return [a.def.chase, true];
+    if (a.attackCd <= 0) {
+      a.attackCd = 1.1; a.attackAnimT = 0.55;
+      damagePlayer(a.def.dmg, 'A gnome got you. Kill it and take its sack!', true);
+      a.lastAttackedPlayerAt = elapsed;
+      if (!state.dead) petAggro(a, 'attackedPlayer');
+      SFX.animalHit('gnome', g.position.x, g.position.z);
+      burst(player.position.x, player.position.y + 1.0, player.position.z, 0xc94f4f, 12, 2.0);
+      if (elapsed > hurtToastT) { hurtToastT = elapsed + 3.5; toast('The gnomes attack you!'); }
+      refreshHUD();
+    }
+    return [0, false];
+  }
+  a.thinkT = (a.thinkT || 0) - dt;
+  if (a.thinkT <= 0) {
+    a.thinkT = 0.45 + Math.random() * 0.5;
+    if ((a.targetNode && !a.targetNode.alive) ||
+        (a.targetAnimal && !a.targetAnimal.alive) ||
+        (!a.targetNode && !a.targetAnimal)) gnomePickTarget(a);
+    // grab loose loot lying at their feet into the sack
+    for (let i = lootDrops.length - 1; i >= 0; i--) {
+      const l = lootDrops[i];
+      if (RESOURCE_KEYS.includes(l.type) &&
+          Math.hypot(l.x - g.position.x, l.z - g.position.z) < 1.6 &&
+          Math.abs((l.baseY ?? 0) - g.position.y) < 2.2) {
+        gnomeGain(a, l.type, l.count || 1);
+        scene.remove(l.mesh); lootDrops.splice(i, 1);
+      }
+    }
+  }
+  const prey = a.targetAnimal;
+  if (prey && prey.alive) {
+    a.mode = 'hunt';
+    const pdx = prey.group.position.x - g.position.x, pdz = prey.group.position.z - g.position.z;
+    const pd = Math.hypot(pdx, pdz);
+    a.yaw = Math.atan2(pdx, pdz);
+    if (pd > prey.def.r + 0.9) return [a.def.chase, true];
+    if (a.swingCd <= 0) {
+      a.swingCd = 1.0; a.attackAnimT = 0.55;
+      prey.hp -= 3; prey.hitFlash = 1; prey.hitAnimT = 0.45;
+      prey.fleeT = 3.2; prey.mode = 'flee';
+      prey.threatX = g.position.x; prey.threatZ = g.position.z; prey.threatT = 4;
+      prey.bar.visible = true;
+      prey.barFg.scale.x = Math.max(prey.hp / prey.maxHp, 0.02);
+      prey.barFg.position.x = -0.34 * (1 - prey.hp / prey.maxHp);
+      if (distP < 32) SFX.animalHit(prey.type, prey.group.position.x, prey.group.position.z);
+      burst(prey.group.position.x, prey.group.position.y + 0.5, prey.group.position.z, 0xc94f4f, 10, 1.9);
+      if (prey.hp <= 0) {
+        killAnimal(prey);
+        // the gnome stuffs the kill's drops into its sack
+        for (let i = lootDrops.length - 1; i >= 0; i--) {
+          const l = lootDrops[i];
+          if (Math.hypot(l.x - prey.group.position.x, l.z - prey.group.position.z) < 3) {
+            gnomeGain(a, l.type, l.count || 1);
+            scene.remove(l.mesh); lootDrops.splice(i, 1);
+          }
+        }
+        a.targetAnimal = null; a.thinkT = 0;
+        if (distP < 36) toast('A gnome killed a ' + prey.def.name.toLowerCase() + '!');
+      }
+    }
+    return [0, false];
+  }
+  const node = a.targetNode;
+  if (node && node.alive) {
+    a.mode = 'raid';
+    const ndx = node.x - g.position.x, ndz = node.z - g.position.z;
+    const nd = Math.hypot(ndx, ndz);
+    a.yaw = Math.atan2(ndx, ndz);
+    if (nd > (node.collR || 0.4) + 1.05) return [a.def.chase * 0.92, true];
+    if (a.swingCd <= 0) {
+      a.swingCd = 0.95; a.attackAnimT = 0.55;
+      node.hp -= 1; node.shake = 1;
+      const gain = node.type === 'berry' || node.type === 'mushroom' ? 2 : 1;
+      gnomeGain(a, node.type, gain);
+      if (distP < 32) {
+        if (node.type === 'wood') SFX.chop(node.x, node.z);
+        else if (node.type === 'stone' || node.type === 'ore') SFX.mine(node.x, node.z);
+        else SFX.rustle(node.x, node.z);
+      }
+      burst(node.x, node.y + 1.0, node.z, YIELD[node.type][1], 10, 1.9);
+      if (node.hp <= 0) {
+        node.alive = false;
+        node.respawnT = node.respawnSec || (node.type === 'mushroom' ? 200 : 130 + Math.random() * 70);
+        setNodeVisible(node, false);
+        if (node.type === 'wood' && distP < 40) SFX.treeFall(node.x, node.z);
+        burst(node.x, node.y + 0.8, node.z, YIELD[node.type][1], 22, 2.8);
+        a.targetNode = null; a.thinkT = 0;
+      }
+    }
+    return [0, false];
+  }
+  // nothing left to break nearby: wander inland
+  a.mode = 'wander';
+  a.yaw = Math.atan2(-g.position.x, -g.position.z) + Math.sin(elapsed * 0.4 + a.phase) * 0.8;
+  return [a.def.speed, true];
+}
+function endGnomeRaid() {
+  if (gnomeRt.boat) { scene.remove(gnomeRt.boat); gnomeRt.boat = null; }
+  gnomeRt.phase = 'idle'; gnomeRt.queue = 0;
+  state.gnomeRaid.left = 0; state.gnomeRaid.raidDay = -1;
+  state.gnomeRaid.nextDay = state.day + 2 + Math.floor(Math.random() * 3); // every few days
+  save(); refreshHUD();
+}
+function updateGnomeRaid(dt) {
+  const R = state.gnomeRaid, day = state.day;
+  if (gnomeRt.boat) { // bobbing at anchor / under way
+    gnomeRt.boat.position.y = 0.05 + Math.sin(elapsed * 1.1) * 0.07;
+    gnomeRt.boat.rotation.z = Math.sin(elapsed * 0.9) * 0.025;
+  }
+  if (gnomeRt.phase === 'idle') {
+    if (R.raidDay === day && R.left > 0 && state.cycle < GNOME_LEAVE_CYCLE && gnomeCount() === 0) {
+      startGnomeArrival(R.left); // reloaded mid-raid: only the survivors return
+      toast('The gnome boat is still here — ' + R.left + ' gnomes left!');
+    } else if (R.raidDay === day && state.cycle >= GNOME_LEAVE_CYCLE) {
+      R.left = 0; R.raidDay = -1; // loaded after they sailed away
+      R.nextDay = day + 2 + Math.floor(Math.random() * 3); save();
+    } else if (day >= R.nextDay && R.raidDay !== day) {
+      if (state.cycle >= GNOME_WARN_CYCLE && state.cycle < GNOME_LEAVE_CYCLE) {
+        R.raidDay = day; R.warnedDay = day; R.left = GNOME_COUNT;
+        SFX.horn(player.position.x + 20, player.position.z);
+        toast('A horn sounds over the sea — a gnome boat is coming! About ' + GNOME_COUNT + ' gnomes!');
+        startGnomeArrival(GNOME_COUNT);
+        save(); refreshHUD();
+      } else if (state.cycle >= GNOME_LEAVE_CYCLE) R.nextDay = day + 1; // too late today
+    }
+    return;
+  }
+  if (gnomeRt.phase === 'arriving') {
+    const boat = gnomeRt.boat, land = gnomeRt.land;
+    const ax = land.x + Math.sin(Math.atan2(land.x, land.z)) * 5.5;
+    const az = land.z + Math.cos(Math.atan2(land.x, land.z)) * 5.5;
+    const dx = ax - boat.position.x, dz = az - boat.position.z;
+    const d = Math.hypot(dx, dz);
+    if (d > 0.6) {
+      const sp = Math.min(7.5, d * 0.55 + 1.2);
+      boat.position.x += dx / d * sp * dt;
+      boat.position.z += dz / d * sp * dt;
+      boat.rotation.y = Math.atan2(dx, dz);
+    } else {
+      gnomeRt.phase = 'raiding'; gnomeRt.spawnT = 0.3;
+      SFX.horn(land.x, land.z);
+      toast('The gnomes have landed! They are breaking everything — kill them for their sacks!');
+      refreshHUD();
+    }
+    return;
+  }
+  if (gnomeRt.phase === 'raiding') {
+    if (gnomeRt.queue > 0) {
+      gnomeRt.spawnT -= dt;
+      if (gnomeRt.spawnT <= 0) { gnomeRt.spawnT = 0.7; gnomeRt.queue--; spawnGnome(); refreshHUD(); }
+    } else if (gnomeCount() === 0) {
+      toast('Raid defeated — every gnome is down! The boat sails away empty.');
+      gnomeRt.phase = 'leaving'; gnomeRt.leaveT = 0;
+    } else if (state.cycle >= GNOME_LEAVE_CYCLE) {
+      toast('Evening — the surviving gnomes flee back to their boat!');
+      SFX.horn(gnomeRt.land.x, gnomeRt.land.z);
+      for (const a of animals) if (a.type === 'gnome' && a.alive) a.raidLeave = true;
+      gnomeRt.phase = 'leaving'; gnomeRt.leaveT = 0;
+    }
+    return;
+  }
+  if (gnomeRt.phase === 'leaving') {
+    gnomeRt.leaveT += dt;
+    // board the boat at the landing point
+    for (const a of animals) {
+      if (a.type !== 'gnome' || !a.alive) continue;
+      if (Math.hypot(a.group.position.x - gnomeRt.land.x, a.group.position.z - gnomeRt.land.z) < 2.6) {
+        a.removeMe = true; a.alive = false;
+        state.gnomeRaid.left = Math.max(0, state.gnomeRaid.left - 1);
+        burst(a.group.position.x, a.group.position.y + 0.8, a.group.position.z, 0xa98a5a, 10, 1.6);
+      }
+    }
+    if (gnomeCount() === 0 || gnomeRt.leaveT > 50) {
+      // stragglers who never made it are left behind no longer: the
+      // boat sails and any gnome still ashore despawns with the raid
+      if (gnomeRt.leaveT > 50)
+        for (const a of animals) if (a.type === 'gnome' && a.alive) { a.removeMe = true; a.alive = false; }
+      const boat = gnomeRt.boat, sea = gnomeRt.sea;
+      if (!boat) { endGnomeRaid(); return; }
+      const dx = sea.x - boat.position.x, dz = sea.z - boat.position.z;
+      const d = Math.hypot(dx, dz);
+      if (d < 3 || gnomeRt.leaveT > 75) { endGnomeRaid(); return; }
+      const sp = Math.min(8, d * 0.5 + 1.5);
+      boat.position.x += dx / d * sp * dt;
+      boat.position.z += dz / d * sp * dt;
+      boat.rotation.y = Math.atan2(dx, dz);
+    }
   }
 }
 
@@ -12380,6 +12841,10 @@ function petHitAnimal(a, dragon = false) {
   if (a.cave) clampToCave(a.group.position, a.def.r);
   a.yaw = Math.atan2(dx, dz);
   if (a.cave) { a.caveAggro = true; a.fleeT = 0; a.mode = 'hostile'; }
+  else if (a.type === 'gnome') { a.fleeT = 0; a.aggroT = 12; // v102 Buddy/dragon hits enrage them too
+    for (const o of animals) if (o.type === 'gnome' && o.alive &&
+      Math.hypot(o.group.position.x - a.group.position.x, o.group.position.z - a.group.position.z) < 16)
+      o.aggroT = Math.max(o.aggroT || 0, 8); }
   else if (a.type === 'stalker' || a.type === 'wolf') { a.fleeT = 0; a.mode = 'hostile'; if (a.type === 'wolf') for (const w of animals) if (w.type === 'wolf' && w.alive) w.packAggroT = 14; }
   else { a.fleeT = a.type === 'crab' ? 1.6 : 3.2; a.mode = 'flee'; } // hostile trip animals override this back to hostile
   if (a.type === 'fox' && a.stolen) { spawnLoot(a.stolen, a.group.position.x, a.group.position.z); a.stolen = null; }
@@ -12987,8 +13452,8 @@ function sanitizeChestSlots(raw, type) {
       if (count > 0) out[i] = { item, count, meta: 0 };
     } else if (TOOL_KEYS.includes(item)) {
       let meta = Math.floor(+e[2] || 0);
-      if (item === 'axe') meta = meta ? 1 : 0;
-      else if (item === 'pickaxe') meta = clamp(meta, 1, 2);
+      if (item === 'axe') meta = clamp(meta, 0, 2); // v102 meta 2 = gnome axe
+      else if (item === 'pickaxe') meta = clamp(meta, 1, 3); // v102 meta 3 = gnome kirka
       else if (item === 'waterskin') meta = clamp(meta, 0, 3);
       else meta = 0;
       out[i] = { item, count: 1, meta };
@@ -13112,13 +13577,13 @@ function nearestChest(maxD = 3.0) {
   return best;
 }
 function chestToolMeta(item) {
-  if (item === 'axe') return state.metalAxe ? 1 : 0;
-  if (item === 'pickaxe') return clamp(state.pickaxe, 1, 2);
+  if (item === 'axe') return state.gnomeAxe ? 2 : state.metalAxe ? 1 : 0;
+  if (item === 'pickaxe') return clamp(state.pickaxe, 1, 3);
   if (item === 'waterskin') return clamp(state.waterskinCharges, 0, 3);
   return 0;
 }
 function clearStoredTool(item) {
-  if (item === 'axe') { state.axe = false; state.metalAxe = false; }
+  if (item === 'axe') { state.axe = false; state.metalAxe = false; state.gnomeAxe = false; }
   else if (item === 'pickaxe') state.pickaxe = 0;
   else if (item === 'torch') { state.torch = false; state.torchOn = false; }
   else if (item === 'waterskin') { state.waterskin = false; state.waterskinCharges = 0; }
@@ -13127,8 +13592,8 @@ function clearStoredTool(item) {
   if (item === 'rod' && fishing.active) cancelFishing();
 }
 function restoreStoredTool(item, meta) {
-  if (item === 'axe') { state.axe = true; state.metalAxe = meta === 1; }
-  else if (item === 'pickaxe') state.pickaxe = clamp(meta || 1, 1, 2);
+  if (item === 'axe') { state.axe = true; state.metalAxe = meta >= 1; state.gnomeAxe = meta === 2; }
+  else if (item === 'pickaxe') state.pickaxe = clamp(meta || 1, 1, 3);
   else if (item === 'waterskin') { state.waterskin = true; state.waterskinCharges = clamp(meta || 0, 0, 3); }
   else state[item] = true;
 }
@@ -14214,6 +14679,14 @@ pet.group.position.set(player.position.x + 2, player.position.y, player.position
 
 
 const LOOT_DEFS = {
+  wood: { label: 'Wood', color: 0x9a6b3f },
+  stone: { label: 'Stone', color: 0xb9c1c9 },
+  fiber: { label: 'Fiber', color: 0x7fae4a },
+  berry: { label: 'Berries', color: 0xd63a4a },
+  mushroom: { label: 'Mushrooms', color: 0xc23b2e },
+  gnomeHat: { label: 'Gnome hat', color: 0xb23a2e },
+  gnomePickaxe: { label: 'Gnome pickaxe', color: 0xe0b45e },
+  gnomeAxe: { label: 'Gnome axe', color: 0xc9a15a },
   metalBar: { label: 'Metal bar', color: 0xb9c1c9 },
   ore: { label: 'Metal ore', color: 0xc96a3a },
   shell: { label: 'Turtle shell', color: 0x7d9a5b },
@@ -14243,19 +14716,81 @@ function makeLootMesh(type) {
   } else if (type === 'ore') {
     const rock = aBall(aMat(0x7a4a38, 0.85), 0.24, 1, 0.8, 1); rock.position.y = 0.17; g.add(rock);
     const chunk = aBall(aMat(0xc96a3a, 0.45), 0.11); chunk.position.set(0.1, 0.3, 0.06); g.add(chunk);
+  } else if (type === 'wood') {
+    const log = aCapsule(aMat(0x8a5a33, 0.9), 0.11, 0.42);
+    log.position.y = 0.13; log.rotation.z = Math.PI / 2; log.rotation.y = 0.4; g.add(log);
+    const log2 = aCapsule(aMat(0xa9743f, 0.9), 0.09, 0.36);
+    log2.position.set(0.05, 0.28, 0.05); log2.rotation.z = Math.PI / 2; log2.rotation.y = -0.3; g.add(log2);
+  } else if (type === 'stone') {
+    const rock = aBall(aMat(0x8d9299, 0.95), 0.22, 1, 0.78, 1); rock.position.y = 0.16; g.add(rock);
+    const chip = aBall(aMat(0xa7b2ba, 0.9), 0.12); chip.position.set(0.16, 0.24, 0.08); g.add(chip);
+  } else if (type === 'fiber') {
+    for (let i = 0; i < 5; i++) {
+      const stalk = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.5, 7), aMat(0x6d9a52, 0.95));
+      stalk.position.set((i - 2) * 0.09, 0.24, (i % 2) * 0.08 - 0.04);
+      stalk.rotation.z = (i - 2) * 0.22; stalk.castShadow = true; g.add(stalk);
+    }
+  } else if (type === 'berry') {
+    for (const [bx, bz] of [[0, 0], [0.16, 0.08], [-0.15, 0.1], [0.05, -0.15], [-0.08, -0.12]]) {
+      const b = aBall(aMat(0xc23b4a, 0.45), 0.09); b.position.set(bx, 0.14, bz); g.add(b);
+    }
+    const leaf = aBall(aMat(0x5d8a4e, 0.95), 0.12, 1.2, 0.35, 0.8); leaf.position.y = 0.26; g.add(leaf);
+  } else if (type === 'mushroom') {
+    const stem = aCapsule(aMat(0xf0e6d2, 0.9), 0.06, 0.14); stem.position.y = 0.13; g.add(stem);
+    const cap = aBall(aMat(0xc23b2e, 0.6), 0.17, 1, 0.55, 1); cap.position.y = 0.27; g.add(cap);
+  } else if (type === 'gnomeHat') {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.62, 14), aMat(0xb23a2e, 0.85));
+    cone.position.y = 0.36; cone.rotation.z = 0.1; cone.castShadow = true; g.add(cone);
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.25, 0.05, 16), aMat(0x8c2b21, 0.9));
+    brim.position.y = 0.06; brim.castShadow = true; g.add(brim);
+  } else if (type === 'gnomePickaxe' || type === 'gnomeAxe') {
+    const handle = aCapsule(aMat(0x8a5a33, 0.9), 0.035, 0.5);
+    handle.position.y = 0.3; handle.rotation.z = 0.5; g.add(handle);
+    if (type === 'gnomePickaxe') {
+      const bar = aCapsule(aMat(0xe0b45e, 0.35), 0.04, 0.4);
+      bar.position.set(-0.13, 0.55, 0); bar.rotation.z = Math.PI / 2 - 0.5; g.add(bar);
+    } else {
+      const head = aBox(aMat(0xc9a15a, 0.35), 0.3, 0.2, 0.05);
+      head.position.set(-0.16, 0.52, 0); head.rotation.z = -0.5; g.add(head);
+    }
   } else {
     const blob = aBall(aMat(0xe8dcc2, 0.5), 0.19, 1.1, 0.75, 1); blob.position.y = 0.14; g.add(blob);
     const blob2 = aBall(aMat(0xf2ead6, 0.5), 0.12, 1, 0.8, 1); blob2.position.set(0.14, 0.2, 0.08); g.add(blob2);
   }
   return g;
 }
-function spawnLoot(type, x, z, y) {
+function spawnLoot(type, x, z, y, count = 1) {
   const mesh = makeLootMesh(type);
   const lx = x + (Math.random() - 0.5) * 1.1, lz = z + (Math.random() - 0.5) * 1.1;
   const baseY = y !== undefined ? y : inCaveXZ(lx, lz) ? CAVE.y : terrainH(lx, lz); // v90 cave loot on cave floor
   mesh.position.set(lx, baseY, lz);
+  if (count > 1) mesh.scale.setScalar(Math.min(1.6, 1 + count * 0.04)); // v102 sack piles read bigger
   scene.add(mesh);
-  lootDrops.push({ type, mesh, x: lx, z: lz, baseY, t: 0, life: 150 });
+  lootDrops.push({ type, mesh, x: lx, z: lz, baseY, t: 0, life: 150, count });
+}
+const GNOME_SPECIALS = ['gnomeHat', 'gnomePickaxe', 'gnomeAxe'];
+function applyGnomeSpecial(type) {
+  // v102: specials equip at once (hat worn, tools are top tier);
+  // a duplicate melts down to 2 metal bars instead of being useless.
+  // Returns false only when there is no room for the compensation.
+  if (type === 'gnomeHat' && !state.gnomeHat) {
+    state.gnomeHat = true; applyLook();
+    toast('Gnome hat worn — armor +3, warmth up!');
+    return true;
+  }
+  if (type === 'gnomePickaxe' && state.pickaxe < 3) {
+    state.pickaxe = 3; ensureItemSlot('pickaxe', true); refreshViewmodel();
+    toast('Gnome pickaxe (kirka) — better than metal!');
+    return true;
+  }
+  if (type === 'gnomeAxe' && !state.gnomeAxe) {
+    state.gnomeAxe = true; state.axe = true; ensureItemSlot('axe', true); refreshViewmodel();
+    toast('Gnome axe — better than metal!');
+    return true;
+  }
+  if (!addItem('metalBar', 2)) return false;
+  toast('Duplicate ' + LOOT_DEFS[type].label.toLowerCase() + ' — melted into +2 metal bars');
+  return true;
 }
 function nearestLoot(maxD = 2.6) {
   let best = null, bestD = maxD;
@@ -14272,8 +14807,14 @@ function collectLoot() {
   const gains = {};
   let leftBehind = null;
   for (const l of near) {
-    if (!addItem(l.type, 1)) { leftBehind = l.type; continue; }
-    gains[l.type] = (gains[l.type] || 0) + 1;
+    if (GNOME_SPECIALS.includes(l.type)) { // v102 equip-at-once specials
+      if (!applyGnomeSpecial(l.type)) { leftBehind = 'metalBar'; continue; }
+      scene.remove(l.mesh); l.collected = true;
+      burst(l.x, (l.baseY ?? terrainH(l.x, l.z)) + 0.6, l.z, LOOT_DEFS[l.type].color, 22, 2.4);
+      continue;
+    }
+    if (!addItem(l.type, l.count || 1)) { leftBehind = l.type; continue; }
+    gains[l.type] = (gains[l.type] || 0) + (l.count || 1);
     scene.remove(l.mesh); l.collected = true;
     burst(l.x, (l.baseY ?? terrainH(l.x, l.z)) + 0.5, l.z, LOOT_DEFS[l.type].color, 10, 1.6);
   }
@@ -14317,10 +14858,27 @@ function killAnimal(a) {
   SFX.animalCall(a.type, a.group.position.x, a.group.position.z, true);
   burst(a.group.position.x, a.group.position.y + 0.6, a.group.position.z, 0xc94f4f, 22, 2.6);
   if (a.stolen) { spawnLoot(a.stolen, a.group.position.x, a.group.position.z); a.stolen = null; } // v96 fox drops its prize
-  const drops = a.packLeader ? { rawMeat: 3, leather: 3, fat: 2 } : a.def.drops; // v96 leader loot
-  for (const [type, n] of Object.entries(drops))
-    for (let i = 0; i < n; i++) spawnLoot(type, a.group.position.x, a.group.position.z, a.cave ? CAVE.y : undefined);
-  toast((a.packLeader ? 'Pack leader' : a.def.name) + ' down — USE to gather loot');
+  if (a.type === 'gnome') { // v102: the whole sack drops, plus a luck roll
+    state.gnomeRaid.left = Math.max(0, state.gnomeRaid.left - 1);
+    for (const [type, n] of Object.entries(a.loot || {}))
+      if (n > 0) spawnLoot(type, a.group.position.x, a.group.position.z, undefined, n);
+    const roll = Math.random();
+    let special = null, acc = 0;
+    for (const [type, chance] of Object.entries(GNOME_SPECIAL_CHANCE)) {
+      acc += chance; if (roll < acc) { special = type; break; }
+    }
+    if (special) {
+      spawnLoot(special, a.group.position.x, a.group.position.z);
+      toast('A gnome dropped something special — ' + LOOT_DEFS[special].label.toLowerCase() + '!');
+      burst(a.group.position.x, a.group.position.y + 1.0, a.group.position.z, 0xe8b45a, 30, 3.0);
+    } else toast('Gnome down — its sack is yours, USE to gather loot');
+    save();
+  } else {
+    const drops = a.packLeader ? { rawMeat: 3, leather: 3, fat: 2 } : a.def.drops; // v96 leader loot
+    for (const [type, n] of Object.entries(drops))
+      for (let i = 0; i < n; i++) spawnLoot(type, a.group.position.x, a.group.position.z, a.cave ? CAVE.y : undefined);
+    toast((a.packLeader ? 'Pack leader' : a.def.name) + ' down — USE to gather loot');
+  }
   refreshHUD();
 }
 function hitAnimal(a) {
@@ -14331,8 +14889,10 @@ function hitAnimal(a) {
   const dmg = (state.slot === 15 && state.greatsword) ? 8 // v90 Ancient Greatsword
     : (state.slot === 11 && state.sword) ? 4
     : (state.slot === 14 && state.spear) ? SPEAR_DAMAGE
+    : (state.slot === 1 && state.gnomeAxe) ? 4 // v102 gnome axe
     : (state.slot === 1 && state.metalAxe) ? 3
     : (state.slot === 1 && state.axe) ? 2
+    : (state.slot === 10 && state.pickaxe >= 3) ? 3 // v102 gnome kirka
     : (state.slot === 10 && state.pickaxe) ? 2 : 1;
   a.hp -= dmg; a.hitFlash = 1; a.hitAnimT = 0.45;
   if (a.hp > 0 && (ANIMAL_CLIPS[a.type] || {}).hit) animalPlay(a, 'hit', 0.05, 1.6, true);
@@ -14343,6 +14903,12 @@ function hitAnimal(a) {
   if (a.cave) clampToCave(a.group.position, a.def.r);
   a.yaw = Math.atan2(dx, dz);
   if (a.cave) { a.caveAggro = true; a.fleeT = 0; a.mode = 'hostile'; }
+  else if (a.type === 'gnome') { // v102: gnomes fight back, nearby ones join
+    a.fleeT = 0; a.aggroT = 12;
+    for (const o of animals) if (o.type === 'gnome' && o.alive &&
+      Math.hypot(o.group.position.x - a.group.position.x, o.group.position.z - a.group.position.z) < 16)
+      o.aggroT = Math.max(o.aggroT || 0, 8);
+  }
   else if (a.type === 'stalker' || a.type === 'wolf') { a.fleeT = 0; a.mode = 'hostile'; } // it hunts back (v96 wolves too)
   else { a.fleeT = a.type === 'crab' ? 1.6 : 3.2; a.mode = 'flee'; }
   SFX.animalHit(a.type, a.group.position.x, a.group.position.z);
@@ -14477,6 +15043,10 @@ function updateAnimals(dt) {
         if (a.deathT > 12) a.removeMe = true;
         continue;
       }
+      if (a.type === 'gnome') { // v102 raiders never respawn
+        if (a.deathT > 10) a.removeMe = true;
+        continue;
+      }
       if (a.respawnT < 2.5) g.position.y -= dt * 0.35;
       if (a.respawnT <= 0) {
         // v96: a wolf rejoins the pack (near the leader), others at home
@@ -14570,6 +15140,8 @@ function updateAnimals(dt) {
         if (elapsed > hurtToastT) { hurtToastT = elapsed + 3.5; toast('The ' + a.def.name.toLowerCase() + ' attacks you!'); }
         refreshHUD();
       }
+    } else if (a.type === 'gnome') {
+      [speed, moving] = gnomeThink(a, dt, distP, dxp, dzp);
     } else if (a.mode === 'hostile' && a.type !== 'wolf') { a.mode = 'idle'; a.modeT = 1 + Math.random() * 2; }
     else if (a.type === 'wolf' && !hostile) {
       // v96 pack AI: leader routes, followers hold formation; hunt
@@ -14780,6 +15352,7 @@ function updateAnimals(dt) {
       a.glbMixer.update(dt);
     }
     // walk / idle animation
+    if (a.type === 'gnome') a.attackAnimT = Math.max(0, a.attackAnimT - dt);
     const sw = moving ? Math.sin(a.phase) : 0;
     const amp = a.mode === 'flee' || a.mode === 'hostile' || a.mode === 'dawnFlee' ? 0.75 : 0.5;
     a.legs.forEach((leg, i) => {
@@ -14831,6 +15404,15 @@ function updateAnimals(dt) {
       const glow = 2.7 + Math.sin(elapsed * 5.2 + a.phase) * 0.7 + a.hitFlash * 2.4;
       for (const eye of a.eyes) eye.material.emissiveIntensity = glow;
       if (a.head) a.head.rotation.x = 0.18 + lunge * 0.4 + Math.sin(elapsed * 2.3 + a.phase) * 0.05;
+    }
+    if (a.type === 'gnome') { // v102 pickaxe arm chops, both arms swing walking
+      const chop = a.attackAnimT > 0 ? Math.sin((0.55 - a.attackAnimT) / 0.55 * Math.PI) : 0;
+      a.arms.forEach((arm, i) => {
+        arm.rotation.x = i === 1
+          ? -0.35 - chop * 1.5 + (moving ? Math.sin(a.phase) * 0.5 : 0)
+          : -0.2 + (moving ? -Math.sin(a.phase) * 0.55 : Math.sin(elapsed * 1.8 + a.phase) * 0.08);
+      });
+      if (a.head) a.head.rotation.x = chop * 0.25;
     }
     for (const w of a.wings) w.rotation.z = (w.position.x < 0 ? -1 : 1) * (0.18 + (a.mode === 'flee' ? Math.abs(Math.sin(elapsed * 22)) * 0.85 : 0));
     for (const c of a.claws) c.rotation.x = a.mode === 'hostile' ? -0.7 + Math.sin(elapsed * 9) * 0.25 : Math.sin(elapsed * 2 + a.phase) * 0.08;
@@ -16419,11 +17001,11 @@ function animate() {
       if (animalForSwitch && state.greatsword && inHotbar('greatsword')) wantItem = 'greatsword';
       else if (animalForSwitch && state.sword && inHotbar('sword')) wantItem = 'sword';
       else if (animalForSwitch && state.spear && inHotbar('spear')) wantItem = 'spear';
-      else if (nearNode && nearNode.type === 'wood' && (state.axe || state.metalAxe) && inHotbar('axe')) wantItem = 'axe';
+      else if (nearNode && nearNode.type === 'wood' && (state.axe || state.metalAxe || state.gnomeAxe) && inHotbar('axe')) wantItem = 'axe';
       else if (nearNode && (nearNode.type === 'stone' || nearNode.type === 'ore') && state.pickaxe && inHotbar('pickaxe')) wantItem = 'pickaxe';
       else if (state.slot === 8 && state.rod && inHotbar('rod') && atWaterEdge()) wantItem = 'rod';
       else if (state.slot === 9 && (nearNode || animalForSwitch))
-        wantItem = (state.axe || state.metalAxe) && inHotbar('axe') ? 'axe'
+        wantItem = (state.axe || state.metalAxe || state.gnomeAxe) && inHotbar('axe') ? 'axe'
           : state.pickaxe && inHotbar('pickaxe') ? 'pickaxe' : null;
       if (wantItem && ITEM_DEFS[wantItem].code !== state.slot) equipItem(wantItem);
       else if (state.slot === 9 && (nearNode || animalForSwitch) && !wantItem) {
@@ -16496,7 +17078,7 @@ function animate() {
       prompt.innerHTML = state.pet.name + ' is hungry (' + Math.round(state.pet.hunger) + ') &mdash; hunt chicken, pig, cow or turtle for raw meat';
       prompt.style.display = 'block';
     } else if (animalNear && (!nearNode || animalNear.dist < 2.2)) {
-      prompt.innerHTML = (state.tripT > 0 || animalNear.animal.type === 'stalker' || animalNear.animal.type === 'boss' || animalNear.animal.type === 'wolf' ? 'Fight the ' : 'Hunt ') +
+      prompt.innerHTML = (state.tripT > 0 || animalNear.animal.type === 'stalker' || animalNear.animal.type === 'boss' || animalNear.animal.type === 'wolf' || animalNear.animal.type === 'gnome' ? 'Fight the ' : 'Hunt ') +
         animalNear.animal.def.name.toLowerCase() + ' &mdash; <b>SWING</b>';
       prompt.style.display = 'block';
     } else if (nearNode) {
@@ -16535,6 +17117,7 @@ function animate() {
       }
     }
     updateStalkers(dt);
+    updateGnomeRaid(dt); // v102 boat raid schedule + boat
     updateAnimals(dt);
     updateCave(dt); // v90 cave pack, boss, chest, crystals
     updatePet(dt);
@@ -16922,7 +17505,7 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   nearestLitFireplaceDist, nearestCookFireDist, addFireplaceWood,
   sitOnSeat, standUp, restRate, updateFurniture, seatWorldPos,
   get seatedRef() { return seatedRef; },
-  nearestCollectorToDemolish, drinkCollector, buildCollector, ANIMAL_DEFS, LOOT_DEFS, animalGlbLoad, animalGlbStatus, loadAnimalBundle, releaseAnimalGlbGate, wolfPack, wolfLeader, wolfPigTarget, playerInWolfWay, wolfBitePig, killAnimal,
+  nearestCollectorToDemolish, drinkCollector, buildCollector, ANIMAL_DEFS, LOOT_DEFS, GNOME_COUNT, GNOME_SPECIAL_CHANCE, gnomeCount, gnomeThink, gnomePickTarget, gnomeGain, gnomeLootTotal, updateGnomeRaid, startGnomeArrival, spawnGnome, applyGnomeSpecial, makeGnome, makeGnomeBoat, get gnomeRt() { return gnomeRt; }, animalGlbLoad, animalGlbStatus, loadAnimalBundle, releaseAnimalGlbGate, wolfPack, wolfLeader, wolfPigTarget, playerInWolfWay, wolfBitePig, killAnimal,
   get rainGain() { return rainGain; }, get windGain() { return windGain; },
   get lightningFlash() { return lightningFlash; },
   get hadSave() { return hadSave; }, updateSky, get sunDirNow() { return sunDirNow; }, get sunDuskNow() { return sunDuskNow; }, get sunDawnNow() { return sunDawnNow; }, get sunDeepNow() { return sunDeepNow; }, dawnBlendForCycle, twilightDeepForElev, get flareSmooth() { return flareSmooth; },
