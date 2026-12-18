@@ -3086,3 +3086,52 @@ camera inside the cave wall, and the torch held the wrong way.
   and waterskin and take them back, walk-away auto-close, Move
   chest with contents, demolish refused non-empty then half
   refund empty, reload keeps contents, v95 label.
+
+## v96 -- wolf pack + foxes (Maa chose wolf and fox)
+
+- **Wolves move as a pack of 4** in the northwest forest/highlands:
+  the leader picks the route (roaming waypoints, waiting for
+  stragglers) and the others hold formation slots around it.
+  **The pack leader is clearly distinguishable and stronger**:
+  about 28% bigger, silver mane and amber eyes (code-added over
+  the model), 16 HP (wolf 10), bite 10 (wolf 7), gold health bar,
+  and richer loot (3 raw meat + 3 leather + 2 fat; wolf 2/2/1).
+- **Wolves hunt pigs** (Maa's design): the pack spots the nearest
+  pig, flanks and chases it (the pig flees the wolves), bites it
+  down (leader 5, wolf 3 per bite), eats one raw-meat drop on the
+  spot and feeds for a few seconds before hunting again. **If the
+  player stands in the chase line** (or close beside a hunting
+  wolf, or hits a wolf), **the whole pack turns on the player**;
+  campfire light holds them off unless the player started it.
+  Buddy helps against the pack like any enemy; a dead wolf
+  respawns back with the pack near the leader.
+- **4 shy foxes** in meadow/forest habitats flee the player early
+  and fast, and **snatch loose raw meat or berries** off the
+  ground, carry the prize home and eat it there; hitting the fox
+  makes it drop the prize. Fox loot 1 raw meat + 1 leather.
+- Models: Polyfork wolf-base and fox-base, CC BY 4.0 modified
+  (welded, smooth normals, quantized, animations resampled to
+  15 fps; natural colours), credited in Help and
+  `docs/asset-credits.md`. Smooth stylized models like the other
+  animals -- no free photorealistic rigged wolf/fox with a
+  redistribution-safe licence exists. Procedural howl/growl and
+  fox yip sounds; procedural canid fallback if a GLB fails.
+- `BUILD_VERSION = 96`, labels v96, asset tags `?v=96`,
+  `version.json` = 96.
+- Validation: module + both bundles `node --check` OK; bundle
+  wolf/fox entries byte-identical to the optimized GLBs with
+  Idle/Walk/Run clips and CC BY copyright. Harness on the real
+  extracted `updateAnimals`/`hitAnimal` code 17/17 PASS (3 runs):
+  all five homes dry, pack formation converges and leader waits
+  for stragglers, leader 16 HP / 1.28 scale, pack hunts and kills
+  a pig and eats one meat drop, player in the chase line turns
+  the pack (leader bites 10, wolves 7), Buddy aggro fires,
+  hitting one wolf aggros the whole pack, leader loot 3/3/2,
+  fox steals loose raw meat, drops it when hit, flees the player,
+  wolf respawns near the leader. No in-game screenshot obtained
+  (headless Chrome policy-blocked) -- Maa's Pixel check: find the
+  pack in the northwest forest, spot the bigger silver-maned
+  leader, watch them hunt a pig, stand in their way (pack turns
+  on you; campfire holds them off), hit one wolf (whole pack
+  attacks, Buddy helps), fox fleeing and snatching dropped raw
+  meat, loot, respawn, v96 label.
