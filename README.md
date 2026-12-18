@@ -3442,3 +3442,52 @@ camera inside the cave wall, and the torch held the wrong way.
   animal kills, fight with Buddy, sack loot + special drop
   luck, hat worn/armor, evening boat departure, GNOMES row,
   reload mid-raid, v102 label.
+
+## v103 Rust triangles, fence/gate, gnomes break the base
+
+- Triangle Foundation (3 wood + 2 stone), Triangle Floor (4 wood),
+  Triangle Roof (3 wood + 2 fiber): equilateral, side = the 3 m
+  square side. The ghost snaps a triangle flush onto any slab edge
+  of the same kind/level, and a square slab aimed at a triangle
+  side snaps onto it rotated -- square-triangle-square honeycomb
+  rings around a base, exactly the Rust socket idea. Arrows move
+  the aim cell, Rotate prefers an apex direction, Level +/- as
+  usual, cost only on valid Place, demolish from the placement bar
+  with Are you sure? and half materials back. Triangle slabs are
+  walkable, collide at their edges, shelter from rain (roof/floor),
+  fade for the indoor camera, and props can stand on them.
+  Socket pieces save cx/cz/rot/hp appended to the building row;
+  old saves load unchanged. Honest geometry note: walls/doors/
+  windows still only stand on axis-aligned square edges, so a
+  triangle's free sides take slabs, not walls; triangle floors/
+  roofs need a neighbouring slab edge or a wall below.
+- Fence (4 wood) and Gate (5 wood + 1 fiber) in the Build menu,
+  same ghost/arrows/Rotate/Place flow as everything else. Fence
+  stands on bare ground or a foundation/floor edge; gate opens/
+  closes with USE, blocks movement/animals/gnomes when closed.
+- Gnomes break the base (Maa): fence 60 / gate 70 / window 70 /
+  door 80 / wall 120 HP, gnome hits 4 per swing; about half the
+  raid targets the base, and a gnome blocked by a wall/fence from
+  reaching you chews through it. Warning toast when they start,
+  toast + wood in the sack when a piece breaks, no refund. Only
+  pieces whose loss orphans nothing are targeted, so raids never
+  leave a floating roof. Honeycomb ring + fence is the extra
+  protection layer. Piece HP autosaves.
+- `BUILD_VERSION = 103`, labels v103, texture tag `?v=103`,
+  `version.json` = 103.
+- Validation: module + both bundles `node --check` OK, 304 IDs
+  no duplicates, no `?v=102` tags. Harness on the real extracted
+  geometry/gnome code 18/18 PASS: triangle candidate flush on a
+  square edge, shared-edge detection both ways, point-in-triangle
+  walk/shelter, square snapped onto a triangle side (square-
+  triangle-square), overlap rejected, 4-triangle honeycomb ring
+  around one square, triangle floor/roof attach, standalone
+  triangle floor without support rejected, gnome picks fence,
+  fence breaks after 15 hits and sacks wood, repeat damage no-op,
+  wall survives 15 hits at half HP. No in-game screenshot
+  obtained (headless Chrome policy-blocked) -- Maa's Pixel check:
+  triangle ghost snap on each square side, square on triangle
+  side, walk the honeycomb, triangle roof in rain, fence/gate
+  ghost on ground + foundation, gate USE open/close, demolish
+  Are you sure?, gnome raid chewing fence/wall, reload save
+  (triangles, fence, piece HP), v103 label.
