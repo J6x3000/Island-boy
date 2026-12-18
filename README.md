@@ -3215,3 +3215,62 @@ camera inside the cave wall, and the torch held the wrong way.
   title loading stages complete, island appears, PLAY enables,
   Continue loads the save, wolf pack leader has the gold bar,
   v98 label.
+
+## v99 -- farming / gardening (Maa design)
+
+- Maa approved the design before building: potato, carrot and
+  pumpkin; first seeds found gathering in nature, harvest gives
+  new seeds; small plot 1 plant + large plot 4 plants, ghost
+  placed; rain waters + manual watering; eat raw + campfire cook.
+- Seeds: gathering a berry bush (60%), hemp plant (45%) or
+  mushroom patch (35%) to depletion may drop 1 random potato /
+  carrot / pumpkin seed (toast + top-bar seed counts, shown only
+  while owned; the resource row scrolls if everything is carried).
+  Seed counts live in `state.seeds` (no hotbar slot), autosaved.
+- Plots are ordinary ghost deployables (`PROP_DEFS`
+  plotSmall/plotLarge): Small 4 wood + 2 fiber (1 plant), Large
+  10 wood + 4 fiber (4 plants), Craft + Build menus, arrows /
+  Rotate / Place, cost only on valid Place, open soil outdoors
+  at Level 0 only (refused on foundation/floor with reason),
+  overlap vs walls/stairs/props/collector/pet house/chests/plots,
+  cap 64. Demolish half back only when empty -- a planted plot
+  refuses ("harvest it first"), refund single-use (v88 rule).
+- USE at a plot opens the farm panel (corner X + Close, walk-away
+  auto-close): per-spot status + growth bar, Plant potato/carrot/
+  pumpkin with seed counts, Water plot, Harvest ripe. Prompt
+  shows empty / growing % + wet-dry / ripe count.
+- Growth: carrot 180 s, potato 240 s, pumpkin 360 s at full
+  (wet) speed; dry soil grows at quarter speed. Moisture drains
+  over ~5 min; rain raises moisture on open-sky plots (sheltered
+  plots stay dry); manual watering consumes a waterskin charge
+  (hotbar), 0.5 collector rainwater, or fresh water nearby.
+  Soil visibly darkens when wet; plants have sprout / growing /
+  ripe stages with the crop itself visible (potato tubers, carrot
+  shoulders, ribbed pumpkins) -- one mesh builder for ghost+real.
+- Harvest: potato +3, carrot +2, pumpkin +2, each +2 seeds back
+  (self-sustaining); refused with nothing lost if the pack has no
+  room for a new stack. Raw eat from hotbar/top bar (potato +12,
+  carrot +15 +thirst, pumpkin +10); Craft Cook Potato/Carrot/
+  Pumpkin at a campfire (also USE at a campfire) for +35/+28/+45
+  hunger plus health. Crops are normal resources: hotbar/backpack
+  stacks, chest storage, corpse drop.
+- Save: `seeds` + `plots` (type/pos/yaw/y/moisture/slots)
+  autosave; old saves load with no seeds/plots. Help updated.
+- `BUILD_VERSION = 99`, labels v99, texture tag `?v=99`, animal
+  bundle requested as `assets-animals.js?v=99` after first frame,
+  `version.json` = 99.
+- Validation: module + both bundles `node --check` OK, 272 IDs
+  no duplicates, no `?v=98` tags. Harness on the real extracted
+  farm code 48/48 PASS: plant meshes all crops x stages, ghost
+  one material layer, placement terrain/foundation/level/overlap,
+  plant consumes seed, manual watering waterskin/collector/fresh
+  + refusals, rain waters open plot, sheltered drains, potato/
+  carrot ripe timing, harvest yield + seeds back, full-pack
+  harvest refused lossless, cook at/away campfire, raw/cooked
+  eat values, demolish planted refused / empty refund once /
+  repeat none, save sanitize roundtrip. Static UI checks 38/38.
+  No in-game screenshot obtained (headless Chrome
+  policy-blocked) -- Maa's Pixel check: find seeds gathering,
+  ghost-place small+large plots outdoors, plant each crop, water
+  by hand and watch rain, growth stages + wet soil, harvest +
+  seeds back, cook/eat each, reload save, v99 label.
