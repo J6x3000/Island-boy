@@ -328,8 +328,8 @@ climb further with authored GLTF models later.
   while building; the guide lives in Help.
 - Support rules: foundations level themselves to neighbours; walls
   stand on foundation/floor edges or the wall below; a floor needs
-  just one wall below any edge (v75), roofs need walls on at least
-  two sides (or one wall plus a neighbouring roof); stairs need a
+  just one wall below any edge (v75), roofs likewise need just one
+  wall below (v106, triangle-edge walls count too); stairs need a
   foundation/floor beneath. Occupancy,
   terrain steepness/water, trees/rocks and standing-in-the-way are
   all checked. Piece cap 600.
@@ -3581,3 +3581,27 @@ camera inside the cave wall, and the torch held the wrong way.
   expire.
 - `BUILD_VERSION = 105`, static + boot-set labels v105,
   texture tag `?v=105`, `version.json` = 105.
+
+## v106 roof on one wall
+
+- Maa: a roof over the walls of a triangle foundation was refused
+  with "Needs walls below (at least 2 sides)". Roofs now follow the
+  v75 floor rule -- **one support wall below is enough**, square
+  and triangle roofs alike; no wall at all is still unsupported,
+  even next to another roof, so roofs cannot cantilever into the
+  air. Blocked reason reads "Needs one wall below".
+- `wallBelowSlab` also counts a triangle-edge wall running
+  diagonally under a square slab's footprint (segment clipped
+  against the convex footprint, > 0.1 m inside), not only walls
+  coinciding with a slab edge -- that is the exact triangle-
+  foundation case, where the diagonal walls never match a square
+  roof edge. Floors share the helper, so a square/triangle floor
+  over a diagonal wall works the same way.
+- Demolish follows the support rule through `canDemolish`: the
+  sole wall under a roof cannot be demolished (and gnomes only
+  target pieces whose loss orphans nothing), one of two walls can.
+  Rain shelter unchanged: square roof grid cell and triangle roof
+  footprint both keep the player dry via `shelteredAt`.
+- Help and build-menu roof text updated. `BUILD_VERSION = 106`,
+  static + boot-set labels v106, texture tag `?v=106`,
+  `version.json` = 106. Save format unchanged.
