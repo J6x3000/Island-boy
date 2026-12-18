@@ -3274,3 +3274,76 @@ camera inside the cave wall, and the torch held the wrong way.
   ghost-place small+large plots outdoors, plant each crop, water
   by hand and watch rain, growth stages + wet soil, harvest +
   seeds back, cook/eat each, reload save, v99 label.
+
+## v100 -- seed inventory, chest name signs, craft categories, demolish confirm (Maa design)
+
+- Seeds are ordinary inventory items now (`potatoSeed` /
+  `carrotSeed` / `pumpkinSeed` in `state.inv` + `RESOURCE_KEYS` +
+  `ITEM_DEFS`): they take a hotbar/backpack stack slot, show in
+  the top bar while carried, drop on the corpse, and can be
+  stored in a chest separately (Move 1 / 10 / all, Deposit/Take
+  all) like any resource. Gathering a seed with every slot full
+  lands it in overflow instead of losing it; planting consumes
+  the carried stack (chest seeds must be taken out first);
+  harvest checks room for both the crop and the seed stack and
+  refuses lossless when full. Save migration: a v99 save's
+  `seeds` counts move into the inventory only when the saved
+  `inv` has no seed keys, so v100 saves never double-count; the
+  derived `seeds` copy is still written for downgrade reads.
+- Chest name signs: the chest panel has a name field + Set name
+  (max 24 chars, sanitized). The name is painted on a wooden
+  sign on the chest front AND back (canvas texture, auto-fit
+  text between the battens), shows in the panel title and the
+  USE prompt, survives Move (the moved ghost keeps the sign
+  readable) and autosaves as the 7th chest array element; old
+  saves load unnamed. Clearing the field removes the sign.
+  Typing in a name field no longer drives gameplay keys.
+- Craft menu categories (Maa): the one long column is now 7
+  category dropdowns -- Tools (4), Stations & Metal (8),
+  Light & Fire (3), Food & Water (7), Clothes, Armor & Healing
+  (7), Home & Storage (6), Farming (2); all 37 recipes
+  preserved with their ids/handlers. Tap a category to drop its
+  recipes down, tap again to close; one open at a time, none
+  open until picked. Flows that send Maa to Craft (missing
+  torch/tool, lantern refill) open the right category first.
+  Corner X + Close unchanged.
+- Demolish moved out of the Build list into the ghost placement
+  bar: a red Demolish button is visible in every placement menu
+  (building pieces, props, collector, pet house). Tapping it
+  switches to demolish aiming; tapping Demolish on a target
+  only asks "Are you sure?" with Yes, demolish / No in the bar
+  -- nothing is removed on the first tap, No (or Escape) keeps
+  aiming, and moving the aim to a different target cancels the
+  confirmation. Building-piece buttons always open their ghost
+  (cost/reason shown, Place still gated) so Demolish stays
+  reachable with empty pockets. All previous demolish guards
+  unchanged (load-bearing, smelting furnace, non-empty chest,
+  planted plot, refund room, single-use refund).
+- Help updated (seed inventory/chest storage, chest names,
+  craft categories, demolish confirm). `BUILD_VERSION = 100`,
+  labels v100, texture tag `?v=100`, animal bundle requested as
+  `assets-animals.js?v=100` after first frame,
+  `version.json` = 100.
+- Validation: module + both bundles `node --check` OK, 288 IDs
+  no duplicates, no `?v=99` tags, no `state.seeds`, no
+  `buildDemolish` list entry. Harness on the real extracted
+  code 35/35 PASS: seed slot/deposit 3/withdraw 2/deposit-all
+  separate/take back, chest sanitize seed stacks, plant
+  consumes carried seed, no-seed refusal, harvest crop+seeds,
+  full-pack harvest refused lossless, v99 seed migration +
+  no-double-count guard, name sanitize/cap/set/clear, sign
+  front+back with texture text and readable size, ghost sign
+  readable, unnamed chest has no sign, 7 categories
+  open/switch/close, demolish first tap only asks (no removal),
+  confirm key, Yes/No bar shape, second tap demolishes once,
+  bar restored, invalid target never asks. Static checks
+  36/36 PASS (category structure/counts, all recipes inside
+  dropdowns, demolish placement-bar wiring, save/load name,
+  version). No in-game screenshot obtained (headless Chrome
+  policy-blocked; live browser not available to this builder)
+  -- Maa's Pixel check: gather a seed and see it in Pack, store
+  seeds in a chest and take them back, name a chest and read
+  the sign front/back + prompt, open Craft and drop each
+  category down, ghost-place anything and use the red Demolish
+  button + Are you sure? Yes/No, reload save (seeds, chest
+  name), v100 label.
