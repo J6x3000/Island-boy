@@ -3395,3 +3395,50 @@ camera inside the cave wall, and the torch held the wrong way.
   with USE/movement), fireplace light/warmth, cook at it,
   add wood, night-stalker protection, demolish with Are you
   sure?, reload save (furniture + fireplace fuel), v101 label.
+
+## Update v102: gnome raid (Maa design)
+- Every few days (first raid day 3, then every 2-4 days) a horn
+  warns in the morning and a boat with a red-striped sail lands
+  about 10 gnomes on a beach. They spend the day chopping trees,
+  smashing rocks/bushes/hemp/mushrooms, killing animals and
+  attacking the player up close; everything they gather goes in
+  their sacks. Survivors flee back to the boat in the evening
+  and sail away; killing all of them sends the boat away empty.
+- Gnome model is original procedural geometry from Maa's preview
+  (tall red pointed hat, big beard, leather vest, pickaxe, loot
+  sack), smooth capsules/spheres, shared materials, no GLB.
+  8 HP, 5 damage; Buddy/dragon fight them like any animal, and
+  hitting one enrages its neighbours.
+- Killing a gnome drops its whole sack as counted loot piles.
+  Special drops are luck, never guaranteed (~11% gnome hat,
+  ~10% gnome pickaxe, ~10% gnome axe per gnome): the hat is worn
+  at once (armor +3, warmth, replaces the fiber hat visual),
+  the gnome kirka (pickaxe tier 3) and gnome axe beat metal for
+  gathering and damage, gold-tinted in hand. Duplicates melt
+  into 2 metal bars. Tools keep their tier in chests (axe meta
+  2, pickaxe meta 3) and on the corpse; the hat stays worn like
+  clothes. GNOMES row in the HUD counts the raid.
+- Save: `gnomeRaid` schedule + `gnomeAxe`/`gnomeHat` autosave;
+  old saves default to first raid day 3, and a reload mid-raid
+  brings back only the gnomes still alive. Help updated.
+  `BUILD_VERSION = 102`, labels v102, texture tag `?v=102`,
+  animal bundle requested as `assets-animals.js?v=102`,
+  `version.json` = 102.
+- Validation: module + both bundles `node --check` OK, 299 IDs
+  no duplicates, no `?v=101` tags. Harness on the real extracted
+  code 21/21 PASS: model parts/red hat, boat, schedule (no raid
+  day 2 / before warn, horn + arrival day 3), boat lands, 10
+  ashore, gnomes chop a tree down and sack wood, kill a pig and
+  sack meat/leather, attack the player with Buddy aggro, hit
+  enrages neighbours, death drops sack counts + special on luck
+  roll and none when unlucky, left decrements, collect counted
+  loot + hat worn, duplicate hat melts to bars, pickaxe tier 3,
+  gnome axe, evening flee/board/sail with next raid in 2-4
+  days, reload resumes only survivors. Static checks 17/17
+  PASS. No in-game screenshot obtained (headless Chrome
+  policy-blocked; live browser not available to this builder)
+  -- Maa's Pixel check: horn + boat arrival on day 3, gnome
+  look (hat/beard/sack/pickaxe) vs the preview, chopping and
+  animal kills, fight with Buddy, sack loot + special drop
+  luck, hat worn/armor, evening boat departure, GNOMES row,
+  reload mid-raid, v102 label.
