@@ -59,7 +59,7 @@
      logo, action buttons and status panel sit below it */
   /* top bar = ALL resources (icon + readable count badge); bottom hotbar
      = usable/equippable items only */
-  #packBar { top:calc(8px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:flex; flex-wrap:nowrap; gap:4px; padding:5px 7px; border-radius:15px; align-items:center; justify-content:center; max-width:calc(100vw - 16px); }
+  #packBar { top:calc(8px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:flex; flex-wrap:nowrap; gap:4px; padding:5px 7px; border-radius:15px; align-items:center; justify-content:safe center; max-width:calc(100vw - 16px); overflow-x:auto; scrollbar-width:none; } #packBar::-webkit-scrollbar { display:none; }
   .packItem { position:relative; display:flex; flex:none; align-items:center; gap:3px; white-space:nowrap; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.055); color:#eef3f1; font-family:inherit; font-size:0; font-weight:750; border-radius:11px; padding:4px 7px 4px 5px; cursor:pointer; }
   .packItem svg { width:18px; height:18px; }
   .packItem .cnt { font-size:12px; font-weight:850; color:#241a0c; background:#e8b45a; border-radius:9px; padding:1px 5px; min-width:20px; text-align:center; font-variant-numeric:tabular-nums; }
@@ -146,6 +146,12 @@
   body.building #hotbar, body.building #packBar, body.building #prompt { display:none !important; }
   #backpackPanel { width:min(560px,96vw); }
   #chestPanel { width:min(620px,96vw); }
+  #farmPanel { width:min(520px,96vw); }
+  .farmSlots { display:grid; grid-template-columns:repeat(2,1fr); gap:7px; margin:10px 0; }
+  .farmSlot { border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.055); border-radius:13px; padding:10px; font-size:13px; line-height:1.4; }
+  .farmSlot b { display:block; font-size:14px; }
+  .farmBar { height:7px; border-radius:99px; background:rgba(255,255,255,.14); overflow:hidden; margin-top:7px; }
+  .farmBar i { display:block; height:100%; background:linear-gradient(90deg,#6d9a52,#e8b45a); }
   #chestYourGrid { grid-template-columns:repeat(6,1fr); }
   #chestGrid { grid-template-columns:repeat(6,1fr); }
   .chestRow { display:flex; gap:7px; flex-wrap:wrap; margin:10px 0 2px; }
@@ -224,7 +230,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v98 · loading…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v99 · loading…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -274,6 +280,15 @@
   <button class="packItem" id="packFuel" title="Low-grade fuel" aria-label="Low-grade fuel"><svg viewBox="0 0 24 24"><path d="M12 2.5 C15 7 18 9.2 18 14 a6 6 0 1 1 -12 0 C6 9.2 9 7 12 2.5Z" fill="#c9572e"/><path d="M8 20 h8 l-1.2 2.2 H9.2Z" fill="#6e4a2c"/></svg><span class="cnt" id="cntFuel">0</span></button>
   <button class="packItem" id="packFat" title="Animal fat" aria-label="Animal fat"><svg viewBox="0 0 24 24"><ellipse cx="11" cy="14" rx="8" ry="6" fill="#e8dcc2"/><ellipse cx="15" cy="10" rx="5" ry="4" fill="#f2ead6"/></svg><span class="cnt" id="cntFat">0</span></button>
   <button class="packItem" id="packShell" title="Turtle shell" aria-label="Turtle shell"><svg viewBox="0 0 24 24"><path d="M3 17 C3 9 7 4 12 4 C17 4 21 9 21 17 Z" fill="#5d7a4a"/><path d="M7 17 C7 11 9 7 12 7 C15 7 17 11 17 17 Z" fill="#7d9a5b"/><path d="M12 4 V17 M4.5 12 H19.5" stroke="#42592f" stroke-width="1.4" fill="none"/></svg><span class="cnt" id="cntShell">0</span></button>
+  <button class="packItem" id="packPotatoSeed" style="display:none" title="Potato seeds — plant in a garden plot" aria-label="Potato seeds"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="7" ry="5.5" fill="#c9a15a"/><circle cx="9" cy="12" r="1" fill="#8a653c"/><circle cx="15" cy="15" r="1" fill="#8a653c"/><path d="M12 9 C12 5 9 3 6 3 C7 7 9 9 12 9 C15 9 17 7 18 3 C15 3 12 5 12 9Z" fill="#6d9a52"/></svg><span class="cnt" id="cntPotatoSeed">0</span></button>
+  <button class="packItem" id="packCarrotSeed" style="display:none" title="Carrot seeds — plant in a garden plot" aria-label="Carrot seeds"><svg viewBox="0 0 24 24"><path d="M9 9 L15 9 L12.5 21Z" fill="#e07f2e"/><path d="M12 9 C11 5 8 3 5 3 C6 7 9 9 12 9 C15 9 18 7 19 3 C16 3 13 5 12 9Z" fill="#5d8a4e"/></svg><span class="cnt" id="cntCarrotSeed">0</span></button>
+  <button class="packItem" id="packPumpkinSeed" style="display:none" title="Pumpkin seeds — plant in a garden plot" aria-label="Pumpkin seeds"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="8" ry="6.5" fill="#d97a26"/><path d="M8 8.5 C6.5 12 6.5 16 8 19.5 M16 8.5 C17.5 12 17.5 16 16 19.5" stroke="#a85a1a" stroke-width="1.5" fill="none"/><path d="M12 8 C12 5 13.5 3.5 16 3" stroke="#5d7a35" stroke-width="2.2" fill="none"/></svg><span class="cnt" id="cntPumpkinSeed">0</span></button>
+  <button class="packItem" id="packPotato" style="display:none" title="Potato — tap to eat raw, cook at a campfire" aria-label="Potato"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="13" rx="8" ry="6.5" fill="#c9a15a"/><circle cx="8.5" cy="11" r="1.1" fill="#8a653c"/><circle cx="14.5" cy="15" r="1.1" fill="#8a653c"/><circle cx="16" cy="10" r=".9" fill="#8a653c"/></svg><span class="cnt" id="cntPotato">0</span></button>
+  <button class="packItem" id="packCarrot" style="display:none" title="Carrot — tap to eat raw, cook at a campfire" aria-label="Carrot"><svg viewBox="0 0 24 24"><path d="M8.5 8 L15.5 8 L12.5 22Z" fill="#e07f2e"/><path d="M10 12 H14 M10.8 16 H13.4" stroke="#a85a1a" stroke-width="1.4"/><path d="M12 8 C11 4.5 8 2.5 5 2.5 C6 6.5 9 8 12 8 C15 8 18 6.5 19 2.5 C16 2.5 13 4.5 12 8Z" fill="#5d8a4e"/></svg><span class="cnt" id="cntCarrot">0</span></button>
+  <button class="packItem" id="packPumpkin" style="display:none" title="Pumpkin — tap to eat raw, cook at a campfire" aria-label="Pumpkin"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="8.5" ry="7" fill="#d97a26"/><path d="M7.5 8 C6 12 6 16 7.5 20 M16.5 8 C18 12 18 16 16.5 20" stroke="#a85a1a" stroke-width="1.6" fill="none"/><path d="M12 7.5 C12 4.5 13.5 3 16.5 2.5" stroke="#5d7a35" stroke-width="2.4" fill="none"/></svg><span class="cnt" id="cntPumpkin">0</span></button>
+  <button class="packItem" id="packCookedPotato" style="display:none" title="Cooked potato — tap to eat" aria-label="Cooked potato"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="13" rx="8" ry="6.5" fill="#a9743f"/><ellipse cx="12" cy="11" rx="5.5" ry="3.6" fill="#f0d9a8"/></svg><span class="cnt" id="cntCookedPotato">0</span></button>
+  <button class="packItem" id="packCookedCarrot" style="display:none" title="Cooked carrot — tap to eat" aria-label="Cooked carrot"><svg viewBox="0 0 24 24"><path d="M8.5 8 L15.5 8 L12.5 22Z" fill="#c96a3a"/><path d="M12 8 C11 4.5 8 2.5 5 2.5 C6 6.5 9 8 12 8 C15 8 18 6.5 19 2.5 C16 2.5 13 4.5 12 8Z" fill="#7d9a5b"/></svg><span class="cnt" id="cntCookedCarrot">0</span></button>
+  <button class="packItem" id="packCookedPumpkin" style="display:none" title="Cooked pumpkin — tap to eat" aria-label="Cooked pumpkin"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="8.5" ry="7" fill="#b5762a"/><ellipse cx="12" cy="12" rx="5" ry="3.4" fill="#f4cf7d"/><path d="M12 7.5 C12 4.5 13.5 3 16.5 2.5" stroke="#5d7a35" stroke-width="2.4" fill="none"/></svg><span class="cnt" id="cntCookedPumpkin">0</span></button>
 </div>
 
 <div class="hud glass" id="hotbar" aria-label="Hotbar"></div>
@@ -328,6 +343,11 @@
   <button class="recipe" id="craftCollector"><svg viewBox="0 0 24 24"><path d="M3 15 C3 8 7 4 12 4 C17 4 21 8 21 15 Z" fill="#5d7a4a"/><path d="M7 15 C7 10 9 7 12 7 C15 7 17 10 17 15 Z" fill="#7d9a5b"/><path d="M8 15 L7 21 M16 15 L17 21 M12 15 V19" stroke="#8a5f36" stroke-width="2" stroke-linecap="round"/><path d="M12 19 c1.6 1.8 1.6 3 0 3 c-1.6 0 -1.6 -1.2 0 -3Z" fill="#63b8cf"/></svg><span><b>Rainwater Collector</b><small>1 turtle shell + 6 wood + 4 fiber — shell funnel on legs; fills in rain, USE to drink or fill your waterskin</small></span></button>
   <button class="recipe" id="craftChestSmall"><svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="9" rx="1.5" fill="#8a5f36"/><path d="M3 10 a9 5 0 0 1 18 0Z" fill="#a9743f"/><rect x="10.6" y="8" width="2.8" height="11" fill="#6d9a52"/><rect x="10" y="12" width="4" height="4" rx="1" fill="#e8b45a"/></svg><span><b>Small Storage Chest</b><small>12 wood + 6 fiber — aim the ghost, arrows/Rotate, Place; 12 slots, stacks of 250. USE at it to store items</small></span></button>
   <button class="recipe" id="craftChestLarge"><svg viewBox="0 0 24 24"><rect x="2" y="10" width="20" height="10" rx="1.5" fill="#7d5533"/><path d="M2 10 a10 5.5 0 0 1 20 0Z" fill="#9a6b42"/><rect x="5" y="6" width="2.4" height="14" fill="#4c5359"/><rect x="16.6" y="6" width="2.4" height="14" fill="#4c5359"/><rect x="10" y="12" width="4" height="4.6" rx="1" fill="#c9973f"/></svg><span><b>Large Storage Chest</b><small>4 metal bars + 20 wood + 8 fiber — aim the ghost, arrows/Rotate, Place; 24 slots, stacks of 500</small></span></button>
+  <button class="recipe" id="craftPlotSmall"><svg viewBox="0 0 24 24"><rect x="3" y="13" width="18" height="7" rx="1.5" fill="#6e4a2c"/><path d="M5 16.5 H19" stroke="#4a2f1c" stroke-width="1.6"/><path d="M12 13 C12 8 9 5.5 5.5 5 C6.5 9.5 9 12 12 13 C15 12 17.5 9.5 18.5 5 C15 5.5 12 8 12 13Z" fill="#6d9a52"/></svg><span><b>Small Garden Plot</b><small>4 wood + 2 fiber — aim the ghost on open soil, arrows/Rotate, Place; grows 1 plant (potato, carrot or pumpkin)</small></span></button>
+  <button class="recipe" id="craftPlotLarge"><svg viewBox="0 0 24 24"><rect x="2" y="13" width="20" height="8" rx="1.5" fill="#6e4a2c"/><path d="M4 17 H20 M12 13 V21" stroke="#4a2f1c" stroke-width="1.6"/><path d="M7 13 C7 9 5 6.5 2.8 6 C3.6 10 5 12 7 13 C9 12 10.4 10 11.2 6 C9 6.5 7 9 7 13Z M17 13 C17 9 15 6.5 12.8 6 C13.6 10 15 12 17 13 C19 12 20.4 10 21.2 6 C19 6.5 17 9 17 13Z" fill="#6d9a52"/></svg><span><b>Large Garden Plot</b><small>10 wood + 4 fiber — aim the ghost on open soil, arrows/Rotate, Place; grows 4 plants</small></span></button>
+  <button class="recipe" id="craftCookPotato"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="13" rx="8" ry="6.5" fill="#a9743f"/><ellipse cx="12" cy="11" rx="5.5" ry="3.6" fill="#f0d9a8"/></svg><span><b>Cook Potato</b><small id="cookPotatoHint">1 potato at a campfire — +35 hunger</small></span></button>
+  <button class="recipe" id="craftCookCarrot"><svg viewBox="0 0 24 24"><path d="M8.5 8 L15.5 8 L12.5 22Z" fill="#c96a3a"/><path d="M12 8 C11 4.5 8 2.5 5 2.5 C6 6.5 9 8 12 8 C15 8 18 6.5 19 2.5 C16 2.5 13 4.5 12 8Z" fill="#7d9a5b"/></svg><span><b>Cook Carrot</b><small id="cookCarrotHint">1 carrot at a campfire — +28 hunger</small></span></button>
+  <button class="recipe" id="craftCookPumpkin"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="8.5" ry="7" fill="#b5762a"/><ellipse cx="12" cy="12" rx="5" ry="3.4" fill="#f4cf7d"/><path d="M12 7.5 C12 4.5 13.5 3 16.5 2.5" stroke="#5d7a35" stroke-width="2.4" fill="none"/></svg><span><b>Cook Pumpkin</b><small id="cookPumpkinHint">1 pumpkin at a campfire — +45 hunger</small></span></button>
   <button class="closeBtn" id="craftClose">Close</button>
 </div>
 
@@ -342,7 +362,7 @@
   <button class="recipe" id="buildFloor"><svg viewBox="0 0 24 24"><polygon points="12,4 21,9 12,14 3,9" fill="#8a653c"/><polygon points="3,9 12,14 12,18 3,13" fill="#75522f"/><polygon points="21,9 12,14 12,18 21,13" fill="#6e4a2c"/></svg><span><b>Floor</b><small>8 wood — ceiling of one storey, floor of the next; auto stair opening</small></span></button>
   <button class="recipe" id="buildStairs"><svg viewBox="0 0 24 24"><path d="M3 21 H8 V16 H13 V11 H18 V6 H21" stroke="#a9743f" stroke-width="3" fill="none"/></svg><span><b>Stairs</b><small>8 wood — climb to the next storey, through the opening above</small></span></button>
   <button class="recipe" id="buildRoof"><svg viewBox="0 0 24 24"><polygon points="2,13 12,4 22,13 19,13 12,7 5,13" fill="#b08d4f"/><rect x="6" y="13" width="12" height="7" fill="#9a7448"/></svg><span><b>Roof</b><small>6 wood + 4 fiber — adjacent roofs join into one; auto stair opening</small></span></button>
-  <button class="recipe" id="buildDemolish"><svg viewBox="0 0 24 24"><path d="M5 5 L19 19 M19 5 L5 19" stroke="#e07a63" stroke-width="3.4" stroke-linecap="round"/></svg><span><b>Demolish</b><small>Remove a piece or placed item (campfire, furnace, workbench, anvil, bed, bag, pet house, collector, empty storage chest), half the materials back. Load-bearing pieces are protected</small></span></button>
+  <button class="recipe" id="buildDemolish"><svg viewBox="0 0 24 24"><path d="M5 5 L19 19 M19 5 L5 19" stroke="#e07a63" stroke-width="3.4" stroke-linecap="round"/></svg><span><b>Demolish</b><small>Remove a piece or placed item (campfire, furnace, workbench, anvil, bed, bag, pet house, collector, empty storage chest, empty garden plot), half the materials back. Load-bearing pieces are protected</small></span></button>
   <button class="recipe" id="buildFire"><svg viewBox="0 0 24 24"><path d="M12 2.5 C15 7 18 9.2 18 14 a6 6 0 1 1 -12 0 C6 9.2 9 7 12 2.5Z" fill="#e07f2e"/><path d="M12 9.5 C14 12 15 13.2 15 15.5 a3 3 0 1 1 -6 0 C9 13.2 10.5 11.8 12 9.5Z" fill="#f4cf7d"/></svg><span><b>Campfire</b><small>5 wood + 3 stone — aim the ghost, arrows/Rotate, Place</small></span></button>
   <button class="recipe" id="buildBag"><svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="8" rx="4" fill="#2e6e6a"/><rect x="3" y="10" width="7" height="8" rx="3.5" fill="#d8c49a"/><path d="M12 10 V18 M16 10 V18" stroke="#1d4a47" stroke-width="1.6"/></svg><span><b>Sleeping Bag</b><small>10 fiber — aim the ghost, arrows/Rotate, Place; respawn point (30 s, keep items)</small></span></button>
   <button class="recipe" id="buildBed"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="3" height="11" rx="1" fill="#8a5a33"/><rect x="2" y="13" width="20" height="4" rx="1.5" fill="#a9743f"/><rect x="5" y="11" width="6" height="3.4" rx="1.6" fill="#eef3f1"/><path d="M11 13 L22 13 L22 17 L11 17Z" fill="#d9903a"/><rect x="19" y="17" width="2.6" height="4" fill="#8a5a33"/></svg><span><b>Bed</b><small>12 wood + 8 fiber — aim the ghost, arrows/Rotate, Place; respawn point (10 s, keep items)</small></span></button>
@@ -353,6 +373,8 @@
   <button class="recipe" id="buildCollector"><svg viewBox="0 0 24 24"><path d="M3 15 C3 8 7 4 12 4 C17 4 21 8 21 15 Z" fill="#5d7a4a"/><path d="M7 15 C7 10 9 7 12 7 C15 7 17 10 17 15 Z" fill="#7d9a5b"/><path d="M8 15 L7 21 M16 15 L17 21 M12 15 V19" stroke="#8a5f36" stroke-width="2" stroke-linecap="round"/><path d="M12 19 c1.6 1.8 1.6 3 0 3 c-1.6 0 -1.6 -1.2 0 -3Z" fill="#63b8cf"/></svg><span><b>Rainwater Collector</b><small>1 turtle shell + 6 wood + 4 fiber — shell funnel on legs; fills in rain, USE to drink or fill your waterskin</small></span></button>
   <button class="recipe" id="buildChestSmall"><svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="9" rx="1.5" fill="#8a5f36"/><path d="M3 10 a9 5 0 0 1 18 0Z" fill="#a9743f"/><rect x="10.6" y="8" width="2.8" height="11" fill="#6d9a52"/><rect x="10" y="12" width="4" height="4" rx="1" fill="#e8b45a"/></svg><span><b>Small Storage Chest</b><small>12 wood + 6 fiber — aim the ghost, arrows/Rotate, Place; 12 slots, stacks of 250</small></span></button>
   <button class="recipe" id="buildChestLarge"><svg viewBox="0 0 24 24"><rect x="2" y="10" width="20" height="10" rx="1.5" fill="#7d5533"/><path d="M2 10 a10 5.5 0 0 1 20 0Z" fill="#9a6b42"/><rect x="5" y="6" width="2.4" height="14" fill="#4c5359"/><rect x="16.6" y="6" width="2.4" height="14" fill="#4c5359"/><rect x="10" y="12" width="4" height="4.6" rx="1" fill="#c9973f"/></svg><span><b>Large Storage Chest</b><small>4 metal bars + 20 wood + 8 fiber — aim the ghost, arrows/Rotate, Place; 24 slots, stacks of 500</small></span></button>
+  <button class="recipe" id="buildPlotSmall"><svg viewBox="0 0 24 24"><rect x="3" y="13" width="18" height="7" rx="1.5" fill="#6e4a2c"/><path d="M5 16.5 H19" stroke="#4a2f1c" stroke-width="1.6"/><path d="M12 13 C12 8 9 5.5 5.5 5 C6.5 9.5 9 12 12 13 C15 12 17.5 9.5 18.5 5 C15 5.5 12 8 12 13Z" fill="#6d9a52"/></svg><span><b>Small Garden Plot</b><small>4 wood + 2 fiber — open soil outdoors, ghost + arrows/Rotate + Place; 1 plant</small></span></button>
+  <button class="recipe" id="buildPlotLarge"><svg viewBox="0 0 24 24"><rect x="2" y="13" width="20" height="8" rx="1.5" fill="#6e4a2c"/><path d="M4 17 H20 M12 13 V21" stroke="#4a2f1c" stroke-width="1.6"/><path d="M7 13 C7 9 5 6.5 2.8 6 C3.6 10 5 12 7 13 C9 12 10.4 10 11.2 6 C9 6.5 7 9 7 13Z M17 13 C17 9 15 6.5 12.8 6 C13.6 10 15 12 17 13 C19 12 20.4 10 21.2 6 C19 6.5 17 9 17 13Z" fill="#6d9a52"/></svg><span><b>Large Garden Plot</b><small>10 wood + 4 fiber — open soil outdoors, ghost + arrows/Rotate + Place; 4 plants</small></span></button>
   <button class="closeBtn" id="buildClose">Close</button>
 </div>
 
@@ -392,6 +414,24 @@
   <button class="closeBtn" id="chestClose">Close</button>
 </div>
 
+<div class="panel glass" id="farmPanel">
+  <button class="panelX" id="farmX" aria-label="Close garden plot">&#10005;</button>
+  <h2 id="farmTitle">Garden Plot</h2>
+  <div class="sub" id="farmSub">Plant seeds, keep the soil wet, harvest when ripe.</div>
+  <div class="farmSlots" id="farmSlots"></div>
+  <div class="invTitle">PLANT — tap a seed (fills the next empty spot)</div>
+  <div class="chestRow">
+    <button class="buildBtn" id="farmPlantPotato">Potato</button>
+    <button class="buildBtn" id="farmPlantCarrot">Carrot</button>
+    <button class="buildBtn" id="farmPlantPumpkin">Pumpkin</button>
+  </div>
+  <div class="chestRow">
+    <button class="buildBtn" id="farmWater">Water plot</button>
+    <button class="buildBtn" id="farmHarvest">Harvest ripe</button>
+  </div>
+  <button class="closeBtn" id="farmClose">Close</button>
+</div>
+
 <div class="panel glass" id="helpPanel">
   <button class="panelX" id="helpX" aria-label="Close help">&#10005;</button>
   <h2>Island Boy</h2>
@@ -415,6 +455,7 @@
   <p><b>Metal:</b> rusty <b>metal ore</b> rocks dot the island, but an axe just bounces off — craft a <b>stone pickaxe (kirka)</b> first (3 stone + 2 wood + 1 fiber, hotbar when equipped) and mine ore with it. Render <b>low-grade fuel</b> from animal fat + fiber, build a <b>furnace</b> (15 stone + 6 wood + 2 fuel) and smelt <b>2 ore + 3 wood into 1 metal bar</b> in 20 seconds — tap USE at the furnace or use the Craft menu to queue more bars. Place a <b>workbench</b> on a foundation and an <b>anvil</b> (5 bars) beside it, then forge a <b>metal axe</b>, <b>metal pickaxe</b> and <b>metal sword</b> (equip it from the hotbar). Tools switch by themselves: sword for animals, axe for wood, pickaxe for stone and ore.</p>
   <p><b>Armor:</b> your fiber clothes protect you too — <b>shirt +2, pants +2, hat +1</b>, so the full fiber outfit is <b>armor 5</b>. Armor sets give <b>fiber armor 5</b> (20 fiber), <b>leather armor 12</b> (8 leather + 6 fiber) or <b>metal armor 20</b> (8 metal bars + 4 leather at a workbench + anvil); the HUD shows whichever is higher, so clothes and a set do not stack. Each armor point cuts <b>attack</b> damage by 2% (armor 5 = -10%, leather -24%, metal -40%). Armor does not protect against hunger, thirst, cold or falls, and stays on you when you die, like your clothes.</p>
   <p><b>Healing:</b> food only heals a little, and you cannot eat on a full stomach. Craft <b>bandages</b> from <b>3 fiber</b> and tap the Bandage in your hotbar (it must be on the hotbar to use) to restore <b>+25 health</b> over a few seconds — hunger does not matter. A bandage is never wasted at full health.</p>
+  <p><b>Farming:</b> gather berry bushes, hemp and mushroom patches and you may find <b>potato, carrot or pumpkin seeds</b> in nature. Build a <b>Small Garden Plot</b> (4 wood + 2 fiber, 1 plant) or <b>Large Garden Plot</b> (10 wood + 4 fiber, 4 plants) from Craft or Build — same ghost, arrows, Rotate and Place, on open soil outdoors. <b>USE</b> at a plot to plant seeds, water it and harvest. Rain waters open plots by itself; by hand, watering uses a waterskin charge, rainwater from a collector, or fresh water nearby. Wet soil grows fast, dry soil slowly — carrot about 3 minutes, potato 4, pumpkin 6 when kept wet. Harvest gives the crop <b>plus new seeds</b>, so the garden sustains itself. Eat potato, carrot and pumpkin raw from your hotbar, or cook them at a campfire for much more hunger. An empty plot demolishes for half materials back; harvest first if something is growing.</p>
   <p><b>Companion:</b> your dog or cat follows you around the island. Feed it <b>raw meat</b> (chicken, pig or cow) with <b>USE</b> when it is close — watch its pink hunger bar under ARMOR. It fights beside you: when you attack an animal, or one attacks you, your companion rushes in to bite or scratch the same target. It has no health of its own and cannot be killed separately — it only falls when you die, and revives beside you when you respawn. A hungry pet slows down and sits. Build it a <b>dog house / cat house</b> (12 wood + 6 fiber + 2 leather, Craft or Build menu) with the same ghost preview as other buildings — arrow pad nudges it in 0.5 m steps, Rotate turns the doorway, Level +/- aims at another floor, Place confirms and Cancel leaves an existing house untouched. It can stand outdoors, on a foundation, or on an upper floor indoors, and your companion returns there to sleep at night. Choosing it again moves it for the same cost; Demolish removes it for half the materials back. Change species, breed, name, coat and size any time from the pause menu (Character). During a psychedelic mushroom trip it walks beside you on the ground as a big rainbow-breathing dragon (wings folded, only an occasional stretch; indoors it waits outside) and cannot be fed until it turns back.</p>
   <p><b>Wolf &amp; fox models:</b> Wolf by Polyfork (https://polyfork.dev/asset/wolf-base) and Fox by Polyfork (https://polyfork.dev/asset/fox-base), CC BY 4.0, modified (welded, smooth normals, keyframe resample, attribute quantization; the pack leader's silver mane and amber eyes are added in code). Smooth stylized low-poly like the other Polyfork animals, not photorealistic.</p>
   <p><b>Turtle model:</b> Sea turtle by Polyfork (https://polyfork.dev/asset/sea-turtle-base), CC BY 4.0, modified (welded, smooth normals, keyframe resample, attribute quantization, hips grounded for the beach crawl).</p>
@@ -492,7 +533,7 @@
     <div id="bootTrack"><div id="bootBar"></div></div>
     <button id="bootRetry" type="button">RELOAD GAME</button>
   </div>
-  <div class="ver" id="titleVer">v98 · loading…</div>
+  <div class="ver" id="titleVer">v99 · loading…</div>
 </div>
 
 <script>
@@ -548,10 +589,10 @@
   show('Loading island…', 6);
 })();
 </script>
-<script src="assets-textures.js?v=98" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
+<script src="assets-textures.js?v=99" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
 <script type="module" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load game engine')">
 import * as THREE from 'three';
-const BUILD_VERSION = 98;
+const BUILD_VERSION = 99;
 const bootStage = (text, pct) => { try { window.__ibBoot && window.__ibBoot.stage(text, pct); } catch (e) {} };
 const bootYield = async (text, pct) => {
   bootStage(text, pct);
@@ -5457,7 +5498,9 @@ try {
   }
 } catch (e) { /* private mode: Play with no save still opens customization */ }
 const state = {
-  inv: { wood: 0, stone: 0, fiber: 0, berry: 0, mushroom: 0, rawMeat: 0, cookedMeat: 0, leather: 0, fat: 0, rawFish: 0, cookedFish: 0, ore: 0, metalBar: 0, fuel: 0, bandage: 0, shell: 0 },
+  inv: { wood: 0, stone: 0, fiber: 0, berry: 0, mushroom: 0, rawMeat: 0, cookedMeat: 0, leather: 0, fat: 0, rawFish: 0, cookedFish: 0, ore: 0, metalBar: 0, fuel: 0, bandage: 0, shell: 0, potato: 0, carrot: 0, pumpkin: 0, cookedPotato: 0, cookedCarrot: 0, cookedPumpkin: 0 },
+  seeds: { potato: 0, carrot: 0, pumpkin: 0 }, // v99 farming: seed counts (no hotbar slot), plots below
+  plots: [], // v99 garden plots {type,x,z,yaw,y,moisture,slots:[null|{crop,growth}]}
   axe: false, metalAxe: false, pickaxe: 0, sword: false, greatsword: false, spear: false, backpack: false, torch: false, torchOn: false, lantern: false, lanternOn: false, lanternFuel: 0, rod: false, waterskin: false, waterskinCharges: 0, health: 100, hunger: 100, thirst: 100, warmth: 36.8,
   hotbar: [null, null, null, null, null, null, null, null], backpackSlots: [null, null, null, null, null, null, null, null, null, null], overflow: [], hotbarIdx: 0,
   day: 1, view: 'third', slot: 1, sound: true, music: true, tripT: 0,
@@ -5509,6 +5552,12 @@ const ITEM_DEFS = {
   metalBar:{label:'Bars',icon:'<polygon points="5,16 8,9 16,9 19,16" fill="#b9c1c9"/><polygon points="8,9 16,9 17.5,12.5 6.5,12.5" fill="#e2e8ec"/>'},
   fuel:{label:'Fuel',icon:'<path d="M12 2.5 C15 7 18 9.2 18 14 a6 6 0 1 1 -12 0 C6 9.2 9 7 12 2.5Z" fill="#c9572e"/>'},
   shell:{label:'Shell',icon:'<path d="M3 17 C3 9 7 4 12 4 C17 4 21 9 21 17 Z" fill="#5d7a4a"/><path d="M7 17 C7 11 9 7 12 7 C15 7 17 11 17 17 Z" fill="#7d9a5b"/><path d="M12 4 V17 M4.5 12 H19.5" stroke="#42592f" stroke-width="1.4" fill="none"/>'},
+  potato:{label:'Potato',food:1,icon:'<ellipse cx="12" cy="13" rx="8" ry="6.5" fill="#c9a15a"/><circle cx="8.5" cy="11" r="1.1" fill="#8a653c"/><circle cx="14.5" cy="15" r="1.1" fill="#8a653c"/>'},
+  carrot:{label:'Carrot',food:1,icon:'<path d="M8.5 8 L15.5 8 L12.5 22Z" fill="#e07f2e"/><path d="M12 8 C11 4.5 8 2.5 5 2.5 C6 6.5 9 8 12 8 C15 8 18 6.5 19 2.5 C16 2.5 13 4.5 12 8Z" fill="#5d8a4e"/>'},
+  pumpkin:{label:'Pumpkin',food:1,icon:'<ellipse cx="12" cy="14" rx="8.5" ry="7" fill="#d97a26"/><path d="M7.5 8 C6 12 6 16 7.5 20 M16.5 8 C18 12 18 16 16.5 20" stroke="#a85a1a" stroke-width="1.6" fill="none"/><path d="M12 7.5 C12 4.5 13.5 3 16.5 2.5" stroke="#5d7a35" stroke-width="2.4" fill="none"/>'},
+  cookedPotato:{label:'C.Potato',food:1,icon:'<ellipse cx="12" cy="13" rx="8" ry="6.5" fill="#a9743f"/><ellipse cx="12" cy="11" rx="5.5" ry="3.6" fill="#f0d9a8"/>'},
+  cookedCarrot:{label:'C.Carrot',food:1,icon:'<path d="M8.5 8 L15.5 8 L12.5 22Z" fill="#c96a3a"/><path d="M12 8 C11 4.5 8 2.5 5 2.5 C6 6.5 9 8 12 8 C15 8 18 6.5 19 2.5 C16 2.5 13 4.5 12 8Z" fill="#7d9a5b"/>'},
+  cookedPumpkin:{label:'C.Pumpkin',food:1,icon:'<ellipse cx="12" cy="14" rx="8.5" ry="7" fill="#b5762a"/><ellipse cx="12" cy="12" rx="5" ry="3.4" fill="#f4cf7d"/><path d="M12 7.5 C12 4.5 13.5 3 16.5 2.5" stroke="#5d7a35" stroke-width="2.4" fill="none"/>'},
   bandage:{label:'Bandage',quick:1,icon:'<rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-28 12 12)" fill="#e3cf9f"/><path d="M12 9.6 V14.4 M9.6 12 H14.4" stroke="#c23b2e" stroke-width="1.9" stroke-linecap="round"/>'},
   axe:{label:'Axe',tool:1,code:1,icon:'<rect x="10.6" y="6" width="3" height="16" rx="1.4" transform="rotate(24 12 14)" fill="#a9743f"/><path d="M7 2 L17 4 L16 11 L8 10 Z" fill="#b9c1c9"/>'},
   pickaxe:{label:'Pick',tool:1,code:10,icon:'<rect x="10.8" y="7" width="2.8" height="15" rx="1.3" transform="rotate(20 12 14)" fill="#a9743f"/><path d="M3 8 C7 3.5 17 3.5 21 8 C16.5 5.5 7.5 5.5 3 8Z" fill="#b9c1c9"/>'},
@@ -5519,7 +5568,17 @@ const ITEM_DEFS = {
   torch:{label:'Torch',tool:1,code:2,icon:'<rect x="10.8" y="10" width="2.8" height="12" rx="1.3" transform="rotate(14 12 16)" fill="#8a5a33"/><path d="M12 1.5 C14.5 5 16.5 6.8 16.5 10 a4.5 4.5 0 1 1 -9 0 C7.5 6.8 9.5 5 12 1.5Z" fill="#e8943a"/>'},
   waterskin:{label:'Water',quick:1,code:13,icon:'<path d="M10 3 h4 l1 4 c3 1.5 5 4.5 5 8 a8 6.5 0 1 1 -16 0 c0-3.5 2-6.5 5-8Z" fill="#8a5f36"/><rect x="9.5" y="1.5" width="5" height="3" rx="1" fill="#6e4a2c"/>'}
 };
-const RESOURCE_KEYS = ['wood','stone','fiber','berry','mushroom','rawMeat','cookedMeat','leather','fat','rawFish','cookedFish','ore','metalBar','fuel','bandage','shell'];
+const RESOURCE_KEYS = ['wood','stone','fiber','berry','mushroom','rawMeat','cookedMeat','leather','fat','rawFish','cookedFish','ore','metalBar','fuel','bandage','shell','potato','carrot','pumpkin','cookedPotato','cookedCarrot','cookedPumpkin'];
+// v99 farming (Maa design): potato/carrot/pumpkin; first seeds found
+// gathering in nature, harvest returns crop + new seeds; small plot
+// 1 plant, large 4, ghost-placed; rain + manual watering; raw/cooked.
+const CROP_DEFS = {
+  potato:  { label: 'Potato',  seedLabel: 'potato seeds',  grow: 240, yield: 3, seedsBack: 2, rawHunger: 12, cookedHunger: 35, cookedHealth: 6,  cookedItem: 'cookedPotato' },
+  carrot:  { label: 'Carrot',  seedLabel: 'carrot seeds',  grow: 180, yield: 2, seedsBack: 2, rawHunger: 15, rawThirst: 6, cookedHunger: 28, cookedHealth: 5, cookedThirst: 4, cookedItem: 'cookedCarrot' },
+  pumpkin: { label: 'Pumpkin', seedLabel: 'pumpkin seeds', grow: 360, yield: 2, seedsBack: 2, rawHunger: 10, cookedHunger: 45, cookedHealth: 10, cookedItem: 'cookedPumpkin' }
+};
+const CROP_KEYS = Object.keys(CROP_DEFS);
+const MAX_PLOTS = 64;
 const TOOL_KEYS = ['axe','pickaxe','sword','greatsword','spear','rod','torch','waterskin'];
 function itemOwned(item) {
   if (RESOURCE_KEYS.includes(item)) return (state.inv[item] || 0) > 0;
@@ -5621,7 +5680,7 @@ function equipItem(item) {
 function migrateInventory(grantIfNeeded) {
   const items = [...TOOL_KEYS, ...RESOURCE_KEYS].filter(itemOwned);
   // usable things first so the hotbar stays practical
-  const prio = ['greatsword','sword','spear','axe','pickaxe','rod','torch','bandage','waterskin','cookedMeat','cookedFish','berry','mushroom','wood','stone','fiber','leather','rawMeat','rawFish','ore','metalBar','fuel','fat','shell'];
+  const prio = ['greatsword','sword','spear','axe','pickaxe','rod','torch','bandage','waterskin','cookedMeat','cookedFish','cookedPumpkin','cookedPotato','cookedCarrot','berry','mushroom','carrot','potato','pumpkin','wood','stone','fiber','leather','rawMeat','rawFish','ore','metalBar','fuel','fat','shell'];
   items.sort((a, b) => prio.indexOf(a) - prio.indexOf(b));
   if (grantIfNeeded && items.length > 8 && !state.backpack) state.backpack = true;
   state.hotbar = Array(8).fill(null);
@@ -5830,7 +5889,11 @@ function save() {
       tripT: Math.round(state.tripT * 10) / 10, // v85: reload mid-trip resumes the trip + dragon
       weather: state.weather, cave: state.cave, collectors: state.collectors.map(c => [c.x, c.z, c.yaw, c.y, Math.round(c.water * 100) / 100]),
       chests: state.chests.map(c => [c.type, c.x, c.z, c.yaw, c.y,
-        c.slots.map(e => e ? [e.item, e.count, e.meta || 0] : null)]) // v95 contents autosave
+        c.slots.map(e => e ? [e.item, e.count, e.meta || 0] : null)]), // v95 contents autosave
+      seeds: state.seeds, // v99 farming
+      plots: state.plots.map(pl => [pl.type, pl.x, pl.z, pl.yaw, pl.y,
+        Math.round(pl.moisture * 100) / 100,
+        pl.slots.map(e => e ? [e.crop, Math.round(e.growth * 1000) / 1000] : null)])
     }));
   } catch (e) { /* private mode */ }
 }
@@ -5889,12 +5952,23 @@ function load() {
         state.chests.push({ type: c[0], x: c[1], z: c[2], yaw: c[3] || 0,
           y: isFinite(c[4]) ? c[4] : terrainH(c[1], c[2]),
           slots: sanitizeChestSlots(c[5], c[0]), mesh: null, lid: null });
+    state.seeds = { potato: 0, carrot: 0, pumpkin: 0 }; // v99: old saves have none
+    if (d.seeds) for (const k of CROP_KEYS)
+      state.seeds[k] = clamp(Math.floor(+d.seeds[k] || 0), 0, 9999);
+    state.plots = [];
+    for (const c of (Array.isArray(d.plots) ? d.plots : []).slice(0, MAX_PLOTS))
+      if (Array.isArray(c) && PROP_DEFS[c[0]] && PROP_DEFS[c[0]].farm && isFinite(c[1]) && isFinite(c[2]))
+        state.plots.push({ type: c[0], x: c[1], z: c[2], yaw: c[3] || 0,
+          y: isFinite(c[4]) ? c[4] : terrainH(c[1], c[2]),
+          moisture: clamp(+c[5] || 0, 0, 1),
+          slots: sanitizePlotSlots(c[6], c[0]), mesh: null, stageKey: '' });
     state.stalkerLeft = clamp(Math.round(d.stalkerLeft || 0), 0, 8); // v81 cap
     if (d.cave) Object.assign(state.cave, d.cave); // v90: old saves default to an unlooted cave
     sanitizePet();
     if (state.pet.house) placePetHouse(state.pet.house[0], state.pet.house[1], state.pet.house[2] || 0, state.pet.house[3]);
     for (const c of state.collectors) attachCollectorMesh(c);
     for (const c of state.chests) attachChestMesh(c); // v95
+    for (const pl of state.plots) attachPlotMesh(pl); // v99
     if (d.corpse) { state.corpse = d.corpse; spawnCorpseMesh(); }
     // death persists across reloads: health 0 in an old save means dead too
     state.dead = !!d.dead || state.health <= 0;
@@ -7548,6 +7622,10 @@ function validatePetHousePlacement(x, z, level, dir, ignoreCost) {
     const hit = propHit(c.x, c.z, c.y, c.type === 'chestLarge' ? 0.85 : 0.62, 'Storage chest in the way');
     if (hit) return failAt(hit);
   }
+  for (const pl of state.plots) { // v99
+    const hit = propHit(pl.x, pl.z, pl.y, pl.type === 'plotLarge' ? 1.35 : 0.75, 'Garden plot in the way');
+    if (hit) return failAt(hit);
+  }
   if (level === 0) for (const n of nodes) {
     if (n.alive && n.collR && rectCircleHit(b, n.x, n.z, n.collR * 0.8))
       return failAt('Clear the ' + n.name.toLowerCase() + ' first');
@@ -7649,7 +7727,12 @@ const PROP_DEFS = {
   chestSmall: { label: 'Small Storage Chest', cost: { wood: 12, fiber: 6 }, H: 0.95,
     rect: [-0.62, 0.62, -0.44, 0.44], single: false, chest: { slots: 12, stack: 250 } },
   chestLarge: { label: 'Large Storage Chest', cost: { metalBar: 4, wood: 20, fiber: 8 }, H: 1.15,
-    rect: [-0.92, 0.92, -0.52, 0.52], single: false, chest: { slots: 24, stack: 500 } }
+    rect: [-0.92, 0.92, -0.52, 0.52], single: false, chest: { slots: 24, stack: 500 } },
+  // v99 garden plots (Maa): small 1 plant, large 4, open soil only
+  plotSmall: { label: 'Small Garden Plot', cost: { wood: 4, fiber: 2 }, H: 0.55,
+    rect: [-0.65, 0.65, -0.65, 0.65], single: false, farm: { slots: 1 } },
+  plotLarge: { label: 'Large Garden Plot', cost: { wood: 10, fiber: 4 }, H: 0.7,
+    rect: [-1.25, 1.25, -1.25, 1.25], single: false, farm: { slots: 4 } }
 };
 function isPropType(t) { return !!PROP_DEFS[t]; }
 function isGhostType(t) { return isPropType(t) || t === 'pethouse' || t === 'collector'; }
@@ -7672,6 +7755,7 @@ function makePropGhost(type, ghostMat) {
   if (type === 'anvil') return makeAnvilMesh(ghostMat);
   if (type === 'bed') return makeBedMesh(ghostMat);
   if (PROP_DEFS[type].chest) return makeChestMesh(type, ghostMat);
+  if (PROP_DEFS[type].farm) return makePlotMesh(type, ghostMat, null); // v99
   return makeSleepingBagMesh(ghostMat);
 }
 // Every placed prop as {type,x,z,y,yaw,r,label,ref} for overlap and
@@ -7690,6 +7774,8 @@ function placedProps() {
   for (const c of state.collectors) out.push({ type: 'collector', x: c.x, z: c.z, y: c.y, yaw: c.yaw, r: 0.85, ref: c });
   for (const c of state.chests) out.push({ type: c.type, x: c.x, z: c.z, y: c.y, yaw: c.yaw,
     r: c.type === 'chestLarge' ? 0.85 : 0.62, ref: c }); // v95
+  for (const pl of state.plots) out.push({ type: pl.type, x: pl.x, z: pl.z, y: pl.y, yaw: pl.yaw,
+    r: pl.type === 'plotLarge' ? 1.35 : 0.75, ref: pl }); // v99
   if (state.pet.house) out.push({ type: 'pethouse', x: state.pet.house[0], z: state.pet.house[1],
     y: state.pet.house[3], yaw: state.pet.house[2] || 0, r: 0.98, ref: state.pet.house });
   return out;
@@ -7707,6 +7793,8 @@ function validatePropPlacement(type, x, z, level, dir, ignoreCost) {
     ? buildMode.moveChest : null; // v95: repositioning keeps contents, no cost
   if (def.chest && !movingChest && state.chests.length >= MAX_CHESTS)
     return fail('Chest limit reached (' + MAX_CHESTS + ')');
+  if (def.farm && state.plots.length >= MAX_PLOTS)
+    return fail('Garden plot limit reached (' + MAX_PLOTS + ')'); // v99
   const b = propBounds(type, x, z, dir);
   const support = petHouseSupport(x, z, level, b);
   if (support.reason)
@@ -7714,6 +7802,8 @@ function validatePropPlacement(type, x, z, level, dir, ignoreCost) {
   const y = support.y, failAt = reason => ({ ok: false, reason, y });
   if (def.needsDeck && support.kind === 'terrain')
     return failAt('Workbench must stand on a foundation or floor');
+  if (def.farm && (level !== 0 || support.kind !== 'terrain'))
+    return failAt('Garden plot needs open soil outdoors (Level 0)'); // v99 rain + roots
   const pad = { minX: b.minX - 0.04, maxX: b.maxX + 0.04, minZ: b.minZ - 0.04, maxZ: b.maxZ + 0.04 };
   for (const p of buildings) {
     if (p.l !== level) continue;
@@ -7756,6 +7846,7 @@ function placeProp(type, x, z, dir, y) {
   if (type === 'anvil') return placeAnvil(x, z, yaw, y);
   if (type === 'bed') { placeBed(x, z, yaw, y); return state.bed; }
   if (PROP_DEFS[type].chest) return placeChest(type, x, z, yaw, y); // v95
+  if (PROP_DEFS[type].farm) return placePlot(type, x, z, yaw, y); // v99
   placeSleepingBag(x, z, yaw, y); return state.sleepingBag;
 }
 function removeProp(cand, refund) {
@@ -7790,6 +7881,15 @@ function removeProp(cand, refund) {
     if (cand.ref.mesh) scene.remove(cand.ref.mesh);
     cand.ref.mesh = null; cand.ref.lid = null;
     if (openChestRef === cand.ref) closeChest();
+  }
+  else if (PROP_DEFS[type].farm) {
+    // v99: a planted plot never demolishes silently (crop + seed lost)
+    const i = state.plots.indexOf(cand.ref);
+    if (i < 0 || cand.ref.slots.some(Boolean)) return false;
+    state.plots.splice(i, 1);
+    if (cand.ref.mesh) scene.remove(cand.ref.mesh);
+    cand.ref.mesh = null;
+    if (openFarmRef === cand.ref) closeFarm();
   }
   if (refund) {
     const back = {};
@@ -7835,6 +7935,7 @@ function startBuild(type) {
   for (const id of ['craftPanel', 'buildPanel', 'helpPanel', 'backpackPanel']) {
     const el = document.getElementById(id); if (el) el.style.display = 'none';
   }
+  closeFarm(); // v99
   document.getElementById('buildBar').style.display = 'flex';
   document.body.classList.add('building');
   updateBuildGhost(true);
@@ -7959,11 +8060,14 @@ function updateBuildGhost(force) {
       buildMode.demolishProp.ref.queue > 0);
     const chestBusy = !!(buildMode.demolishProp && PROP_DEFS[buildMode.demolishProp.type].chest &&
       !chestIsEmpty(buildMode.demolishProp.ref)); // v95: empty first
+    const plotBusy = !!(buildMode.demolishProp && PROP_DEFS[buildMode.demolishProp.type].farm &&
+      buildMode.demolishProp.ref.slots.some(Boolean)); // v99: harvest first
     buildMode.valid = buildMode.demolishCollector || buildMode.demolishPetHouse ||
-      (!!buildMode.demolishProp && !furnaceBusy && !chestBusy) ||
+      (!!buildMode.demolishProp && !furnaceBusy && !chestBusy && !plotBusy) ||
       (!!p && canDemolish(p));
     buildMode.reason = furnaceBusy ? 'Furnace is smelting — let it finish first' :
       chestBusy ? 'Storage chest is not empty — take everything out first' :
+      plotBusy ? 'Something is growing here — harvest it first' :
       buildMode.demolishCollector || buildMode.demolishPetHouse || buildMode.demolishProp ? '' :
       !p ? 'Face a piece to demolish' :
       !buildMode.valid ? 'It is holding other pieces up' : '';
@@ -8155,6 +8259,9 @@ function confirmBuild() {
       if (PROP_DEFS[dp.type].chest && !chestIsEmpty(dp.ref)) {
         toast('Storage chest is not empty — take everything out first'); return;
       }
+      if (PROP_DEFS[dp.type].farm && dp.ref.slots.some(Boolean)) {
+        toast('Something is growing here — harvest it first'); return;
+      }
       const refundNew = Object.entries(PROP_DEFS[dp.type].cost)
         .filter(([k, n]) => Math.floor(n / 2) > 0 && !findItem(k)).length;
       if (refundNew > freeSlots()) { toast('No room for the refunded materials — free a slot first'); return; }
@@ -8232,6 +8339,8 @@ function confirmBuild() {
       : t === 'anvil' ? 'Anvil placed — forge metal tools at workbench + anvil'
       : def.chest ? def.label + ' placed — USE at it to store items (' +
           def.chest.slots + ' slots)'
+      : def.farm ? def.label + ' placed — USE at it to plant seeds (' +
+          def.farm.slots + (def.farm.slots === 1 ? ' plant)' : ' plants)')
       : 'Campfire placed');
     refreshHUD(); save();
     if (def.single) cancelBuild(); // one only: exit so Place cannot charge twice
@@ -9266,6 +9375,7 @@ function selectHotbarIndex(i) {
     else if (item === 'cookedMeat') eatMeat(true);
     else if (item === 'rawFish') eatFish(false);
     else if (item === 'cookedFish') eatFish(true);
+    else eatCrop(item); // v99 potato/carrot/pumpkin raw + cooked
     return;
   }
   if (ITEM_DEFS[item].tool) { equipItem(item); return; }
@@ -9423,11 +9533,43 @@ function refreshHUD(popType) {
     pill.textContent = torchEquipped() || !state.lantern ? 'Torch' : 'Lantern';
     pill.classList.toggle('on', torchHeldLit() || lanternLit());
   }
+  { // v99 farming top-bar counts (shown only while owned, row scrolls)
+    const farmPack = [['packPotatoSeed','cntPotatoSeed',state.seeds.potato],
+      ['packCarrotSeed','cntCarrotSeed',state.seeds.carrot],
+      ['packPumpkinSeed','cntPumpkinSeed',state.seeds.pumpkin],
+      ['packPotato','cntPotato',state.inv.potato], ['packCarrot','cntCarrot',state.inv.carrot],
+      ['packPumpkin','cntPumpkin',state.inv.pumpkin],
+      ['packCookedPotato','cntCookedPotato',state.inv.cookedPotato],
+      ['packCookedCarrot','cntCookedCarrot',state.inv.cookedCarrot],
+      ['packCookedPumpkin','cntCookedPumpkin',state.inv.cookedPumpkin]];
+    for (const [packId, cntId, n] of farmPack) {
+      $(packId).style.display = n > 0 ? '' : 'none';
+      $(cntId).textContent = n || 0;
+    }
+    $('craftPlotSmall').disabled = $('buildPlotSmall').disabled =
+      !canAfford(PROP_DEFS.plotSmall.cost) || state.plots.length >= MAX_PLOTS;
+    $('craftPlotLarge').disabled = $('buildPlotLarge').disabled =
+      !canAfford(PROP_DEFS.plotLarge.cost) || state.plots.length >= MAX_PLOTS;
+    $('craftPlotSmall').querySelector('b').textContent = $('buildPlotSmall').querySelector('b').textContent =
+      'Small Garden Plot' + (state.plots.some(pl => pl.type === 'plotSmall')
+        ? ' (' + state.plots.filter(pl => pl.type === 'plotSmall').length + ' placed)' : '');
+    $('craftPlotLarge').querySelector('b').textContent = $('buildPlotLarge').querySelector('b').textContent =
+      'Large Garden Plot' + (state.plots.some(pl => pl.type === 'plotLarge')
+        ? ' (' + state.plots.filter(pl => pl.type === 'plotLarge').length + ' placed)' : '');
+    for (const crop of CROP_KEYS) {
+      const def = CROP_DEFS[crop];
+      const btn = $('craftCook' + def.label);
+      btn.disabled = !(state.inv[crop] > 0) || nearestCampfireDist() > 3.4;
+      $('cook' + def.label + 'Hint').textContent =
+        '1 ' + def.label.toLowerCase() + ' at a campfire — +' + def.cookedHunger +
+        ' hunger (you have ' + (state.inv[crop] || 0) + ')';
+    }
+  }
   renderHotbar();
   if ($('backpackPanel').style.display === 'block') renderInvGrids();
   if ($('chestPanel').style.display === 'block') renderChestPanel(); // v95
   if (popType) {
-    const el = { wood: $('packWood'), stone: $('packStone'), fiber: $('packFiber'), berry: $('packBerry'), mushroom: $('packMushroom'), rawMeat: $('packRaw'), cookedMeat: $('packCooked'), leather: $('packLeather'), fat: $('packFat'), rawFish: $('packRawFish'), cookedFish: $('packCookedFish'), ore: $('packOre'), metalBar: $('packMetalBar'), fuel: $('packFuel'), bandage: $('packBandage'), shell: $('packShell') }[popType];
+    const el = { wood: $('packWood'), stone: $('packStone'), fiber: $('packFiber'), berry: $('packBerry'), mushroom: $('packMushroom'), rawMeat: $('packRaw'), cookedMeat: $('packCooked'), leather: $('packLeather'), fat: $('packFat'), rawFish: $('packRawFish'), cookedFish: $('packCookedFish'), ore: $('packOre'), metalBar: $('packMetalBar'), fuel: $('packFuel'), bandage: $('packBandage'), shell: $('packShell'), potato: $('packPotato'), carrot: $('packCarrot'), pumpkin: $('packPumpkin'), cookedPotato: $('packCookedPotato'), cookedCarrot: $('packCookedCarrot'), cookedPumpkin: $('packCookedPumpkin') }[popType];
     if (el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
   }
 }
@@ -9476,7 +9618,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyN') toggleMusic();
   if (e.code === 'Escape') {
     if ($('lookPanel').style.display === 'block') { closeLook(); return; }
-    for (const id of ['craftPanel', 'buildPanel', 'helpPanel', 'backpackPanel', 'chestPanel'])
+    for (const id of ['craftPanel', 'buildPanel', 'helpPanel', 'backpackPanel', 'chestPanel', 'farmPanel'])
       if ($(id).style.display === 'block') { togglePanel(id, false); return; }
     togglePause(); return;
   }
@@ -9673,6 +9815,7 @@ function togglePanel(id, force) {
   const show = force !== undefined ? force : el.style.display !== 'block';
   el.style.display = show ? 'block' : 'none';
   if (id === 'chestPanel' && !show) openChestRef = null; // v95 lid closes
+  if (id === 'farmPanel' && !show) openFarmRef = null; // v99
   if (show) { refreshHUD(); if (id === 'backpackPanel') { invGridSig = ''; renderInvGrids(); }
     if (id === 'chestPanel') renderChestPanel(); }
 }
@@ -9906,6 +10049,15 @@ $('packShell').addEventListener('click', () => toast('Turtle shell — craft a R
 $('packOre').addEventListener('click', () => toast('Metal ore — smelt 2 ore + 3 wood at a furnace'));
 $('packMetalBar').addEventListener('click', () => toast('Metal bars — anvil (5) and metal tools at workbench + anvil'));
 $('packFuel').addEventListener('click', () => toast('Low-grade fuel — needed to build a furnace'));
+$('packPotatoSeed').addEventListener('click', () => toast(state.seeds.potato + ' potato seeds — USE at a garden plot to plant'));
+$('packCarrotSeed').addEventListener('click', () => toast(state.seeds.carrot + ' carrot seeds — USE at a garden plot to plant'));
+$('packPumpkinSeed').addEventListener('click', () => toast(state.seeds.pumpkin + ' pumpkin seeds — USE at a garden plot to plant'));
+$('packPotato').addEventListener('click', () => eatCrop('potato'));
+$('packCarrot').addEventListener('click', () => eatCrop('carrot'));
+$('packPumpkin').addEventListener('click', () => eatCrop('pumpkin'));
+$('packCookedPotato').addEventListener('click', () => eatCrop('cookedPotato'));
+$('packCookedCarrot').addEventListener('click', () => eatCrop('cookedCarrot'));
+$('packCookedPumpkin').addEventListener('click', () => eatCrop('cookedPumpkin'));
 // customization panel
 function buildLookUI() {
   const sw = (id, colors, key) => {
@@ -10104,12 +10256,17 @@ function doUse() {
   if (doorNear) { toggleDoor(doorNear); return; }
   if (nearestCorpse()) { collectCorpse(); return; }
   if (nearestLoot()) { collectLoot(); return; }
+  const plotNear = nearestPlot(); // v99 garden plot
+  if (plotNear) { openFarm(plotNear); return; }
   const chestNear = nearestChest(); // v95 storage chest
   if (chestNear) { openChest(chestNear); return; }
   const furnNear = nearestFurnace();
   if (furnNear && canAfford(METAL_COSTS.smelt)) { queueSmelt(furnNear); return; }
   if ((state.inv.rawMeat || 0) > 0 && nearestCampfireDist() <= 3.4) { cookMeat(); return; }
   if ((state.inv.rawFish || 0) > 0 && nearestCampfireDist() <= 3.4) { cookFish(); return; }
+  if (nearestCampfireDist() <= 3.4)
+    for (const crop of CROP_KEYS)
+      if ((state.inv[crop] || 0) > 0) { cookCrop(crop); return; } // v99
   const colNear = nearestCollector();
   if (colNear) { drinkCollector(colNear); return; }
   if (nearFreshwater()) { drinkFreshwater(); return; }
@@ -10188,7 +10345,18 @@ function doGather() {
   node.hp -= dmg; node.shake = 1;
   addItem(node.type, gain);
   burst(node.x, node.y + 1.1, node.z, YIELD[node.type][1], 13, 2.0);
-  toast('+' + gain + ' ' + (node.type === 'ore' ? 'metal ore' : node.type));
+  let seedMsg = '';
+  if (node.hp <= 0 && (node.type === 'berry' || node.type === 'fiber' || node.type === 'mushroom')) {
+    // v99: first seeds come from gathering in nature
+    const chance = node.type === 'berry' ? 0.6 : node.type === 'fiber' ? 0.45 : 0.35;
+    if (Math.random() < chance) {
+      const crop = CROP_KEYS[Math.floor(Math.random() * CROP_KEYS.length)];
+      state.seeds[crop] = (state.seeds[crop] || 0) + 1;
+      seedMsg = '  +1 ' + CROP_DEFS[crop].seedLabel + ' found!';
+      burst(node.x, node.y + 1.3, node.z, 0xe8b45a, 14, 1.8);
+    }
+  }
+  toast('+' + gain + ' ' + (node.type === 'ore' ? 'metal ore' : node.type) + seedMsg);
   if (node.hp <= 0) {
     node.alive = false; node.respawnT = node.respawnSec || (node.type === 'mushroom' ? 200 : 130 + Math.random() * 70);
     setNodeVisible(node, false);
@@ -10402,8 +10570,9 @@ function die(cause) {
   for (const k in keys) keys[k] = false;
   gatherAnim = 0; vy = 0; grounded = true; paused = false;
   $('pausePanel').style.display = 'none';
-  for (const id of ['craftPanel', 'buildPanel', 'helpPanel', 'lookPanel', 'backpackPanel', 'chestPanel']) $(id).style.display = 'none';
+  for (const id of ['craftPanel', 'buildPanel', 'helpPanel', 'lookPanel', 'backpackPanel', 'chestPanel', 'farmPanel']) $(id).style.display = 'none';
   openChestRef = null; // v95
+  openFarmRef = null; // v99
   pickedSlot = null;
   cancelBuild();
   lookPreview = false; document.body.classList.remove('preview');
@@ -12423,6 +12592,7 @@ function validateCollectorPlacement(x, z, level, ignoreCost) {
     for (const st of arr) { const h = propHit(st.x, st.z, st.y, r, label); if (h) return failAt(h); }
   for (const c of state.collectors) { const h = propHit(c.x, c.z, c.y, 0.85, 'Collector already there'); if (h) return failAt(h); }
   for (const c of state.chests) { const h = propHit(c.x, c.z, c.y, c.type === 'chestLarge' ? 0.85 : 0.62, 'Storage chest in the way'); if (h) return failAt(h); } // v95
+  for (const pl of state.plots) { const h = propHit(pl.x, pl.z, pl.y, pl.type === 'plotLarge' ? 1.35 : 0.75, 'Garden plot in the way'); if (h) return failAt(h); } // v99
   if (state.pet.house) { const h = propHit(state.pet.house[0], state.pet.house[1], state.pet.house[3], 0.95, 'Pet house in the way'); if (h) return failAt(h); }
   for (const [pt, r, label] of [[state.bed, 0.85, 'Bed in the way'], [state.sleepingBag, 0.6, 'Sleeping bag in the way']]) {
     if (!pt) continue;
@@ -12845,6 +13015,393 @@ $('craftChestSmall').addEventListener('click', () => buildChest('chestSmall'));
 $('buildChestSmall').addEventListener('click', () => buildChest('chestSmall'));
 $('craftChestLarge').addEventListener('click', () => buildChest('chestLarge'));
 $('buildChestLarge').addEventListener('click', () => buildChest('chestLarge'));
+
+// ---------- v99 farming / gardening (Maa design) ----------
+// Potato, carrot, pumpkin. First seeds are found gathering berry
+// bushes, hemp and mushroom patches in nature; harvest returns the
+// crop plus new seeds. Small plot grows 1 plant, large plot 4; both
+// are ordinary ghost deployables (PROP_DEFS plotSmall/plotLarge) on
+// open soil outdoors. Rain waters open plots; manual watering uses
+// a waterskin charge, collector rainwater, or fresh water nearby.
+// Wet soil grows at full speed, dry soil at quarter speed. Crops
+// eat raw from the hotbar or cook at a campfire for far more.
+let openFarmRef = null, farmPanelSig = '';
+function sanitizePlotSlots(raw, type) {
+  const n = PROP_DEFS[type].farm.slots;
+  const out = Array(n).fill(null);
+  if (!Array.isArray(raw)) return out;
+  raw.slice(0, n).forEach((e, i) => {
+    if (Array.isArray(e) && CROP_DEFS[e[0]])
+      out[i] = { crop: e[0], growth: clamp(+e[1] || 0, 0, 1) };
+  });
+  return out;
+}
+function plotSlotPos(type, i) {
+  if (type === 'plotSmall') return [0, 0];
+  return [[-0.58, -0.58], [0.58, -0.58], [-0.58, 0.58], [0.58, 0.58]][i] || [0, 0];
+}
+function cropStage(entry) {
+  if (!entry) return 0;
+  return entry.growth >= 1 ? 3 : entry.growth >= 0.45 ? 2 : entry.growth >= 0.05 ? 1 : 0;
+}
+function makeCropPlant(crop, stage) {
+  const g = new THREE.Group();
+  const leaf = new THREE.MeshStandardMaterial({ color: crop === 'carrot' ? 0x4d8a3a : crop === 'pumpkin' ? 0x5d8a45 : 0x6d9a52, roughness: 0.9, side: THREE.DoubleSide });
+  const leafDark = new THREE.MeshStandardMaterial({ color: 0x3d6e35, roughness: 0.95, side: THREE.DoubleSide });
+  const stemMat = new THREE.MeshStandardMaterial({ color: 0x5d7a35, roughness: 1 });
+  if (stage === 0) { // just planted: seed mound + first tip
+    const mound = detailMesh(new THREE.SphereGeometry(0.11, 10, 7),
+      new THREE.MeshStandardMaterial({ color: 0x4a3220, roughness: 1 }), 0, 0.02, 0);
+    mound.scale.y = 0.45; g.add(mound);
+    const tip = detailMesh(new THREE.ConeGeometry(0.035, 0.14, 7), leaf, 0, 0.1, 0);
+    g.add(tip);
+    return g;
+  }
+  const h = stage === 1 ? 0.22 : stage === 2 ? 0.42 : 0.55;
+  const spread = crop === 'pumpkin' ? 0.42 : 0.3;
+  const leaves = stage === 1 ? 5 : 9;
+  for (let i = 0; i < leaves; i++) {
+    const a = i / leaves * Math.PI * 2 + (i % 3) * 0.35;
+    const len = h * (0.75 + (i % 4) * 0.14);
+    const stem = detailMesh(new THREE.CylinderGeometry(0.014, 0.02, len, 6), stemMat,
+      Math.cos(a) * spread * 0.32, len / 2, Math.sin(a) * spread * 0.32);
+    stem.rotation.set(Math.sin(a) * 0.55, 0, -Math.cos(a) * 0.55);
+    g.add(stem);
+    const lf = detailMesh(new THREE.SphereGeometry(0.13 + stage * 0.035, 10, 7),
+      i % 2 ? leaf : leafDark, Math.cos(a) * spread * (0.55 + stage * 0.14), len + 0.03, Math.sin(a) * spread * (0.55 + stage * 0.14));
+    lf.scale.set(1.25, 0.32, 0.8);
+    lf.rotation.y = -a; lf.rotation.z = 0.35;
+    g.add(lf);
+  }
+  if (stage === 3) { // ripe: the crop itself, unmistakable
+    if (crop === 'potato') {
+      const mat = new THREE.MeshStandardMaterial({ color: 0xc9a15a, roughness: 0.85 });
+      for (const [x, z, r] of [[-0.16, 0.1, 0.11], [0.15, -0.06, 0.13], [0.02, 0.2, 0.09]]) {
+        const t = detailMesh(new THREE.SphereGeometry(r, 12, 9), mat, x, r * 0.55, z);
+        t.scale.set(1.15, 0.8, 0.95); g.add(t);
+      }
+    } else if (crop === 'carrot') {
+      const mat = new THREE.MeshStandardMaterial({ color: 0xe07f2e, roughness: 0.7 });
+      for (const [x, z] of [[-0.13, 0.08], [0.12, -0.1], [0.03, 0.17]]) {
+        const c = detailMesh(new THREE.ConeGeometry(0.075, 0.34, 10), mat, x, 0.1, z);
+        c.rotation.x = Math.PI; // orange shoulder pokes out of the soil
+        g.add(c);
+      }
+    } else {
+      const mat = new THREE.MeshStandardMaterial({ color: 0xd97a26, roughness: 0.55 });
+      const rib = new THREE.MeshStandardMaterial({ color: 0xa85a1a, roughness: 0.65 });
+      for (const [x, z, r] of [[-0.24, 0.16, 0.21], [0.26, -0.14, 0.17]]) {
+        const pk = detailMesh(new THREE.SphereGeometry(r, 16, 12), mat, x, r * 0.78, z);
+        pk.scale.y = 0.82; g.add(pk);
+        for (let i = 0; i < 5; i++) {
+          const a = i / 5 * Math.PI * 2;
+          const rb = detailMesh(new THREE.TorusGeometry(r * 0.92, 0.012, 5, 18), rib, x, r * 0.78, z);
+          rb.rotation.y = a; rb.scale.y = 0.82; g.add(rb);
+        }
+        const stalk = detailMesh(new THREE.CylinderGeometry(0.025, 0.035, 0.12, 7), stemMat, x, r * 1.62, z);
+        stalk.rotation.z = 0.3; g.add(stalk);
+      }
+    }
+  }
+  return g;
+}
+function makePlotMesh(type, ghostMat, plot) {
+  const large = type === 'plotLarge';
+  const W = large ? 2.4 : 1.2, D = W;
+  const g = new THREE.Group();
+  const wet = plot ? plot.moisture > 0.45 : false;
+  const soilMat = new THREE.MeshStandardMaterial({
+    color: wet ? 0x3a2718 : 0x5d4028, roughness: 1 });
+  const soilDark = new THREE.MeshStandardMaterial({
+    color: wet ? 0x2c1d12 : 0x4a3220, roughness: 1 });
+  // wooden frame boards + corner posts
+  for (const sz of [-1, 1])
+    g.add(detailMesh(BOX(W + 0.08, 0.24, 0.09), DETAIL.plank, 0, 0.12, sz * (D / 2 + 0.02)));
+  for (const sx of [-1, 1])
+    g.add(detailMesh(BOX(0.09, 0.24, D + 0.08), DETAIL.plank, sx * (W / 2 + 0.02), 0.12, 0));
+  for (const sx of [-1, 1]) for (const sz of [-1, 1])
+    g.add(detailMesh(BOX(0.13, 0.34, 0.13), DETAIL.woodDark, sx * (W / 2 + 0.02), 0.17, sz * (D / 2 + 0.02)));
+  // soil bed + furrow rows (dark when wet, pale when dry)
+  g.add(detailMesh(BOX(W - 0.04, 0.16, D - 0.04), soilMat, 0, 0.1, 0));
+  const rows = large ? 4 : 2;
+  for (let i = 0; i < rows; i++) {
+    const z = -D / 2 + (i + 0.5) * (D / rows);
+    const row = detailMesh(new THREE.CylinderGeometry(0.09, 0.11, W - 0.16, 8), soilDark, 0, 0.17, z);
+    row.rotation.z = Math.PI / 2; row.scale.y = 1; row.scale.z = 0.55;
+    g.add(row);
+  }
+  // plants per slot (ghost shows one sprout so Maa sees what it is)
+  const slots = plot ? plot.slots : Array(PROP_DEFS[type].farm.slots).fill(null);
+  slots.forEach((entry, i) => {
+    const [x, z] = plotSlotPos(type, i);
+    if (entry) {
+      const plant = makeCropPlant(entry.crop, cropStage(entry));
+      plant.position.set(x, 0.18, z);
+      g.add(plant);
+    } else if (ghostMat) {
+      const sprout = makeCropPlant('potato', 1);
+      sprout.position.set(x, 0.18, z);
+      g.add(sprout);
+    }
+  });
+  if (ghostMat) g.traverse(o => {
+    if (o.isMesh) { o.material = ghostMat; o.castShadow = false; o.receiveShadow = false; }
+  });
+  return g;
+}
+function plotStageKey(plot) {
+  return (plot.moisture > 0.45 ? 'wet' : 'dry') + ':' +
+    plot.slots.map(e => e ? e.crop + cropStage(e) : '-').join(',');
+}
+function attachPlotMesh(plot) {
+  if (plot.mesh) scene.remove(plot.mesh);
+  const g = makePlotMesh(plot.type, null, plot);
+  g.position.set(plot.x, plot.y, plot.z); g.rotation.y = plot.yaw || 0;
+  scene.add(g); plot.mesh = g; plot.stageKey = plotStageKey(plot);
+  return plot;
+}
+function placePlot(type, x, z, yaw, y) {
+  const plot = { type, x, z, yaw, y, moisture: 0.4,
+    slots: Array(PROP_DEFS[type].farm.slots).fill(null), mesh: null, stageKey: '' };
+  state.plots.push(plot);
+  attachPlotMesh(plot);
+  return plot;
+}
+function nearestPlot(maxD = 3.2) {
+  let best = null, bestD = maxD;
+  for (const pl of state.plots) {
+    if (Math.abs(player.position.y - pl.y) > 2.4) continue;
+    const d = Math.hypot(pl.x - player.position.x, pl.z - player.position.z);
+    if (d < bestD) { bestD = d; best = pl; }
+  }
+  return best;
+}
+function plotRipeCount(plot) {
+  return plot.slots.filter(e => e && e.growth >= 1).length;
+}
+function plotPromptText(plot) {
+  const ripe = plotRipeCount(plot);
+  const growing = plot.slots.filter(e => e && e.growth < 1);
+  const empty = plot.slots.filter(e => !e).length;
+  if (ripe) return PROP_DEFS[plot.type].label + ' — ' + ripe + ' ripe, <b>USE</b> to harvest';
+  if (growing.length) {
+    const pct = Math.round(Math.max(...growing.map(e => e.growth)) * 100);
+    return PROP_DEFS[plot.type].label + ' — growing ' + pct + '%' +
+      (plot.moisture > 0.45 ? ', soil wet' : ', soil dry — water it') + ' — <b>USE</b>';
+  }
+  return PROP_DEFS[plot.type].label + ' — empty (' + empty + ' spot' +
+    (empty === 1 ? '' : 's') + '), <b>USE</b> to plant seeds';
+}
+function plantCrop(plot, crop) {
+  if (!plot || state.dead || !CROP_DEFS[crop]) return false;
+  const i = plot.slots.indexOf(null);
+  if (i < 0) { toast('This plot is full — harvest something first'); return false; }
+  if ((state.seeds[crop] || 0) <= 0) {
+    toast('No ' + CROP_DEFS[crop].seedLabel + ' — gather berry bushes, hemp or mushrooms to find seeds');
+    return false;
+  }
+  state.seeds[crop]--;
+  plot.slots[i] = { crop, growth: 0 };
+  plot.moisture = Math.max(plot.moisture, 0.4);
+  attachPlotMesh(plot);
+  gatherAnim = Math.max(gatherAnim, 0.7);
+  SFX.rustle(plot.x, plot.z);
+  burst(plot.x, plot.y + 0.45, plot.z, 0x7fae4a, 12, 1.6);
+  toast(CROP_DEFS[crop].label + ' planted — keep the soil wet (' +
+    state.seeds[crop] + ' ' + CROP_DEFS[crop].seedLabel + ' left)');
+  refreshHUD(); renderFarmPanel(); save();
+  return true;
+}
+function waterPlot(plot) {
+  if (!plot || state.dead) return false;
+  if (plot.moisture > 0.92) { toast('Soil is already soaking wet'); return false; }
+  let source = '';
+  if (state.waterskin && state.waterskinCharges > 0 && inHotbar('waterskin')) {
+    state.waterskinCharges--;
+    source = 'waterskin (' + state.waterskinCharges + '/3 left)';
+  } else {
+    const col = nearestCollector();
+    if (col && col.water >= 0.5) {
+      col.water -= 0.5; updateCollectorWater(col);
+      source = 'rainwater collector';
+    } else if (nearFreshwater()) source = 'fresh water';
+  }
+  if (!source) {
+    toast(state.waterskin && state.waterskinCharges > 0
+      ? 'Move the waterskin to your hotbar to water the plot'
+      : 'Watering needs a filled waterskin, a rainwater collector, or fresh water nearby — or wait for rain');
+    return false;
+  }
+  plot.moisture = 1;
+  attachPlotMesh(plot);
+  gatherAnim = Math.max(gatherAnim, 0.7);
+  SFX.drink();
+  burst(plot.x, plot.y + 0.5, plot.z, 0x63b8cf, 18, 1.8);
+  toast('Plot watered from ' + source + ' — soil wet, growing fast');
+  refreshHUD(); renderFarmPanel(); save();
+  return true;
+}
+function harvestPlot(plot) {
+  if (!plot || state.dead) return false;
+  const ripe = plot.slots.map((e, i) => [e, i]).filter(([e]) => e && e.growth >= 1);
+  if (!ripe.length) { toast('Nothing ripe yet — keep the soil wet and wait'); return false; }
+  // never lose a harvest to a full pack: check every new stack fits
+  const needNew = [...new Set(ripe.map(([e]) => e.crop))].filter(k => !findItem(k)).length;
+  if (needNew > freeSlots()) {
+    toast('No room for the harvest — free a hotbar/backpack slot first');
+    return false;
+  }
+  const gains = [];
+  for (const [e, i] of ripe) {
+    const def = CROP_DEFS[e.crop];
+    addItem(e.crop, def.yield);
+    state.seeds[e.crop] = (state.seeds[e.crop] || 0) + def.seedsBack;
+    gains.push('+' + def.yield + ' ' + def.label.toLowerCase() +
+      ' +' + def.seedsBack + ' ' + def.seedLabel);
+    plot.slots[i] = null;
+  }
+  attachPlotMesh(plot);
+  gatherAnim = Math.max(gatherAnim, 0.7);
+  SFX.rustle(plot.x, plot.z);
+  burst(plot.x, plot.y + 0.6, plot.z, 0xe8b45a, 20, 2.0);
+  toast('Harvested: ' + gains.join('  '));
+  refreshHUD(); renderFarmPanel(); save();
+  return true;
+}
+function updateFarming(dt) {
+  // rain waters open-sky plots; moisture drains in about 5 minutes;
+  // growth runs full speed wet, quarter speed dry
+  for (const plot of state.plots) {
+    if (state.weather.rain > 0.03 && !shelteredAt(plot.x, plot.z, plot.y + 0.6))
+      plot.moisture = clamp(plot.moisture + state.weather.rain * dt / 45, 0, 1);
+    else plot.moisture = clamp(plot.moisture - dt / 300, 0, 1);
+    const rate = 0.25 + 0.75 * plot.moisture;
+    for (const e of plot.slots)
+      if (e && e.growth < 1)
+        e.growth = clamp(e.growth + dt / CROP_DEFS[e.crop].grow * rate, 0, 1);
+    if (plotStageKey(plot) !== plot.stageKey) attachPlotMesh(plot);
+  }
+  if (openFarmRef && $('farmPanel').style.display === 'block') renderFarmPanel();
+}
+function openFarm(plot) {
+  if (!plot || state.dead || buildMode) return false;
+  openFarmRef = plot; farmPanelSig = '';
+  for (const id of ['craftPanel', 'buildPanel', 'helpPanel', 'backpackPanel', 'chestPanel'])
+    $(id).style.display = 'none';
+  openChestRef = null;
+  $('farmPanel').style.display = 'block';
+  renderFarmPanel();
+  SFX.click();
+  return true;
+}
+function closeFarm() {
+  openFarmRef = null;
+  const el = document.getElementById('farmPanel');
+  if (el) el.style.display = 'none';
+}
+function renderFarmPanel() {
+  const plot = openFarmRef;
+  if (!plot) return;
+  const sig = plot.type + '|' + Math.round(plot.moisture * 20) + '|' +
+    plot.slots.map(e => e ? e.crop + Math.round(e.growth * 50) : '-').join(',') + '|' +
+    CROP_KEYS.map(k => state.seeds[k] || 0).join(',') + '|' +
+    state.waterskinCharges + '|' + (nearestCollector() ? Math.round(nearestCollector().water * 2) : -1);
+  if (sig === farmPanelSig) return;
+  farmPanelSig = sig;
+  $('farmTitle').textContent = PROP_DEFS[plot.type].label;
+  const wet = plot.moisture > 0.45;
+  $('farmSub').textContent = 'Soil ' + (wet ? 'wet — growing fast' : 'dry — growing slowly, water it or wait for rain') +
+    ' (' + Math.round(plot.moisture * 100) + '% moisture). Rain waters open plots by itself.';
+  const wrap = $('farmSlots'); wrap.innerHTML = '';
+  plot.slots.forEach((e, i) => {
+    const d = document.createElement('div');
+    d.className = 'farmSlot';
+    if (!e) d.innerHTML = '<b>Spot ' + (i + 1) + ' — empty</b>Plant a seed below.';
+    else {
+      const pct = Math.round(e.growth * 100);
+      d.innerHTML = '<b>' + CROP_DEFS[e.crop].label + (e.growth >= 1 ? ' — ripe!' : '') + '</b>' +
+        (e.growth >= 1 ? 'Harvest for +' + CROP_DEFS[e.crop].yield + ' crop and +' +
+          CROP_DEFS[e.crop].seedsBack + ' seeds.'
+          : 'Growing ' + pct + '% — about ' +
+            Math.ceil(CROP_DEFS[e.crop].grow * (1 - e.growth) / 60) + ' min left when wet.') +
+        '<div class="farmBar"><i style="width:' + pct + '%"></i></div>';
+    }
+    wrap.appendChild(d);
+  });
+  const empty = plot.slots.some(e => !e);
+  for (const crop of CROP_KEYS) {
+    const btn = $('farmPlant' + CROP_DEFS[crop].label);
+    btn.textContent = 'Plant ' + CROP_DEFS[crop].label.toLowerCase() +
+      ' (' + (state.seeds[crop] || 0) + ' seeds)';
+    btn.disabled = !empty || (state.seeds[crop] || 0) <= 0;
+  }
+  $('farmWater').disabled = plot.moisture > 0.92;
+  $('farmWater').textContent = plot.moisture > 0.92 ? 'Soil soaking wet' : 'Water plot';
+  $('farmHarvest').disabled = plotRipeCount(plot) === 0;
+  $('farmHarvest').textContent = plotRipeCount(plot)
+    ? 'Harvest ripe (' + plotRipeCount(plot) + ')' : 'Harvest ripe';
+}
+function updateFarmPanelClose() {
+  if (openFarmRef && (state.dead ||
+      Math.hypot(openFarmRef.x - player.position.x, openFarmRef.z - player.position.z) > 4.2 ||
+      Math.abs(openFarmRef.y - player.position.y) > 2.6))
+    closeFarm(); // walked away
+}
+function buildPlot(type) {
+  if (state.dead || !canAfford(PROP_DEFS[type].cost)) return false;
+  if (state.plots.length >= MAX_PLOTS) { toast('Garden plot limit reached (' + MAX_PLOTS + ')'); return false; }
+  startBuild(type);
+  return true;
+}
+function cookCrop(crop) {
+  if (state.dead || !CROP_DEFS[crop]) return false;
+  const def = CROP_DEFS[crop];
+  if ((state.inv[crop] || 0) <= 0) { toast('No ' + def.label.toLowerCase() + ' — grow it in a garden plot'); return false; }
+  if (nearestCampfireDist() > 3.4) { toast('Cook at a campfire'); return false; }
+  if (!canCraftOutput({ [crop]: 1 }, def.cookedItem)) { fullToast(def.cookedItem); return false; }
+  state.inv[crop]--; syncInventorySlots(); addItem(def.cookedItem, 1);
+  gatherAnim = Math.max(gatherAnim, 0.7); SFX.cook();
+  toast('Cooked ' + def.label.toLowerCase() + ' ready — tap it in your hotbar to eat (+' + def.cookedHunger + ' hunger)');
+  refreshHUD(def.cookedItem); save();
+  return true;
+}
+function eatCrop(item) {
+  if (state.dead) return;
+  const crop = CROP_KEYS.find(k => k === item || CROP_DEFS[k].cookedItem === item);
+  if (!crop) return;
+  const def = CROP_DEFS[crop], cooked = item === def.cookedItem;
+  if ((state.inv[item] || 0) <= 0) { toast('No ' + itemLabel(item).toLowerCase()); return; }
+  if (!requireHotbar(item)) return;
+  if (state.hunger > 96) { fullStomachToast(); return; }
+  state.inv[item]--; syncInventorySlots(); SFX.eat();
+  if (cooked) {
+    state.hunger = clamp(state.hunger + def.cookedHunger, 0, 100);
+    state.health = clamp(state.health + def.cookedHealth, 0, 100);
+    if (def.cookedThirst) state.thirst = clamp(state.thirst + def.cookedThirst, 0, 100);
+    toast('+' + def.cookedHunger + ' hunger (cooked ' + def.label.toLowerCase() + ')');
+  } else {
+    state.hunger = clamp(state.hunger + def.rawHunger, 0, 100);
+    if (def.rawThirst) state.thirst = clamp(state.thirst + def.rawThirst, 0, 100);
+    toast('+' + def.rawHunger + ' hunger (raw ' + def.label.toLowerCase() +
+      (crop === 'potato' ? ' — better cooked' : '') + ')');
+  }
+  refreshHUD(item); save();
+}
+$('farmX').addEventListener('click', closeFarm);
+$('farmClose').addEventListener('click', closeFarm);
+$('farmPlantPotato').addEventListener('click', () => { if (openFarmRef) plantCrop(openFarmRef, 'potato'); });
+$('farmPlantCarrot').addEventListener('click', () => { if (openFarmRef) plantCrop(openFarmRef, 'carrot'); });
+$('farmPlantPumpkin').addEventListener('click', () => { if (openFarmRef) plantCrop(openFarmRef, 'pumpkin'); });
+$('farmWater').addEventListener('click', () => { if (openFarmRef) waterPlot(openFarmRef); });
+$('farmHarvest').addEventListener('click', () => { if (openFarmRef) harvestPlot(openFarmRef); });
+$('craftPlotSmall').addEventListener('click', () => buildPlot('plotSmall'));
+$('buildPlotSmall').addEventListener('click', () => buildPlot('plotSmall'));
+$('craftPlotLarge').addEventListener('click', () => buildPlot('plotLarge'));
+$('buildPlotLarge').addEventListener('click', () => buildPlot('plotLarge'));
+$('craftCookPotato').addEventListener('click', () => { if (cookCrop('potato')) togglePanel('craftPanel', false); });
+$('craftCookCarrot').addEventListener('click', () => { if (cookCrop('carrot')) togglePanel('craftPanel', false); });
+$('craftCookPumpkin').addEventListener('click', () => { if (cookCrop('pumpkin')) togglePanel('craftPanel', false); });
+
 
 
 // v65: Maa's screenshot had no pet in customization at all. Root
@@ -14949,7 +15506,7 @@ if (params.get('view') === 'first') { state.view = 'first'; refreshViewmodel(); 
 if (params.get('view') === 'third') { state.view = 'third'; refreshViewmodel(); }
 if (params.has('demo')) {
   state.axe = true; axeG.visible = true; state.torch = true;
-  state.inv = { wood: 14, stone: 9, fiber: 7, berry: 5, mushroom: 3, rawMeat: 2, cookedMeat: 1, leather: 2, fat: 1, rawFish: 0, cookedFish: 0, ore: 4, metalBar: 2, fuel: 2, bandage: 2, shell: 2 };
+  state.inv = { wood: 14, stone: 9, fiber: 7, berry: 5, mushroom: 3, rawMeat: 2, cookedMeat: 1, leather: 2, fat: 1, rawFish: 0, cookedFish: 0, ore: 4, metalBar: 2, fuel: 2, bandage: 2, shell: 2, potato: 2, carrot: 2, pumpkin: 1, cookedPotato: 0, cookedCarrot: 0, cookedPumpkin: 0 }; state.seeds = { potato: 2, carrot: 2, pumpkin: 1 };
   if (params.has('metal')) { state.pickaxe = 2; state.metalAxe = true; state.sword = true; state.slot = 11; }
   if (params.has('armor')) { state.armor = clamp(parseInt(params.get('armor')) || 3, 1, 3); applyLook(); }
   if (params.has('torch')) { state.torchOn = true; state.slot = 2; }
@@ -15267,6 +15824,9 @@ function animate() {
     } else if (lootNear) {
       prompt.innerHTML = 'Gather ' + LOOT_DEFS[lootNear.type].label.toLowerCase() + ' &mdash; <b>USE</b>';
       prompt.style.display = 'block';
+    } else if (nearestPlot()) {
+      prompt.innerHTML = plotPromptText(nearestPlot());
+      prompt.style.display = 'block';
     } else if (nearestChest()) {
       const c = nearestChest();
       prompt.innerHTML = PROP_DEFS[c.type].label + ' (' + chestUsedSlots(c) + '/' +
@@ -15283,6 +15843,10 @@ function animate() {
       prompt.style.display = 'block';
     } else if ((state.inv.rawFish || 0) > 0 && nearestCampfireDist() <= 3.4) {
       prompt.innerHTML = 'Cook raw fish &mdash; <b>USE</b>';
+      prompt.style.display = 'block';
+    } else if (nearestCampfireDist() <= 3.4 && CROP_KEYS.some(k => (state.inv[k] || 0) > 0)) {
+      const crop = CROP_KEYS.find(k => (state.inv[k] || 0) > 0);
+      prompt.innerHTML = 'Cook ' + CROP_DEFS[crop].label.toLowerCase() + ' &mdash; <b>USE</b>';
       prompt.style.display = 'block';
     } else if (!dragonFormActive() && petDistToPlayer() <= PET_FEED_DIST && state.pet.hunger < PET_FEED_HUNGER) {
       prompt.innerHTML = state.pet.name + ' is hungry (' + Math.round(state.pet.hunger) + ') &mdash; hunt chicken, pig, cow or turtle for raw meat';
@@ -15332,6 +15896,7 @@ function animate() {
     updatePet(dt);
     updateFishing(dt);
     updateFurnaces(dt, true);
+    updateFarming(dt); // v99 growth + rain watering
     // survival: hunger, thirst, warmth
     const exposed = exposedRain(); // v84: 0 under roof/floor or dry
     state.hunger = clamp(state.hunger - dt * (100 / 460) * (1 + 0.35 * exposed), 0, 100);
@@ -15394,6 +15959,7 @@ function animate() {
     p.doorPivot.rotation.y = -1.85 * p.doorAnim;
   }
   updateChestLids(dt); // v95 lid swing + walk-away auto-close
+  updateFarmPanelClose(); // v99 walk-away auto-close
   // campfire animation
   for (const c of campfires) {
     const t = elapsed * 9 + c.phase;
@@ -15691,6 +16257,8 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   sanitizeChestSlots, chestDeposit, chestWithdraw, chestDepositAll, chestTakeAll,
   openChest, closeChest, renderChestPanel, buildChest, startChestMove,
   get openChestRef() { return openChestRef; },
+  CROP_DEFS, CROP_KEYS, MAX_PLOTS, sanitizePlotSlots, makePlotMesh, placePlot, nearestPlot, plotRipeCount, plotPromptText, plantCrop, waterPlot, harvestPlot, updateFarming, openFarm, closeFarm, renderFarmPanel, buildPlot, cookCrop, eatCrop,
+  get openFarmRef() { return openFarmRef; },
   nearestCollectorToDemolish, drinkCollector, buildCollector, ANIMAL_DEFS, LOOT_DEFS, animalGlbLoad, animalGlbStatus, loadAnimalBundle, releaseAnimalGlbGate, wolfPack, wolfLeader, wolfPigTarget, playerInWolfWay, wolfBitePig, killAnimal,
   get rainGain() { return rainGain; }, get windGain() { return windGain; },
   get lightningFlash() { return lightningFlash; },
