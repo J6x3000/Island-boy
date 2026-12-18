@@ -3543,3 +3543,41 @@ camera inside the cave wall, and the torch held the wrong way.
   inside a closed triangle house, demolish Are you sure?,
   gnome raid chewing a triangle-edge wall, reload save, v104
   label.
+
+## v105 boot crash + stale-cache fix
+
+- Root cause of Maa's LOAD FAILED screenshot ("Cannot read
+  properties of undefined (reading 'toFixed')", label still
+  showing the stale static v100): the v102 gnome-specials edit
+  put a `//` comment in the middle of two long lines, so
+  everything after it on those lines was commented out -- the
+  state defaults for sword/greatsword/spear/backpack/torch/
+  lantern/rod/waterskin/health/hunger/thirst/**warmth** and the
+  matching save-load assignments (plus `state.view` behind a v85
+  comment). `state.warmth` was therefore undefined (warmth was
+  never saved either) and the first `refreshHUD()` after
+  `load()` crashed boot on every load of v102-v104. The static
+  HTML labels had also not been bumped since v100, which made
+  the crashing build look like a cached v100.
+- Fix: comment-swallowed code restored on its own lines (audit:
+  no other code hides behind a `//` comment), warmth now saved
+  and loaded, health/hunger/thirst/warmth/day/yaw/cycle and all
+  inventory counts are finite-sanitized on load, and every
+  formatted number goes through `fmt()` so a missing/NaN field
+  can never crash on `toFixed` again (the only remaining
+  `toFixed` in the game code is inside `fmt`).
+- Cache/version escape: the tiny pre-module boot script now
+  fetches `version.json` (no-store + cache-busting query)
+  **before** textures/world/save boot, sets the version labels
+  itself, and if a newer build exists it replaces the URL with
+  `?v=<latest>&cb=<now>` (sessionStorage loop guard) -- a stale
+  cached page that knows this check escapes on its own even if
+  the game module would crash. RELOAD GAME also cache-busts
+  instead of a plain reload, the module update check does the
+  same, and no-cache meta tags ask the browser to revalidate
+  the HTML. Note: a page cached from before v105 cannot learn
+  the new check; it needs one cache-busting link
+  (`?v=105&cb=...`) or the GitHub Pages 10-minute cache to
+  expire.
+- `BUILD_VERSION = 105`, static + boot-set labels v105,
+  texture tag `?v=105`, `version.json` = 105.
