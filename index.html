@@ -407,6 +407,11 @@
   <button class="recipe" id="buildFloor"><svg viewBox="0 0 24 24"><polygon points="12,4 21,9 12,14 3,9" fill="#8a653c"/><polygon points="3,9 12,14 12,18 3,13" fill="#75522f"/><polygon points="21,9 12,14 12,18 21,13" fill="#6e4a2c"/></svg><span><b>Floor</b><small>8 wood — ceiling of one storey, floor of the next; auto stair opening</small></span></button>
   <button class="recipe" id="buildStairs"><svg viewBox="0 0 24 24"><path d="M3 21 H8 V16 H13 V11 H18 V6 H21" stroke="#a9743f" stroke-width="3" fill="none"/></svg><span><b>Stairs</b><small>8 wood — climb to the next storey, through the opening above</small></span></button>
   <button class="recipe" id="buildRoof"><svg viewBox="0 0 24 24"><polygon points="2,13 12,4 22,13 19,13 12,7 5,13" fill="#b08d4f"/><rect x="6" y="13" width="12" height="7" fill="#9a7448"/></svg><span><b>Roof</b><small>6 wood + 4 fiber — adjacent roofs join into one; auto stair opening</small></span></button>
+  <button class="recipe" id="buildTriFoundation"><svg viewBox="0 0 24 24"><polygon points="12,3 22,20 2,20" fill="#8a653c"/><polygon points="12,8 18,18 6,18" fill="#8d9299"/></svg><span><b>Triangle Foundation</b><small>3 wood + 2 stone — equilateral, snaps to any foundation edge; honeycomb ring around your base</small></span></button>
+  <button class="recipe" id="buildTriFloor"><svg viewBox="0 0 24 24"><polygon points="12,3 22,20 2,20" fill="#a9743f"/><path d="M7 14 H17 M9.5 9.5 H14.5" stroke="#6e4a2c" stroke-width="1.6"/></svg><span><b>Triangle Floor</b><small>4 wood — snaps to any floor edge, squares snap onto its sides too</small></span></button>
+  <button class="recipe" id="buildTriRoof"><svg viewBox="0 0 24 24"><polygon points="12,2 23,19 1,19" fill="#b08d4f"/><polygon points="12,7 18,17 6,17" fill="#8f6d38"/></svg><span><b>Triangle Roof</b><small>3 wood + 2 fiber — snaps to any roof edge, keeps the rain off</small></span></button>
+  <button class="recipe" id="buildFence"><svg viewBox="0 0 24 24"><path d="M4 21 V6 L6 3 L8 6 V21 M11 21 V6 L13 3 L15 6 V21 M18 21 V6 L20 3 L22 6 V21" stroke="#8a5f36" stroke-width="2.4" fill="none"/><path d="M2 10 H23 M2 16 H23" stroke="#a9743f" stroke-width="2"/></svg><span><b>Fence</b><small>4 wood — on the ground or a foundation/floor edge; keeps gnomes and animals out</small></span></button>
+  <button class="recipe" id="buildGate"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="3" height="17" fill="#7d5533"/><rect x="18" y="4" width="3" height="17" fill="#7d5533"/><path d="M6 8 H18 M6 13 H18 M6 18 H18 M8 8 V18 M12 8 V18 M16 8 V18" stroke="#a9743f" stroke-width="2"/></svg><span><b>Gate</b><small>5 wood + 1 fiber — fence gate, open/close with USE</small></span></button>
   <button class="recipe" id="buildFire"><svg viewBox="0 0 24 24"><path d="M12 2.5 C15 7 18 9.2 18 14 a6 6 0 1 1 -12 0 C6 9.2 9 7 12 2.5Z" fill="#e07f2e"/><path d="M12 9.5 C14 12 15 13.2 15 15.5 a3 3 0 1 1 -6 0 C9 13.2 10.5 11.8 12 9.5Z" fill="#f4cf7d"/></svg><span><b>Campfire</b><small>5 wood + 3 stone — aim the ghost, arrows/Rotate, Place</small></span></button>
   <button class="recipe" id="buildBag"><svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="8" rx="4" fill="#2e6e6a"/><rect x="3" y="10" width="7" height="8" rx="3.5" fill="#d8c49a"/><path d="M12 10 V18 M16 10 V18" stroke="#1d4a47" stroke-width="1.6"/></svg><span><b>Sleeping Bag</b><small>10 fiber — aim the ghost, arrows/Rotate, Place; respawn point (30 s, keep items)</small></span></button>
   <button class="recipe" id="buildBed"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="3" height="11" rx="1" fill="#8a5a33"/><rect x="2" y="13" width="20" height="4" rx="1.5" fill="#a9743f"/><rect x="5" y="11" width="6" height="3.4" rx="1.6" fill="#eef3f1"/><path d="M11 13 L22 13 L22 17 L11 17Z" fill="#d9903a"/><rect x="19" y="17" width="2.6" height="4" fill="#8a5a33"/></svg><span><b>Bed</b><small>12 wood + 8 fiber — aim the ghost, arrows/Rotate, Place; respawn point (10 s, keep items)</small></span></button>
@@ -517,7 +522,7 @@
   <p><b>Pet models:</b> Dog by Polyfork (https://polyfork.dev/asset/dog-base) and Cat by Polyfork (https://polyfork.dev/asset/cat-option-b-base), CC BY 4.0, modified (welded, smooth normals, keyframe resample, attribute quantization); breed coats are painted onto the model surface in code.</p>
   <p><b>Dragon model:</b> Red fire dragon by Polyfork (https://polyfork.dev/asset/red-fire-dragon-base), CC BY 4.0, modified (welded, smooth normals, keyframe resample, attribute quantization, Walk clip pruned; occasional wing stretch and rainbow breath are in code). Scaled to about 9 m nose-to-tail and 7 m tall, wings folded while it walks.</p>
   <p><b>Craft &amp; build:</b> the Craft menu is grouped into <b>categories</b> (Tools, Stations &amp; Metal, Light &amp; Fire, Food &amp; Water, Clothes/Armor/Healing, Home &amp; Storage, Farming) — tap a category and its recipes drop down. Stone axe, torch, Lantern Helmet (2 metal bars + 2 low-grade fuel + 4 fiber; hands-free light, refill with 1 fuel), campfire, fiber clothing (shirt +2 armor, pants +2, hat +1 — each piece also keeps you warmer at night), and a sleeping bag or bed to set your respawn point. Starting a new game opens character customization automatically; change your look later from the pause menu (Character). Your island autosaves as you play.</p>
-  <p><b>Building:</b> Build menu (B) — foundation, wall, window wall, door, floor, stairs and roof, up to <b>10 storeys</b> tall. A ghost preview shows where the piece goes (green = can place); press <b>Place</b> to confirm. The arrow pad nudges the ghost one grid step in the screen direction of the arrow, whatever way the camera faces (hold to repeat slowly), Rotate turns walls/stairs and the pet house, Level +/- aims at higher storeys, and you keep moving, turning and sprinting normally while building. Walls stand on foundation/floor edges, a floor needs just one wall below, roofs need walls below, and adjacent roofs join into one unified roof. On a steep bank, across the stream, on a pond edge or over the shore a foundation stands on open <b>stone pillars</b> down to the ground or riverbed, so the river keeps flowing underneath — you can wade between the pillars, and the deck stays level with its neighbours. Stairs climb through a <b>stair opening</b> that automatically appears in the floor or roof above them (and closes again if you demolish the stairs). Doors open/close with USE — a closed door keeps animals, even trip-hostile ones, outside. Demolish lives in the <b>placement bar</b>: while any ghost is up, tap the red <b>Demolish</b> button, face the piece or item, tap Demolish and confirm <b>Are you sure?</b> — it refunds half the materials but refuses to remove pieces that hold others up, a smelting furnace, a non-empty chest or a planted plot. Inside a house the third-person camera pulls in close, and any wall, floor or roof that would block your view of yourself fades out until it no longer does. <b>Every placeable item</b> — campfire, furnace, workbench, anvil, bed, sleeping bag, pet house, rainwater collector, chest, garden plot and furniture — is placed the same way: a green/red ghost with the reason on the build bar, arrow pad nudges in 0.5 m steps, Rotate turns it, Level +/- aims at another floor, Place confirms (cost is charged only then) and Cancel charges nothing. A workbench must stand wholly on a foundation or floor. Choosing bed, sleeping bag or pet house again moves it.</p>
+  <p><b>Building:</b> Build menu (B) — foundation, wall, window wall, door, floor, stairs and roof, up to <b>10 storeys</b> tall. A ghost preview shows where the piece goes (green = can place); press <b>Place</b> to confirm. The arrow pad nudges the ghost one grid step in the screen direction of the arrow, whatever way the camera faces (hold to repeat slowly), Rotate turns walls/stairs and the pet house, Level +/- aims at higher storeys, and you keep moving, turning and sprinting normally while building. Walls stand on foundation/floor edges, a floor needs just one wall below, roofs need walls below, and adjacent roofs join into one unified roof. On a steep bank, across the stream, on a pond edge or over the shore a foundation stands on open <b>stone pillars</b> down to the ground or riverbed, so the river keeps flowing underneath — you can wade between the pillars, and the deck stays level with its neighbours. Stairs climb through a <b>stair opening</b> that automatically appears in the floor or roof above them (and closes again if you demolish the stairs). Doors open/close with USE — a closed door keeps animals, even trip-hostile ones, outside. Demolish lives in the <b>placement bar</b>: while any ghost is up, tap the red <b>Demolish</b> button, face the piece or item, tap Demolish and confirm <b>Are you sure?</b> — it refunds half the materials but refuses to remove pieces that hold others up, a smelting furnace, a non-empty chest or a planted plot. Inside a house the third-person camera pulls in close, and any wall, floor or roof that would block your view of yourself fades out until it no longer does. <b>Every placeable item</b> — campfire, furnace, workbench, anvil, bed, sleeping bag, pet house, rainwater collector, chest, garden plot and furniture — is placed the same way: a green/red ghost with the reason on the build bar, arrow pad nudges in 0.5 m steps, Rotate turns it, Level +/- aims at another floor, Place confirms (cost is charged only then) and Cancel charges nothing. A workbench must stand wholly on a foundation or floor. Choosing bed, sleeping bag or pet house again moves it. <b>Triangles (Rust-style):</b> Triangle Foundation / Floor / Roof are equilateral with the same 3 m side as a square — aim the ghost at any slab edge and it snaps on flush, and a square slab aimed at a triangle side snaps onto it too, so you can grow a honeycomb ring around your base as an extra protection layer. Rotate prefers an apex direction, arrows move the aim. <b>Fence and Gate</b> use the same ghost: fence stands on bare ground or a foundation/floor edge, the gate opens/closes with USE. Gnomes now also attack your base — fence, gate, doors, windows and walls have health and break if left undefended, so a fence + honeycomb ring buys you time.</p>
   <p><b>Death &amp; respawn:</b> if your health hits zero you die — there is no auto-respawn. Choose where to wake: your bed (10 s, keep items), your sleeping bag (30 s, keep items), or the beach (20 s, but everything you carried stays on your corpse where you fell — walk back and loot it with USE). Your look, worn clothes and armor stay with you either way.</p>
   <p id="glbDiag"><b>Character:</b> loading…</p>
   <button class="closeBtn" id="helpClose">Close</button>
@@ -644,10 +649,10 @@
   show('Loading island…', 6);
 })();
 </script>
-<script src="assets-textures.js?v=102" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
+<script src="assets-textures.js?v=103" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
 <script type="module" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load game engine')">
 import * as THREE from 'three';
-const BUILD_VERSION = 102;
+const BUILD_VERSION = 103;
 const bootStage = (text, pct) => { try { window.__ibBoot && window.__ibBoot.stage(text, pct); } catch (e) {} };
 const bootYield = async (text, pct) => {
   bootStage(text, pct);
@@ -6706,8 +6711,90 @@ const BUILD_DEFS = {
   door:       { label: 'Door',       cost: { wood: 6, fiber: 2 } },
   floor:      { label: 'Floor',      cost: { wood: 8 } },
   stairs:     { label: 'Stairs',     cost: { wood: 8 } },
-  roof:       { label: 'Roof',       cost: { wood: 6, fiber: 4 } }
+  roof:       { label: 'Roof',       cost: { wood: 6, fiber: 4 } },
+  triFoundation: { label: 'Triangle Foundation', cost: { wood: 3, stone: 2 } },
+  triFloor:      { label: 'Triangle Floor',      cost: { wood: 4 } },
+  triRoof:       { label: 'Triangle Roof',       cost: { wood: 3, fiber: 2 } },
+  fence:      { label: 'Fence',      cost: { wood: 4 } },
+  gate:       { label: 'Gate',       cost: { wood: 5, fiber: 1 } }
 };
+// v103 Rust-style triangles (Maa): equilateral, side = CELL, so a
+// triangle shares a full edge with a square and a square shares a
+// full edge with any triangle side -- honeycomb rings around a base.
+// Triangle/rotated-square slabs carry cx/cz/rot (socket pieces);
+// plain grid squares keep gx/gz exactly as before (save compatible).
+const TRI_H = CELL * Math.sqrt(3) / 2;      // 2.598 m altitude
+const TRI_IN = TRI_H / 3, TRI_OUT = TRI_H * 2 / 3; // centroid distances
+const PIECE_HP = { wall: 120, window: 70, door: 80, fence: 60, gate: 70 };
+function isTri(t) { return t === 'triFoundation' || t === 'triFloor' || t === 'triRoof'; }
+function isEdgeType(t) { return t === 'wall' || t === 'window' || t === 'door' || t === 'fence' || t === 'gate'; }
+function slabCat(t) {
+  return (t === 'foundation' || t === 'triFoundation') ? 'foundation'
+    : (t === 'floor' || t === 'triFloor') ? 'floor'
+    : (t === 'roof' || t === 'triRoof') ? 'roof' : null;
+}
+function pieceCenter(p) {
+  return (p.cx !== undefined && p.cx !== null) ? [p.cx, p.cz] : [p.gx * CELL, p.gz * CELL];
+}
+function rotXZ(lx, lz, a) {
+  const c = Math.cos(a), sn = Math.sin(a);
+  return [lx * c + lz * sn, -lx * sn + lz * c];
+}
+function piecePolygon(p) {
+  // world XZ footprint of a slab piece (square or triangle)
+  const [cx, cz] = pieceCenter(p), a = p.rot || 0;
+  const local = isTri(p.t)
+    ? [[0, -TRI_OUT], [CELL / 2, TRI_IN], [-CELL / 2, TRI_IN]]
+    : [[-CELL / 2, -CELL / 2], [CELL / 2, -CELL / 2], [CELL / 2, CELL / 2], [-CELL / 2, CELL / 2]];
+  return local.map(([lx, lz]) => { const [wx, wz] = rotXZ(lx, lz, a); return [cx + wx, cz + wz]; });
+}
+function polyContains(poly, x, z) {
+  let sign = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const [x1, z1] = poly[i], [x2, z2] = poly[(i + 1) % poly.length];
+    const cr = (x2 - x1) * (z - z1) - (z2 - z1) * (x - x1);
+    if (Math.abs(cr) < 1e-9) continue;
+    const sg = Math.sign(cr);
+    if (sign && sg !== sign) return false;
+    sign = sg;
+  }
+  return true;
+}
+function polysOverlap(A, B) {
+  // SAT for convex polygons; shared edges (touching) do not count
+  for (const poly of [A, B]) for (let i = 0; i < poly.length; i++) {
+    const [x1, z1] = poly[i], [x2, z2] = poly[(i + 1) % poly.length];
+    let nx = -(z2 - z1), nz = x2 - x1;
+    const nl = Math.hypot(nx, nz); nx /= nl; nz /= nl;
+    let mnA = 1e9, mxA = -1e9, mnB = 1e9, mxB = -1e9;
+    for (const [x, z] of A) { const d = x * nx + z * nz; mnA = Math.min(mnA, d); mxA = Math.max(mxA, d); }
+    for (const [x, z] of B) { const d = x * nx + z * nz; mnB = Math.min(mnB, d); mxB = Math.max(mxB, d); }
+    if (mxA <= mnB + 0.02 || mxB <= mnA + 0.02) return false;
+  }
+  return true;
+}
+function slabAtPoint(x, z, l, cat) {
+  for (const p of buildings) {
+    if (p.l !== l || slabCat(p.t) !== cat) continue;
+    const [cx, cz] = pieceCenter(p);
+    if (Math.abs(cx - x) > 3.4 || Math.abs(cz - z) > 3.4) continue;
+    if (polyContains(piecePolygon(p), x, z)) return p;
+  }
+  return null;
+}
+function sharedEdgeNeighbor(p) {
+  // a same-category, same-level slab sharing a full edge with p
+  const poly = piecePolygon(p), cat = slabCat(p.t);
+  for (const q of buildings) {
+    if (q === p || q.l !== p.l || slabCat(q.t) !== cat) continue;
+    const qp = piecePolygon(q);
+    let shared = 0;
+    for (const [x, z] of poly) for (const [qx, qz] of qp)
+      if (Math.hypot(x - qx, z - qz) < 0.05) shared++;
+    if (shared >= 2) return q;
+  }
+  return null;
+}
 const buildings = [];            // {t,gx,gz,l,d,baseY,open,group,doorPivot}
 const buildMap = new Map();      // occupancy key -> piece
 const camFadedPieces = new Set(); // pieces faded by the indoor camera (v73)
@@ -6716,7 +6803,7 @@ let buildMode = null;            // {type,dir,level,offX,offZ,demolish,cellX,cel
 let ghostGroup = null, ghostKey = '', demolishHi = null;
 
 function buildKey(t, gx, gz, l, d) {
-  if (t === 'wall' || t === 'window' || t === 'door') {
+  if (isEdgeType(t)) {
     // canonical edge: 0=north,1=east,2=south,3=west -> keep east/south only
     if (d === 0) { gz -= 1; d = 2; }
     if (d === 3) { gx -= 1; d = 1; }
@@ -6726,6 +6813,11 @@ function buildKey(t, gx, gz, l, d) {
   return t + ':' + gx + ',' + gz + ',' + l;
 }
 function pieceAt(t, gx, gz, l, d) { return buildMap.get(buildKey(t, gx, gz, l, d || 0)) || null; }
+function pieceKey(p) {
+  if (p.cx !== undefined && p.cx !== null)
+    return p.t + '@' + p.cx.toFixed(2) + ',' + p.cz.toFixed(2) + ',' + p.l + ',' + (p.rot || 0).toFixed(3);
+  return buildKey(p.t, p.gx, p.gz, p.l, p.d);
+}
 function edgePiece(gx, gz, l, d) { return buildMap.get(buildKey('wall', gx, gz, l, d)) || null; }
 function surfacePiece(gx, gz, l) {
   // walkable slab whose top is storey l (foundation at 0, floor above)
@@ -6931,11 +7023,107 @@ function makePieceMesh(p, ghostMat) {
   initBuildMats();
   const g = new THREE.Group();
   const M = ghostMat ? new Proxy({}, { get: () => ghostMat }) : BMAT;
-  const cx = p.gx * CELL, cz = p.gz * CELL;
+  const [cx, cz] = pieceCenter(p);
   const surfY = p.baseY + p.l * STOREY;
   g.position.set(cx, surfY, cz);
+  if (p.rot) g.rotation.y = p.rot;
   const opening = (p.t === 'floor' || p.t === 'roof') ? openingBelow(p.gx, p.gz, p.l) : null;
-  if (p.t === 'foundation') {
+  if (isTri(p.t)) {
+    // v103 equilateral prism / pyramid, same materials as squares
+    const triPrism = (h, mat, yTop, shrink) => {
+      const k = shrink || 1;
+      const v = [[0, -TRI_OUT], [CELL / 2, TRI_IN], [-CELL / 2, TRI_IN]]
+        .map(([x, z]) => [x * k, z * k]);
+      const pos = [], uv = [];
+      const tri3 = (a, b, c) => { pos.push(...a, ...b, ...c); uv.push(0, 0, 1, 0, 0.5, 1); };
+      const T = v.map(([x, z]) => [x, yTop, z]), B = v.map(([x, z]) => [x, yTop - h, z]);
+      tri3(T[0], T[2], T[1]); tri3(B[0], B[1], B[2]);
+      for (let i = 0; i < 3; i++) {
+        const j = (i + 1) % 3;
+        tri3(T[i], B[i], B[j]); tri3(T[i], B[j], T[j]);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      geo.computeVertexNormals();
+      return bMesh(geo, mat, 0, 0, 0);
+    };
+    const edgeBeam = (y, mat, thick) => {
+      const v = [[0, -TRI_OUT], [CELL / 2, TRI_IN], [-CELL / 2, TRI_IN]];
+      for (let i = 0; i < 3; i++) {
+        const [x1, z1] = v[i], [x2, z2] = v[(i + 1) % 3];
+        const beam = bMesh(BOX(CELL + 0.06, thick, thick + 0.04), mat,
+          (x1 + x2) / 2, y, (z1 + z2) / 2);
+        beam.rotation.y = Math.atan2(-(z2 - z1), x2 - x1);
+        g.add(beam);
+      }
+    };
+    if (p.t === 'triFoundation') {
+      g.add(triPrism(0.28, M.floor, 0));
+      edgeBeam(-0.32, M.beam, 0.16);
+      // stone skirt prism + vertex posts (pillars read at corners)
+      g.add(triPrism(2.6, M.stone, -0.25, 0.94));
+      for (const [lx, lz] of [[0, -TRI_OUT], [CELL / 2, TRI_IN], [-CELL / 2, TRI_IN]])
+        g.add(bMesh(BOX(0.3, 2.4, 0.3), M.stoneDark, lx * 0.88, -1.4, lz * 0.88));
+    } else if (p.t === 'triFloor') {
+      g.add(triPrism(0.24, M.floor, 0));
+      edgeBeam(-0.3, M.beam, 0.18);
+    } else { // triRoof: low thatch pyramid, apex over centroid
+      const v = [[0, -TRI_OUT - 0.22], [CELL / 2 + 0.2, TRI_IN + 0.18], [-CELL / 2 - 0.2, TRI_IN + 0.18]];
+      const pos = [], uv = [];
+      const apex = [0, 1.05, 0];
+      for (let i = 0; i < 3; i++) {
+        const [x1, z1] = v[i], [x2, z2] = v[(i + 1) % 3];
+        pos.push(x1, 0, z1, x2, 0, z2, ...apex);
+        uv.push(0, 0, 1, 0, 0.5, 1);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      geo.computeVertexNormals();
+      g.add(bMesh(geo, M.thatch, 0, 0, 0));
+      g.add(bMesh(new THREE.SphereGeometry(0.17, 9, 7), M.thatchDark, 0, 1.08, 0));
+      edgeBeam(-0.02, M.beam, 0.16);
+    }
+  } else if (p.t === 'fence' || p.t === 'gate') {
+    // v103 fence/gate on a cell edge, same ghost flow as walls
+    const horiz = p.d === 2;
+    const sub = new THREE.Group();
+    sub.position.set(horiz ? 0 : CELL / 2, 0, horiz ? CELL / 2 : 0);
+    sub.rotation.y = horiz ? 0 : Math.PI / 2;
+    g.add(sub);
+    const H = 1.25;
+    for (const px of [-CELL / 2 + 0.09, 0, CELL / 2 - 0.09]) {
+      if (p.t === 'gate' && px === 0) continue;
+      sub.add(bMesh(BOX(0.15, H + 0.18, 0.15), M.beam, px, (H + 0.18) / 2 - 0.06, 0));
+      const cap = bMesh(new THREE.ConeGeometry(0.13, 0.2, 4), M.beam, px, H + 0.2, 0);
+      cap.rotation.y = Math.PI / 4; sub.add(cap);
+    }
+    if (p.t === 'fence') {
+      for (const ry of [0.38, 0.92])
+        sub.add(bMesh(BOX(CELL, 0.11, 0.07), M.wall, 0, ry, 0.05));
+      for (let i = 0; i < 7; i++) {
+        const px = -CELL / 2 + 0.28 + i * 0.41;
+        sub.add(bMesh(BOX(0.09, H - 0.12, 0.05), M.door, px, (H - 0.12) / 2, -0.03));
+      }
+    } else {
+      const pivot = new THREE.Group();
+      pivot.position.set(-CELL / 2 + 0.18, 0, 0);
+      const W = CELL - 0.36;
+      for (const ry of [0.32, 0.86])
+        pivot.add(bMesh(BOX(W, 0.11, 0.07), M.wall, W / 2, ry, 0.04));
+      for (let i = 0; i < 6; i++)
+        pivot.add(bMesh(BOX(0.1, H - 0.16, 0.05), M.door, 0.24 + i * (W - 0.48) / 5, (H - 0.16) / 2 + 0.04, -0.02));
+      const diag = bMesh(BOX(0.1, W * 0.82, 0.06), M.beam, W / 2, 0.59, 0.08);
+      diag.rotation.z = 1.12; pivot.add(diag);
+      for (const ry of [0.32, 0.86])
+        pivot.add(bMesh(BOX(0.4, 0.06, 0.03), M.iron, 0.2, ry, 0.1));
+      pivot.add(bMesh(BOX(0.12, 0.18, 0.03), M.iron, W - 0.16, 0.72, 0.09));
+      pivot.rotation.y = p.open ? -1.85 : 0;
+      sub.add(pivot);
+      p.doorPivot = pivot;
+    }
+  } else if (p.t === 'foundation') {
     const top = bMesh(BOX(CELL, 0.28, CELL), M.floor, 0, -0.14, 0); g.add(top);
     const rim = bMesh(BOX(CELL + 0.08, 0.16, CELL + 0.08), M.beam, 0, -0.32, 0); g.add(rim);
     if (foundationOnPillars(p.gx, p.gz, p.baseY)) {
@@ -7127,8 +7315,8 @@ function makePieceMesh(p, ghostMat) {
   } else if (p.t === 'roof') {
     // unified gable: ridge runs toward roof neighbours; fascia/end caps
     // only on exposed edges, so adjacent pieces read as one roof.
-    const nE = !!pieceAt('roof', p.gx + 1, p.gz, p.l), nW = !!pieceAt('roof', p.gx - 1, p.gz, p.l);
-    const nN = !!pieceAt('roof', p.gx, p.gz - 1, p.l), nS = !!pieceAt('roof', p.gx, p.gz + 1, p.l);
+    const nE = !p.rot && !!pieceAt('roof', p.gx + 1, p.gz, p.l), nW = !p.rot && !!pieceAt('roof', p.gx - 1, p.gz, p.l);
+    const nN = !p.rot && !!pieceAt('roof', p.gx, p.gz - 1, p.l), nS = !p.rot && !!pieceAt('roof', p.gx, p.gz + 1, p.l);
     const ridgeX = (nE || nW) ? true : (nN || nS) ? false : true;
     const sub = new THREE.Group();
     sub.rotation.y = ridgeX ? 0 : Math.PI / 2;
@@ -7228,7 +7416,7 @@ function supportBaseY(t, gx, gz, l, d) {
     }
     return foundationDeckY(gx, gz, null);
   }
-  if (t === 'wall' || t === 'window' || t === 'door') {
+  if (isEdgeType(t)) {
     const below = edgePiece(gx, gz, l - 1, d);
     if (l > 0 && below) return below.baseY;
     // slab on either side of the edge at this level
@@ -7236,6 +7424,12 @@ function supportBaseY(t, gx, gz, l, d) {
     for (const [ax, az] of cells) {
       const s = surfacePiece(ax, az, l);
       if (s) return s.baseY;
+    }
+    // v103 fence/gate can stand on bare ground (yard around a base)
+    if ((t === 'fence' || t === 'gate') && l === 0) {
+      const ex = d === 1 ? gx * CELL + CELL / 2 : gx * CELL;
+      const ez = d === 2 ? gz * CELL + CELL / 2 : gz * CELL;
+      return Math.round((terrainH(ex, ez) + 0.04) * 4) / 4;
     }
     return null;
   }
@@ -7266,6 +7460,9 @@ function supportBaseY(t, gx, gz, l, d) {
         if (r) return r.baseY;
       }
     }
+    const fake = { t: 'roof', gx, gz, l, d: 0 };
+    const nb = sharedEdgeNeighbor(fake);
+    if (nb && walls >= 1) return nb.baseY;
     return null;
   }
   return null;
@@ -7274,12 +7471,22 @@ function validatePlacement(t, gx, gz, l, d, ignoreCost) {
   const fail = reason => ({ ok: false, reason });
   if (buildings.length >= MAX_PIECES) return fail('Building limit reached (' + MAX_PIECES + ' pieces)');
   if (t === 'foundation' && l !== 0) return fail('Foundation goes on the ground');
-  if ((t === 'wall' || t === 'window' || t === 'door') && (l < 0 || l >= MAX_STOREY))
+  if (isEdgeType(t) && (l < 0 || l >= MAX_STOREY))
     return fail('Max ' + MAX_STOREY + ' storeys');
   if (t === 'floor' && (l < 1 || l >= MAX_STOREY)) return fail('Floor level 1-' + (MAX_STOREY - 1));
   if (t === 'stairs' && (l < 0 || l >= MAX_STOREY)) return fail('Stairs level 0-' + (MAX_STOREY - 1));
   if (t === 'roof' && (l < 1 || l > MAX_STOREY)) return fail('Roof level 1-' + MAX_STOREY);
   if (buildMap.has(buildKey(t, gx, gz, l, d))) return fail('That spot is already built');
+  // v103: a grid slab must not overlap a triangle/rotated slab
+  if (slabCat(t)) {
+    const poly = piecePolygon({ t, gx, gz, l, d });
+    for (const q of buildings) {
+      if (q.l !== l || !slabCat(q.t)) continue;
+      const cats = [slabCat(t), slabCat(q.t)];
+      if (!(cats[0] === cats[1] || (cats.includes('floor') && cats.includes('roof')))) continue;
+      if (polysOverlap(poly, piecePolygon(q))) return fail('That spot is already built');
+    }
+  }
   if (t === 'floor' && pieceAt('roof', gx, gz, l)) return fail('A roof is already there');
   if (t === 'roof' && pieceAt('floor', gx, gz, l)) return fail('A floor is already there');
   const cx = gx * CELL, cz = gz * CELL;
@@ -7313,7 +7520,7 @@ function validatePlacement(t, gx, gz, l, d, ignoreCost) {
   }
   const baseY = supportBaseY(t, gx, gz, l, d);
   if (baseY === null) {
-    return fail(t === 'wall' || t === 'window' || t === 'door' ? 'Needs a foundation/floor edge or wall below' :
+    return fail(isEdgeType(t) ? 'Needs a foundation/floor edge or wall below' :
       t === 'floor' ? 'Needs one wall below' :
       t === 'stairs' ? 'Needs a foundation/floor under the stairs' :
       t === 'roof' ? 'Needs walls below (at least 2 sides)' : 'No support');
@@ -7321,7 +7528,7 @@ function validatePlacement(t, gx, gz, l, d, ignoreCost) {
   // do not build through the player
   const surfY = baseY + l * STOREY;
   const px = player.position.x, pz = player.position.z, py = player.position.y;
-  if (t === 'wall' || t === 'window' || t === 'door') {
+  if (isEdgeType(t)) {
     const ex = d === 1 ? cx + CELL / 2 : cx, ez = d === 2 ? cz + CELL / 2 : cz;
     const along = d === 1 ? Math.abs(pz - cz) : Math.abs(px - cx);
     const across = d === 1 ? Math.abs(px - ex) : Math.abs(pz - ez);
@@ -7336,14 +7543,86 @@ function validatePlacement(t, gx, gz, l, d, ignoreCost) {
     return fail('Need ' + costText(BUILD_DEFS[t].cost));
   return { ok: true, baseY, reason: '' };
 }
-function addPiece(t, gx, gz, l, d, baseY, open, free) {
-  if (t === 'wall' || t === 'window' || t === 'door') {
+// v103 socket pieces: triangle slabs and squares snapped onto a
+// triangle side. Candidates share a full 3 m edge with an existing
+// slab of the same category/level; standalone triangles may also
+// start a honeycomb on open ground (foundation) or on a wall edge.
+function socketCandidates(t, l, aimX, aimZ) {
+  const cat = slabCat(t), out = [];
+  for (const q of buildings) {
+    if (q.l !== l || slabCat(q.t) !== cat) continue;
+    if (!isTri(t) && !isTri(q.t)) continue; // squares only socket onto triangles
+    const poly = piecePolygon(q), [qcx, qcz] = pieceCenter(q);
+    for (let i = 0; i < poly.length; i++) {
+      const [x1, z1] = poly[i], [x2, z2] = poly[(i + 1) % poly.length];
+      const mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
+      let nx = mx - qcx, nz = mz - qcz;
+      const nl = Math.hypot(nx, nz); nx /= nl; nz /= nl;
+      const cx = mx + nx * (isTri(t) ? TRI_IN : CELL / 2);
+      const cz = mz + nz * (isTri(t) ? TRI_IN : CELL / 2);
+      out.push({ cx, cz, rot: Math.atan2(-nx, -nz), baseY: q.baseY, neighbor: q,
+        dist: Math.hypot(cx - aimX, cz - aimZ) });
+    }
+  }
+  return out.sort((a, b) => a.dist - b.dist);
+}
+function validateSocketPlacement(t, cx, cz, rot, l, neighbor, ignoreCost) {
+  const fail = reason => ({ ok: false, reason });
+  if (buildings.length >= MAX_PIECES) return fail('Building limit reached (' + MAX_PIECES + ' pieces)');
+  if ((t === 'triFoundation' || t === 'foundation') && l !== 0) return fail('Foundation goes on the ground');
+  if ((t === 'triFloor' || t === 'floor') && (l < 1 || l >= MAX_STOREY)) return fail('Floor level 1-' + (MAX_STOREY - 1));
+  if ((t === 'triRoof' || t === 'roof') && (l < 1 || l > MAX_STOREY)) return fail('Roof level 1-' + MAX_STOREY);
+  const fake = { t, gx: Math.round(cx / CELL), gz: Math.round(cz / CELL), l, d: 0, cx, cz, rot };
+  if (buildMap.has(pieceKey(fake))) return fail('That spot is already built');
+  const poly = piecePolygon(fake);
+  for (const q of buildings) {
+    if (q.l !== l || !slabCat(q.t)) continue;
+    const cats = [slabCat(t), slabCat(q.t)];
+    if (!(cats[0] === cats[1] || (cats.includes('floor') && cats.includes('roof')))) continue;
+    if (polysOverlap(poly, piecePolygon(q))) return fail('That spot is already built');
+  }
+  let baseY = neighbor ? neighbor.baseY : null;
+  if (baseY === null && slabCat(t) === 'foundation') {
+    let hi = -99, lo = 99;
+    for (const [x, z] of [...poly, [cx, cz]]) {
+      const h = terrainH(x, z); hi = Math.max(hi, h); lo = Math.min(lo, h);
+    }
+    if (lo < -3.4) return fail('Water too deep for stone pillars');
+    if (hi - lo > 6.2) return fail('Ground too steep even for stone pillars');
+    baseY = Math.round((hi + 0.22) * 4) / 4;
+    for (const n of nodes)
+      if (n.alive && n.collR && polyContains(poly, n.x, n.z))
+        return fail('Clear the ' + n.name.toLowerCase() + ' first');
+  }
+  if (baseY === null && slabCat(t) !== 'foundation') {
+    // wall below the base edge (axis-aligned triangle) can carry it
+    const gx = Math.round(cx / CELL), gz = Math.round(cz / CELL);
+    for (let dir = 0; dir < 4 && baseY === null; dir++) {
+      const w = edgePiece(gx, gz, l - 1, dir);
+      if (w && (w.t === 'wall' || w.t === 'window' || w.t === 'door')) baseY = w.baseY;
+    }
+    if (baseY === null)
+      return fail(slabCat(t) === 'floor' ? 'Snap it to a floor edge (or a wall below)'
+        : 'Snap it to a roof edge (or a wall below)');
+  }
+  const surfY = baseY + l * STOREY;
+  if (polyContains(poly, player.position.x, player.position.z) &&
+      player.position.y > surfY - 2.2 && player.position.y < surfY + 0.4)
+    return fail('You are standing in the way');
+  if (!ignoreCost && !canAfford(BUILD_DEFS[t].cost))
+    return fail('Need ' + costText(BUILD_DEFS[t].cost));
+  return { ok: true, baseY, reason: '' };
+}
+function addPiece(t, gx, gz, l, d, baseY, open, free, cx, cz, rot, hp) {
+  if (isEdgeType(t)) {
     if (d === 0) { gz -= 1; d = 2; }
     if (d === 3) { gx -= 1; d = 1; }
   }
-  const p = { t, gx, gz, l, d: d || 0, baseY, open: !!open, group: null, doorPivot: null, doorAnim: open ? 1 : 0 };
+  const p = { t, gx, gz, l, d: d || 0, baseY, open: !!open, group: null, doorPivot: null,
+    doorAnim: open ? 1 : 0, cx: cx ?? null, cz: cz ?? null, rot: rot || 0,
+    hp: hp !== undefined && hp !== null ? hp : (PIECE_HP[t] || null) };
   buildings.push(p);
-  buildMap.set(buildKey(t, gx, gz, l, p.d), p);
+  buildMap.set(pieceKey(p), p);
   rebuildPieceMesh(p);
   if (t === 'roof') rebuildRoofsAround(gx, gz, l);
   if (t === 'stairs') refreshOpeningAbove(gx, gz, l);   // floor/roof above becomes a hatch
@@ -7354,7 +7633,7 @@ function removePiece(p, refund) {
   if (i < 0) return false; // v88: stale target cannot refund twice
   buildings.splice(i, 1);
   p._camFaded = false; camFadedPieces.delete(p);
-  buildMap.delete(buildKey(p.t, p.gx, p.gz, p.l, p.d));
+  buildMap.delete(pieceKey(p));
   if (p.group) scene.remove(p.group);
   if (refund) {
     const back = {};
@@ -7365,15 +7644,32 @@ function removePiece(p, refund) {
   if (p.t === 'stairs') refreshOpeningAbove(p.gx, p.gz, p.l);  // hatch closes back to solid
   return true;
 }
+function socketSupportOk(q) {
+  if (slabCat(q.t) === 'foundation') return true;
+  if (sharedEdgeNeighbor(q)) return true;
+  const gx = Math.round((q.cx ?? q.gx * CELL) / CELL), gz = Math.round((q.cz ?? q.gz * CELL) / CELL);
+  for (let dir = 0; dir < 4; dir++) {
+    const w = edgePiece(gx, gz, q.l - 1, dir);
+    if (w && (w.t === 'wall' || w.t === 'window' || w.t === 'door')) return true;
+  }
+  return false;
+}
 function canDemolish(p) {
   // block if anything else would lose its support
-  const key = buildKey(p.t, p.gx, p.gz, p.l, p.d);
+  const key = pieceKey(p);
   buildMap.delete(key);
+  const idx = buildings.indexOf(p);
+  if (idx >= 0) buildings.splice(idx, 1);
   let ok = true;
   for (const q of buildings) {
-    if (q === p || q.t === 'foundation') continue;
-    if (supportBaseY(q.t, q.gx, q.gz, q.l, q.d) === null) { ok = false; break; }
+    if (q.t === 'foundation' || q.t === 'triFoundation') continue;
+    const supported = (q.cx !== null && q.cx !== undefined) || isTri(q.t)
+      ? socketSupportOk(q)
+      : supportBaseY(q.t, q.gx, q.gz, q.l, q.d) !== null ||
+        (slabCat(q.t) && sharedEdgeNeighbor(q) !== null);
+    if (!supported) { ok = false; break; }
   }
+  if (idx >= 0) buildings.splice(idx, 0, p);
   buildMap.set(key, p);
   return ok;
 }
@@ -7392,6 +7688,15 @@ function groundHeightAt(x, z, maxY) {
   // is applied by the caller through maxY)
   if (inCaveXZ(x, z)) return CAVE.y; // v90 cave floor
   let best = terrainH(x, z);
+  // v103 triangle / rotated slabs are walkable like squares
+  for (const p of buildings) {
+    if (!slabCat(p.t) || (p.cx === null || p.cx === undefined)) continue;
+    const [pcx, pcz] = pieceCenter(p);
+    if (Math.abs(pcx - x) > 3.4 || Math.abs(pcz - z) > 3.4) continue;
+    if (!polyContains(piecePolygon(p), x, z)) continue;
+    const top = p.baseY + p.l * STOREY + (slabCat(p.t) === 'roof' ? 0.55 : 0);
+    if (top <= maxY && top > best) best = top;
+  }
   const gx = Math.round(x / CELL), gz = Math.round(z / CELL);
   for (let l = 0; l <= MAX_STOREY; l++) {
     const slab = l === 0 ? pieceAt('foundation', gx, gz, 0)
@@ -7447,6 +7752,12 @@ function playerStorey() {
   // storey the player is standing on, for default build level
   const gx = Math.round(player.position.x / CELL), gz = Math.round(player.position.z / CELL);
   let best = 0, bestD = 1e9;
+  for (const p of buildings) {
+    if (!slabCat(p.t) || p.cx === null || p.cx === undefined) continue;
+    if (!polyContains(piecePolygon(p), player.position.x, player.position.z)) continue;
+    const dd = Math.abs(player.position.y - (p.baseY + p.l * STOREY));
+    if (dd < bestD) { bestD = dd; best = p.l; }
+  }
   for (let l = 0; l <= MAX_STOREY; l++) {
     const slab = surfacePiece(gx, gz, l) || pieceAt('roof', gx, gz, l);
     if (slab) {
@@ -7471,13 +7782,14 @@ function wallSegment(p) {
 }
 function resolveBuildingCollisions(pos, radius, feetY) {
   resolvePillarCollisions(pos, radius, feetY); // v80 open pillar columns
+  resolveSocketSlabCollisions(pos, radius, feetY); // v103 triangles
   const gx = Math.round(pos.x / CELL), gz = Math.round(pos.z / CELL);
   for (let ax = gx - 1; ax <= gx + 1; ax++) for (let az = gz - 1; az <= gz + 1; az++) {
     for (let l = 0; l < MAX_STOREY; l++) {
       for (const d of [1, 2]) {
         const p = edgePiece(ax, az, l, d);
         if (!p) continue;
-        if (p.t === 'door' && p.open) continue;
+        if ((p.t === 'door' || p.t === 'gate') && p.open) continue;
         const y0 = p.baseY + l * STOREY;
         if (feetY > y0 + STOREY - 0.35 || feetY < y0 - 1.75) continue;
         const s = wallSegment(p);
@@ -7531,13 +7843,39 @@ function resolveBuildingCollisions(pos, radius, feetY) {
     }
   }
 }
+function resolveSocketSlabCollisions(pos, radius, feetY) {
+  for (const p of buildings) {
+    if (!slabCat(p.t) || p.cx === null || p.cx === undefined) continue;
+    if (slabCat(p.t) === 'roof') continue;
+    const [pcx, pcz] = pieceCenter(p);
+    if (Math.abs(pcx - pos.x) > 4 || Math.abs(pcz - pos.z) > 4) continue;
+    const top = p.baseY + p.l * STOREY;
+    const lowY = slabCat(p.t) === 'floor' ? top - 1.75 : top - STOREY - 0.4;
+    if (feetY > top - 0.65 || feetY < lowY) continue;
+    const poly = piecePolygon(p);
+    if (polyContains(poly, pos.x, pos.z)) continue;
+    for (let i = 0; i < poly.length; i++) {
+      const [x1, z1] = poly[i], [x2, z2] = poly[(i + 1) % poly.length];
+      const dx = x2 - x1, dz = z2 - z1, len2 = dx * dx + dz * dz;
+      const tt = clamp(((pos.x - x1) * dx + (pos.z - z1) * dz) / len2, 0, 1);
+      const qx = x1 + dx * tt, qz = z1 + dz * tt;
+      let ox = pos.x - qx, oz = pos.z - qz;
+      const d2 = ox * ox + oz * oz;
+      if (d2 < radius * radius && d2 > 0.000001) {
+        const dd = Math.sqrt(d2);
+        pos.x = qx + ox / dd * radius;
+        pos.z = qz + oz / dd * radius;
+      }
+    }
+  }
+}
 function lineBlockedByBuilding(x1, z1, x2, z2, feetY) {
   // does a wall / closed door / window cross the segment at this height?
   const mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
   const reach = Math.hypot(x2 - x1, z2 - z1) / 2 + CELL;
   for (const p of buildings) {
-    if (p.t !== 'wall' && p.t !== 'window' && p.t !== 'door') continue;
-    if (p.t === 'door' && p.open) continue;
+    if (!isEdgeType(p.t)) continue;
+    if ((p.t === 'door' || p.t === 'gate') && p.open) continue;
     const y0 = p.baseY + p.l * STOREY;
     if (feetY > y0 + STOREY - 0.35 || feetY < y0 - 1.75) continue;
     const s = wallSegment(p);
@@ -7554,7 +7892,7 @@ function lineBlockedByBuilding(x1, z1, x2, z2, feetY) {
 function nearestDoor(maxD = 2.7) {
   let best = null, bestD = maxD;
   for (const p of buildings) {
-    if (p.t !== 'door') continue;
+    if (p.t !== 'door' && p.t !== 'gate') continue;
     const s = wallSegment(p);
     const mx = (s.x1 + s.x2) / 2, mz = (s.z1 + s.z2) / 2;
     const y0 = p.baseY + p.l * STOREY;
@@ -7567,7 +7905,7 @@ function nearestDoor(maxD = 2.7) {
 function toggleDoor(p) {
   p.open = !p.open;
   SFX.click();
-  toast(p.open ? 'Door opened' : 'Door closed');
+  toast((p.t === 'gate' ? 'Gate ' : 'Door ') + (p.open ? 'opened' : 'closed'));
   save();
 }
 
@@ -7628,9 +7966,8 @@ function petHouseSupport(x, z, level, b) {
     let baseY = null;
     for (const [px, pz] of pts) {
       const gx = Math.round(px / CELL), gz = Math.round(pz / CELL);
-      const slab = pieceAt('floor', gx, gz, level);
-      if (!slab || Math.abs(px - gx * CELL) > CELL / 2 || Math.abs(pz - gz * CELL) > CELL / 2 ||
-          inOpening(slab, px, pz))
+      const slab = slabAtPoint(px, pz, level, 'floor');
+      if (!slab || inOpening(slab, px, pz))
         return { reason: 'Needs a floor under the whole house (Level +/-)' };
       if (baseY === null) baseY = slab.baseY;
       else if (Math.abs(slab.baseY - baseY) > 0.01)
@@ -7653,9 +7990,8 @@ function petHouseSupport(x, z, level, b) {
   }
   let foundBaseY = null, foundCount = 0;
   for (const [px, pz] of pts) {
-    const gx = Math.round(px / CELL), gz = Math.round(pz / CELL);
-    const slab = pieceAt('foundation', gx, gz, 0);
-    if (slab && Math.abs(px - gx * CELL) <= CELL / 2 && Math.abs(pz - gz * CELL) <= CELL / 2) {
+    const slab = slabAtPoint(px, pz, 0, 'foundation');
+    if (slab) {
       foundCount++;
       if (foundBaseY === null) foundBaseY = slab.baseY;
       else if (Math.abs(slab.baseY - foundBaseY) > 0.01)
@@ -8079,14 +8415,15 @@ function startBuild(type) {
     dir: type === 'stairs' || type === 'bed' || type === 'bag'
         ? ((Math.round(state.yaw / (Math.PI / 2)) % 4) + 4) % 4 :
       isGhostType(type) ? petHouseStartDir() : 2,
-    level: type === 'foundation' ? 0 : type === 'roof' ? Math.min(storey + 1, MAX_STOREY) :
-      type === 'floor' ? Math.max(1, storey + 1) :
+    level: (type === 'foundation' || type === 'triFoundation') ? 0 :
+      (type === 'roof' || type === 'triRoof') ? Math.min(storey + 1, MAX_STOREY) :
+      (type === 'floor' || type === 'triFloor') ? Math.max(1, storey + 1) :
       isGhostType(type) ? Math.min(storey, MAX_STOREY - 1) : storey,
     offX: 0, offZ: 0, cellX: null, cellZ: null, aimX: null, aimZ: null, aimT: 0,
     petOffX: 0, petOffZ: 0, petCellX: null, petCellZ: null, petX: 0, petZ: 0, demolishPetHouse: false, demolishCollector: false, collectorRef: null, demolishProp: null,
     moveChest: pendingMoveChest && pendingMoveChest.type === type ? pendingMoveChest : null, // v95
     confirmDemolish: false, confirmKey: '', // v100 Are you sure? gate
-    candX: null, candZ: null, candSince: 0, lastCellAt: 0, valid: false, reason: '', piece: null, baseY: 0
+    candX: null, candZ: null, candSince: 0, lastCellAt: 0, valid: false, reason: '', piece: null, baseY: 0, socket: null
   };
   pendingMoveChest = null; // consumed above (or stale)
   closeChest();
@@ -8114,7 +8451,7 @@ function demolishTargetKey() {
       state.pet.house[1].toFixed(2);
   if (buildMode.piece) {
     const p = buildMode.piece;
-    return 'piece:' + p.t + ':' + p.gx + ':' + p.gz + ':' + p.l + ':' + p.d;
+    return 'piece:' + pieceKey(p);
   }
   return '';
 }
@@ -8198,8 +8535,8 @@ function nearestPieceToDemolish() {
   const fz = player.position.z + Math.cos(state.yaw) * 3.2;
   let best = null, bestD = 4.6;
   for (const p of buildings) {
-    let px = p.gx * CELL, pz = p.gz * CELL;
-    if (p.t === 'wall' || p.t === 'window' || p.t === 'door') {
+    let [px, pz] = pieceCenter(p);
+    if (isEdgeType(p.t)) {
       const s = wallSegment(p); px = (s.x1 + s.x2) / 2; pz = (s.z1 + s.z2) / 2;
     }
     const py = p.baseY + p.l * STOREY + (p.t === 'foundation' || p.t === 'floor' ? 0 : 1.4);
@@ -8224,8 +8561,8 @@ function updateBuildGhost(force) {
     if (p) {
       const fx = player.position.x + Math.sin(state.yaw) * 3.2;
       const fz = player.position.z + Math.cos(state.yaw) * 3.2;
-      let px = p.gx * CELL, pz = p.gz * CELL;
-      if (p.t === 'wall' || p.t === 'window' || p.t === 'door') {
+      let [px, pz] = pieceCenter(p);
+      if (isEdgeType(p.t)) {
         const seg = wallSegment(p); px = (seg.x1 + seg.x2) / 2; pz = (seg.z1 + seg.z2) / 2;
       }
       const py = p.baseY + p.l * STOREY + (p.t === 'foundation' || p.t === 'floor' ? 0 : 1.4);
@@ -8300,16 +8637,18 @@ function updateBuildGhost(force) {
       demolishHi.rotation.y = 0;
     } else if (p) {
       demolishHi.visible = true;
-      const isEdge = p.t === 'wall' || p.t === 'window' || p.t === 'door';
+      const isEdge = isEdgeType(p.t);
       const s = isEdge ? wallSegment(p) : null;
+      const [pcx, pcz] = pieceCenter(p);
+      const slab = !!slabCat(p.t);
       demolishHi.position.set(
-        isEdge ? (s.x1 + s.x2) / 2 : p.gx * CELL,
-        p.baseY + p.l * STOREY + (p.t === 'foundation' || p.t === 'floor' ? 0.1 : 1.5),
-        isEdge ? (s.z1 + s.z2) / 2 : p.gz * CELL);
+        isEdge ? (s.x1 + s.x2) / 2 : pcx,
+        p.baseY + p.l * STOREY + (slab ? 0.1 : (p.t === 'fence' || p.t === 'gate') ? 0.65 : 1.5),
+        isEdge ? (s.z1 + s.z2) / 2 : pcz);
       demolishHi.scale.set(isEdge && p.d === 1 ? 0.5 : CELL + 0.15,
-        p.t === 'foundation' || p.t === 'floor' ? 0.7 : STOREY,
-        isEdge && p.d === 2 ? 0.5 : CELL + 0.15);
-      demolishHi.rotation.y = 0;
+        slab ? 0.7 : (p.t === 'fence' || p.t === 'gate') ? 1.4 : STOREY,
+        isEdge && p.d === 2 ? 0.5 : (isTri(p.t) ? TRI_H + 0.15 : CELL + 0.15));
+      demolishHi.rotation.y = p.rot || 0;
     } else demolishHi.visible = false;
     label.textContent = buildMode.demolishProp
       ? 'Demolish ' + (PROP_DEFS[buildMode.demolishProp.type].chest
@@ -8421,8 +8760,59 @@ function updateBuildGhost(force) {
   }
   const [gx, gz] = buildTargetCell();
   const t = buildMode.type, l = buildMode.level;
+  // v103 socket ghost: triangles snap to slab edges; square slabs
+  // snap onto a triangle side when aimed at one (honeycomb).
+  buildMode.socket = null;
+  if (slabCat(t)) {
+    const aimX = gx * CELL, aimZ = gz * CELL;
+    const cands = socketCandidates(t, l, aimX, aimZ);
+    let sock = null;
+    if (isTri(t)) {
+      // Rotate prefers an apex direction; arrows move the aim cell
+      const pref = [[0, -1], [1, 0], [0, 1], [-1, 0]][buildMode.dir % 4];
+      let bestScore = 1e9;
+      for (const c of cands) {
+        if (c.dist > 5.2) continue;
+        const apex = [-Math.sin(c.rot), -Math.cos(c.rot)];
+        const score = c.dist + (1 - (apex[0] * pref[0] + apex[1] * pref[1])) * 1.4;
+        if (score < bestScore) { bestScore = score; sock = c; }
+      }
+      if (!sock) {
+        // standalone triangle at the aim cell, apex by Rotate
+        const rot = Math.atan2(-pref[0], -pref[1]);
+        sock = { cx: aimX, cz: aimZ, rot, baseY: null, neighbor: null, dist: 0 };
+      }
+    } else if (cands.length && cands[0].dist < 1.9) {
+      sock = cands[0];
+    }
+    if (sock) {
+      const v = validateSocketPlacement(t, sock.cx, sock.cz, sock.rot, l, sock.neighbor);
+      buildMode.socket = sock;
+      buildMode.gx = Math.round(sock.cx / CELL); buildMode.gz = Math.round(sock.cz / CELL);
+      buildMode.canonDir = buildMode.dir;
+      buildMode.valid = v.ok; buildMode.reason = v.reason || '';
+      buildMode.baseY = v.baseY !== undefined ? v.baseY : (sock.baseY ?? terrainH(sock.cx, sock.cz));
+      const key = ['sock', t, sock.cx.toFixed(2), sock.cz.toFixed(2), l, sock.rot.toFixed(3), v.ok].join(':');
+      if (force || key !== ghostKey) {
+        ghostKey = key;
+        if (ghostGroup) scene.remove(ghostGroup);
+        const fake = { t, gx: buildMode.gx, gz: buildMode.gz, l, d: 0,
+          baseY: buildMode.baseY, open: false, doorPivot: null,
+          cx: sock.cx, cz: sock.cz, rot: sock.rot };
+        ghostGroup = makePieceMesh(fake, v.ok ? BMAT.ghostOk : BMAT.ghostBad);
+        ghostGroup.traverse(o => { o.castShadow = false; o.receiveShadow = false; });
+        scene.add(ghostGroup);
+      }
+      label.textContent = BUILD_DEFS[t].label + ' · level ' + l + ' · ' + costText(BUILD_DEFS[t].cost) +
+        (sock.neighbor ? ' · snapped to edge' : '') +
+        (buildMode.reason ? ' — ' + buildMode.reason : '');
+      placeBtn.textContent = 'Place';
+      placeBtn.disabled = !v.ok;
+      return;
+    }
+  }
   let d = buildMode.dir;
-  if (t === 'wall' || t === 'window' || t === 'door') {
+  if (isEdgeType(t)) {
     // canonicalize for validation/mesh
     let cgx = gx, cgz = gz;
     if (d === 0) { cgz -= 1; d = 2; }
@@ -8521,7 +8911,7 @@ function confirmBuild() {
     if (refundNew > freeSlots()) { toast('No room for the refunded materials — free a slot first'); return; }
     if (!removePiece(p, true)) { toast('Nothing to demolish'); updateBuildGhost(true); return; }
     SFX.craft();
-    burst(p.gx * CELL, p.baseY + p.l * STOREY + 1, p.gz * CELL, 0xc9a06a, 20, 2.4);
+    { const [bcx, bcz] = pieceCenter(p); burst(bcx, p.baseY + p.l * STOREY + 1, bcz, 0xc9a06a, 20, 2.4); }
     toast(BUILD_DEFS[p.t].label + ' demolished — half materials back');
     refreshHUD(); save(); updateBuildGhost(true);
     return;
@@ -8592,6 +8982,19 @@ function confirmBuild() {
     return;
   }
   const t = buildMode.type;
+  if (buildMode.socket) {
+    const sock = buildMode.socket;
+    const v = validateSocketPlacement(t, sock.cx, sock.cz, sock.rot, buildMode.level, sock.neighbor);
+    if (!v.ok) { toast(v.reason); updateBuildGhost(true); return; }
+    payCost(BUILD_DEFS[t].cost, -1);
+    const p = addPiece(t, Math.round(sock.cx / CELL), Math.round(sock.cz / CELL),
+      buildMode.level, 0, v.baseY, false, false, sock.cx, sock.cz, sock.rot);
+    SFX.firePlace();
+    burst(sock.cx, p.baseY + p.l * STOREY + 0.8, sock.cz, 0xe8b45a, 16, 2.0);
+    toast(BUILD_DEFS[t].label + ' placed' + (sock.neighbor ? ' — honeycomb grows' : ''));
+    refreshHUD(); save(); updateBuildGhost(true);
+    return;
+  }
   const v = validatePlacement(t, buildMode.gx, buildMode.gz, buildMode.level, buildMode.canonDir);
   if (!v.ok) { toast(v.reason); return; }
   payCost(BUILD_DEFS[t].cost, -1);
@@ -8654,19 +9057,24 @@ function rotateBuild() {
 }
 function levelBuild(delta) {
   if (!buildMode || buildMode.demolish) return;
-  const max = buildMode.type === 'roof' ? MAX_STOREY : MAX_STOREY - 1;
-  buildMode.level = clamp(buildMode.level + delta, buildMode.type === 'floor' || buildMode.type === 'roof' ? 1 : 0, max);
+  const max = (buildMode.type === 'roof' || buildMode.type === 'triRoof') ? MAX_STOREY : MAX_STOREY - 1;
+  buildMode.level = clamp(buildMode.level + delta, ['floor', 'roof', 'triFloor', 'triRoof'].includes(buildMode.type) ? 1 : 0, max);
   updateBuildGhost(true);
 }
 function serializeBuildings() {
-  return buildings.map(p => [p.t, p.gx, p.gz, p.l, p.d, Math.round(p.baseY * 100) / 100, p.open ? 1 : 0]);
+  // v103 appends cx/cz/rot/hp; old rows simply lack them
+  return buildings.map(p => [p.t, p.gx, p.gz, p.l, p.d, Math.round(p.baseY * 100) / 100, p.open ? 1 : 0,
+    p.cx === null || p.cx === undefined ? null : Math.round(p.cx * 1000) / 1000,
+    p.cz === null || p.cz === undefined ? null : Math.round(p.cz * 1000) / 1000,
+    Math.round((p.rot || 0) * 1000) / 1000, p.hp ?? null]);
 }
 function loadBuildings(list) {
   for (const row of list || []) {
-    const [t, gx, gz, l, d, baseY, open] = row;
+    const [t, gx, gz, l, d, baseY, open, cx, cz, rot, hp] = row;
     if (!BUILD_DEFS[t]) continue;
-    if (buildMap.has(buildKey(t, gx, gz, l, d))) continue;
-    addPiece(t, gx, gz, l, d, baseY, !!open, true);
+    const fake = { t, gx, gz, l, d: d || 0, cx: cx ?? null, cz: cz ?? null, rot: rot || 0 };
+    if (buildMap.has(pieceKey(fake))) continue;
+    addPiece(t, gx, gz, l, d, baseY, !!open, true, cx ?? null, cz ?? null, rot || 0, hp ?? null);
   }
   // roofs/openings depend on neighbours: rebuild once all are in
   for (const p of buildings) if (p.t === 'roof' || p.t === 'floor') rebuildPieceMesh(p);
@@ -9716,7 +10124,9 @@ function refreshHUD(popType) {
   }
   $('buildFire').disabled = state.inv.wood < 5 || state.inv.stone < 3;
   for (const [id, type] of [['buildFoundation','foundation'],['buildWall','wall'],['buildWindow','window'],
-      ['buildDoor','door'],['buildFloor','floor'],['buildStairs','stairs'],['buildRoof','roof']])
+      ['buildDoor','door'],['buildFloor','floor'],['buildStairs','stairs'],['buildRoof','roof'],
+      ['buildTriFoundation','triFoundation'],['buildTriFloor','triFloor'],['buildTriRoof','triRoof'],
+      ['buildFence','fence'],['buildGate','gate']])
     // v100: always openable -- the ghost shows the cost/reason, and
     // the placement bar's Demolish button must stay reachable even
     // with empty pockets (demolishing is how you get materials back)
@@ -10232,7 +10642,9 @@ $('buildBag').addEventListener('click', buildSleepingBag);
 $('craftBed').addEventListener('click', buildBed);
 $('buildBed').addEventListener('click', buildBed);
 for (const [id, type] of [['buildFoundation','foundation'],['buildWall','wall'],['buildWindow','window'],
-    ['buildDoor','door'],['buildFloor','floor'],['buildStairs','stairs'],['buildRoof','roof']])
+    ['buildDoor','door'],['buildFloor','floor'],['buildStairs','stairs'],['buildRoof','roof'],
+    ['buildTriFoundation','triFoundation'],['buildTriFloor','triFloor'],['buildTriRoof','triRoof'],
+    ['buildFence','fence'],['buildGate','gate']])
   $(id).addEventListener('click', () => startBuild(type));
 bindBtn('buildPlace', () => confirmBuild());
 bindBtn('buildDemolishMode', () => {
@@ -11834,7 +12246,7 @@ function spawnGnome() {
   const x = land.x + (Math.random() - 0.5) * 4, z = land.z + (Math.random() - 0.5) * 4;
   const a = spawnAnimal('gnome', { x, z, h: terrainH(x, z) });
   a.mode = 'raid'; a.loot = {}; a.aggroT = 0; a.thinkT = Math.random() * 0.5;
-  a.targetNode = null; a.targetAnimal = null; a.swingCd = 0; a.raidLeave = false;
+  a.targetNode = null; a.targetAnimal = null; a.targetPiece = null; a.swingCd = 0; a.raidLeave = false;
   a.yaw = Math.atan2(-x, -z); // head inland
   a.group.rotation.y = a.yaw;
   SFX.animalCall('gnome', x, z, false);
@@ -11848,6 +12260,47 @@ function gnomeGain(a, type, n) {
   if (!a.loot) a.loot = {};
   if (gnomeLootTotal(a) >= 70) return; // sack full
   a.loot[type] = (a.loot[type] || 0) + n;
+}
+// v103: gnomes break the base too (Maa) -- fence/gate/door/window/
+// wall pieces have health; a honeycomb triangle ring + fence is the
+// extra protection layer they must chew through first. Only pieces
+// whose loss orphans nothing are targeted (canDemolish), so a raid
+// cannot leave a floating roof.
+function gnomePickBasePiece(a) {
+  const g = a.group;
+  let best = null, bestD = 75;
+  for (const p of buildings) {
+    if (!PIECE_HP[p.t] || p.l > 0) continue;
+    if (p.t === 'gate' && p.open) continue;
+    const seg = wallSegment(p);
+    const mx = (seg.x1 + seg.x2) / 2, mz = (seg.z1 + seg.z2) / 2;
+    const d = Math.hypot(mx - g.position.x, mz - g.position.z);
+    if (d < bestD && canDemolish(p)) { bestD = d; best = p; }
+  }
+  return best ? { piece: best, dist: bestD } : null;
+}
+let gnomeBaseWarnT = -99;
+function gnomeDamagePiece(a, p, dmg) {
+  if (!buildings.includes(p)) return false;
+  p.hp = (p.hp ?? PIECE_HP[p.t]) - dmg;
+  const seg = wallSegment(p);
+  const mx = (seg.x1 + seg.x2) / 2, mz = (seg.z1 + seg.z2) / 2;
+  const my = p.baseY + p.l * STOREY + 0.8;
+  burst(mx, my, mz, 0xc9a06a, 10, 1.9);
+  if (Math.hypot(mx - player.position.x, mz - player.position.z) < 34) SFX.chop(mx, mz);
+  if (elapsed > gnomeBaseWarnT) {
+    gnomeBaseWarnT = elapsed + 12;
+    toast('The gnomes are breaking your ' + BUILD_DEFS[p.t].label.toLowerCase() + '!');
+  }
+  if (p.hp <= 0) {
+    removePiece(p, false); // no refund: the gnomes smashed it
+    burst(mx, my, mz, 0xa9743f, 26, 2.8);
+    toast('A gnome broke your ' + BUILD_DEFS[p.t].label.toLowerCase() + '!');
+    gnomeGain(a, 'wood', 2);
+    save(); refreshHUD();
+    return true;
+  }
+  return false;
 }
 function gnomePickTarget(a) {
   const g = a.group;
@@ -11869,6 +12322,12 @@ function gnomePickTarget(a) {
   if (bestAnimal && bestAnimalD < bestNodeD * 0.85 + 6) {
     a.targetAnimal = bestAnimal; a.targetNode = null;
   } else { a.targetNode = bestNode; a.targetAnimal = null; }
+  // v103: about half the raid goes for the base itself
+  a.targetPiece = null;
+  const base = gnomePickBasePiece(a);
+  if (base && ((a.phase * 7.13) % 1) < 0.55 && base.dist < 70) {
+    a.targetPiece = base.piece; a.targetNode = null; a.targetAnimal = null;
+  }
 }
 function gnomeThink(a, dt, distP, dxp, dzp) {
   // returns [speed, moving]; sets a.yaw / a.mode. Runs inside
@@ -11892,6 +12351,11 @@ function gnomeThink(a, dt, distP, dxp, dzp) {
     a.yaw = Math.atan2(dxp, dzp);
     const blocked = player.position.y - g.position.y > 1.35 ||
       lineBlockedByBuilding(g.position.x, g.position.z, player.position.x, player.position.z, g.position.y);
+    if (blocked && distP < 16) {
+      // v103: you are behind a wall/fence -- they break through it
+      const base = gnomePickBasePiece(a);
+      if (base && base.dist < 6) { a.targetPiece = base.piece; a.aggroT = 0; }
+    }
     if (distP > a.def.r + 0.95 || blocked) return [a.def.chase, true];
     if (a.attackCd <= 0) {
       a.attackCd = 1.1; a.attackAnimT = 0.55;
@@ -11910,7 +12374,8 @@ function gnomeThink(a, dt, distP, dxp, dzp) {
     a.thinkT = 0.45 + Math.random() * 0.5;
     if ((a.targetNode && !a.targetNode.alive) ||
         (a.targetAnimal && !a.targetAnimal.alive) ||
-        (!a.targetNode && !a.targetAnimal)) gnomePickTarget(a);
+        (a.targetPiece && !buildings.includes(a.targetPiece)) ||
+        (!a.targetNode && !a.targetAnimal && !a.targetPiece)) gnomePickTarget(a);
     // grab loose loot lying at their feet into the sack
     for (let i = lootDrops.length - 1; i >= 0; i--) {
       const l = lootDrops[i];
@@ -11921,6 +12386,27 @@ function gnomeThink(a, dt, distP, dxp, dzp) {
         scene.remove(l.mesh); lootDrops.splice(i, 1);
       }
     }
+  }
+  const piece = a.targetPiece;
+  if (piece && buildings.includes(piece)) {
+    a.mode = 'raid';
+    const seg = wallSegment(piece);
+    const mx = (seg.x1 + seg.x2) / 2, mz = (seg.z1 + seg.z2) / 2;
+    const pdx = mx - g.position.x, pdz = mz - g.position.z;
+    const pd = Math.hypot(pdx, pdz);
+    a.yaw = Math.atan2(pdx, pdz);
+    // stand off the segment itself, not just its midpoint
+    const dxs = seg.x2 - seg.x1, dzs = seg.z2 - seg.z1;
+    const tt = clamp(((g.position.x - seg.x1) * dxs + (g.position.z - seg.z1) * dzs) /
+      (dxs * dxs + dzs * dzs), 0, 1);
+    const segD = Math.hypot(g.position.x - (seg.x1 + dxs * tt),
+      g.position.z - (seg.z1 + dzs * tt));
+    if (segD > 1.05) return [a.def.chase * 0.92, true];
+    if (a.swingCd <= 0) {
+      a.swingCd = 0.95; a.attackAnimT = 0.55;
+      if (gnomeDamagePiece(a, piece, 4)) { a.targetPiece = null; a.thinkT = 0; }
+    }
+    return [0, false];
   }
   const prey = a.targetAnimal;
   if (prey && prey.alive) {
@@ -13021,6 +13507,14 @@ function nextWeatherKind() {
 // player stays dry; a stair hatch overhead does not count as cover.
 function shelteredAt(x, z, y) {
   if (inCaveXZ(x, z)) return true; // v90: dry underground
+  // v103 triangle/rotated roof or floor overhead keeps you dry
+  for (const p of buildings) {
+    if (!slabCat(p.t) || slabCat(p.t) === 'foundation') continue;
+    if (p.cx === null || p.cx === undefined) continue;
+    const [pcx, pcz] = pieceCenter(p);
+    if (Math.abs(pcx - x) > 3.4 || Math.abs(pcz - z) > 3.4) continue;
+    if (p.baseY + p.l * STOREY > y + 1.65 && polyContains(piecePolygon(p), x, z)) return true;
+  }
   const gx = Math.round(x / CELL), gz = Math.round(z / CELL);
   if (Math.abs(x - gx * CELL) > CELL / 2 || Math.abs(z - gz * CELL) > CELL / 2) return false;
   for (let l = 0; l <= MAX_STOREY; l++) {
@@ -16157,8 +16651,23 @@ function cameraBoomLimit(fromX, fromZ, toX, toZ) {
 // wall never fills the screen, and pieces are restored as soon as
 // they stop blocking. First person / preview restore everything.
 function pieceCamBounds(p) {
-  const cx = p.gx * CELL, cz = p.gz * CELL, surfY = p.baseY + p.l * STOREY;
-  if (p.t === 'wall' || p.t === 'window' || p.t === 'door') {
+  const [cx, cz] = pieceCenter(p), surfY = p.baseY + p.l * STOREY;
+  if (slabCat(p.t) && p.cx !== null && p.cx !== undefined) {
+    const poly = piecePolygon(p);
+    const xs = poly.map(v => v[0]), zs = poly.map(v => v[1]);
+    const cat = slabCat(p.t);
+    return { minX: Math.min(...xs) - 0.15, maxX: Math.max(...xs) + 0.15,
+      minY: surfY - (cat === 'foundation' ? 0.46 : 0.05),
+      maxY: surfY + (cat === 'roof' ? 1.25 : 0),
+      minZ: Math.min(...zs) - 0.15, maxZ: Math.max(...zs) + 0.15 };
+  }
+  if (p.t === 'fence' || p.t === 'gate') {
+    const seg = wallSegment(p), t = 0.17;
+    return { minX: Math.min(seg.x1, seg.x2) - t, maxX: Math.max(seg.x1, seg.x2) + t,
+      minY: surfY, maxY: surfY + 1.45,
+      minZ: Math.min(seg.z1, seg.z2) - t, maxZ: Math.max(seg.z1, seg.z2) + t };
+  }
+  if (isEdgeType(p.t)) {
     const seg = wallSegment(p), t = 0.17; // wall thickness + battens/posts
     return { minX: Math.min(seg.x1, seg.x2) - t, maxX: Math.max(seg.x1, seg.x2) + t,
       minY: surfY, maxY: surfY + STOREY,
@@ -16211,7 +16720,7 @@ function buildingCameraHit(a, b) {
   let best = null;
   const len = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
   for (const p of buildings) {
-    if (Math.abs(p.gx * CELL - a.x) > 11 || Math.abs(p.gz * CELL - a.z) > 11) continue;
+    { const [pcx, pcz] = pieceCenter(p); if (Math.abs(pcx - a.x) > 11 || Math.abs(pcz - a.z) > 11) continue; }
     const hit = pieceCamHit(p, a, b);
     if (hit && (!best || hit.t < best.t)) best = hit;
   }
@@ -16259,7 +16768,7 @@ function updateCameraOcclusion(camPos, aimPos, enabled) {
   const want = new Set();
   const segLen = Math.hypot(aimPos.x - camPos.x, aimPos.y - camPos.y, aimPos.z - camPos.z);
   for (const p of buildings) {
-    const cx = p.gx * CELL, cz = p.gz * CELL;
+    const [cx, cz] = pieceCenter(p);
     if (Math.abs(cx - aimPos.x) > 10 || Math.abs(cz - aimPos.z) > 10) continue;
     const box = pieceCamBounds(p);
     if (!box) continue;
@@ -17028,7 +17537,7 @@ function animate() {
       prompt.innerHTML = 'Feed ' + state.pet.name + ' raw meat (' + Math.round(state.pet.hunger) + ') &mdash; <b>USE</b>';
       prompt.style.display = 'block';
     } else if (doorNear) {
-      prompt.innerHTML = (doorNear.open ? 'Close door' : 'Open door') + ' &mdash; <b>USE</b>';
+      prompt.innerHTML = (doorNear.open ? 'Close ' : 'Open ') + (doorNear.t === 'gate' ? 'gate' : 'door') + ' &mdash; <b>USE</b>';
       prompt.style.display = 'block';
     } else if (nearestCorpse()) {
       prompt.innerHTML = 'Loot your corpse &mdash; <b>USE</b>';
@@ -17189,7 +17698,7 @@ function animate() {
   if (!(started && !paused) && !state.dead) updateGlb(dt, false, false, true);
   updateBuildGhost();
   for (const p of buildings) {
-    if (p.t !== 'door' || !p.doorPivot) continue;
+    if ((p.t !== 'door' && p.t !== 'gate') || !p.doorPivot) continue;
     p.doorAnim += ((p.open ? 1 : 0) - p.doorAnim) * Math.min(1, dt * 7);
     p.doorPivot.rotation.y = -1.85 * p.doorAnim;
   }
@@ -17495,7 +18004,7 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   chestDisplayName, setChestName, sanitizeChestName, chestNameTexture,
   seedItem, seedCount, CRAFT_CATEGORIES, openCraftCategory,
   get openCraftCat() { return openCraftCat; },
-  demolishTargetKey, syncBuildBarButtons,
+  demolishTargetKey, syncBuildBarButtons, isTri, slabCat, piecePolygon, polyContains, polysOverlap, slabAtPoint, sharedEdgeNeighbor, socketCandidates, validateSocketPlacement, pieceCenter, pieceKey, PIECE_HP, gnomeDamagePiece, gnomePickBasePiece,
   get openChestRef() { return openChestRef; },
   CROP_DEFS, CROP_KEYS, MAX_PLOTS, sanitizePlotSlots, makePlotMesh, placePlot, nearestPlot, plotRipeCount, plotPromptText, plantCrop, waterPlot, harvestPlot, updateFarming, openFarm, closeFarm, renderFarmPanel, buildPlot, cookCrop, eatCrop,
   get openFarmRef() { return openFarmRef; },
