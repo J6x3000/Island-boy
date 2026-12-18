@@ -401,7 +401,7 @@
   <h2>Build</h2>
   <div class="sub">Pick a piece, then aim with the ghost preview and press Place. Arrow pad nudges one grid step in the direction the arrow points on screen (hold to keep moving); movement stays normal while building. Bases can rise 10 storeys: foundation, walls with doors and windows, stairs, floors, roof. A floor or roof above stairs automatically gets a stair opening. A sleeping bag or bed sets your respawn point. Every placed item — campfire, furnace, workbench, anvil, bed, sleeping bag, dog/cat house, rainwater collector, storage chest, garden plot and furniture (table, chair, rug, fireplace, armchair) — uses the same ghost, arrows, Rotate, Level and Place/Cancel, indoors or outdoors. The red <b>Demolish</b> button in the placement bar removes pieces and placed items for half materials back (it asks Are you sure? first); you can open a ghost even without the materials, so Demolish is always reachable.</div>
   <button class="recipe" id="buildFoundation"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="4" rx="1" fill="#8a653c"/><rect x="5" y="13" width="14" height="7" fill="#8d9299"/></svg><span><b>Foundation</b><small>6 wood + 4 stone — level base; on steep banks or over water it stands on stone pillars</small></span></button>
-  <button class="recipe" id="buildWall"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" fill="#9a7448"/><path d="M4 9 H20 M4 14 H20" stroke="#6e4a2c" stroke-width="1.6"/></svg><span><b>Wall</b><small>6 wood — on a foundation/floor edge, stack up to 10 storeys</small></span></button>
+  <button class="recipe" id="buildWall"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" fill="#9a7448"/><path d="M4 9 H20 M4 14 H20" stroke="#6e4a2c" stroke-width="1.6"/></svg><span><b>Wall</b><small>6 wood — on a foundation/floor edge or a free triangle edge, stack up to 10 storeys</small></span></button>
   <button class="recipe" id="buildWindow"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" fill="#9a7448"/><rect x="8.5" y="8" width="7" height="7" fill="#bfe0e8"/><path d="M12 8 V15 M8.5 11.5 H15.5" stroke="#6e4a2c" stroke-width="1.4"/></svg><span><b>Window Wall</b><small>5 wood + 2 stone — see-through, light comes in, blocks movement</small></span></button>
   <button class="recipe" id="buildDoor"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" fill="#9a7448"/><rect x="9" y="7" width="6" height="14" fill="#7d5533"/><circle cx="13.8" cy="14" r="1" fill="#e8b45a"/></svg><span><b>Door</b><small>6 wood + 2 fiber — open/close with USE; closed door keeps animals out</small></span></button>
   <button class="recipe" id="buildFloor"><svg viewBox="0 0 24 24"><polygon points="12,4 21,9 12,14 3,9" fill="#8a653c"/><polygon points="3,9 12,14 12,18 3,13" fill="#75522f"/><polygon points="21,9 12,14 12,18 21,13" fill="#6e4a2c"/></svg><span><b>Floor</b><small>8 wood — ceiling of one storey, floor of the next; auto stair opening</small></span></button>
@@ -522,7 +522,7 @@
   <p><b>Pet models:</b> Dog by Polyfork (https://polyfork.dev/asset/dog-base) and Cat by Polyfork (https://polyfork.dev/asset/cat-option-b-base), CC BY 4.0, modified (welded, smooth normals, keyframe resample, attribute quantization); breed coats are painted onto the model surface in code.</p>
   <p><b>Dragon model:</b> Red fire dragon by Polyfork (https://polyfork.dev/asset/red-fire-dragon-base), CC BY 4.0, modified (welded, smooth normals, keyframe resample, attribute quantization, Walk clip pruned; occasional wing stretch and rainbow breath are in code). Scaled to about 9 m nose-to-tail and 7 m tall, wings folded while it walks.</p>
   <p><b>Craft &amp; build:</b> the Craft menu is grouped into <b>categories</b> (Tools, Stations &amp; Metal, Light &amp; Fire, Food &amp; Water, Clothes/Armor/Healing, Home &amp; Storage, Farming) — tap a category and its recipes drop down. Stone axe, torch, Lantern Helmet (2 metal bars + 2 low-grade fuel + 4 fiber; hands-free light, refill with 1 fuel), campfire, fiber clothing (shirt +2 armor, pants +2, hat +1 — each piece also keeps you warmer at night), and a sleeping bag or bed to set your respawn point. Starting a new game opens character customization automatically; change your look later from the pause menu (Character). Your island autosaves as you play.</p>
-  <p><b>Building:</b> Build menu (B) — foundation, wall, window wall, door, floor, stairs and roof, up to <b>10 storeys</b> tall. A ghost preview shows where the piece goes (green = can place); press <b>Place</b> to confirm. The arrow pad nudges the ghost one grid step in the screen direction of the arrow, whatever way the camera faces (hold to repeat slowly), Rotate turns walls/stairs and the pet house, Level +/- aims at higher storeys, and you keep moving, turning and sprinting normally while building. Walls stand on foundation/floor edges, a floor needs just one wall below, roofs need walls below, and adjacent roofs join into one unified roof. On a steep bank, across the stream, on a pond edge or over the shore a foundation stands on open <b>stone pillars</b> down to the ground or riverbed, so the river keeps flowing underneath — you can wade between the pillars, and the deck stays level with its neighbours. Stairs climb through a <b>stair opening</b> that automatically appears in the floor or roof above them (and closes again if you demolish the stairs). Doors open/close with USE — a closed door keeps animals, even trip-hostile ones, outside. Demolish lives in the <b>placement bar</b>: while any ghost is up, tap the red <b>Demolish</b> button, face the piece or item, tap Demolish and confirm <b>Are you sure?</b> — it refunds half the materials but refuses to remove pieces that hold others up, a smelting furnace, a non-empty chest or a planted plot. Inside a house the third-person camera pulls in close, and any wall, floor or roof that would block your view of yourself fades out until it no longer does. <b>Every placeable item</b> — campfire, furnace, workbench, anvil, bed, sleeping bag, pet house, rainwater collector, chest, garden plot and furniture — is placed the same way: a green/red ghost with the reason on the build bar, arrow pad nudges in 0.5 m steps, Rotate turns it, Level +/- aims at another floor, Place confirms (cost is charged only then) and Cancel charges nothing. A workbench must stand wholly on a foundation or floor. Choosing bed, sleeping bag or pet house again moves it. <b>Triangles (Rust-style):</b> Triangle Foundation / Floor / Roof are equilateral with the same 3 m side as a square — aim the ghost at any slab edge and it snaps on flush, and a square slab aimed at a triangle side snaps onto it too, so you can grow a honeycomb ring around your base as an extra protection layer. Rotate prefers an apex direction, arrows move the aim. <b>Fence and Gate</b> use the same ghost: fence stands on bare ground or a foundation/floor edge, the gate opens/closes with USE. Gnomes now also attack your base — fence, gate, doors, windows and walls have health and break if left undefended, so a fence + honeycomb ring buys you time.</p>
+  <p><b>Building:</b> Build menu (B) — foundation, wall, window wall, door, floor, stairs and roof, up to <b>10 storeys</b> tall. A ghost preview shows where the piece goes (green = can place); press <b>Place</b> to confirm. The arrow pad nudges the ghost one grid step in the screen direction of the arrow, whatever way the camera faces (hold to repeat slowly), Rotate turns walls/stairs and the pet house, Level +/- aims at higher storeys, and you keep moving, turning and sprinting normally while building. Walls stand on foundation/floor edges, a floor needs just one wall below, roofs need walls below, and adjacent roofs join into one unified roof. On a steep bank, across the stream, on a pond edge or over the shore a foundation stands on open <b>stone pillars</b> down to the ground or riverbed, so the river keeps flowing underneath — you can wade between the pillars, and the deck stays level with its neighbours. Stairs climb through a <b>stair opening</b> that automatically appears in the floor or roof above them (and closes again if you demolish the stairs). Doors open/close with USE — a closed door keeps animals, even trip-hostile ones, outside. Demolish lives in the <b>placement bar</b>: while any ghost is up, tap the red <b>Demolish</b> button, face the piece or item, tap Demolish and confirm <b>Are you sure?</b> — it refunds half the materials but refuses to remove pieces that hold others up, a smelting furnace, a non-empty chest or a planted plot. Inside a house the third-person camera pulls in close, and any wall, floor or roof that would block your view of yourself fades out until it no longer does. <b>Every placeable item</b> — campfire, furnace, workbench, anvil, bed, sleeping bag, pet house, rainwater collector, chest, garden plot and furniture — is placed the same way: a green/red ghost with the reason on the build bar, arrow pad nudges in 0.5 m steps, Rotate turns it, Level +/- aims at another floor, Place confirms (cost is charged only then) and Cancel charges nothing. A workbench must stand wholly on a foundation or floor. Choosing bed, sleeping bag or pet house again moves it. <b>Triangles (Rust-style):</b> Triangle Foundation / Floor / Roof are equilateral with the same 3 m side as a square — aim the ghost at any slab edge and it snaps on flush, and a square slab aimed at a triangle side snaps onto it too, so you can grow a honeycomb ring around your base as an extra protection layer. Rotate prefers an apex direction, arrows move the aim. <b>Walls, window walls and doors also snap onto the free edges of triangle foundations/floors</b> (Rotate chooses which side, arrows move the aim, Level stacks them on the wall below), so a base can be designed around triangles and honeycomb rings — a closed triangle house with a roof and closed door shelters you like a square one. <b>Fence and Gate</b> use the same ghost: fence stands on bare ground or a foundation/floor edge, the gate opens/closes with USE. Gnomes now also attack your base — fence, gate, doors, windows and walls have health and break if left undefended, so a fence + honeycomb ring buys you time.</p>
   <p><b>Death &amp; respawn:</b> if your health hits zero you die — there is no auto-respawn. Choose where to wake: your bed (10 s, keep items), your sleeping bag (30 s, keep items), or the beach (20 s, but everything you carried stays on your corpse where you fell — walk back and loot it with USE). Your look, worn clothes and armor stay with you either way.</p>
   <p id="glbDiag"><b>Character:</b> loading…</p>
   <button class="closeBtn" id="helpClose">Close</button>
@@ -649,10 +649,10 @@
   show('Loading island…', 6);
 })();
 </script>
-<script src="assets-textures.js?v=103" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
+<script src="assets-textures.js?v=104" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
 <script type="module" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load game engine')">
 import * as THREE from 'three';
-const BUILD_VERSION = 103;
+const BUILD_VERSION = 104;
 const bootStage = (text, pct) => { try { window.__ibBoot && window.__ibBoot.stage(text, pct); } catch (e) {} };
 const bootYield = async (text, pct) => {
   bootStage(text, pct);
@@ -6824,6 +6824,152 @@ function surfacePiece(gx, gz, l) {
   if (l === 0) return pieceAt('foundation', gx, gz, 0);
   return pieceAt('floor', gx, gz, l);
 }
+// v104 walls on triangle edges (Maa): a wall/window/door snapped to
+// a free edge of a triangle (or rotated-square) foundation/floor is
+// a socket edge piece -- cx/cz is the edge midpoint, rot turns the
+// usual 3 m wall mesh along the edge. Same save row as v103 socket
+// slabs (cx/cz/rot/hp appended), so old saves load unchanged and a
+// socket wall stacks, collides, shelters and breaks like a grid wall.
+function isSocketEdge(p) {
+  return !!p && p.cx !== null && p.cx !== undefined &&
+    (p.t === 'wall' || p.t === 'window' || p.t === 'door');
+}
+function segFromEndpoints(x1, z1, x2, z2) {
+  // canonical endpoint order, so the same edge always keys the same
+  if (x2 < x1 - 1e-9 || (Math.abs(x2 - x1) < 1e-9 && z2 < z1)) {
+    const tx = x1, tz = z1; x1 = x2; z1 = z2; x2 = tx; z2 = tz;
+  }
+  return { x1, z1, x2, z2, cx: (x1 + x2) / 2, cz: (z1 + z2) / 2,
+    rot: Math.atan2(-(z2 - z1), x2 - x1) };
+}
+function segEndpoints(cx, cz, rot) {
+  const dx = Math.cos(rot) * CELL / 2, dz = -Math.sin(rot) * CELL / 2;
+  return [cx - dx, cz - dz, cx + dx, cz + dz];
+}
+function segMatches(x1, z1, x2, z2, s) {
+  const near = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz) < 0.06;
+  return (near(x1, z1, s.x1, s.z1) && near(x2, z2, s.x2, s.z2)) ||
+         (near(x1, z1, s.x2, s.z2) && near(x2, z2, s.x1, s.z1));
+}
+function edgePieceOnSegment(x1, z1, x2, z2, l) {
+  for (const p of buildings) {
+    if (p.l !== l || !isEdgeType(p.t)) continue;
+    if (segMatches(x1, z1, x2, z2, wallSegment(p))) return p;
+  }
+  return null;
+}
+function slabSharingEdge(q, x1, z1, x2, z2) {
+  const cat = slabCat(q.t);
+  for (const o of buildings) {
+    if (o === q || o.l !== q.l || slabCat(o.t) !== cat) continue;
+    const poly = piecePolygon(o);
+    for (let i = 0; i < poly.length; i++) {
+      const [ax, az] = poly[i], [bx, bz] = poly[(i + 1) % poly.length];
+      if (segMatches(x1, z1, x2, z2, { x1: ax, z1: az, x2: bx, z2: bz })) return o;
+    }
+  }
+  return null;
+}
+function wallBelowSlab(q) {
+  // a wall/window/door under any edge of slab q (grid or socket)
+  const poly = piecePolygon(q);
+  for (let i = 0; i < poly.length; i++) {
+    const [x1, z1] = poly[i], [x2, z2] = poly[(i + 1) % poly.length];
+    const w = edgePieceOnSegment(x1, z1, x2, z2, q.l - 1);
+    if (w && (w.t === 'wall' || w.t === 'window' || w.t === 'door')) return w;
+  }
+  return null;
+}
+function socketWallCandidates(l, aimX, aimZ) {
+  const cat = l === 0 ? 'foundation' : 'floor';
+  const byKey = new Map();
+  const add = (seg, baseY, neighbor, nx, nz) => {
+    const key = seg.cx.toFixed(2) + ',' + seg.cz.toFixed(2) + ',' + seg.rot.toFixed(3);
+    if (byKey.has(key)) return;
+    byKey.set(key, { cx: seg.cx, cz: seg.cz, rot: seg.rot, baseY, neighbor,
+      normal: [nx, nz], dist: Math.hypot(seg.cx - aimX, seg.cz - aimZ) });
+  };
+  for (const q of buildings) {
+    if (q.l !== l || slabCat(q.t) !== cat) continue;
+    if (q.cx === null || q.cx === undefined) continue; // grid edges keep the grid ghost
+    const poly = piecePolygon(q), [qcx, qcz] = pieceCenter(q);
+    for (let i = 0; i < poly.length; i++) {
+      const [x1, z1] = poly[i], [x2, z2] = poly[(i + 1) % poly.length];
+      if (slabSharingEdge(q, x1, z1, x2, z2)) continue; // free edges only
+      const seg = segFromEndpoints(x1, z1, x2, z2);
+      let nx = seg.cx - qcx, nz = seg.cz - qcz;
+      const nl = Math.hypot(nx, nz) || 1;
+      add(seg, q.baseY, q, nx / nl, nz / nl);
+    }
+  }
+  if (l > 0) for (const p of buildings) {
+    if (p.l !== l - 1 || !isSocketEdge(p)) continue; // stack on the wall below
+    const s = wallSegment(p);
+    add(segFromEndpoints(s.x1, s.z1, s.x2, s.z2), p.baseY, p,
+      Math.sin(p.rot || 0), Math.cos(p.rot || 0));
+  }
+  return [...byKey.values()].sort((a, b) => a.dist - b.dist);
+}
+function socketWallSupport(cx, cz, rot, l, forPlacement) {
+  // {baseY} if a socket slab edge (free, when placing) or a socket
+  // wall below carries this segment; {shared:true} if the only slab
+  // edge under it is shared with a neighbouring slab
+  const [x1, z1, x2, z2] = segEndpoints(cx, cz, rot);
+  const cat = l === 0 ? 'foundation' : 'floor';
+  let shared = false;
+  for (const q of buildings) {
+    if (q.l !== l || slabCat(q.t) !== cat) continue;
+    if (q.cx === null || q.cx === undefined) continue;
+    const poly = piecePolygon(q);
+    for (let i = 0; i < poly.length; i++) {
+      const [ax, az] = poly[i], [bx, bz] = poly[(i + 1) % poly.length];
+      if (!segMatches(x1, z1, x2, z2, { x1: ax, z1: az, x2: bx, z2: bz })) continue;
+      if (forPlacement && slabSharingEdge(q, ax, az, bx, bz)) { shared = true; continue; }
+      return { baseY: q.baseY };
+    }
+  }
+  if (l > 0) {
+    const below = edgePieceOnSegment(x1, z1, x2, z2, l - 1);
+    if (below && isSocketEdge(below)) return { baseY: below.baseY };
+  }
+  return shared ? { shared: true } : null;
+}
+function socketWallSupportOk(p) {
+  return !!socketWallSupport(p.cx, p.cz, p.rot || 0, p.l, false);
+}
+function validateSocketWallPlacement(t, cx, cz, rot, l, ignoreCost) {
+  const fail = reason => ({ ok: false, reason });
+  if (buildings.length >= MAX_PIECES) return fail('Building limit reached (' + MAX_PIECES + ' pieces)');
+  if (l < 0 || l >= MAX_STOREY) return fail('Max ' + MAX_STOREY + ' storeys');
+  const [x1, z1, x2, z2] = segEndpoints(cx, cz, rot);
+  if (edgePieceOnSegment(x1, z1, x2, z2, l)) return fail('That spot is already built');
+  for (const p of buildings) {
+    if (p.l !== l || !isEdgeType(p.t)) continue;
+    const s = wallSegment(p);
+    const d1x = x2 - x1, d1z = z2 - z1, d2x = s.x2 - s.x1, d2z = s.z2 - s.z1;
+    const denom = d1x * d2z - d1z * d2x;
+    if (Math.abs(denom) < 1e-9) continue; // parallel: exact match handled above
+    const tt = ((s.x1 - x1) * d2z - (s.z1 - z1) * d2x) / denom;
+    const uu = ((s.x1 - x1) * d1z - (s.z1 - z1) * d1x) / denom;
+    if (tt > 0.03 && tt < 0.97 && uu > 0.03 && uu < 0.97)
+      return fail('That edge crosses another wall');
+  }
+  const support = socketWallSupport(cx, cz, rot, l, true);
+  if (!support || support.baseY === undefined)
+    return fail(support && support.shared
+      ? 'That edge is shared — walls go on free triangle edges'
+      : 'Needs a triangle foundation/floor edge or a wall below');
+  const surfY = support.baseY + l * STOREY;
+  const px = player.position.x, pz = player.position.z;
+  const dx = x2 - x1, dz = z2 - z1;
+  const tt = clamp(((px - x1) * dx + (pz - z1) * dz) / (dx * dx + dz * dz), 0, 1);
+  if (Math.hypot(px - (x1 + dx * tt), pz - (z1 + dz * tt)) < 0.55 &&
+      player.position.y > surfY - 0.4 && player.position.y < surfY + STOREY)
+    return fail('You are standing in the way');
+  if (!ignoreCost && !canAfford(BUILD_DEFS[t].cost))
+    return fail('Need ' + costText(BUILD_DEFS[t].cost));
+  return { ok: true, baseY: support.baseY, reason: '' };
+}
 function costText(cost) {
   const names = { metalBar: 'metal bars', rawMeat: 'raw meat', cookedMeat: 'cooked meat',
     rawFish: 'raw fish', cookedFish: 'cooked fish', shell: 'turtle shell' };
@@ -7089,8 +7235,11 @@ function makePieceMesh(p, ghostMat) {
     // v103 fence/gate on a cell edge, same ghost flow as walls
     const horiz = p.d === 2;
     const sub = new THREE.Group();
-    sub.position.set(horiz ? 0 : CELL / 2, 0, horiz ? CELL / 2 : 0);
-    sub.rotation.y = horiz ? 0 : Math.PI / 2;
+    if (p.cx !== null && p.cx !== undefined) { sub.position.set(0, 0, 0); sub.rotation.y = 0; }
+    else {
+      sub.position.set(horiz ? 0 : CELL / 2, 0, horiz ? CELL / 2 : 0);
+      sub.rotation.y = horiz ? 0 : Math.PI / 2;
+    }
     g.add(sub);
     const H = 1.25;
     for (const px of [-CELL / 2 + 0.09, 0, CELL / 2 - 0.09]) {
@@ -7200,11 +7349,16 @@ function makePieceMesh(p, ghostMat) {
         sub.add(bMesh(BOX(2.14, 0.3, 0.14), M.beam, 0, -0.1, s * (CELL / 2 - 0.07)));
     }
   } else if (p.t === 'wall' || p.t === 'window' || p.t === 'door') {
-    // canonical edge: d=1 east (plane x=+1.5), d=2 south (plane z=+1.5)
+    // canonical edge: d=1 east (plane x=+1.5), d=2 south (plane z=+1.5);
+    // v104 socket wall: group already sits on the triangle edge
+    // midpoint turned along it, so the wall builds around the origin
     const horiz = p.d === 2;
     const sub = new THREE.Group();
-    sub.position.set(horiz ? 0 : CELL / 2, 0, horiz ? CELL / 2 : 0);
-    sub.rotation.y = horiz ? 0 : Math.PI / 2;
+    if (p.cx !== null && p.cx !== undefined) { sub.position.set(0, 0, 0); sub.rotation.y = 0; }
+    else {
+      sub.position.set(horiz ? 0 : CELL / 2, 0, horiz ? CELL / 2 : 0);
+      sub.rotation.y = horiz ? 0 : Math.PI / 2;
+    }
     g.add(sub);
     const W = CELL, H = STOREY, T = 0.18;
     if (p.t === 'wall') {
@@ -7419,6 +7573,11 @@ function supportBaseY(t, gx, gz, l, d) {
   if (isEdgeType(t)) {
     const below = edgePiece(gx, gz, l - 1, d);
     if (l > 0 && below) return below.baseY;
+    if (l > 0) { // v104: stack on a socket wall on the same segment
+      const s = wallSegment({ t, gx, gz, l, d, cx: null, cz: null, rot: 0 });
+      const sw = edgePieceOnSegment(s.x1, s.z1, s.x2, s.z2, l - 1);
+      if (sw && isSocketEdge(sw)) return sw.baseY;
+    }
     // slab on either side of the edge at this level
     const cells = d === 1 ? [[gx, gz], [gx + 1, gz]] : [[gx, gz], [gx, gz + 1]];
     for (const [ax, az] of cells) {
@@ -7441,7 +7600,8 @@ function supportBaseY(t, gx, gz, l, d) {
       const w = edgePiece(gx, gz, l - 1, dir);
       if (w) return w.baseY;
     }
-    return null;
+    const sw = wallBelowSlab({ t, gx, gz, l, d: 0, cx: null, cz: null, rot: 0 });
+    return sw ? sw.baseY : null; // v104: a triangle-edge wall carries it
   }
   if (t === 'stairs') {
     const s = surfacePiece(gx, gz, l);
@@ -7452,6 +7612,14 @@ function supportBaseY(t, gx, gz, l, d) {
     for (let dir = 0; dir < 4; dir++) {
       const w = edgePiece(gx, gz, l - 1, dir);
       if (w) { walls++; baseY = w.baseY; }
+    }
+    { // v104: socket walls under the roof edges count too
+      const poly = piecePolygon({ t, gx, gz, l, d: 0, cx: null, cz: null, rot: 0 });
+      for (let i = 0; i < poly.length; i++) {
+        const [x1, z1] = poly[i], [x2, z2] = poly[(i + 1) % poly.length];
+        const w = edgePieceOnSegment(x1, z1, x2, z2, l - 1);
+        if (w && isSocketEdge(w)) { walls++; baseY = w.baseY; }
+      }
     }
     if (walls >= 2) return baseY;
     if (walls >= 1) {
@@ -7595,12 +7763,10 @@ function validateSocketPlacement(t, cx, cz, rot, l, neighbor, ignoreCost) {
         return fail('Clear the ' + n.name.toLowerCase() + ' first');
   }
   if (baseY === null && slabCat(t) !== 'foundation') {
-    // wall below the base edge (axis-aligned triangle) can carry it
-    const gx = Math.round(cx / CELL), gz = Math.round(cz / CELL);
-    for (let dir = 0; dir < 4 && baseY === null; dir++) {
-      const w = edgePiece(gx, gz, l - 1, dir);
-      if (w && (w.t === 'wall' || w.t === 'window' || w.t === 'door')) baseY = w.baseY;
-    }
+    // v104: a wall below any edge carries it -- grid wall or a wall
+    // standing on a triangle edge (closed triangle house roof/floor)
+    const w = wallBelowSlab(fake);
+    if (w) baseY = w.baseY;
     if (baseY === null)
       return fail(slabCat(t) === 'floor' ? 'Snap it to a floor edge (or a wall below)'
         : 'Snap it to a roof edge (or a wall below)');
@@ -7614,7 +7780,7 @@ function validateSocketPlacement(t, cx, cz, rot, l, neighbor, ignoreCost) {
   return { ok: true, baseY, reason: '' };
 }
 function addPiece(t, gx, gz, l, d, baseY, open, free, cx, cz, rot, hp) {
-  if (isEdgeType(t)) {
+  if (isEdgeType(t) && (cx === null || cx === undefined)) {
     if (d === 0) { gz -= 1; d = 2; }
     if (d === 3) { gx -= 1; d = 1; }
   }
@@ -7647,12 +7813,7 @@ function removePiece(p, refund) {
 function socketSupportOk(q) {
   if (slabCat(q.t) === 'foundation') return true;
   if (sharedEdgeNeighbor(q)) return true;
-  const gx = Math.round((q.cx ?? q.gx * CELL) / CELL), gz = Math.round((q.cz ?? q.gz * CELL) / CELL);
-  for (let dir = 0; dir < 4; dir++) {
-    const w = edgePiece(gx, gz, q.l - 1, dir);
-    if (w && (w.t === 'wall' || w.t === 'window' || w.t === 'door')) return true;
-  }
-  return false;
+  return !!wallBelowSlab(q); // v104 grid or triangle-edge wall below
 }
 function canDemolish(p) {
   // block if anything else would lose its support
@@ -7663,7 +7824,8 @@ function canDemolish(p) {
   let ok = true;
   for (const q of buildings) {
     if (q.t === 'foundation' || q.t === 'triFoundation') continue;
-    const supported = (q.cx !== null && q.cx !== undefined) || isTri(q.t)
+    const supported = isSocketEdge(q) ? socketWallSupportOk(q)
+      : (q.cx !== null && q.cx !== undefined) || isTri(q.t)
       ? socketSupportOk(q)
       : supportBaseY(q.t, q.gx, q.gz, q.l, q.d) !== null ||
         (slabCat(q.t) && sharedEdgeNeighbor(q) !== null);
@@ -7776,6 +7938,10 @@ function playerStorey() {
 
 // ----- wall collision (player + animals) -----
 function wallSegment(p) {
+  if (p.cx !== null && p.cx !== undefined) { // v104 triangle-edge wall
+    const [x1, z1, x2, z2] = segEndpoints(p.cx, p.cz, p.rot || 0);
+    return { x1, z1, x2, z2 };
+  }
   const cx = p.gx * CELL, cz = p.gz * CELL;
   if (p.d === 1) return { x1: cx + CELL / 2, z1: cz - CELL / 2, x2: cx + CELL / 2, z2: cz + CELL / 2 };
   return { x1: cx - CELL / 2, z1: cz + CELL / 2, x2: cx + CELL / 2, z2: cz + CELL / 2 };
@@ -7783,6 +7949,25 @@ function wallSegment(p) {
 function resolveBuildingCollisions(pos, radius, feetY) {
   resolvePillarCollisions(pos, radius, feetY); // v80 open pillar columns
   resolveSocketSlabCollisions(pos, radius, feetY); // v103 triangles
+  for (const p of buildings) { // v104 triangle-edge walls/windows/doors
+    if (!isSocketEdge(p)) continue;
+    if (p.t === 'door' && p.open) continue;
+    if (Math.abs(p.cx - pos.x) > 3.4 || Math.abs(p.cz - pos.z) > 3.4) continue;
+    const y0 = p.baseY + p.l * STOREY;
+    if (feetY > y0 + STOREY - 0.35 || feetY < y0 - 1.75) continue;
+    const s = wallSegment(p);
+    const dx = s.x2 - s.x1, dz = s.z2 - s.z1;
+    const tt = clamp(((pos.x - s.x1) * dx + (pos.z - s.z1) * dz) / (dx * dx + dz * dz), 0, 1);
+    const qx = s.x1 + dx * tt, qz = s.z1 + dz * tt;
+    let ox = pos.x - qx, oz = pos.z - qz;
+    const minD = radius + 0.13, d2 = ox * ox + oz * oz;
+    if (d2 < minD * minD) {
+      let dd = Math.sqrt(d2);
+      if (dd < 0.0001) { ox = Math.sin(p.rot || 0); oz = Math.cos(p.rot || 0); dd = 1; }
+      pos.x = qx + ox / dd * minD;
+      pos.z = qz + oz / dd * minD;
+    }
+  }
   const gx = Math.round(pos.x / CELL), gz = Math.round(pos.z / CELL);
   for (let ax = gx - 1; ax <= gx + 1; ax++) for (let az = gz - 1; az <= gz + 1; az++) {
     for (let l = 0; l < MAX_STOREY; l++) {
@@ -8645,9 +8830,9 @@ function updateBuildGhost(force) {
         isEdge ? (s.x1 + s.x2) / 2 : pcx,
         p.baseY + p.l * STOREY + (slab ? 0.1 : (p.t === 'fence' || p.t === 'gate') ? 0.65 : 1.5),
         isEdge ? (s.z1 + s.z2) / 2 : pcz);
-      demolishHi.scale.set(isEdge && p.d === 1 ? 0.5 : CELL + 0.15,
+      demolishHi.scale.set(isSocketEdge(p) ? CELL + 0.15 : isEdge && p.d === 1 ? 0.5 : CELL + 0.15,
         slab ? 0.7 : (p.t === 'fence' || p.t === 'gate') ? 1.4 : STOREY,
-        isEdge && p.d === 2 ? 0.5 : (isTri(p.t) ? TRI_H + 0.15 : CELL + 0.15));
+        isSocketEdge(p) ? 0.5 : isEdge && p.d === 2 ? 0.5 : (isTri(p.t) ? TRI_H + 0.15 : CELL + 0.15));
       demolishHi.rotation.y = p.rot || 0;
     } else demolishHi.visible = false;
     label.textContent = buildMode.demolishProp
@@ -8760,6 +8945,51 @@ function updateBuildGhost(force) {
   }
   const [gx, gz] = buildTargetCell();
   const t = buildMode.type, l = buildMode.level;
+  // v104 socket wall ghost: wall/window/door snap to a free triangle
+  // edge near the aim; Rotate prefers the side facing that way,
+  // arrows move the aim, Level stacks on the wall below. No socket
+  // edge near the aim falls through to the normal grid wall ghost.
+  buildMode.socket = null;
+  if (t === 'wall' || t === 'window' || t === 'door') {
+    const aimX = (buildMode.aimX ?? gx * CELL) + buildMode.offX * CELL;
+    const aimZ = (buildMode.aimZ ?? gz * CELL) + buildMode.offZ * CELL;
+    const pref = [[0, -1], [1, 0], [0, 1], [-1, 0]][buildMode.dir % 4];
+    let sock = null, bestScore = 1e9;
+    for (const c of socketWallCandidates(l, aimX, aimZ)) {
+      if (c.dist > 2.6) continue;
+      const [ex1, ez1, ex2, ez2] = segEndpoints(c.cx, c.cz, c.rot);
+      const occupied = !!edgePieceOnSegment(ex1, ez1, ex2, ez2, l);
+      // aim dominates; Rotate only breaks the tie at the centre
+      const score = c.dist + (1 - (c.normal[0] * pref[0] + c.normal[1] * pref[1])) * 0.55 +
+        (occupied ? 2.5 : 0);
+      if (score < bestScore) { bestScore = score; sock = c; }
+    }
+    if (sock) {
+      const v = validateSocketWallPlacement(t, sock.cx, sock.cz, sock.rot, l);
+      buildMode.socket = sock;
+      buildMode.gx = Math.round(sock.cx / CELL); buildMode.gz = Math.round(sock.cz / CELL);
+      buildMode.canonDir = 0;
+      buildMode.valid = v.ok; buildMode.reason = v.reason || '';
+      buildMode.baseY = v.baseY !== undefined ? v.baseY : (sock.baseY ?? terrainH(sock.cx, sock.cz));
+      const key = ['sockwall', t, sock.cx.toFixed(2), sock.cz.toFixed(2), l, sock.rot.toFixed(3), v.ok].join(':');
+      if (force || key !== ghostKey) {
+        ghostKey = key;
+        if (ghostGroup) scene.remove(ghostGroup);
+        const fake = { t, gx: buildMode.gx, gz: buildMode.gz, l, d: 0,
+          baseY: buildMode.baseY, open: false, doorPivot: null,
+          cx: sock.cx, cz: sock.cz, rot: sock.rot };
+        ghostGroup = makePieceMesh(fake, v.ok ? BMAT.ghostOk : BMAT.ghostBad);
+        ghostGroup.traverse(o => { o.castShadow = false; o.receiveShadow = false; });
+        scene.add(ghostGroup);
+      }
+      label.textContent = BUILD_DEFS[t].label + ' · level ' + l + ' · ' + costText(BUILD_DEFS[t].cost) +
+        ' · snapped to triangle edge' +
+        (buildMode.reason ? ' — ' + buildMode.reason : '');
+      placeBtn.textContent = 'Place';
+      placeBtn.disabled = !v.ok;
+      return;
+    }
+  }
   // v103 socket ghost: triangles snap to slab edges; square slabs
   // snap onto a triangle side when aimed at one (honeycomb).
   buildMode.socket = null;
@@ -8984,14 +9214,16 @@ function confirmBuild() {
   const t = buildMode.type;
   if (buildMode.socket) {
     const sock = buildMode.socket;
-    const v = validateSocketPlacement(t, sock.cx, sock.cz, sock.rot, buildMode.level, sock.neighbor);
+    const v = (t === 'wall' || t === 'window' || t === 'door')
+      ? validateSocketWallPlacement(t, sock.cx, sock.cz, sock.rot, buildMode.level)
+      : validateSocketPlacement(t, sock.cx, sock.cz, sock.rot, buildMode.level, sock.neighbor);
     if (!v.ok) { toast(v.reason); updateBuildGhost(true); return; }
     payCost(BUILD_DEFS[t].cost, -1);
     const p = addPiece(t, Math.round(sock.cx / CELL), Math.round(sock.cz / CELL),
       buildMode.level, 0, v.baseY, false, false, sock.cx, sock.cz, sock.rot);
     SFX.firePlace();
     burst(sock.cx, p.baseY + p.l * STOREY + 0.8, sock.cz, 0xe8b45a, 16, 2.0);
-    toast(BUILD_DEFS[t].label + ' placed' + (sock.neighbor ? ' — honeycomb grows' : ''));
+    toast(BUILD_DEFS[t].label + ' placed' + (isSocketEdge(p) ? ' — on the triangle edge' : sock.neighbor ? ' — honeycomb grows' : ''));
     refreshHUD(); save(); updateBuildGhost(true);
     return;
   }
@@ -12068,6 +12300,46 @@ function isStalkerNight() { return state.cycle >= DAY_FRAC; }
 function secondsToSunset() { return (DAY_FRAC - state.cycle) * CYCLE_LEN; }
 function aliveStalkers() { return animals.filter(a => a.type === 'stalker' && !a.cave && a.alive); } // v90 cave pack is separate
 function hunterCount() { return aliveStalkers().length; }
+function socketClosedHouse() {
+  // v104: enclosed region over the slab graph -- square and triangle
+  // slabs alike. Flood-fill slabs reachable without crossing a
+  // wall/window/closed door; every boundary edge must be walled
+  // (closed door counts, open door does not), a ceiling must cover
+  // the player, and a closed door must be part of the boundary.
+  const l = playerStorey();
+  const cat = l === 0 ? 'foundation' : 'floor';
+  const start = slabAtPoint(player.position.x, player.position.z, l, cat);
+  if (!start) return false;
+  const ceil = slabAtPoint(player.position.x, player.position.z, l + 1, 'floor') ||
+    slabAtPoint(player.position.x, player.position.z, l + 1, 'roof');
+  if (!ceil) return false;
+  if ((ceil.cx === null || ceil.cx === undefined) &&
+      inOpening(ceil, player.position.x, player.position.z)) return false;
+  const seen = new Set([start]), queue = [start];
+  let closedDoors = 0;
+  while (queue.length) {
+    const q = queue.pop();
+    if (seen.size > 36) return false;
+    const poly = piecePolygon(q);
+    for (let i = 0; i < poly.length; i++) {
+      const [x1, z1] = poly[i], [x2, z2] = poly[(i + 1) % poly.length];
+      const w = edgePieceOnSegment(x1, z1, x2, z2, l);
+      const wall = w && (w.t === 'wall' || w.t === 'window' || w.t === 'door') ? w : null;
+      const nb = slabSharingEdge(q, x1, z1, x2, z2);
+      if (!nb) { // boundary edge must be walled shut
+        if (!wall || (wall.t === 'door' && wall.open)) return false;
+        if (wall.t === 'door') closedDoors++;
+        continue;
+      }
+      if (wall && !(wall.t === 'door' && wall.open)) {
+        if (wall.t === 'door') closedDoors++;
+        continue; // blocked between slabs
+      }
+      if (!seen.has(nb)) { seen.add(nb); queue.push(nb); }
+    }
+  }
+  return closedDoors > 0;
+}
 function playerInClosedHouse() {
   // Enclosed building region at the player's storey: flood-fill the
   // slab cells reachable without crossing a wall/window/closed door.
@@ -12095,7 +12367,7 @@ function playerInClosedHouse() {
       seen.add(nx + ',' + nz); queue.push([nx, nz]);
     }
   }
-  return closedDoors > 0;
+  return closedDoors > 0 || socketClosedHouse(); // v104 triangle houses
 }
 function stalkerProtection() {
   // null = exposed; otherwise why the stalkers cannot reach you
@@ -16706,11 +16978,15 @@ function pieceCamHit(p, a, b) {
   const surfY = p.baseY + p.l * STOREY;
   // real openings do not block: open doorway, window glass, stair hatch
   if (p.t === 'door' && p.open) {
-    const along = p.d === 1 ? Math.abs(hz - p.gz * CELL) : Math.abs(hx - p.gx * CELL);
+    const along = isSocketEdge(p)
+      ? Math.abs((hx - p.cx) * Math.cos(p.rot || 0) - (hz - p.cz) * Math.sin(p.rot || 0))
+      : p.d === 1 ? Math.abs(hz - p.gz * CELL) : Math.abs(hx - p.gx * CELL);
     if (along < 0.55 && hy < surfY + 2.25) return null;
   }
   if (p.t === 'window') {
-    const along = p.d === 1 ? Math.abs(hz - p.gz * CELL) : Math.abs(hx - p.gx * CELL);
+    const along = isSocketEdge(p)
+      ? Math.abs((hx - p.cx) * Math.cos(p.rot || 0) - (hz - p.cz) * Math.sin(p.rot || 0))
+      : p.d === 1 ? Math.abs(hz - p.gz * CELL) : Math.abs(hx - p.gx * CELL);
     if (along < 0.575 && hy > surfY + 1.045 && hy < surfY + 2.195) return null;
   }
   if ((p.t === 'floor' || p.t === 'roof') && inOpening(p, hx, hz)) return null;
@@ -18004,7 +18280,7 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   chestDisplayName, setChestName, sanitizeChestName, chestNameTexture,
   seedItem, seedCount, CRAFT_CATEGORIES, openCraftCategory,
   get openCraftCat() { return openCraftCat; },
-  demolishTargetKey, syncBuildBarButtons, isTri, slabCat, piecePolygon, polyContains, polysOverlap, slabAtPoint, sharedEdgeNeighbor, socketCandidates, validateSocketPlacement, pieceCenter, pieceKey, PIECE_HP, gnomeDamagePiece, gnomePickBasePiece,
+  demolishTargetKey, syncBuildBarButtons, isTri, slabCat, piecePolygon, polyContains, polysOverlap, slabAtPoint, sharedEdgeNeighbor, socketCandidates, validateSocketPlacement, pieceCenter, pieceKey, PIECE_HP, gnomeDamagePiece, gnomePickBasePiece, isSocketEdge, socketWallCandidates, validateSocketWallPlacement, socketWallSupportOk, wallSegment, edgePieceOnSegment, socketClosedHouse,
   get openChestRef() { return openChestRef; },
   CROP_DEFS, CROP_KEYS, MAX_PLOTS, sanitizePlotSlots, makePlotMesh, placePlot, nearestPlot, plotRipeCount, plotPromptText, plantCrop, waterPlot, harvestPlot, updateFarming, openFarm, closeFarm, renderFarmPanel, buildPlot, cookCrop, eatCrop,
   get openFarmRef() { return openFarmRef; },
