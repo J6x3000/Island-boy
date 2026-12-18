@@ -243,3 +243,15 @@ nothing to credit.
 - Cave entrance/interior, crystals, chest and the Ancient
   Greatsword are original procedural code; rock surfaces reuse
   the CC0 Poly Haven mossy-rock texture above.
+
+## v96 -- wolf pack + foxes
+
+- Wolf: "Wolf by Polyfork (https://polyfork.dev/asset/wolf-base),
+  CC BY 4.0", modified (welded, smooth normals, quantized,
+  animations resampled; natural colours kept). The pack leader's
+  silver mane and amber eyes are code-added in game.
+- Fox: "Fox by Polyfork (https://polyfork.dev/asset/fox-base),
+  CC BY 4.0", modified the same way.
+- Both are smooth stylized models, not photorealistic; no free
+  photorealistic rigged wolf/fox with a redistribution-safe
+  licence was found. Credit also shown in the in-game Help.
