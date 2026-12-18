@@ -224,7 +224,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v97 · loading…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v98 · loading…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -492,7 +492,7 @@
     <div id="bootTrack"><div id="bootBar"></div></div>
     <button id="bootRetry" type="button">RELOAD GAME</button>
   </div>
-  <div class="ver" id="titleVer">v97 · loading…</div>
+  <div class="ver" id="titleVer">v98 · loading…</div>
 </div>
 
 <script>
@@ -548,10 +548,10 @@
   show('Loading island…', 6);
 })();
 </script>
-<script src="assets-textures.js?v=97" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
+<script src="assets-textures.js?v=98" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
 <script type="module" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load game engine')">
 import * as THREE from 'three';
-const BUILD_VERSION = 97;
+const BUILD_VERSION = 98;
 const bootStage = (text, pct) => { try { window.__ibBoot && window.__ibBoot.stage(text, pct); } catch (e) {} };
 const bootYield = async (text, pct) => {
   bootStage(text, pct);
@@ -559,6 +559,12 @@ const bootYield = async (text, pct) => {
     new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))),
     new Promise(r => setTimeout(r, 300))]);
 };
+// v98: camera/start globals live at the top, not in the main-loop
+// section -- input handlers, the update-check timer and dragonAnchor
+// can touch them while boot stages are still yielding (TDZ crash).
+// bootDone gates gameplay input until the whole module has run, so a
+// key/tap during loading cannot reach half-initialized systems.
+let camYaw = 0.6, camPitch = 0.27, started = false, bootDone = false;
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -9439,6 +9445,7 @@ const joyBase = $('joyBase'), joyKnob = $('joyKnob');
 let joyCenter = { x: 0, y: 0 };
 let fpPitch = -0.06;
 addEventListener('keydown', e => {
+  if (!bootDone) return; // v98: no gameplay input into half-built world
   if (state.dead) return;
   keys[e.code] = true;
   if (buildMode) {
@@ -9482,6 +9489,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => keys[e.code] = false);
 renderer.domElement.addEventListener('touchstart', e => {
+  if (!bootDone) return; // v98
   for (const t of e.changedTouches) {
     if (lookPreview) { // customization: any preview drag rotates the character
       if (lookId === null) { lookId = t.identifier; lookLast = { x: t.clientX, y: t.clientY }; }
@@ -9498,6 +9506,7 @@ renderer.domElement.addEventListener('touchstart', e => {
   e.preventDefault();
 }, { passive: false });
 renderer.domElement.addEventListener('touchmove', e => {
+  if (!bootDone) return; // v98
   for (const t of e.changedTouches) {
     if (t.identifier === joyId) {
       let dx = t.clientX - joyCenter.x, dy = t.clientY - joyCenter.y;
@@ -9525,9 +9534,9 @@ function touchEnd(e) {
 renderer.domElement.addEventListener('touchend', touchEnd);
 renderer.domElement.addEventListener('touchcancel', touchEnd);
 let mouseDrag = null;
-renderer.domElement.addEventListener('mousedown', e => mouseDrag = { x: e.clientX, y: e.clientY });
+renderer.domElement.addEventListener('mousedown', e => { if (bootDone) mouseDrag = { x: e.clientX, y: e.clientY }; }); // v98
 addEventListener('mousemove', e => {
-  if (!mouseDrag) return;
+  if (!bootDone || !mouseDrag) return; // v98
   if (lookPreview) { lookYawOffset += (e.clientX - mouseDrag.x) * 0.011; mouseDrag = { x: e.clientX, y: e.clientY }; return; }
   camYaw -= (e.clientX - mouseDrag.x) * 0.005;
   if (state.view === 'first') fpPitch = clamp(fpPitch - (e.clientY - mouseDrag.y) * 0.0042, -1.15, 1.15);
@@ -9538,8 +9547,9 @@ addEventListener('mousemove', e => {
 addEventListener('mouseup', () => mouseDrag = null);
 function bindBtn(id, fn) {
   const el = $(id);
-  el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); fn(); }, { passive: false });
-  el.addEventListener('click', fn);
+  const guarded = () => { if (bootDone) fn(); }; // v98: ignore taps while loading
+  el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); guarded(); }, { passive: false });
+  el.addEventListener('click', guarded);
 }
 // Arrow pad: tap = exactly one cell, hold = repeat after 0.45 s then
 // every 0.24 s (calm, no runaway). Pointer events only, click suppressed
@@ -9550,6 +9560,7 @@ function bindHoldBtn(id, fn) {
   const stop = () => { clearTimeout(delay); clearInterval(repeat); delay = repeat = null; };
   el.addEventListener('pointerdown', e => {
     e.preventDefault(); e.stopPropagation();
+    if (!bootDone) return; // v98
     stop(); fn();
     delay = setTimeout(() => { repeat = setInterval(fn, 400); }, 650); // v72 slower hold
   });
@@ -11024,11 +11035,14 @@ function spawnAnimal(type, atPos) {
   const barY = type === 'boss' ? 3.15 : type === 'cow' ? 2.25 : type === 'stalker' ? 2.45 : packLeader ? 1.65 : type === 'wolf' ? 1.3 : type === 'pig' ? 1.2 : type === 'chicken' ? 0.9 : type === 'turtle' ? 0.95 : type === 'fox' ? 0.95 : 0.85;
   bar.position.y = barY;
   if (type === 'boss') bar.scale.setScalar(2.3); // v90: boss bar readable across the chamber
-  if (packLeader) { bar.scale.setScalar(1.45); fg.material.color.set(0xf2b84b); } // v96 gold leader bar
   const bg = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.1),
     new THREE.MeshBasicMaterial({ color: 0x14201e, transparent: true, opacity: 0.72, depthWrite: false }));
   const fg = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.065),
     new THREE.MeshBasicMaterial({ color: 0xe07a63, transparent: true, opacity: 0.95, depthWrite: false }));
+  // v98: gold leader bar AFTER fg exists -- v96 set fg.material.color
+  // before the const fg declaration, so spawning the first wolf threw
+  // "Cannot access 'fg' before initialization" and killed boot.
+  if (packLeader) { bar.scale.setScalar(1.45); fg.material.color.set(0xf2b84b); }
   fg.position.z = 0.005; bar.add(bg); bar.add(fg); bar.visible = false;
   built.group.add(bar);
   const a = {
@@ -14900,7 +14914,7 @@ function updateSunFlare(dt) {
 
 await bootYield('Loading save and character…', 96);
 // ---------- main loop ----------
-let camYaw = 0.6, camPitch = 0.27, started = false;
+// camYaw/camPitch/started/bootDone declared at the top (v98)
 function perfNow() { return performance.now() / 1000; }
 const hadSave = load();
 if (!hadSave) { const sp = spawnPoint(); player.position.copy(sp); }
@@ -15651,6 +15665,7 @@ updateSky(); refreshHUD();
     player.position.z + Math.cos(camYaw) * Math.cos(camPitch) * d);
   camera.lookAt(player.position.x, player.position.y + 1.55, player.position.z);
 }
+bootDone = true; // v98: module fully initialized, input may run
 animate();
 requestAnimationFrame(() => {
   try { window.__ibBoot && window.__ibBoot.ready(); } catch (e) {}
