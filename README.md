@@ -3175,3 +3175,43 @@ camera inside the cave wall, and the torch held the wrong way.
   policy-blocked) -- Maa's Pixel check: title shows loading
   stages then the island, PLAY enables, Continue loads the save,
   animals/Buddy swap from fallback to smooth models, v97 label.
+
+## v98 -- boot TDZ fix (Maa: LOAD FAILED, Cannot access 'fg')
+
+- Root cause: the v96 pack-leader gold health bar set
+  `fg.material.color` before the `const fg` declaration in
+  `spawnAnimal`. Spawning the first wolf during the animals boot
+  stage threw `ReferenceError: Cannot access 'fg' before
+  initialization`, and the v97 boot error handler correctly
+  surfaced it as LOAD FAILED instead of a blank title. The gold
+  bar is now applied after `fg` is created; leader scale/HP/loot
+  unchanged.
+- Boot-order audit (TypeScript AST over the whole module):
+  immediate use-before-initialization, top-level immediate calls
+  transitively referencing later `let`/`const`/`class`
+  declarations, and synchronous callback/IIFE references. The
+  audit found one more latent class: `camYaw`/`camPitch`/`started`
+  were declared in the main-loop section (~line 14903) while
+  touch/mouse handlers, the update-check timer and `dragonAnchor`
+  can touch them during `bootYield` awaits. They now live at the
+  top of the module with a new `bootDone` flag.
+- Gameplay input (keyboard, touch, mouse, bound buttons, hold
+  buttons) is ignored until `bootDone` is set just before
+  `animate()`, so a key/tap during loading cannot reach
+  half-initialized systems and trip the boot error handler.
+  Title/PLAY flow, save format and gameplay are unchanged.
+- `BUILD_VERSION = 98`, labels v98, texture tag `?v=98`, animal
+  bundle requested as `assets-animals.js?v=98` after first frame,
+  `version.json` = 98.
+- Validation: module + both bundles `node --check` OK, 233 IDs
+  no duplicates, no `?v=97` tags. AST audit after the fix:
+  0 immediate TDZ, 0 top-level-call TDZ, 0 sync-callback TDZ.
+  Harness on the real extracted `spawnAnimal`: pack leader spawns
+  with gold bar (scale 1.45, colour 0xf2b84b, 16 HP), second wolf
+  normal bar/10 HP, boss and stalker bars OK; boot stage order
+  14..96 ascending with animal spawn inside the animals stage,
+  `bootDone` set before `animate()`. No in-game screenshot
+  obtained (headless Chrome policy-blocked) -- Maa's Pixel check:
+  title loading stages complete, island appears, PLAY enables,
+  Continue loads the save, wolf pack leader has the gold bar,
+  v98 label.
