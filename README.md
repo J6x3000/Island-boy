@@ -3491,3 +3491,55 @@ camera inside the cave wall, and the torch held the wrong way.
   ghost on ground + foundation, gate USE open/close, demolish
   Are you sure?, gnome raid chewing fence/wall, reload save
   (triangles, fence, piece HP), v103 label.
+
+## v104 walls on triangle edges
+
+- Wall / Window Wall / Door now snap onto the **free edges of
+  triangle foundations and floors** (and rotated-square slabs),
+  not only axis-aligned square edges -- Maa asked for walls on
+  triangles so the base itself can be designed around them. The
+  ghost snaps to the free edge nearest the aim, Rotate chooses
+  which side when aiming at the centre, arrows move the aim,
+  Level +/- stacks the next storey on the wall below. Shared
+  edges (triangle against square/triangle) refuse with a reason;
+  cost only on valid Place, demolish from the placement bar with
+  Are you sure? and half materials back, load-bearing pieces
+  refuse demolish as before.
+- A socket wall is the usual 3 m wall mesh turned along the edge
+  (cx/cz = edge midpoint, rot = edge direction, same save row as
+  v103 socket slabs; old saves load unchanged). It collides,
+  blocks line of sight, opens/closes (door, USE), fades for the
+  indoor camera (window glass and open doorway stay see-through),
+  carries triangle/square floors and roofs above it, and has the
+  same gnome health as a grid wall (wall 120 / window 70 /
+  door 80) -- gnomes pick, chew and break it the same way.
+- A closed triangle house shelters like a square one: enclosed
+  slab region (square + triangle slabs flood-filled over shared
+  edges), every boundary edge walled, ceiling overhead and a
+  closed door in the boundary keeps night stalkers out; an open
+  door breaks the protection. Triangle roof/floor overhead keeps
+  rain off as before.
+- `BUILD_VERSION = 104`, labels v104, texture tag `?v=104`,
+  `version.json` = 104.
+- Validation: module + both bundles `node --check` OK, 304 IDs
+  no duplicates, no `?v=103` tags. Harness on the real extracted
+  building/gnome/camera code 43/43 PASS: shared edge refused,
+  3 free-edge candidates on a triangle, wall/window/door placed
+  on all three edges, duplicate refused, closed wall/door
+  collision + line-of-sight, open door passes, nearestDoor,
+  stacking on the wall below, load-bearing demolish refusal,
+  triRoof carried by triangle-edge walls, rain shelter, closed
+  triangle house protection on/off with the door, camera through
+  window glass/open doorway vs blocked beside them, save
+  roundtrip + no duplicates, gnome picks/damages/breaks a socket
+  wall (repeat no-op), demolish refund exactly once, foundation
+  demolish blocked by its socket wall, honeycomb square+triangle
+  with walls on both free outer edges, grid floor carried by a
+  socket wall. No in-game screenshot obtained (headless Chrome
+  policy-blocked) -- Maa's Pixel check: wall/window/door ghost
+  snap on each triangle side (Rotate at the centre, arrows to
+  move), Place + cost, walk into each, door USE open/close,
+  stack a second storey, triRoof on top, rain/stalker shelter
+  inside a closed triangle house, demolish Are you sure?,
+  gnome raid chewing a triangle-edge wall, reload save, v104
+  label.
