@@ -3347,3 +3347,51 @@ camera inside the cave wall, and the torch held the wrong way.
   category down, ghost-place anything and use the red Demolish
   button + Are you sure? Yes/No, reload save (seeds, chest
   name), v100 label.
+
+## v101 -- furniture and interior (Maa design)
+
+- Table (8 wood + 2 fiber), Chair (5 wood + 2 fiber), Rug
+  (8 fiber), Fireplace (18 stone + 6 wood + 2 fuel) and
+  Armchair (10 wood + 6 fiber + 2 leather) in Craft -> Home &
+  Storage (now 11 recipes) and in Build. All five are ordinary
+  ghost deployables: green/red reason, screen-relative arrows,
+  Rotate, Level +/-, Place/Cancel, cost only on valid Place,
+  demolish from the placement bar with the Are-you-sure confirm
+  for half materials back (single-use refund). Cap 64 pieces.
+- Rug is flat: no collision, furniture and props may stand on
+  it, it may slide under them; rug-on-rug stacking refused.
+  Table/chair/fireplace/armchair are solid (floor-aware).
+- Chair/armchair: USE sits and rests -- health recovers
+  (chair 1.15/s, armchair 1.8/s) and hunger drains at 55%
+  while seated; USE, jump, swing or movement stands up;
+  taking an attack hit stands you up. Sit pose is a procedural
+  overlay (GLB bone overlay + procedural rig), no sit clip.
+- Fireplace burns fuel: built lit with 600 s (10 min), USE
+  adds 1 wood for +180 s up to 900 s. While lit it gives
+  light and warmth, keeps night stalkers off within 6 m like
+  a campfire, holds wolves off, and cooks meat/fish/crops
+  (nearestCookFireDist = campfire or lit fireplace). Burned
+  out: flames/light off, no protection, no cooking until fed.
+- Save: `furniture` array (type/x/z/yaw/y/fuel) autosaves;
+  old saves load with none. Help updated. `BUILD_VERSION =
+  101`, labels v101, texture tag `?v=101`, animal bundle
+  requested as `assets-animals.js?v=101`, `version.json` = 101.
+- Validation: module + both bundles `node --check` OK, 298 IDs
+  no duplicates, no `?v=100` tags. Harness on the real
+  extracted code 29/29 PASS: each furniture ghost one material
+  layer, placement validation, table-on-rug allowed, rug-on-rug
+  refused, overlap refused, placedProps registry, rug walkable
+  vs table solid, nearest seat, sit position, chair/armchair
+  rest rates, stand-up, fireplace lit on place, cooking via
+  fireplace, stalker protection lit vs unlit, add-wood fuel,
+  burn-down and burn-out visual off, unlit cannot cook,
+  demolish half refund exactly once. Static checks 12/12 PASS
+  (Home count, craft/build buttons, listeners, save/load,
+  Help, demolish confirm, version). No in-game screenshot
+  obtained (headless Chrome policy-blocked; live browser not
+  available to this builder) -- Maa's Pixel check: ghost-place
+  all five indoors/outdoors (arrows/Rotate/Level), table on
+  rug, sit on chair and armchair (pose, rest prompt, stand
+  with USE/movement), fireplace light/warmth, cook at it,
+  add wood, night-stalker protection, demolish with Are you
+  sure?, reload save (furniture + fireplace fuel), v101 label.
