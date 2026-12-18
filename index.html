@@ -172,6 +172,12 @@
   #title p { font-size:min(17px,4.2vw); margin:14px 0 26px; color:rgba(238,243,241,.88); max-width:430px; line-height:1.5; text-shadow:0 2px 10px rgba(0,0,0,.6); }
   #playBtn { align-self:flex-start; font-size:18px; font-weight:800; letter-spacing:.1em; padding:16px 58px; border-radius:40px; border:1px solid rgba(143,216,200,.8); background:linear-gradient(160deg,rgba(87,200,180,.5),rgba(38,110,102,.65)); backdrop-filter:blur(10px); color:#fff; font-family:inherit; cursor:pointer; box-shadow:0 14px 36px rgba(0,0,0,.45); }
   #playBtn:active { transform:scale(.96); }
+  #playBtn:disabled { opacity:.55; cursor:wait; }
+  #bootBox { margin-top:18px; width:min(430px,86vw); color:rgba(238,243,241,.9); text-shadow:0 2px 10px rgba(0,0,0,.65); }
+  #bootStatus { font-size:13px; font-weight:750; letter-spacing:.04em; min-height:18px; }
+  #bootTrack { height:6px; margin-top:8px; border-radius:999px; overflow:hidden; background:rgba(255,255,255,.18); }
+  #bootBar { height:100%; width:4%; border-radius:999px; background:linear-gradient(90deg,#57c8b4,#e8b45a); transition:width .35s ease; }
+  #bootRetry { display:none; margin-top:12px; padding:10px 22px; border-radius:999px; border:1px solid rgba(232,180,90,.8); background:rgba(16,28,30,.72); color:#f0c67c; font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; }
   #vignette { position:fixed; inset:0; z-index:5; pointer-events:none; background:radial-gradient(ellipse at center, transparent 56%, rgba(8,18,18,.42) 100%); }
   #sunFlare { position:fixed; left:0; top:0; width:340px; height:340px; margin:-170px 0 0 -170px; z-index:7; pointer-events:none; opacity:0; mix-blend-mode:screen; will-change:transform,opacity;
     background:
@@ -218,7 +224,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v96 · GLB…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v97 · loading…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -469,7 +475,7 @@
   <div class="kicker">A SURVIVAL STORY</div>
   <h1>ISLAND<br><span class="boy">BOY</span></h1>
   <p>Washed up with nothing but your hands. Gather, craft and build — and be somewhere warm when the light goes.</p>
-  <button id="playBtn">PLAY</button>
+  <button id="playBtn" disabled>LOADING…</button>
   <div id="playChoice">
     <button class="titleChoiceBtn" id="continueBtn">CONTINUE</button>
     <button class="titleChoiceBtn secondary" id="newGameBtn">NEW GAME</button>
@@ -481,14 +487,78 @@
       <button class="titleChoiceBtn secondary" id="cancelNewGameBtn">CANCEL</button>
     </div>
   </div>
-  <div class="ver" id="titleVer">v96 · GLB…</div>
+  <div id="bootBox" role="status" aria-live="polite">
+    <div id="bootStatus">Loading island…</div>
+    <div id="bootTrack"><div id="bootBar"></div></div>
+    <button id="bootRetry" type="button">RELOAD GAME</button>
+  </div>
+  <div class="ver" id="titleVer">v97 · loading…</div>
 </div>
 
-<script src="assets-textures.js?v=96"></script>
-<script src="assets-animals.js?v=96"></script>
-<script type="module">
+<script>
+(function () {
+  var startedAt = Date.now(), ready = false, failed = false;
+  var statusEl = document.getElementById('bootStatus');
+  var barEl = document.getElementById('bootBar');
+  var retryEl = document.getElementById('bootRetry');
+  var playEl = document.getElementById('playBtn');
+  function show(text, pct) {
+    if (statusEl) statusEl.textContent = text;
+    if (barEl && typeof pct === 'number') barEl.style.width = Math.max(4, Math.min(100, pct)) + '%';
+  }
+  function fail(message) {
+    if (ready || failed) return;
+    failed = true;
+    show('Loading stopped: ' + String(message || 'unknown error').slice(0, 140), 100);
+    if (retryEl) retryEl.style.display = 'inline-block';
+    if (playEl) { playEl.disabled = true; playEl.textContent = 'LOAD FAILED'; }
+  }
+  if (retryEl) retryEl.addEventListener('click', function () { location.reload(); });
+  window.__ibBoot = {
+    stage: function (text, pct) { if (!ready && !failed) show(text, pct); },
+    ready: function () {
+      ready = true;
+      show('Island ready', 100);
+      if (playEl) { playEl.disabled = false; playEl.textContent = 'PLAY'; }
+      setTimeout(function () { var b = document.getElementById('bootBox'); if (b) b.style.display = 'none'; }, 900);
+    },
+    fail: fail,
+    isReady: function () { return ready; }
+  };
+  window.addEventListener('error', function (e) {
+    var target = e && e.target;
+    if (target && target !== window && target.tagName === 'SCRIPT') {
+      fail('could not load ' + (target.getAttribute('src') || 'game script'));
+    } else if (target && target !== window) {
+      return; // favicon/image resource errors must not kill boot
+    } else if (!ready) {
+      fail((e && (e.message || (e.error && e.error.message))) || 'script error');
+    }
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    if (!ready) fail((e && e.reason && (e.reason.message || e.reason)) || 'loading error');
+  });
+  var watchdog = setInterval(function () {
+    if (ready || failed) { clearInterval(watchdog); return; }
+    var secs = Math.round((Date.now() - startedAt) / 1000);
+    if (secs >= 20 && retryEl) retryEl.style.display = 'inline-block';
+    if (secs >= 20 && statusEl && statusEl.textContent.indexOf('still loading') < 0)
+      statusEl.textContent += ' — still loading (' + secs + 's), slow connection or phone busy';
+  }, 5000);
+  show('Loading island…', 6);
+})();
+</script>
+<script src="assets-textures.js?v=97" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
+<script type="module" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load game engine')">
 import * as THREE from 'three';
-const BUILD_VERSION = 96;
+const BUILD_VERSION = 97;
+const bootStage = (text, pct) => { try { window.__ibBoot && window.__ibBoot.stage(text, pct); } catch (e) {} };
+const bootYield = async (text, pct) => {
+  bootStage(text, pct);
+  await Promise.race([
+    new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))),
+    new Promise(r => setTimeout(r, 300))]);
+};
 // Automatic update check: the fixed game link always gets the newest
 // build. version.json is fetched no-store; on the title screen a newer
 // build reloads once with ?v=<new> (sessionStorage guard prevents loops),
@@ -720,6 +790,7 @@ function clampToCave(pos, r, force) {
   return pos;
 }
 
+await bootYield('Starting 3D engine…', 14);
 // ---------- renderer / scene ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -998,6 +1069,7 @@ scene.add(sky);
 const stars = window.__stars;
 
 const wetUni = { value: 0 }; // v84 wet ground darkening
+await bootYield('Building island terrain…', 28);
 // ---------- terrain ----------
 {
   const SIZE = 264, SEG = 216; // v82: covers the outer ring, ~1.2 m cells
@@ -1327,6 +1399,7 @@ for (const S of STREAMS) { // stream ribbons following the carved channels
   if (headIM.instanceColor) headIM.instanceColor.needsUpdate = true;
   headIM.count = headXf.length; headIM.instanceMatrix.needsUpdate = true; scene.add(headIM);
 }
+await bootYield('Growing trees and plants…', 42);
 // ---------- instanced nature ----------
 const dummy = new THREE.Object3D();
 function makeIM(geo, mat, count, shadow = true) {
@@ -2686,6 +2759,7 @@ const cloudMats = [];
   im.renderOrder = 1; scene.add(im);
 }
 
+await bootYield('Preparing survivor…', 56);
 // ---------- character ----------
 // physical materials: sheen + a whisper of clearcoat reads as skin/hair/
 // cloth under the sky environment; warm sheen fakes subsurface scattering
@@ -4756,6 +4830,34 @@ function glbSetProceduralVisible(v) {
     femaleTopG.visible = !!state.look.gender && !state.clothes.shirt && !state.armor;
   }
 }
+const glbParseQueue = [];
+let glbParseRunning = false;
+function queueGlbParse(job, priority = 0) {
+  // v97: one GLB parse at a time. v96 spawned 32 animals and every
+  // individual called the loader before the species cache was filled,
+  // so the same GLBs were decoded repeatedly and concurrently; on
+  // Maa's Pixel that could stall/OOM the title before first frame.
+  // Character and Buddy jump ahead of wild-animal models.
+  return new Promise((resolve, reject) => {
+    glbParseQueue.push({ job, priority, resolve, reject });
+    glbParseQueue.sort((a, b) => b.priority - a.priority);
+    if (glbParseRunning) return;
+    glbParseRunning = true;
+    (async () => {
+      while (glbParseQueue.length) {
+        const item = glbParseQueue.shift();
+        try { item.resolve(await item.job()); }
+        catch (e) { item.reject(e); }
+        await new Promise(r => setTimeout(r, 0)); // let a frame/input through
+      }
+      glbParseRunning = false;
+    })();
+  });
+}
+function parseGlbWithTimeout(bytes, ms = 9000) {
+  return Promise.race([new GLTFLoader().parseAsync(bytes, ''),
+    new Promise((_, rej) => setTimeout(() => rej(new Error('GLB load timeout')), ms))]);
+}
 async function glbParseTextured(bytes) {
   // Force the loader's TextureLoader (canvas <img> decode) instead of
   // ImageBitmapLoader: the vendored parser picks ImageBitmap whenever
@@ -4767,13 +4869,15 @@ async function glbParseTextured(bytes) {
   try { globalThis.createImageBitmap = undefined; } catch (e) {}
   try {
     return await Promise.race([new GLTFLoader().parseAsync(bytes, ''),
-      new Promise((_, rej) => setTimeout(() => rej(new Error('GLB load timeout')), 20000))]);
+      new Promise((_, rej) => setTimeout(() => rej(new Error('GLB load timeout')), 9000))]);
   } finally {
     try { if (had) globalThis.createImageBitmap = saved; else delete globalThis.createImageBitmap; } catch (e) {}
   }
 }
 async function glbLoad(gender) {
   const key = gender ? 'female' : 'male';
+  if (glbCache[key]) return glbCache[key];
+  return queueGlbParse(async () => {
   if (glbCache[key]) return glbCache[key];
   const bytes = glbBytes(GLB_B64[key]);
   let gltf = null, firstError = null;
@@ -4789,11 +4893,12 @@ async function glbLoad(gender) {
   if (!gltf) {
     // Textureless retry: no ImageBitmap/blob image decode can fail.
     console.warn('GLB textured load failed, retrying textureless:', firstError);
-    gltf = await new GLTFLoader().parseAsync(glbStripTextures(bytes), '');
+    gltf = await parseGlbWithTimeout(glbStripTextures(bytes));
     gltf.userData = { textureless: true };
   }
   glbCache[key] = gltf;
   return gltf;
+  }, 100);
 }
 async function glbEnsure() {
   if (typeof state === 'undefined') return;
@@ -5330,6 +5435,7 @@ function roughnessTexture(size, painter, repeat = 1) {
   for (const m of [MAT.trunk, MAT.palmTrunk, MAT.rock, MAT.canopy, MAT.frond, MAT.oreRock]) m.needsUpdate = true;
 }
 
+await bootYield('Preparing game systems…', 66);
 // ---------- game state ----------
 const SAVE_KEY = 'island-boy-threejs-v1';
 const NEW_GAME_FLAG = 'island-boy-new-game-customize';
@@ -6383,6 +6489,7 @@ function updateFurnaces(dt, tickQueue) {
 }
 
 
+await bootYield('Preparing building system…', 74);
 // ---------- building: foundations, walls, doors, windows, floors,
 // stairs (up to 10 storeys), unified roofs, demolish ----------
 // Grid cells are 3 m; one storey is 3 m. Wall levels 0..9 (10 storeys),
@@ -9046,6 +9153,7 @@ function toggleSound() {
   toast(state.sound ? 'Sound on' : 'Sound off');
 }
 
+await bootYield('Preparing controls…', 82);
 // ---------- HUD ----------
 const $ = id => document.getElementById(id);
 // bottom hotbar = the 8 carried stacks the player put there (keys 1-8);
@@ -10381,6 +10489,7 @@ for (const key of Object.keys(RESPAWN_DEFS))
 $('respawnBtn').addEventListener('click', doRespawn);
 
 
+await bootYield('Preparing animals…', 88);
 // ---------- Animal models (Polyfork pig/chicken/dog/cat CC BY 4.0
 // modified; Quaternius cow CC0 via Poly Pizza; Grab3D crab CC0) ----------
 // Rounded smooth pig/hen replace the blocky Farm Animal Pack models
@@ -10391,7 +10500,34 @@ $('respawnBtn').addEventListener('click', doRespawn);
 // species, cloned per animal with a manual skeleton rebind; procedural
 // models stay as the instant fallback if the asset script is missing or
 // a parse fails. See docs/asset-credits.md.
-const ANIMAL_GLB_B64 = window.IB_ANIMAL_GLB_B64 || {}; // assets-animals.js (fallback: procedural animals)
+let ANIMAL_GLB_B64 = window.IB_ANIMAL_GLB_B64 || {}; // v97: loaded after first frame (fallback: procedural animals)
+let animalBundlePromise = null;
+let animalGateOpen = false, animalGateResolve = null;
+const animalGlbGate = new Promise(r => { animalGateResolve = r; });
+function releaseAnimalGlbGate() {
+  if (animalGateOpen) return;
+  animalGateOpen = true;
+  if (animalGateResolve) animalGateResolve();
+}
+function loadAnimalBundle() {
+  if (ANIMAL_GLB_B64 && Object.keys(ANIMAL_GLB_B64).length) return Promise.resolve(ANIMAL_GLB_B64);
+  if (animalBundlePromise) return animalBundlePromise;
+  animalBundlePromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    const timer = setTimeout(() => reject(new Error('animal models download timeout')), 45000);
+    script.src = 'assets-animals.js?v=' + BUILD_VERSION;
+    script.async = true;
+    script.onload = () => {
+      clearTimeout(timer);
+      ANIMAL_GLB_B64 = window.IB_ANIMAL_GLB_B64 || {};
+      if (Object.keys(ANIMAL_GLB_B64).length) resolve(ANIMAL_GLB_B64);
+      else reject(new Error('animal models bundle was empty'));
+    };
+    script.onerror = () => { clearTimeout(timer); reject(new Error('animal models download failed')); };
+    document.head.appendChild(script);
+  }).catch(e => { animalBundlePromise = null; throw e; });
+  return animalBundlePromise;
+}
 const ANIMAL_GLB_SCALE = { chicken: 0.85, pig: 0.78, cow: 0.38, crab: 2.3, dog: 0.92, cat: 1.12, turtle: 0.62, wolf: 0.92, fox: 0.72, dragon: 2.45, boss: 2.45 } // v90 boss wolf ~2.6 m at the head, ~3.3 m long; // v86 dragon ~9.0 m long, ~7.0 m tall, wings folded on the ground // pig ~0.86 m, hen ~0.55 m, crab ~0.46 m, dog ~0.72 m high, cat ~0.37 m, turtle ~1.0 m long
 const ANIMAL_CLIPS = {
   chicken: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: 'Attack', death: 'Death', hit: null },
@@ -10420,15 +10556,28 @@ function cloneSkinned(src) {
   });
   return clone;
 }
-async function animalGlbLoad(type) {
-  if (animalGlbCache[type]) return animalGlbCache[type];
-  if (!ANIMAL_GLB_B64[type]) throw new Error('assets-animals.js not loaded');
-  const bytes = glbBytes(ANIMAL_GLB_B64[type]);
-  let gltf = null;
-  try { gltf = await glbParseTextured(bytes); }
-  catch (e) { gltf = await new GLTFLoader().parseAsync(glbStripTextures(bytes), ''); }
-  animalGlbCache[type] = gltf;
-  return gltf;
+const animalGlbPromises = {};
+function animalGlbLoad(type) {
+  if (animalGlbCache[type]) return Promise.resolve(animalGlbCache[type]);
+  if (animalGlbPromises[type]) return animalGlbPromises[type]; // v97 dedupe in-flight parses
+  const promise = (async () => {
+    await animalGlbGate; // title/first frame and character get priority
+    await loadAnimalBundle();
+    return queueGlbParse(async () => {
+      if (animalGlbCache[type]) return animalGlbCache[type];
+      if (!ANIMAL_GLB_B64[type]) throw new Error('assets-animals.js not loaded');
+      const bytes = glbBytes(ANIMAL_GLB_B64[type]);
+      let gltf = null;
+      try { gltf = await glbParseTextured(bytes); }
+      catch (e) { gltf = await parseGlbWithTimeout(glbStripTextures(bytes)); }
+      animalGlbCache[type] = gltf;
+      delete ANIMAL_GLB_B64[type]; // release the base64 copy after parse
+      return gltf;
+    }, (type === 'dog' || type === 'cat') ? 80 : (type === 'dragon' || type === 'boss') ? 70 : 10);
+  })();
+  animalGlbPromises[type] = promise;
+  promise.catch(() => { if (animalGlbPromises[type] === promise) delete animalGlbPromises[type]; });
+  return promise;
 }
 function animalPlay(a, key, fade = 0.18, timeScale = 1, once = false) {
   if (!a.glbMixer) return;
@@ -11031,6 +11180,7 @@ function updateStalkers(dt) {
   }
 }
 
+await bootYield('Preparing companion…', 92);
 // ---------- companion pet (v63, coat v64, preview v65, models v66, combat v67) ----------
 // Models: Polyfork Dog + Cat, CC BY 4.0 modified (see
 // docs/asset-credits.md), rigged/animated Idle/Walk/Run, welded with
@@ -14748,6 +14898,7 @@ function updateSunFlare(dt) {
   });
 }
 
+await bootYield('Loading save and character…', 96);
 // ---------- main loop ----------
 let camYaw = 0.6, camPitch = 0.27, started = false;
 function perfNow() { return performance.now() / 1000; }
@@ -15501,6 +15652,10 @@ updateSky(); refreshHUD();
   camera.lookAt(player.position.x, player.position.y + 1.55, player.position.z);
 }
 animate();
+requestAnimationFrame(() => {
+  try { window.__ibBoot && window.__ibBoot.ready(); } catch (e) {}
+  releaseAnimalGlbGate();
+});
 window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches, torchLight, lanternLight, lanternSpot, lanternHatG, lanternCoreMat, LANTERN_COST, LANTERN_MAX_FUEL, LANTERN_REFILL, lanternLit, craftLantern, toggleTorch, handTorch, vmTorch, torchHeldLit, torchEquipped, equippedItem, shirtG, backpackG, backpackBodyG, backpackStrapG, updateBackpackFit, METAL_COSTS, SMELT_TIME, placeFurnace, placeAnvil, placeWorkbench, queueSmelt, updateFurnaces, nearestFurnace, nearestStation, atMetalStation, foundationUnder, buildFurnace, buildAnvil, buildWorkbench, craftStonePickaxe, craftFuel, craftMetalTool, save, load, refreshHUD, refreshViewmodel, animals, lootDrops, buildings, buildMap,
   startBuild, cancelBuild, confirmBuild, nudgeBuild, nudgeBuildScreen, buildNudgeDelta, rotateBuild, levelBuild, updateBuildGhost,
   PROP_DEFS, isPropType, isGhostType, propBounds, makePropGhost, placedProps, propLabel, validatePropPlacement, placeProp, removeProp, nearestPropToDemolish, buildCampfire,
@@ -15521,7 +15676,7 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   sanitizeChestSlots, chestDeposit, chestWithdraw, chestDepositAll, chestTakeAll,
   openChest, closeChest, renderChestPanel, buildChest, startChestMove,
   get openChestRef() { return openChestRef; },
-  nearestCollectorToDemolish, drinkCollector, buildCollector, ANIMAL_DEFS, LOOT_DEFS, wolfPack, wolfLeader, wolfPigTarget, playerInWolfWay, wolfBitePig, killAnimal,
+  nearestCollectorToDemolish, drinkCollector, buildCollector, ANIMAL_DEFS, LOOT_DEFS, animalGlbLoad, animalGlbStatus, loadAnimalBundle, releaseAnimalGlbGate, wolfPack, wolfLeader, wolfPigTarget, playerInWolfWay, wolfBitePig, killAnimal,
   get rainGain() { return rainGain; }, get windGain() { return windGain; },
   get lightningFlash() { return lightningFlash; },
   get hadSave() { return hadSave; }, updateSky, get sunDirNow() { return sunDirNow; }, get sunDuskNow() { return sunDuskNow; }, get sunDawnNow() { return sunDawnNow; }, get sunDeepNow() { return sunDeepNow; }, dawnBlendForCycle, twilightDeepForElev, get flareSmooth() { return flareSmooth; },
