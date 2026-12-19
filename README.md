@@ -3605,3 +3605,58 @@ camera inside the cave wall, and the torch held the wrong way.
 - Help and build-menu roof text updated. `BUILD_VERSION = 106`,
   static + boot-set labels v106, texture tag `?v=106`,
   `version.json` = 106. Save format unchanged.
+
+## v107 simple co-op (up to 4 players)
+
+- Maa approved: simple co-op first, up to 4 players, host shares a
+  code, everyone keeps their own inventory/character, shared base
+  and world on the host's device.
+- Title screen HOST CO-OP / JOIN CO-OP (always visible, also for a
+  brand-new guest), name field, 6-letter code, invite link
+  `?join=CODE`, player roster, co-op pill in game, pause-menu Co-op
+  entry, Leave (guest reloads back to their own island; host ends
+  the session and keeps playing singleplayer).
+- Signalling: free PeerJS public broker (0.peerjs.com, no account,
+  no paid server), library loaded lazily from unpkg/jsdelivr only
+  when co-op is opened. The broker is a community service with no
+  SLA and manual peer IDs can collide (host retries with a new
+  code). Fallback: manual invite/answer code exchange over raw
+  WebRTC with no broker at all. STUN only, no TURN relay -- strict
+  NAT / some mobile carriers can still block a direct connection;
+  the UI says so and suggests Wi-Fi or the manual invite.
+- Host-authoritative sync: player transforms 10 Hz with name-label
+  avatars (simple stylized figures, not the full GLB character),
+  static world snapshot (buildings incl. triangles/fence/gate,
+  campfires, furnaces, anvils, workbenches, collectors, furniture,
+  chests with contents/names, garden plots, bed/bag) on change,
+  animals/loot/time/weather 5 Hz, gather nodes 1 Hz. Guest building,
+  demolish, chest/farm edits sync through the static snapshot
+  (simultaneous edits are last-writer-wins); guest combat, gathering
+  and loot pickup are intents the host validates and applies, loot
+  is granted only on host confirmation.
+- Guest save protection: a guest never writes the host's world into
+  their own singleplayer save -- save() merges only personal fields
+  (inventory, tools, health, look, pet) into the pre-join backup, so
+  gains are kept and the guest's own island/base is untouched. A
+  brand-new guest gets an empty own island plus their gains.
+- Limits (first version, stated in Help): animals hunt the host
+  (hostile ones can still bite a guest standing next to them),
+  guest pet/cave/stalker/gnome simulation runs on the host only,
+  remote avatars are simple figures, no chat, no host migration --
+  if the host leaves, co-op ends.
+- Validation: module + boot script + both bundles `node --check`
+  OK, 327 element IDs no duplicates, no `?v=106` tags. Simulated
+  two-peer harness on the real extracted co-op code 20/20 PASS:
+  join + id assignment, guest sees host base, spawn near host,
+  roster, transform both ways with avatar, guest building adopted
+  by host with no echo loop, guest sword hit (pig 10 -> 6), gather
+  node damage, loot mirror + host-confirmed grant, guest save keeps
+  own base while inventory gains persist, 5th player refused,
+  manual code encode/decode, code alphabet, damage table. No
+  in-game screenshot (headless Chrome policy-blocked) and no real
+  two-device WebRTC session was run -- Maa's Pixel + a friend's
+  phone is the real test: host code, join, see each other move,
+  build/demolish, chest, fight/loot, leave, v107 label.
+- `BUILD_VERSION = 107` (both scripts), static + boot-set labels
+  v107, texture tag `?v=107`, `version.json` = 107. Save format
+  unchanged for singleplayer.
