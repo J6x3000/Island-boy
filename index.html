@@ -88,6 +88,16 @@
   .closeBtn { width:100%; padding:13px; border-radius:14px; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.09); color:#eef3f1; font-size:15px; font-weight:750; font-family:inherit; cursor:pointer; margin-top:4px; }
   .panelX { position:absolute; top:10px; right:10px; z-index:3; width:38px; height:38px; border-radius:50%; border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.10); color:#eef3f1; font-family:inherit; font-size:17px; font-weight:800; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; }
   .panelX:active { transform:scale(.92); background:rgba(224,122,99,.4); }
+  #coopPanel { z-index:40; }
+  #coopPanel input, #coopPanel textarea { width:100%; box-sizing:border-box; margin:6px 0; padding:11px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.28); background:rgba(10,20,20,.55); color:#eef3f1; font-family:inherit; font-size:15px; }
+  #coopPanel textarea { font-size:11px; min-height:64px; resize:vertical; }
+  #coopCodeInput { text-transform:uppercase; letter-spacing:.3em; font-weight:800; text-align:center; font-size:20px !important; }
+  #coopCodeShow { font-size:34px; font-weight:900; letter-spacing:.34em; color:#f0c67c; text-align:center; margin:4px 0; }
+  #coopStatus { font-size:13px; line-height:1.5; opacity:.92; margin:10px 0; }
+  #coopPlayers { font-size:13px; color:#8fd8c8; margin:6px 0; }
+  .coopRow { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
+  .coopRow .closeBtn { flex:1; }
+  #coopPill { position:fixed; z-index:11; top:calc(10px + env(safe-area-inset-top)); right:12px; padding:6px 12px; border-radius:999px; background:rgba(16,28,30,.72); border:1px solid rgba(143,216,200,.55); color:#8fd8c8; font-size:11px; font-weight:800; letter-spacing:.08em; display:none; pointer-events:none; }
   .panel h2 { padding-right:46px; }
   #pausePanel .big { padding:0 46px; }
   #helpPanel p { font-size:14.5px; line-height:1.55; margin-bottom:9px; color:rgba(238,243,241,.92); }
@@ -251,7 +261,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v106 · loading…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v107 · loading…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -497,6 +507,7 @@
   <button class="panelX" id="helpX" aria-label="Close help">&#10005;</button>
   <h2>Island Boy</h2>
   <div class="sub">You washed up with nothing. This island is home now.</div>
+  <p><b>Co-op (up to 4 players):</b> on the title screen tap <b>HOST CO-OP</b> to get a 6-letter code, or <b>JOIN CO-OP</b> and enter a friend's code (an invite link with ?join=CODE fills it in). The host's island and base are shared; <b>every player keeps their own character and inventory</b>, and a guest's own singleplayer island is never overwritten. The world lives on the host's device — <b>if the host leaves or closes the game, co-op ends for everyone</b>. Connection is direct phone-to-phone (WebRTC, free PeerJS signalling, no account); if that fails, the co-op panel has a manual invite/answer code fallback. Some strict mobile networks block direct connections without a relay server, so a join can fail even with the right code — try Wi-Fi or the manual invite. First version limits: other players are simple avatars with name labels, animals hunt the host (they can still bite a guest standing next to them), and simultaneous building edits are last-writer-wins.</p>
   <p><b>Move:</b> left joystick (push fully to sprint) or WASD + Shift. Drag the right side of the screen to look around. <b>View</b> (V) switches to optional first person; third person is the main view.</p>
   <p><b>Swing:</b> face a tree, rock, hemp plant (fiber) or berry bush and tap SWING (or E). Swing at crabs, chickens, pigs and cows to hunt them — they flee when hit. Gather their meat, leather and fat with USE.</p>
   <p><b>Wolves &amp; foxes:</b> a <b>wolf pack</b> roams the forest and highlands together — the bigger silver-maned <b>pack leader</b> is stronger than the rest. Wolves <b>hunt pigs</b>; do not stand in their way, or the pack turns on you too. Shy <b>foxes</b> flee fast and may snatch loose raw meat or berries from the ground — hit one and it drops its prize. Wolf and fox both give meat and leather.</p>
@@ -540,6 +551,7 @@
   <button class="closeBtn" id="pauseHelpBtn">How to play</button>
   <button class="closeBtn" id="pauseSoundBtn">Sound: on</button>
   <button class="closeBtn" id="pauseMusicBtn">Music: on</button>
+  <button class="closeBtn" id="pauseCoopBtn">Co-op</button>
   <button class="closeBtn" id="resetBtn">Reset island</button>
 </div>
 
@@ -584,6 +596,10 @@
     <button class="titleChoiceBtn" id="continueBtn">CONTINUE</button>
     <button class="titleChoiceBtn secondary" id="newGameBtn">NEW GAME</button>
   </div>
+  <div id="coopChoice" style="display:flex;gap:11px;flex-wrap:wrap;margin-top:11px">
+    <button class="titleChoiceBtn secondary" id="hostCoopBtn">HOST CO-OP</button>
+    <button class="titleChoiceBtn secondary" id="joinCoopBtn">JOIN CO-OP</button>
+  </div>
   <div id="newGameConfirm">
     <p>Start over? Your saved island, buildings and items will be erased.</p>
     <div class="row">
@@ -596,12 +612,46 @@
     <div id="bootTrack"><div id="bootBar"></div></div>
     <button id="bootRetry" type="button">RELOAD GAME</button>
   </div>
-  <div class="ver" id="titleVer">v106 · loading…</div>
+  <div class="ver" id="titleVer">v107 · loading…</div>
+</div>
+
+<div id="coopPill"></div>
+<div class="panel glass" id="coopPanel">
+  <button class="panelX" id="coopX" aria-label="Close co-op menu">&#10005;</button>
+  <h2>Co-op</h2>
+  <div class="sub">Up to 4 players on one island. The host shares their island and base; everyone keeps their own character and inventory. If the host leaves, co-op ends.</div>
+  <label>Your name<input id="coopNameInput" maxlength="16" autocomplete="off" placeholder="Player"></label>
+  <div id="coopCodeShow"></div>
+  <div class="coopRow">
+    <button class="closeBtn" id="coopHostBtn">HOST — GET CODE</button>
+    <button class="closeBtn" id="coopCopyBtn">Copy invite</button>
+  </div>
+  <label>Friend's code<input id="coopCodeInput" maxlength="6" autocomplete="off" placeholder="ABC123"></label>
+  <div class="coopRow">
+    <button class="closeBtn" id="coopJoinBtn">JOIN ISLAND</button>
+  </div>
+  <div id="coopPlayers"></div>
+  <div id="coopStatus" role="status" aria-live="polite">Host to get a code, or join with a friend's code.</div>
+  <div class="coopRow">
+    <button class="closeBtn" id="coopManualToggle">Manual invite (fallback)</button>
+    <button class="closeBtn" id="coopLeaveBtn" style="display:none">Leave co-op</button>
+  </div>
+  <div id="coopManualBox" style="display:none">
+    <div class="sub">No signalling server: host makes an invite code and sends it to one friend; the friend pastes it, taps JOIN WITH INVITE and sends back the answer code; host pastes the answer and taps ACCEPT ANSWER. Repeat per friend.</div>
+    <div class="coopRow">
+      <button class="closeBtn" id="coopManualOfferBtn">1 · Make invite (host)</button>
+      <button class="closeBtn" id="coopManualJoinBtn">2 · Join with invite</button>
+      <button class="closeBtn" id="coopManualAcceptBtn">3 · Accept answer (host)</button>
+    </div>
+    <label>Code to send<textarea id="coopManualOut" readonly placeholder="Your invite / answer code appears here"></textarea></label>
+    <label>Code you received<textarea id="coopManualIn" placeholder="Paste the invite or answer code here"></textarea></label>
+  </div>
+  <button class="closeBtn" id="coopCloseBtn">Close</button>
 </div>
 
 <script>
 (function () {
-  var BUILD_VERSION = 106;
+  var BUILD_VERSION = 107;
   window.__IB_BUILD_VERSION = BUILD_VERSION;
   var startedAt = Date.now(), ready = false, failed = false;
   ['verLabel', 'titleVer'].forEach(function (id) {
@@ -686,10 +736,10 @@
   show('Loading island…', 6);
 })();
 </script>
-<script src="assets-textures.js?v=106" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
+<script src="assets-textures.js?v=107" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
 <script type="module" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load game engine')">
 import * as THREE from 'three';
-const BUILD_VERSION = 106;
+const BUILD_VERSION = 107;
 const bootStage = (text, pct) => { try { window.__ibBoot && window.__ibBoot.stage(text, pct); } catch (e) {} };
 const bootYield = async (text, pct) => {
   bootStage(text, pct);
@@ -6017,6 +6067,7 @@ function spawnPoint() {
 let saveTimer = 0, hudTimer = 0;
 function save() {
   if (newGamePending) return; // fresh game not confirmed with Done yet
+  if (window.__coopGuest) { coopGuestSavePersonal(); return; } // v107: never write host world into own save
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       inv: state.inv, axe: state.axe, metalAxe: state.metalAxe, gnomeAxe: state.gnomeAxe, gnomeHat: state.gnomeHat, pickaxe: state.pickaxe, sword: state.sword, greatsword: state.greatsword, spear: state.spear, backpack: state.backpack, hotbar: state.hotbar, backpackSlots: state.backpackSlots, overflow: state.overflow, hotbarIdx: state.hotbarIdx, slot: state.slot, torch: state.torch, lantern: state.lantern, lanternOn: state.lanternOn, lanternFuel: Math.round(state.lanternFuel), rod: state.rod, waterskin: state.waterskin, waterskinCharges: state.waterskinCharges, health: state.health, hunger: state.hunger,
@@ -11297,7 +11348,8 @@ function doSwing() {
   if (target && (!nearNode || !nearNode.alive ||
       target.dist < Math.hypot(nearNode.x - player.position.x, nearNode.z - player.position.z) + 0.9)) {
     gatherCd = state.slot === 15 && state.greatsword ? 0.48 : state.slot === 11 && state.sword ? 0.34 : state.slot === 14 && state.spear ? 0.38 : 0.42; gatherAnim = 1; playGlbAction(state.slot === 14 && state.spear ? 'thrust' : (state.slot === 11 && state.sword) || (state.slot === 15 && state.greatsword) ? 'slash' : 'chop'); SFX.swing();
-    hitAnimal(target.animal);
+    coop.swingT = 0.45; // v107 remote swing animation
+    if (window.__coopGuest) coopGuestHitAnimal(target.animal); else hitAnimal(target.animal);
     return;
   }
   if (nearNode && nearNode.alive) { doGather(); return; }
@@ -11354,6 +11406,7 @@ function doGather() {
   } else if (node.type === 'berry') gain = 2;
   else if (node.type === 'mushroom') gain = 3;
   node.hp -= dmg; node.shake = 1;
+  if (window.__coopGuest) coopGuestGatherNode(node, dmg); // v107 host owns nodes
   addItem(node.type, gain);
   burst(node.x, node.y + 1.1, node.z, YIELD[node.type][1], 13, 2.0);
   let seedMsg = '';
@@ -15632,6 +15685,7 @@ function nearestLoot(maxD = 2.6) {
   return best;
 }
 function collectLoot() {
+  if (window.__coopGuest) return coopGuestCollectLoot(); // v107 host confirms loot
   const near = lootDrops.filter(l => Math.hypot(l.x - player.position.x, l.z - player.position.z) < 2.8 && Math.abs((l.baseY ?? 0) - player.position.y) <= 2.6);
   if (!near.length) return false;
   const gains = {};
@@ -17666,12 +17720,967 @@ function autoQuality(dt) {
   }
 }
 
+
+// ---------- v107 simple co-op (Maa) ----------
+// Up to 4 players. The host's device owns the shared world (base,
+// animals, loot, nodes, time); every player keeps their own character
+// and inventory. Signalling uses the free PeerJS public broker
+// (0.peerjs.com, no account, no paid server) loaded lazily from a CDN;
+// if the broker or CDN is unreachable, a manual invite/answer code
+// exchange over raw WebRTC is the fallback. STUN only -- no TURN
+// relay, so some strict-NAT/mobile-carrier pairs may fail to connect;
+// the manual path has the same limit and the UI says so honestly.
+// A guest NEVER writes the host's world into their own singleplayer
+// save: save() merges only personal fields into the pre-join backup.
+window.__coopGuest = false;
+const coop = {
+  mode: null, // 'host' | 'guest' | 'orphaned'
+  code: '', peer: null, myId: 'host', name: '',
+  conns: new Map(),      // guestId -> transport (host side)
+  hostConn: null,        // transport to host (guest side)
+  players: new Map(),    // id -> {id,name,x,y,z,yaw,moving,swing,dead,look,avatar,target}
+  staticHash: '', lootHash: '', backupSave: null,
+  tTransform: 0, tDyn: 0, tStatic: 0, tNodes: 0, swingT: 0,
+  manualPc: null, manualDc: null, joinTimer: 0, startedAt: 0
+};
+const COOP_MAX = 4;
+const COOP_COLORS = [0xe8b45a, 0x63b8cf, 0xe07a9a, 0x9fd47a];
+function coopCodeGen() {
+  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  let s = '';
+  for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  return s;
+}
+function coopEncode(obj) {
+  return btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+}
+function coopDecode(text) {
+  return JSON.parse(decodeURIComponent(escape(atob(String(text || '').trim()))));
+}
+function coopHash(str) {
+  let h = 5381;
+  for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+  return String(h);
+}
+function coopDamageFor(slot, f) {
+  f = f || {};
+  return (slot === 15 && f.greatsword) ? 8
+    : (slot === 11 && f.sword) ? 4
+    : (slot === 14 && f.spear) ? SPEAR_DAMAGE
+    : (slot === 1 && f.gnomeAxe) ? 4
+    : (slot === 1 && f.metalAxe) ? 3
+    : (slot === 1 && f.axe) ? 2
+    : (slot === 10 && f.pickaxe >= 3) ? 3
+    : (slot === 10 && f.pickaxe) ? 2 : 1;
+}
+function coopStatus(text) {
+  const el = $('coopStatus');
+  if (el) el.textContent = text;
+}
+function coopName() {
+  const v = ($('coopNameInput') && $('coopNameInput').value || '').trim().slice(0, 16);
+  return v || 'Player';
+}
+function coopMyInfo() {
+  return { name: coop.name || coopName(), look: state.look,
+    clothes: state.clothes, armor: state.armor };
+}
+function coopTransform() {
+  return { x: +player.position.x.toFixed(2), y: +player.position.y.toFixed(2),
+    z: +player.position.z.toFixed(2), yaw: +state.yaw.toFixed(3),
+    moving: (Math.abs(joyVec.x) > 0.12 || Math.abs(joyVec.y) > 0.12 ||
+      keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD) ? 1 : 0,
+    swing: coop.swingT > 0 ? 1 : 0, dead: state.dead ? 1 : 0 };
+}
+// ----- shared static world (base + stations + storage + farm) -----
+function coopStatic() {
+  return {
+    buildings: serializeBuildings(),
+    campfires: campfires.map(c => [c.group.position.x, c.group.position.z, c.group.position.y, c.group.rotation.y]),
+    furnaces: furnaces.map(f => [f.x, f.z, f.yaw, f.y, f.queue, 0]),
+    anvils: anvils.map(a => [a.x, a.z, a.yaw, a.y]),
+    workbenches: workbenches.map(w => [w.x, w.z, w.yaw, w.y]),
+    collectors: state.collectors.map(c => [c.x, c.z, c.yaw, c.y, Math.round(c.water * 2) / 2]),
+    furniture: state.furniture.map(f => [f.type, f.x, f.z, f.yaw, f.y, Math.round((f.fuel || 0) / 60) * 60]),
+    chests: state.chests.map(c => [c.type, c.x, c.z, c.yaw, c.y,
+      c.slots.map(e => e ? [e.item, e.count, e.meta || 0] : null), c.name || '']),
+    plots: state.plots.map(pl => [pl.type, pl.x, pl.z, pl.yaw, pl.y,
+      Math.round(pl.moisture * 4) / 4,
+      pl.slots.map(e => e ? [e.crop, Math.round(e.growth * 10) / 10] : null)]),
+    sleepingBag: state.sleepingBag, bed: state.bed,
+    gnomeRaid: state.gnomeRaid,
+    stalkerNight: state.stalkerNight, stalkerWarned: state.stalkerWarned,
+    stalkerLeft: state.stalkerLeft, cave: state.cave
+  };
+}
+function coopStaticHashOf(s) {
+  // volatile fields (smelt progress, water, growth, fuel) are rounded
+  // in coopStatic already; hash the rest so real edits sync, timers don't
+  return coopHash(JSON.stringify(s));
+}
+function coopClearStatic() {
+  for (const p of [...buildings]) removePiece(p, false);
+  for (const c of campfires) scene.remove(c.group);
+  campfires.length = 0;
+  for (const f of furnaces) if (f.group) scene.remove(f.group);
+  furnaces.length = 0;
+  for (const a of anvils) if (a.group) scene.remove(a.group);
+  anvils.length = 0;
+  for (const w of workbenches) if (w.group) scene.remove(w.group);
+  workbenches.length = 0;
+  for (const c of state.collectors) if (c.mesh) scene.remove(c.mesh);
+  for (const f of state.furniture) if (f.mesh) scene.remove(f.mesh);
+  for (const c of state.chests) if (c.mesh) scene.remove(c.mesh);
+  for (const pl of state.plots) if (pl.mesh) scene.remove(pl.mesh);
+  if (sleepingBagMesh) { scene.remove(sleepingBagMesh); sleepingBagMesh = null; }
+  if (bedMesh) { scene.remove(bedMesh); bedMesh = null; }
+  state.sleepingBag = null; state.bed = null;
+}
+function coopApplyStatic(s) {
+  if (!s) return;
+  const chestAt = openChestRef ? [openChestRef.x, openChestRef.z] : null;
+  const farmAt = openFarmRef ? [openFarmRef.x, openFarmRef.z] : null;
+  coopClearStatic();
+  loadBuildings(s.buildings || []);
+  (s.campfires || []).forEach(p => placeCampfire(p[0], p[1], p[2], p[3] || 0));
+  (s.furnaces || []).forEach(p => placeFurnace(p[0], p[1], p[2] || 0, p[3], p[4] || 0, p[5] || 0));
+  (s.anvils || []).forEach(p => placeAnvil(p[0], p[1], p[2] || 0, p[3]));
+  (s.workbenches || []).forEach(p => placeWorkbench(p[0], p[1], p[2] || 0, p[3]));
+  if (s.sleepingBag) placeSleepingBag(s.sleepingBag[0], s.sleepingBag[1], s.sleepingBag[2] || 0, s.sleepingBag[3]);
+  if (s.bed) placeBed(s.bed[0], s.bed[1], s.bed[2] || 0, s.bed[3]);
+  state.collectors = [];
+  for (const c of (s.collectors || []).slice(0, 24))
+    if (Array.isArray(c) && isFinite(c[0]) && isFinite(c[1]))
+      state.collectors.push({ x: c[0], z: c[1], yaw: c[2] || 0,
+        y: isFinite(c[3]) ? c[3] : terrainH(c[0], c[1]),
+        water: clamp(c[4] ?? 0, 0, COLLECTOR_MAX), mesh: null, waterMesh: null });
+  state.furniture = [];
+  for (const c of (s.furniture || []).slice(0, MAX_FURNITURE))
+    if (Array.isArray(c) && PROP_DEFS[c[0]] && PROP_DEFS[c[0]].furniture && isFinite(c[1]) && isFinite(c[2]))
+      state.furniture.push({ type: c[0], x: c[1], z: c[2], yaw: c[3] || 0,
+        y: isFinite(c[4]) ? c[4] : terrainH(c[1], c[2]),
+        fuel: clamp(+c[5] || 0, 0, FIREPLACE_MAX_FUEL), mesh: null, flames: null,
+        light: null, phase: Math.random() * 10 });
+  state.chests = [];
+  for (const c of (s.chests || []).slice(0, MAX_CHESTS))
+    if (Array.isArray(c) && PROP_DEFS[c[0]] && PROP_DEFS[c[0]].chest && isFinite(c[1]) && isFinite(c[2]))
+      state.chests.push({ type: c[0], x: c[1], z: c[2], yaw: c[3] || 0,
+        y: isFinite(c[4]) ? c[4] : terrainH(c[1], c[2]),
+        slots: sanitizeChestSlots(c[5], c[0]), name: sanitizeChestName(c[6]),
+        mesh: null, lid: null });
+  state.plots = [];
+  for (const c of (s.plots || []).slice(0, MAX_PLOTS))
+    if (Array.isArray(c) && PROP_DEFS[c[0]] && PROP_DEFS[c[0]].farm && isFinite(c[1]) && isFinite(c[2]))
+      state.plots.push({ type: c[0], x: c[1], z: c[2], yaw: c[3] || 0,
+        y: isFinite(c[4]) ? c[4] : terrainH(c[1], c[2]),
+        moisture: clamp(+c[5] || 0, 0, 1), slots: sanitizePlotSlots(c[6], c[0]),
+        mesh: null, stageKey: '' });
+  for (const c of state.collectors) attachCollectorMesh(c);
+  for (const f of state.furniture) attachFurnitureMesh(f);
+  for (const c of state.chests) attachChestMesh(c);
+  for (const pl of state.plots) attachPlotMesh(pl);
+  if (s.gnomeRaid) state.gnomeRaid = s.gnomeRaid;
+  if (s.cave) state.cave = s.cave;
+  state.stalkerNight = s.stalkerNight ?? state.stalkerNight;
+  state.stalkerWarned = s.stalkerWarned ?? state.stalkerWarned;
+  state.stalkerLeft = clamp(Math.round(s.stalkerLeft || 0), 0, 8);
+  // keep an open chest/farm panel bound to the rebuilt object
+  if (chestAt) {
+    openChestRef = state.chests.find(c => Math.abs(c.x - chestAt[0]) < 0.01 &&
+      Math.abs(c.z - chestAt[1]) < 0.01) || null;
+    if (openChestRef) renderChestPanel(); else $('chestPanel').style.display = 'none';
+  }
+  if (farmAt) {
+    openFarmRef = state.plots.find(pl => Math.abs(pl.x - farmAt[0]) < 0.01 &&
+      Math.abs(pl.z - farmAt[1]) < 0.01) || null;
+    if (openFarmRef) renderFarmPanel(); else $('farmPanel').style.display = 'none';
+  }
+  coop.staticHash = coopStaticHashOf(coopStatic());
+}
+// ----- dynamic world (animals, loot, nodes, time) -- host sends -----
+function coopDynamic() {
+  return {
+    day: state.day, cycle: +state.cycle.toFixed(4), weather: state.weather,
+    animals: animals.map(a => [a.type,
+      +a.group.position.x.toFixed(2), +a.group.position.y.toFixed(2),
+      +a.group.position.z.toFixed(2), +a.yaw.toFixed(2),
+      Math.round(a.hp), a.alive ? 1 : 0, a.packLeader ? 1 : 0, a.cave ? 1 : 0]),
+    loot: lootDrops.map(l => [l.type, +l.x.toFixed(2), +l.z.toFixed(2),
+      +(l.baseY ?? 0).toFixed(2), l.count || 1])
+  };
+}
+function coopApplyDynamic(d) {
+  if (!d) return;
+  state.day = Math.max(1, Math.round(d.day || state.day));
+  state.cycle = ((+d.cycle || 0) % 1 + 1) % 1;
+  if (d.weather && WEATHER_DEFS[d.weather.kind]) state.weather = d.weather;
+  const rows = d.animals || [];
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    let a = animals[i];
+    if (!a || a.type !== r[0]) {
+      if (a) { scene.remove(a.group); animals.splice(i, 1); }
+      a = spawnAnimal(r[0], { x: r[1], z: r[3], h: r[2] });
+      animals.splice(animals.indexOf(a), 1);
+      animals.splice(i, 0, a);
+    }
+    a.netX = r[1]; a.netY = r[2]; a.netZ = r[3]; a.netYaw = r[4];
+    a.hp = r[5]; a.alive = !!r[6]; a.packLeader = !!r[7]; a.cave = !!r[8];
+    if (!a.alive) a.bar.visible = false;
+    else if (a.hp < a.maxHp) {
+      a.bar.visible = true;
+      a.barFg.scale.x = Math.max(a.hp / a.maxHp, 0.02);
+      a.barFg.position.x = -0.34 * (1 - a.hp / a.maxHp);
+    } else a.bar.visible = false;
+  }
+  while (animals.length > rows.length) {
+    const a = animals.pop();
+    scene.remove(a.group);
+  }
+  const lootJson = JSON.stringify(d.loot || []);
+  const lh = coopHash(lootJson);
+  if (lh !== coop.lootHash) {
+    coop.lootHash = lh;
+    for (const l of lootDrops) scene.remove(l.mesh);
+    lootDrops.length = 0;
+    for (const r of (d.loot || [])) {
+      const mesh = makeLootMesh(r[0]);
+      mesh.position.set(r[1], r[3], r[2]);
+      if (r[4] > 1) mesh.scale.setScalar(Math.min(1.6, 1 + r[4] * 0.04));
+      scene.add(mesh);
+      lootDrops.push({ type: r[0], mesh, x: r[1], z: r[2], baseY: r[3],
+        t: 0, life: 150, count: r[4] || 1 });
+    }
+  }
+}
+function coopApplyNodes(rows) {
+  if (!Array.isArray(rows)) return;
+  for (let i = 0; i < Math.min(rows.length, nodes.length); i++) {
+    const n = nodes[i], r = rows[i];
+    const wasAlive = n.alive;
+    n.hp = r[0]; n.alive = !!r[1];
+    if (wasAlive !== n.alive) setNodeVisible(n, n.alive);
+  }
+}
+function coopAnimalVisualTick(dt) {
+  // guest: animals are puppets of the host snapshot
+  for (const a of animals) {
+    if (a.netX === undefined) continue;
+    const g = a.group;
+    const k = Math.min(1, dt * 8);
+    const dx = a.netX - g.position.x, dz = a.netZ - g.position.z;
+    g.position.x += dx * k;
+    g.position.z += dz * k;
+    g.position.y += (a.netY - g.position.y) * k;
+    let dy = a.netYaw - a.yaw;
+    while (dy > Math.PI) dy -= Math.PI * 2;
+    while (dy < -Math.PI) dy += Math.PI * 2;
+    a.yaw += dy * k;
+    g.rotation.y = a.yaw;
+    g.rotation.x = a.alive ? 0 : Math.min(1, (g.rotation.x || 0) + dt * 2) * 1.35;
+    if (a.glbMixer) {
+      const moving = Math.hypot(dx, dz) > 0.08;
+      animalPlay(a, !a.alive ? 'death' : moving ? 'walk' : 'idle', 0.18, 1);
+      a.glbMixer.update(dt);
+    }
+    if (a.bar.visible) a.bar.lookAt(camera.position.x, g.position.y + a.bar.position.y, camera.position.z);
+  }
+}
+// ----- remote player avatars -----
+function coopMakeAvatar(p) {
+  const slot = Math.max(0, ['host', 'p2', 'p3', 'p4'].indexOf(p.id));
+  const col = COOP_COLORS[slot] || 0xe8b45a;
+  const g = new THREE.Group();
+  const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 });
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.62, 4, 12), mat(col));
+  torso.position.y = 1.05; torso.castShadow = true; g.add(torso);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 18, 14), mat(0xc98d64));
+  head.position.y = 1.72; head.castShadow = true; g.add(head);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.225, 18, 10, 0, Math.PI * 2, 0, 1.5), mat(0x4a3421));
+  hair.position.y = 1.76; g.add(hair);
+  const legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.5, 4, 9), mat(0x5a4a38));
+  legL.position.set(-0.13, 0.42, 0); g.add(legL);
+  const legR = legL.clone(); legR.position.x = 0.13; g.add(legR);
+  const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.48, 4, 9), mat(col));
+  armL.position.set(-0.36, 1.08, 0); armL.rotation.z = 0.18; g.add(armL);
+  const armR = armL.clone(); armR.position.x = 0.36; armR.rotation.z = -0.18; g.add(armR);
+  const tool = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.55, 4, 8), mat(0x8a5a33));
+  tool.position.set(0.42, 1.0, 0.18); tool.rotation.x = 0.7; tool.visible = false; g.add(tool);
+  // name label
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64;
+  const cx = cv.getContext('2d');
+  cx.font = '800 34px system-ui'; cx.textAlign = 'center';
+  cx.fillStyle = 'rgba(10,20,20,.55)';
+  const w = Math.min(240, cx.measureText(p.name).width + 36);
+  cx.beginPath(); cx.roundRect(128 - w / 2, 8, w, 48, 24); cx.fill();
+  cx.fillStyle = '#fff'; cx.fillText(p.name, 128, 44);
+  const tex = new THREE.CanvasTexture(cv);
+  const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  label.scale.set(1.5, 0.375, 1); label.position.y = 2.22; g.add(label);
+  g.userData = { legL, legR, armL, armR, tool, phase: Math.random() * 10 };
+  scene.add(g);
+  return g;
+}
+function coopUpsertPlayer(info) {
+  let p = coop.players.get(info.id);
+  if (!p) {
+    p = { id: info.id, name: info.name || 'Player', x: player.position.x,
+      y: player.position.y, z: player.position.z, yaw: 0, moving: 0,
+      swing: 0, dead: 0, avatar: null, tx: null };
+    coop.players.set(info.id, p);
+  }
+  if (info.name) p.name = info.name;
+  if (info.id !== coop.myId && !p.avatar) p.avatar = coopMakeAvatar(p);
+  return p;
+}
+function coopRemovePlayer(id) {
+  const p = coop.players.get(id);
+  if (p && p.avatar) scene.remove(p.avatar);
+  coop.players.delete(id);
+}
+function coopAvatarTick(dt) {
+  for (const p of coop.players.values()) {
+    if (!p.avatar || p.id === coop.myId) continue;
+    const g = p.avatar;
+    if (p.tx !== null && p.tx !== undefined) {
+      const k = Math.min(1, dt * 10);
+      g.position.x += (p.tx - g.position.x) * k;
+      g.position.y += (p.ty - g.position.y) * k;
+      g.position.z += (p.tz - g.position.z) * k;
+      let dy = p.tyaw - g.rotation.y;
+      while (dy > Math.PI) dy -= Math.PI * 2;
+      while (dy < -Math.PI) dy += Math.PI * 2;
+      g.rotation.y += dy * k;
+    }
+    g.rotation.x = p.dead ? 1.35 : 0;
+    const u = g.userData;
+    u.phase += dt * (p.moving ? 9 : 1.6);
+    const sw = p.moving ? Math.sin(u.phase) * 0.55 : Math.sin(u.phase) * 0.05;
+    u.legL.rotation.x = sw; u.legR.rotation.x = -sw;
+    u.armL.rotation.x = -sw * 0.8;
+    u.armR.rotation.x = p.swing ? -2.0 + Math.sin(elapsed * 22) * 0.7 : sw * 0.8;
+    u.tool.visible = !!p.swing;
+  }
+}
+function coopRosterList() {
+  return [...coop.players.values()].map(p => ({ id: p.id, name: p.name }));
+}
+function coopRefreshPanel() {
+  const list = $('coopPlayers');
+  if (list) {
+    const names = coopRosterList().map(p =>
+      p.name + (p.id === 'host' ? ' (host)' : '') + (p.id === coop.myId ? ' — you' : ''));
+    list.textContent = coop.mode
+      ? 'Players (' + coop.players.size + '/' + COOP_MAX + '): ' + names.join(', ')
+      : '';
+  }
+  const leave = $('coopLeaveBtn');
+  if (leave) leave.style.display = coop.mode ? '' : 'none';
+  const pill = $('coopPill');
+  if (pill) {
+    pill.style.display = coop.mode ? '' : 'none';
+    pill.textContent = coop.mode === 'host'
+      ? 'CO-OP ' + coop.code + ' · ' + coop.players.size + '/' + COOP_MAX
+      : coop.mode === 'guest' ? 'CO-OP · ' + coop.players.size + '/' + COOP_MAX
+      : 'CO-OP ended';
+  }
+}
+// ----- transport -----
+function coopWrapPeerConn(dc) {
+  const t = { send: obj => { try { dc.send(obj); } catch (e) {} },
+    close: () => { try { dc.close(); } catch (e) {} },
+    onData: null, onClose: null };
+  dc.on('data', d => { if (t.onData) t.onData(d); });
+  dc.on('close', () => { if (t.onClose) t.onClose(); });
+  dc.on('error', () => { if (t.onClose) t.onClose(); });
+  return t;
+}
+function coopWrapRtcDc(dc) {
+  const t = { send: obj => { try { dc.send(JSON.stringify(obj)); } catch (e) {} },
+    close: () => { try { dc.close(); } catch (e) {} },
+    onData: null, onClose: null };
+  dc.onmessage = e => {
+    try { const d = JSON.parse(e.data); if (t.onData) t.onData(d); } catch (err) {}
+  };
+  dc.onclose = () => { if (t.onClose) t.onClose(); };
+  return t;
+}
+function coopLoadPeerJs() {
+  if (window.Peer) return Promise.resolve(true);
+  const urls = [
+    'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js',
+    'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js'
+  ];
+  return new Promise(resolve => {
+    let i = 0;
+    const tryNext = () => {
+      if (i >= urls.length) { resolve(false); return; }
+      const s = document.createElement('script');
+      s.src = urls[i++];
+      s.onload = () => resolve(!!window.Peer);
+      s.onerror = tryNext;
+      document.head.appendChild(s);
+    };
+    tryNext();
+  });
+}
+function coopBroadcast(obj, exceptId) {
+  for (const [id, t] of coop.conns)
+    if (id !== exceptId) t.send(obj);
+}
+function coopSendToHost(obj) {
+  if (coop.hostConn) coop.hostConn.send(obj);
+}
+// ----- host side -----
+function coopHostAcceptGuest(transport) {
+  let guestId = null;
+  transport.onData = msg => {
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.t === 'hello') {
+      if (coop.players.size >= COOP_MAX) {
+        transport.send({ t: 'full' });
+        setTimeout(() => transport.close(), 300);
+        return;
+      }
+      guestId = ['p2', 'p3', 'p4'].find(id => !coop.players.has(id));
+      coop.conns.set(guestId, transport);
+      coopUpsertPlayer({ id: guestId, name: String(msg.name || 'Player').slice(0, 16) });
+      const p = coop.players.get(guestId);
+      p.x = player.position.x + 2; p.y = player.position.y; p.z = player.position.z;
+      transport.send({ t: 'welcome', id: guestId, code: coop.code,
+        hostName: coop.name, static: coopStatic(), dyn: coopDynamic(),
+        nodes: nodes.map(n => [n.hp, n.alive ? 1 : 0]),
+        hostPos: [player.position.x, player.position.y, player.position.z],
+        players: coopRosterList() });
+      coopBroadcast({ t: 'roster', players: coopRosterList() }, guestId);
+      toast(p.name + ' joined your island');
+      coopRefreshPanel();
+      return;
+    }
+    if (!guestId) return;
+    coopHostHandleGuest(guestId, msg);
+  };
+  transport.onClose = () => {
+    if (guestId && coop.conns.get(guestId) === transport) {
+      const p = coop.players.get(guestId);
+      coop.conns.delete(guestId);
+      coopRemovePlayer(guestId);
+      coopBroadcast({ t: 'roster', players: coopRosterList() });
+      if (p) toast(p.name + ' left the island');
+      coopRefreshPanel();
+    }
+  };
+}
+function coopHostHandleGuest(guestId, msg) {
+  const p = coop.players.get(guestId);
+  if (!p) return;
+  if (msg.t === 'transform') {
+    p.x = +msg.x || 0; p.y = +msg.y || 0; p.z = +msg.z || 0;
+    p.yaw = +msg.yaw || 0; p.moving = msg.moving ? 1 : 0;
+    p.swing = msg.swing ? 1 : 0; p.dead = msg.dead ? 1 : 0;
+    p.tx = p.x; p.ty = p.y; p.tz = p.z; p.tyaw = p.yaw;
+  } else if (msg.t === 'static' && msg.static) {
+    // guest built / demolished / used a chest: adopt + rebroadcast.
+    // Simultaneous edits are last-writer-wins (simple co-op, friends).
+    coopApplyStatic(msg.static);
+    coopBroadcast({ t: 'static', static: coopStatic() }, guestId);
+    save();
+  } else if (msg.t === 'hitAnimal') {
+    const a = animals[msg.i | 0];
+    if (a && a.alive &&
+        Math.hypot(a.group.position.x - p.x, a.group.position.z - p.z) < 6) {
+      const dmg = coopDamageFor(msg.slot | 0, msg.flags || {});
+      a.hp -= dmg; a.hitFlash = 1; a.hitAnimT = 0.45;
+      if (a.type === 'wolf') for (const w of animals) if (w.type === 'wolf' && w.alive) w.packAggroT = 14;
+      if (a.type === 'gnome') {
+        a.aggroT = 12;
+        for (const o of animals) if (o.type === 'gnome' && o.alive &&
+          Math.hypot(o.group.position.x - a.group.position.x, o.group.position.z - a.group.position.z) < 16)
+          o.aggroT = Math.max(o.aggroT || 0, 8);
+      } else if (a.type === 'stalker' || a.type === 'wolf' || a.cave) {
+        a.fleeT = 0; a.mode = 'hostile'; if (a.cave) a.caveAggro = true;
+      } else { a.fleeT = a.type === 'crab' ? 1.6 : 3.2; a.mode = 'flee'; }
+      SFX.animalHit(a.type, a.group.position.x, a.group.position.z);
+      burst(a.group.position.x, a.group.position.y + 0.55, a.group.position.z, 0xc94f4f, 12, 2.0);
+      if (a.hp <= 0) killAnimal(a);
+      else {
+        a.bar.visible = true;
+        a.barFg.scale.x = Math.max(a.hp / a.maxHp, 0.02);
+        a.barFg.position.x = -0.34 * (1 - a.hp / a.maxHp);
+      }
+    }
+  } else if (msg.t === 'gatherNode') {
+    const n = nodes[msg.i | 0];
+    if (n && n.alive &&
+        Math.hypot(n.x - p.x, n.z - p.z) < 7) {
+      n.hp -= clamp(msg.dmg | 0, 1, 4);
+      n.shake = 1;
+      if (n.hp <= 0) {
+        n.alive = false;
+        n.respawnT = n.respawnSec || (n.type === 'mushroom' ? 200 : 130 + Math.random() * 70);
+        setNodeVisible(n, false);
+        if (n.type === 'wood') SFX.treeFall(n.x, n.z);
+      }
+    }
+  } else if (msg.t === 'collectLoot') {
+    const grants = [];
+    for (const want of (msg.items || []).slice(0, 12)) {
+      const i = lootDrops.findIndex(l => l.type === want[0] &&
+        Math.hypot(l.x - want[1], l.z - want[2]) < 1.2);
+      if (i < 0) continue;
+      const l = lootDrops[i];
+      const gx = isFinite(msg.x) && Math.hypot(msg.x - p.x, msg.z - p.z) < 8 ? msg.x : p.x;
+      const gz = isFinite(msg.z) && Math.hypot(msg.x - p.x, msg.z - p.z) < 8 ? msg.z : p.z;
+      if (Math.hypot(l.x - gx, l.z - gz) > 4) continue;
+      scene.remove(l.mesh);
+      lootDrops.splice(i, 1);
+      grants.push([l.type, l.count || 1]);
+    }
+    const t = coop.conns.get(guestId);
+    if (t) t.send({ t: 'lootGrant', grants });
+  } else if (msg.t === 'leave') {
+    const t = coop.conns.get(guestId);
+    if (t) t.close();
+  }
+}
+// ----- guest side -----
+function coopGuestHandle(msg) {
+  if (!msg || typeof msg !== 'object') return;
+  if (msg.t === 'welcome') {
+    coop.myId = msg.id;
+    coop.code = msg.code || coop.code;
+    try { coop.backupSave = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); }
+    catch (e) { coop.backupSave = null; }
+    window.__coopGuest = true;
+    coop.mode = 'guest';
+    coop.players.clear();
+    for (const info of (msg.players || [])) coopUpsertPlayer(info);
+    coopUpsertPlayer({ id: coop.myId, name: coop.name });
+    coopApplyStatic(msg.static);
+    coopApplyDynamic(msg.dyn);
+    coopApplyNodes(msg.nodes);
+    if (msg.hostPos) {
+      player.position.set(msg.hostPos[0] + 2.2, msg.hostPos[1], msg.hostPos[2] + 0.6);
+      state.yaw = Math.PI;
+    }
+    coopStatus('Connected to ' + (msg.hostName || 'host') + ' — shared island, your own inventory.');
+    $('coopPanel').style.display = 'none';
+    if (!started) startGame(false);
+    toast('Joined ' + (msg.hostName || 'host') + "'s island");
+    coopRefreshPanel();
+  } else if (msg.t === 'full') {
+    coopStatus('That island is full (4 players).');
+  } else if (msg.t === 'roster') {
+    const keep = new Set((msg.players || []).map(p => p.id));
+    for (const id of [...coop.players.keys()])
+      if (!keep.has(id) && id !== coop.myId) coopRemovePlayer(id);
+    for (const info of (msg.players || [])) coopUpsertPlayer(info);
+    coopRefreshPanel();
+  } else if (msg.t === 'transforms') {
+    for (const row of (msg.list || [])) {
+      if (row.id === coop.myId) continue;
+      const p = coopUpsertPlayer({ id: row.id, name: row.name });
+      p.tx = row.x; p.ty = row.y; p.tz = row.z; p.tyaw = row.yaw;
+      p.moving = row.moving; p.swing = row.swing; p.dead = row.dead;
+      if (p.avatar && p.avatar.position.lengthSq() === 0)
+        p.avatar.position.set(row.x, row.y, row.z);
+    }
+  } else if (msg.t === 'static') {
+    coopApplyStatic(msg.static);
+  } else if (msg.t === 'dyn') {
+    coopApplyDynamic(msg.dyn);
+  } else if (msg.t === 'nodes') {
+    coopApplyNodes(msg.rows);
+  } else if (msg.t === 'lootGrant') {
+    const gains = {};
+    for (const [type, n] of (msg.grants || [])) {
+      if (GNOME_SPECIALS.includes(type)) { applyGnomeSpecial(type); continue; }
+      if (addItem(type, n)) gains[type] = (gains[type] || 0) + n;
+      else fullToast(type);
+    }
+    const text = Object.entries(gains)
+      .map(([t, n]) => '+' + n + ' ' + (LOOT_DEFS[t] ? LOOT_DEFS[t].label.toLowerCase() : t)).join('  ');
+    if (text) toast(text);
+    refreshHUD(); save();
+  } else if (msg.t === 'damage') {
+    damagePlayer(clamp(+msg.amount || 0, 0, 30), msg.cause || 'Something got you.', true);
+  } else if (msg.t === 'hostLeft') {
+    coopGuestOrphaned('The host left — co-op ended. Your inventory is saved; reload to return to your own island.');
+  }
+}
+function coopGuestOrphaned(text) {
+  if (coop.mode !== 'guest') return;
+  coop.mode = 'orphaned';
+  coop.hostConn = null;
+  save(); // personal merge only; host world is not written to own save
+  toast(text);
+  coopStatus(text);
+  coopRefreshPanel();
+}
+// guest personal save: merge personal fields into the pre-join backup
+function coopGuestSavePersonal() {
+  try {
+    const d = coop.backupSave && typeof coop.backupSave === 'object'
+      ? JSON.parse(JSON.stringify(coop.backupSave)) : {};
+    Object.assign(d, {
+      inv: state.inv, axe: state.axe, metalAxe: state.metalAxe,
+      gnomeAxe: state.gnomeAxe, gnomeHat: state.gnomeHat, pickaxe: state.pickaxe,
+      sword: state.sword, greatsword: state.greatsword, spear: state.spear,
+      backpack: state.backpack, hotbar: state.hotbar,
+      backpackSlots: state.backpackSlots, overflow: state.overflow,
+      hotbarIdx: state.hotbarIdx, slot: state.slot, torch: state.torch,
+      lantern: state.lantern, lanternOn: state.lanternOn,
+      lanternFuel: Math.round(state.lanternFuel), rod: state.rod,
+      waterskin: state.waterskin, waterskinCharges: state.waterskinCharges,
+      health: state.health, hunger: state.hunger, thirst: state.thirst,
+      warmth: state.warmth, view: state.view, sound: state.sound,
+      music: state.music, look: state.look, clothes: state.clothes,
+      armor: state.armor, pet: state.pet,
+      seeds: { potato: state.inv.potatoSeed || 0, carrot: state.inv.carrotSeed || 0,
+        pumpkin: state.inv.pumpkinSeed || 0 }
+    });
+    if (!coop.backupSave) {
+      // brand-new guest: own island starts empty, gains are kept
+      const sp = spawnPoint();
+      Object.assign(d, { day: 1, pos: [sp.x, sp.z, sp.y], yaw: Math.PI,
+        cycle: 0.08, buildings: [], campfires: [], furnaces: [], anvils: [],
+        workbenches: [], sleepingBag: null, bed: null, corpse: null,
+        dead: false, collectors: [], furniture: [], chests: [], plots: [] });
+    }
+    localStorage.setItem(SAVE_KEY, JSON.stringify(d));
+  } catch (e) { /* private mode */ }
+}
+// ----- starting / joining -----
+async function coopHostStart() {
+  coop.name = coopName();
+  try { localStorage.setItem('island-boy-coop-name', coop.name); } catch (e) {}
+  if (!started) startGame(false);
+  coop.mode = 'host'; coop.myId = 'host';
+  coop.players.clear();
+  coopUpsertPlayer({ id: 'host', name: coop.name });
+  coop.staticHash = coopStaticHashOf(coopStatic());
+  coopStatus('Starting co-op…');
+  const ok = await coopLoadPeerJs();
+  if (!ok) {
+    coopStatus('Could not load the co-op library (CDN unreachable). Use the manual invite below instead.');
+    $('coopManualBox').style.display = '';
+    coopRefreshPanel();
+    return;
+  }
+  const attempt = (tries) => {
+    coop.code = coopCodeGen();
+    const peer = new window.Peer('island-boy-coop-' + coop.code.toLowerCase(),
+      { debug: 0 });
+    coop.peer = peer;
+    peer.on('open', () => {
+      coopStatus('Hosting! Share code ' + coop.code + ' — friends tap JOIN CO-OP and enter it. ' +
+        'Your island stays on this device; if you leave, co-op ends.');
+      $('coopCodeShow').textContent = coop.code;
+      toast('Co-op code: ' + coop.code);
+      coopRefreshPanel();
+    });
+    peer.on('connection', dc => {
+      dc.on('open', () => coopHostAcceptGuest(coopWrapPeerConn(dc)));
+    });
+    peer.on('error', err => {
+      if (err && err.type === 'unavailable-id' && tries < 5) { attempt(tries + 1); return; }
+      coopStatus('Free signalling broker unreachable (' + (err && err.type || 'error') +
+        '). Try again, or use the manual invite below.');
+      $('coopManualBox').style.display = '';
+    });
+    peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+  };
+  attempt(0);
+  coopRefreshPanel();
+}
+async function coopJoinStart(code) {
+  coop.name = coopName();
+  try { localStorage.setItem('island-boy-coop-name', coop.name); } catch (e) {}
+  code = String(code || '').trim().toUpperCase();
+  if (code.length < 4) { coopStatus('Enter the host code first.'); return; }
+  coop.code = code;
+  coopStatus('Connecting to ' + code + '…');
+  const ok = await coopLoadPeerJs();
+  if (!ok) {
+    coopStatus('Could not load the co-op library (CDN unreachable). Ask the host for a manual invite below.');
+    $('coopManualBox').style.display = '';
+    return;
+  }
+  const peer = new window.Peer({ debug: 0 });
+  coop.peer = peer;
+  let opened = false;
+  coop.joinTimer = setTimeout(() => {
+    if (!opened) coopStatus('No answer from host ' + code + '. Check the code, make sure the host is in-game, ' +
+      'or use the manual invite (some mobile networks block direct connections without a relay).');
+  }, 14000);
+  peer.on('open', () => {
+    const dc = peer.connect('island-boy-coop-' + code.toLowerCase(),
+      { reliable: true });
+    dc.on('open', () => {
+      opened = true;
+      clearTimeout(coop.joinTimer);
+      const t = coopWrapPeerConn(dc);
+      coop.hostConn = t;
+      t.onData = coopGuestHandle;
+      t.onClose = () => coopGuestOrphaned('Connection to host lost — co-op ended. Reload to return to your own island.');
+      t.send(Object.assign({ t: 'hello' }, coopMyInfo()));
+      coopStatus('Connected — loading the shared island…');
+    });
+    dc.on('error', () => {
+      if (!opened) coopStatus('Could not reach host ' + code + '. Try the manual invite below.');
+    });
+  });
+  peer.on('error', err => {
+    if (err && err.type === 'peer-unavailable')
+      coopStatus('No host found with code ' + code + '. Check the code and that the host is hosting.');
+    else if (!opened)
+      coopStatus('Free signalling broker unreachable (' + (err && err.type || 'error') +
+        '). Try again, or use the manual invite below.');
+    $('coopManualBox').style.display = '';
+  });
+}
+// ----- manual WebRTC fallback (no broker at all) -----
+function coopRtc() {
+  return new RTCPeerConnection({ iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' } ] });
+}
+function coopWaitIce(pc) {
+  return new Promise(resolve => {
+    if (pc.iceGatheringState === 'complete') { resolve(); return; }
+    const to = setTimeout(resolve, 3500);
+    pc.onicegatheringstatechange = () => {
+      if (pc.iceGatheringState === 'complete') { clearTimeout(to); resolve(); }
+    };
+  });
+}
+async function coopManualHostOffer() {
+  coop.name = coopName();
+  if (!started) startGame(false);
+  if (coop.mode !== 'host') {
+    coop.mode = 'host'; coop.myId = 'host'; coop.code = 'MANUAL';
+    coop.players.clear();
+    coopUpsertPlayer({ id: 'host', name: coop.name });
+    coop.staticHash = coopStaticHashOf(coopStatic());
+  }
+  const pc = coopRtc();
+  coop.manualPc = pc;
+  const dc = pc.createDataChannel('island-boy', { ordered: true });
+  dc.onopen = () => coopHostAcceptGuest(coopWrapRtcDc(dc));
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  await coopWaitIce(pc);
+  $('coopManualOut').value = coopEncode({ sdp: pc.localDescription });
+  coopStatus('Manual invite ready: send the long code to ONE friend. They paste it under JOIN, ' +
+    'send back their answer code, and you paste that below. Repeat for each friend (max 4 players).');
+  coopRefreshPanel();
+}
+async function coopManualHostAccept() {
+  try {
+    const data = coopDecode($('coopManualIn').value);
+    await coop.manualPc.setRemoteDescription(data.sdp);
+    coopStatus('Answer accepted — connecting…');
+  } catch (e) { coopStatus('That answer code did not parse. Copy the whole code and try again.'); }
+}
+async function coopManualGuestJoin() {
+  coop.name = coopName();
+  try {
+    const data = coopDecode($('coopManualIn').value);
+    const pc = coopRtc();
+    coop.manualPc = pc;
+    pc.ondatachannel = e => {
+      const t = coopWrapRtcDc(e.channel);
+      coop.hostConn = t;
+      t.onData = coopGuestHandle;
+      t.onClose = () => coopGuestOrphaned('Connection to host lost — co-op ended. Reload to return to your own island.');
+      e.channel.onopen = () => {
+        t.send(Object.assign({ t: 'hello' }, coopMyInfo()));
+        coopStatus('Connected — loading the shared island…');
+      };
+    };
+    await pc.setRemoteDescription(data.sdp);
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    await coopWaitIce(pc);
+    $('coopManualOut').value = coopEncode({ sdp: pc.localDescription });
+    coopStatus('Send this answer code back to the host. When they paste it, you will join their island.');
+  } catch (e) { coopStatus('That invite code did not parse. Copy the whole code and try again.'); }
+}
+function coopLeave() {
+  if (coop.mode === 'guest' || coop.mode === 'orphaned') {
+    save(); // personal merge
+    if (coop.hostConn) { coop.hostConn.send({ t: 'leave' }); coop.hostConn.close(); }
+    location.reload(); // clean return to own singleplayer island
+    return;
+  }
+  if (coop.mode === 'host') {
+    coopBroadcast({ t: 'hostLeft' });
+    for (const t of coop.conns.values()) t.close();
+    coop.conns.clear();
+    if (coop.peer) { try { coop.peer.destroy(); } catch (e) {} coop.peer = null; }
+    for (const id of [...coop.players.keys()])
+      if (id !== 'host') coopRemovePlayer(id);
+    coop.mode = null; coop.code = '';
+    coopStatus('Co-op ended. You are back in singleplayer; your island and save are untouched.');
+    toast('Co-op ended');
+    coopRefreshPanel();
+  }
+}
+// ----- per-frame sync -----
+function coopTick(dt) {
+  if (!coop.mode) return;
+  coop.swingT = Math.max(0, coop.swingT - dt);
+  coopAvatarTick(dt);
+  if (!started) return;
+  coop.tTransform += dt;
+  coop.tStatic += dt;
+  if (coop.mode === 'guest') {
+    if (coop.tTransform >= 0.1) {
+      coop.tTransform = 0;
+      coopSendToHost(Object.assign({ t: 'transform' }, coopTransform()));
+    }
+    if (coop.tStatic >= 0.7) {
+      coop.tStatic = 0;
+      const s = coopStatic();
+      const h = coopStaticHashOf(s);
+      if (h !== coop.staticHash) {
+        coop.staticHash = h;
+        coopSendToHost({ t: 'static', static: s });
+      }
+    }
+    return;
+  }
+  if (coop.mode !== 'host') return;
+  const me = coop.players.get('host');
+  if (me) {
+    const tr = coopTransform();
+    Object.assign(me, tr);
+  }
+  if (coop.tTransform >= 0.1) {
+    coop.tTransform = 0;
+    const list = [...coop.players.values()].map(p => ({
+      id: p.id, name: p.name, x: p.x, y: p.y, z: p.z, yaw: p.yaw,
+      moving: p.moving || 0, swing: p.swing || 0, dead: p.dead || 0 }));
+    coopBroadcast({ t: 'transforms', list });
+  }
+  coop.tDyn += dt;
+  if (coop.tDyn >= 0.2) {
+    coop.tDyn = 0;
+    coopBroadcast({ t: 'dyn', dyn: coopDynamic() });
+    // hostile animals can hurt guests standing next to them
+    for (const [gid, p] of coop.players) {
+      if (gid === 'host' || p.dead) continue;
+      for (const a of animals) {
+        if (!a.alive || a.cave) continue;
+        const hostile = a.type === 'stalker' || a.type === 'gnome' ||
+          (a.type === 'wolf' && (a.packAggroT > 0 || a.mode === 'hostile')) ||
+          state.tripT > 0;
+        if (!hostile) continue;
+        if (Math.hypot(a.group.position.x - p.x, a.group.position.z - p.z) < 1.7 &&
+            Math.abs(a.group.position.y - p.y) < 2.2 &&
+            elapsed - (a.coopBiteAt || 0) > 1.1) {
+          a.coopBiteAt = elapsed;
+          const t = coop.conns.get(gid);
+          if (t) t.send({ t: 'damage', amount: a.def.dmg || 5,
+            cause: 'The ' + a.def.name.toLowerCase() + ' got you.' });
+        }
+      }
+    }
+  }
+  coop.tNodes += dt;
+  if (coop.tNodes >= 1) {
+    coop.tNodes = 0;
+    coopBroadcast({ t: 'nodes', rows: nodes.map(n => [n.hp, n.alive ? 1 : 0]) });
+  }
+  if (coop.tStatic >= 0.7) {
+    coop.tStatic = 0;
+    const s = coopStatic();
+    const h = coopStaticHashOf(s);
+    if (h !== coop.staticHash) {
+      coop.staticHash = h;
+      coopBroadcast({ t: 'static', static: s });
+    }
+  }
+}
+// guest combat / gather / loot intents (called from doSwing/doGather/collectLoot)
+function coopGuestHitAnimal(a) {
+  const i = animals.indexOf(a);
+  if (i < 0) return;
+  a.hitFlash = 1;
+  coopSendToHost({ t: 'hitAnimal', i, slot: state.slot, flags: {
+    greatsword: state.greatsword, sword: state.sword, spear: state.spear,
+    gnomeAxe: state.gnomeAxe, metalAxe: state.metalAxe, axe: state.axe,
+    pickaxe: state.pickaxe } });
+}
+function coopGuestGatherNode(node, dmg) {
+  const i = nodes.indexOf(node);
+  if (i >= 0) coopSendToHost({ t: 'gatherNode', i, dmg });
+}
+function coopGuestCollectLoot() {
+  const near = lootDrops.filter(l =>
+    Math.hypot(l.x - player.position.x, l.z - player.position.z) < 2.8 &&
+    Math.abs((l.baseY ?? 0) - player.position.y) <= 2.6);
+  if (!near.length) return false;
+  coopSendToHost({ t: 'collectLoot', x: player.position.x, z: player.position.z,
+    items: near.map(l => [l.type, +l.x.toFixed(2), +l.z.toFixed(2)]) });
+  return true;
+}
+// ----- co-op UI wiring -----
+function coopOpenPanel() {
+  $('coopPanel').style.display = 'block';
+  try {
+    const saved = localStorage.getItem('island-boy-coop-name');
+    if (saved && !$('coopNameInput').value) $('coopNameInput').value = saved;
+  } catch (e) {}
+  coopRefreshPanel();
+}
+$('coopX').addEventListener('click', () => { $('coopPanel').style.display = 'none'; });
+$('coopCloseBtn').addEventListener('click', () => { $('coopPanel').style.display = 'none'; });
+$('hostCoopBtn').addEventListener('click', () => { SFX.click(); coopOpenPanel(); coopHostStart(); });
+$('joinCoopBtn').addEventListener('click', () => { SFX.click(); coopOpenPanel(); $('coopCodeInput').focus(); });
+$('coopHostBtn').addEventListener('click', () => { initAudio(); coopHostStart(); });
+$('coopJoinBtn').addEventListener('click', () => { initAudio(); coopJoinStart($('coopCodeInput').value); });
+$('coopLeaveBtn').addEventListener('click', () => coopLeave());
+$('coopManualToggle').addEventListener('click', () => {
+  const b = $('coopManualBox');
+  b.style.display = b.style.display === 'none' ? '' : 'none';
+});
+$('coopManualOfferBtn').addEventListener('click', () => coopManualHostOffer());
+$('coopManualAcceptBtn').addEventListener('click', () => coopManualHostAccept());
+$('coopManualJoinBtn').addEventListener('click', () => coopManualGuestJoin());
+$('coopCopyBtn').addEventListener('click', async () => {
+  const text = coop.code && coop.code !== 'MANUAL'
+    ? location.origin + location.pathname + '?join=' + coop.code
+    : $('coopManualOut').value;
+  try { await navigator.clipboard.writeText(text); toast('Invite copied'); }
+  catch (e) { toast('Copy failed — select the code manually'); }
+});
+$('pauseCoopBtn').addEventListener('click', () => {
+  togglePause(false); coopOpenPanel();
+  if (coop.mode === 'host')
+    coopStatus('Hosting code ' + coop.code + '. Friends join from the title screen with JOIN CO-OP. ' +
+      'If you leave or close the game, co-op ends for everyone.');
+  else if (coop.mode === 'guest')
+    coopStatus('You are on the host island. Your inventory and character are yours; the base is shared. ' +
+      'Leaving reloads back to your own island (inventory kept).');
+});
+try {
+  const joinCode = new URLSearchParams(location.search).get('join');
+  if (joinCode) {
+    $('coopCodeInput').value = joinCode.toUpperCase();
+    setTimeout(() => { coopOpenPanel(); coopStatus('Invite code ' + joinCode.toUpperCase() +
+      ' filled in — tap JOIN when the island has loaded.'); }, 600);
+  }
+} catch (e) {}
+
+
 const clock = new THREE.Clock();
 let elapsed = 0;
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
   elapsed += dt;
+  coopTick(dt); // v107 co-op sync (no-op in singleplayer)
   autoQuality(dt);
   waterUni.uTime.value = elapsed;
   freshUni.uTime.value = elapsed;
@@ -17682,7 +18691,7 @@ function animate() {
   });
   if (started && !paused && !state.dead) {
     const prevCycle = state.cycle;
-    state.cycle = (state.cycle + dt / CYCLE_LEN) % 1;
+    if (!window.__coopGuest) state.cycle = (state.cycle + dt / CYCLE_LEN) % 1; // v107 host owns time
     if (state.cycle < prevCycle) { state.day++; toast('Day ' + state.day); }
     // movement input (camera relative)
     let ix = joyVec.x, iy = joyVec.y;
@@ -17965,10 +18974,10 @@ function animate() {
         if (n.shake === 0) setNodeVisible(n, true, 0);
       }
     }
-    updateStalkers(dt);
-    updateGnomeRaid(dt); // v102 boat raid schedule + boat
-    updateAnimals(dt);
-    updateCave(dt); // v90 cave pack, boss, chest, crystals
+    if (!window.__coopGuest) updateStalkers(dt); // v107 host simulates
+    if (!window.__coopGuest) updateGnomeRaid(dt); // v102 boat raid schedule + boat
+    if (window.__coopGuest) coopAnimalVisualTick(dt); else updateAnimals(dt); // v107
+    if (!window.__coopGuest) updateCave(dt); // v90 cave pack, boss, chest, crystals
     updatePet(dt);
     updateFishing(dt);
     updateFurnaces(dt, true);
@@ -18358,6 +19367,7 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   get rainGain() { return rainGain; }, get windGain() { return windGain; },
   get lightningFlash() { return lightningFlash; },
   get hadSave() { return hadSave; }, updateSky, get sunDirNow() { return sunDirNow; }, get sunDuskNow() { return sunDuskNow; }, get sunDawnNow() { return sunDawnNow; }, get sunDeepNow() { return sunDeepNow; }, dawnBlendForCycle, twilightDeepForElev, get flareSmooth() { return flareSmooth; },
+  coop, coopStatic, coopApplyStatic, coopDynamic, coopApplyDynamic, coopApplyNodes, coopCodeGen, coopEncode, coopDecode, coopDamageFor, coopGuestSavePersonal, coopHostAcceptGuest, coopGuestHandle,
   start: () => { started = true; document.body.classList.add('started'); $('title').style.display = 'none'; } };
 
 </script>
