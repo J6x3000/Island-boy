@@ -4369,3 +4369,48 @@ already low, so the plant is rebuilt bushy and cheap:
   grazing, no flank seam, ears flop, FPS near 8 pigs.
 - `BUILD_VERSION = 124` (both scripts), static labels v124,
   texture tag `?v=124`, `version.json` = 124.
+
+## v125 -- Blender Holstein cow
+
+- Maa approved the reference-based Holstein cow from renders
+  (black-and-white patches, horns, udder, tail tuft, anatomy:
+  ribcage, hanging belly, shoulder/hip muscles, leg joints) and
+  asked for it in game. LOD1 (14,800 tris) replaces the
+  Quaternius cow completely; 5 cows, scale 0.95 (~1.48 m tall,
+  ~2.39 m long), behaviour/loot/co-op unchanged (hp 8, drops
+  3 raw meat + 2 leather + 1 fat).
+- Game GLB (`make_game_cow.py`): embedded texture stripped
+  (Pixel GLB texture decode), constant channels pruned
+  (51 -> 3-13 per clip), clips resampled, UVs wrapped modulo 1,
+  16-bit normals. 694,436 -> 372,752 B; `assets-animals.js`
+  3,641,655 -> 3,517,885 B (only the cow entry changed).
+- Holstein coat regenerated on a canvas in game
+  (`cowCoatTexture`) in body UV space (u around the body, 0.5
+  spine, seam under the belly; v nose -> tail): same patch
+  layout as the approved render, domain-warped torn edges,
+  warm-white base, white forehead blaze, mud toward the belly,
+  ~20,000 hair strokes coloured from the patch mask. Exactly
+  periodic in u, so no flank seam (v123 lesson); bumpScale 0.08
+  so patch edges do not emboss. Coat FrontSide, thin parts
+  double-sided, metalness 0 everywhere.
+- Animations Idle/Graze/Walk/Run/Attack/Hit/Death all wired
+  (replacing Eating/Gallop/Attack_Headbutt/Idle_HitReact_Left).
+- Validation: node --check boot/module/all bundles OK; ESLint
+  no-undef 0; 361 IDs, no dupes; no stale v124 labels/tags.
+  Boot executed in jsdom harness in shipped order (boot script
+  -> textures -> module, fake WebGL/canvas, real THREE + real
+  GLB parse) to ready title v125, 564 nodes: 5 cows GLB-attached
+  (14,800 tris each, 74,000 total, 10 primitives), procedural
+  parts hidden, all 7 actions on every cow, coat FrontSide /
+  bump 0.08 / metalness 0 / repeat-wrapped canvas map; every
+  clip played, reset pose upright; killAnimal gave rawMeat x3 +
+  leather x2 + fat; animal census crab/chicken/cow 5, pig 8,
+  turtle/wolf/fox 4. Canvas coat generated standalone: 32.5%
+  dark patch coverage, u-periodic by construction; GLB seam
+  analysis: UV-jump triangles at |x| <= 0.09 around the underside
+  centreline, none on either flank. No in-game screenshot
+  (headless Chrome policy-blocked) -- Maa's Pixel check: v125
+  label, Holstein cows roaming/grazing, no flank seam, horns/
+  udder read, FPS near cows.
+- `BUILD_VERSION = 125` (both scripts), static labels v125,
+  texture tag `?v=125`, `version.json` = 125.
