@@ -3827,3 +3827,37 @@ camera inside the cave wall, and the torch held the wrong way.
   palm and a leafy tree, gathering a bush.
 - `BUILD_VERSION = 111` (both scripts), static labels v111,
   texture tag `?v=111`, `version.json` = 111.
+
+## v112 -- Blender trees (own models)
+
+- Palm, leafy tree, bush and rock modelled by Badman in Blender
+  (Maa approved the render preview first), LOD1 GLBs base64 in
+  `assets-trees.js` (4,106,760 B), loaded lazily after the first
+  frame like the animals; procedural vegetation is the far LOD
+  and the load-failure fallback, never rendered beside the
+  Blender model (setNodeVisible renders one part set or the
+  other via node.blenderActive).
+- Distance/quality LOD: nearest nodes per species swap to the
+  Blender model every 0.5 s -- caps palm/leafy/bush/rock
+  14/12/10/10 at tier 0 down to 3/3/3/3 at tier 3, range
+  42 m down to 22 m with 6 m hysteresis. Tier-0 Blender
+  triangle estimate ~388k (palm 10,253 / leafy 7,014 /
+  bush 13,687 / rock 2,350 tris per model); foliage stops
+  casting shadows from tier 2.
+- Alpha-cutout leaf cards (no transparent sorting), wind/trip
+  sway shader on foliage, v56 species tones as instance
+  colours; fiber bushes do not wear the berry submesh.
+  Gather/collision/depletion/respawn/save unchanged.
+- Validation: node --check on boot script, module and all
+  three bundles; 354 IDs no duplicates; harness 18/18 PASS on
+  extracted setNodeVisible/LOD manager (caps, no double
+  render, depleted hides both, respawn/shake restore Blender,
+  far = all old LOD, tier-3 caps, hemp/ore/pickups untouched,
+  transform scales, tri estimate); bundle base64 verified
+  byte-identical to the source GLBs. No in-game screenshot
+  (headless Chrome policy-blocked), boot to first frame not
+  executed -- Maa's Pixel check: v112 label, Blender palm/
+  leafy/bush/rock up close, swap smoothness walking through
+  forest, chopping/gathering each, smoothness in densest view.
+- `BUILD_VERSION = 112` (both scripts), static labels v112,
+  texture tag `?v=112`, `version.json` = 112.
