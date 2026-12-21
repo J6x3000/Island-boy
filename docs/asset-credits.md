@@ -255,3 +255,10 @@ nothing to credit.
 - Both are smooth stylized models, not photorealistic; no free
   photorealistic rigged wolf/fox with a redistribution-safe
   licence was found. Credit also shown in the in-game Help.
+
+## v112 -- Blender trees (own models)
+
+- Palm, leafy tree, bush and rock: original models made by
+  Badman in Blender for Island Boy (procedural geometry and
+  textures, no third-party assets), LOD1 GLBs in
+  `assets-trees.js`. No external licence or attribution needed.
