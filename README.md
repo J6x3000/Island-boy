@@ -4061,3 +4061,49 @@ grazing-angle foliage lit up pale grey-white. Fixes, layered:
   shards in sun and rain, FPS in forest.
 - `BUILD_VERSION = 117` (both scripts), static labels v117,
   texture tag `?v=117`, `version.json` = 117.
+
+## v118 -- Black canopies in rain brightened, no grey sheen back
+
+Maa (v117 screenshot, rainy midday): "Puud on mustad" -- the trees
+are black. Root cause was stacked dark multipliers: very dark green
+vertex colours (solid-leaf mean g ~0.16 linear) x dark canvas maps
+(cluster leaves g 31-74) x below-1 instance tones x rain-dimmed sun/
+hemisphere, with half of every canopy facing away from the light.
+Fixes, layered, foliage stays plain Lambert (no sheen/specular/env/
+metalness path back to pale grey shards):
+- Cluster canvas leaves brightened to saturated mid greens
+  (r 24-58, g 82-146, b 22-48) with a dark-green outline so mipmapped
+  rims bleed green; single-leaf detail map brightened green-dominant
+  (the v117 darkening was unnecessary once white sheen was removed).
+- Foliage instance tones raised to around 1 (green dominant), and
+  material colour multipliers restore albedo over the dark vertex
+  colours: solid leaves/fronds 1.55/1.85/1.35, cluster cards
+  1.08/1.12/1.02, dead fronds 1.25/1.2/1.1.
+- Slight green Lambert emissive (0x1d3d16, dead fronds 0x2a1d0c)
+  scaled by daylight and cloud in updateSky -- 0.68 at rainy midday,
+  0.33 clear midday, exactly 0 at night and in the cave -- faking
+  leaf translucency under overcast sky without night glow.
+- Foliage normals blended toward world up at load (cluster 0.55,
+  leaves 0.42, palm fronds 0.38, dead fronds 0.3), the classic
+  sky-lit canopy trick; geometry/tri counts/draw calls unchanged.
+- Rain lighting gentler: sun cloud dimming 0.72 -> 0.58, hemisphere
+  (0.34 + dayT*0.48) with cloud dimming 0.22 -> 0.05 and a green
+  ground bounce (0x71865a by day), exposure cloud penalty 0.07 ->
+  0.02. Rainy midday now sun 1.28, hemi 0.78, exposure 1.12.
+- Preview: ~/workspace/blender-models/trees/renders/preview-v118.png
+  (Blender Cycles, game LOD1 GLBs, v118 textures/tints/emission/
+  normals-up mirrored, rain-diffused sun + grey overcast world),
+  inspected -- palm, leafy canopy and bush read green, not black
+  and not grey. Lighting differs from the game; not a screenshot.
+- Validation: node --check boot/module/all bundles OK; ESLint
+  no-undef 0; 361 IDs, no dupes, no stale v117 labels/tags; jsdom
+  boot executed in shipped order to ready title (v118 label, 564
+  nodes), real tree bundle parsed (22 materials, zero
+  MeshPhysicalMaterial, sheen 0, foliage Lambert, cluster alphaTest
+  0.58), rain/clear/night updateSky checks PASS (emissive 0.68 rain
+  midday, 0 at night; foliage mean normal Y 0.73-0.94). No in-game
+  screenshot (headless Chrome policy-blocked) -- Maa's Pixel check:
+  v118 label, canopies green in rain and sun without grey shards,
+  no foliage glow at night, FPS unchanged.
+- `BUILD_VERSION = 118` (both scripts), static labels v118,
+  texture tag `?v=118`, `version.json` = 118.
