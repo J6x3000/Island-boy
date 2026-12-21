@@ -278,7 +278,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v117 · loading…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v118 · loading…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -812,7 +812,7 @@
     <div id="bootTrack"><div id="bootBar"></div></div>
     <button id="bootRetry" type="button">RELOAD GAME</button>
   </div>
-  <div class="ver" id="titleVer">v117 · loading…</div>
+  <div class="ver" id="titleVer">v118 · loading…</div>
 </div>
 
 <div id="coopPill"></div>
@@ -851,7 +851,7 @@
 
 <script>
 (function () {
-  var BUILD_VERSION = 117;
+  var BUILD_VERSION = 118;
   window.__IB_BUILD_VERSION = BUILD_VERSION;
   var startedAt = Date.now(), ready = false, failed = false;
   ['verLabel', 'titleVer'].forEach(function (id) {
@@ -936,10 +936,10 @@
   show('Loading island…', 6);
 })();
 </script>
-<script src="assets-textures.js?v=117" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
+<script src="assets-textures.js?v=118" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
 <script type="module" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load game engine')">
 import * as THREE from 'three';
-const BUILD_VERSION = 117;
+const BUILD_VERSION = 118;
 const bootStage = (text, pct) => { try { window.__ibBoot && window.__ibBoot.stage(text, pct); } catch (e) {} };
 const bootYield = async (text, pct) => {
   bootStage(text, pct);
@@ -2265,6 +2265,7 @@ for (const im of [oreIM, oreChunkIM, ...hempIMs.flatMap(h => [h.stem, h.leaf]), 
 const decorColliders = []; // legacy export; v53 decor trees/bushes are gather nodes, so this stays empty
 const vegDensityIMs = [];  // non-solid decor scaled by auto-quality
 const blenderFoliageIMs = []; // v113 Blender foliage: never casts shadows
+const blenderFoliageMats = []; // v118 daylight-scaled leaf emissive (no night glow)
 const blenderShadowIMs = []; // v113 near-LOD trunks/rocks: shadow tier < 2
 const vegetationStats = {};
 function registerVegDensity(im, full) { vegDensityIMs.push({ im, full }); im.count = full; }
@@ -12008,16 +12009,18 @@ function blenderTreeTone(n, sp, foliage) {
   const h1 = hash(Math.round(n.x * 7), Math.round(n.z * 7));
   const h2 = hash(Math.round(n.z * 11), Math.round(n.x * 11));
   const c = new THREE.Color();
-  // v115: tones stay below 1 -- the old >1 multipliers plus flat
-  // textureless colours rendered pale/plasticine on Maa's Pixel.
+  // v118: Maa's v117 rain screenshot had black canopies. The v115
+  // below-1 tones multiplied already-dark vertex colours / canvas
+  // maps down to near zero, so foliage tones now sit around 1 with
+  // green kept dominant (bright, but never pale grey).
   if (!foliage) { const v = 0.76 + h1 * 0.2; return c.setRGB(v, v, v * 1.01); }
-  if (sp === 'palm') return c.setRGB(0.68 + h1 * 0.14, 0.88 + h2 * 0.1, 0.7 + (1 - h1) * 0.12);
+  if (sp === 'palm') return c.setRGB(0.84 + h1 * 0.16, 1.04 + h2 * 0.14, 0.82 + (1 - h1) * 0.14);
   if (sp === 'leafy') {
-    const base = h1 < 0.38 ? [0.82, 0.9, 0.64] : h1 < 0.72 ? [0.9, 0.94, 0.66] : [0.68, 0.84, 0.64];
+    const base = h1 < 0.38 ? [1.02, 1.08, 0.78] : h1 < 0.72 ? [1.10, 1.14, 0.82] : [0.86, 1.02, 0.78];
     return c.setRGB(base[0], base[1], base[2]);
   }
-  if (n.name === 'Berry bush') return c.setRGB(0.86 + h1 * 0.14, 0.76 + h2 * 0.1, 0.58 + h1 * 0.1);
-  return c.setRGB(0.58 + h1 * 0.24, 0.8 + h2 * 0.12, 0.6 + (1 - h1) * 0.12);
+  if (n.name === 'Berry bush') return c.setRGB(1.02 + h1 * 0.14, 0.92 + h2 * 0.12, 0.70 + h1 * 0.1);
+  return c.setRGB(0.76 + h1 * 0.26, 0.98 + h2 * 0.14, 0.74 + (1 - h1) * 0.14);
 }
 // Leaf-cluster alpha texture, drawn on canvas: guaranteed alpha on
 // every device, no GLB texture decode involved (v112 grey slabs).
@@ -12030,7 +12033,7 @@ function leafClusterTexture() {
   ctx.clearRect(0, 0, S, S);
   let seed = 7;
   const rnd2 = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  ctx.strokeStyle = 'rgba(34,24,12,1)'; ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(58,42,22,1)'; ctx.lineCap = 'round';
   for (let i = 0; i < 22; i++) {
     const x = 75 + rnd2() * 362, y = 75 + rnd2() * 362, a = rnd2() * 6.28, l = 90 + rnd2() * 210;
     ctx.lineWidth = 2 + rnd2() * 3;
@@ -12046,9 +12049,11 @@ function leafClusterTexture() {
     if (x < 12 || x > S - 12 || y < 12 || y > S - 12) continue;
     const a = rnd2() * 6.28, L = 23 + rnd2() * 30, W = L * (0.36 + rnd2() * 0.12);
     const depth = rnd2();
-    // v117: no pale leaves -- the brightest cluster leaf stays a
-    // deep green even before instance/vertex tones multiply down
-    const r = Math.round(9 + depth * 17), g = Math.round(31 + depth * 43), b = Math.round(8 + depth * 12);
+    // v118: saturated mid greens. v117's very dark leaves (g 31-74)
+    // multiplied by vertex/instance tones and rain light rendered
+    // black on Maa's Pixel; green stays far above red/blue so the
+    // brighter leaves cannot read as pale grey sheen.
+    const r = Math.round(24 + depth * 34), g = Math.round(82 + depth * 64), b = Math.round(22 + depth * 26);
     ctx.fillStyle = `rgb(${r},${g},${b})`;
     ctx.beginPath();
     for (let t = 0; t <= 8; t++) {
@@ -12063,11 +12068,11 @@ function leafClusterTexture() {
                  y + Math.sin(a) * L * tt - Math.sin(a + 1.57) * wdt);
     }
     ctx.closePath();
-    // v117: dark outline dilates the leaf edge, so mipmapped rim
-    // texels bleed dark green, never pale, at card silhouettes
-    ctx.strokeStyle = 'rgb(7,22,6)'; ctx.lineWidth = 3.5; ctx.stroke();
+    // v118: dark-green outline dilates the leaf edge, so mipmapped
+    // rim texels bleed green, never pale grey, at card silhouettes
+    ctx.strokeStyle = 'rgb(20,54,18)'; ctx.lineWidth = 3.5; ctx.stroke();
     ctx.fill();
-    ctx.strokeStyle = `rgba(${r + 16},${g + 22},${b + 9},0.55)`; ctx.lineWidth = 1.2;
+    ctx.strokeStyle = `rgba(${r + 22},${g + 26},${b + 12},0.5)`; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(x, y);
     ctx.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); ctx.stroke();
   }
@@ -12249,12 +12254,14 @@ function blenderSurfaceTextures() {
     ctx.globalAlpha = 1;
     speckle(ctx, s, 2600, spot, 341, 0.26, 3);
   };
-  // v117: darker leaf detail -- the pale vein/mid tones read as
-  // grey streaks on fronds in Maa's v116 screenshot
+  // v118: brighter leaf detail. v117 darkened this map to kill grey
+  // streaks, but the sheen extension was the real cause; multiplied
+  // by the GLBs' dark green vertex colours the dark map made solid
+  // leaves/fronds black in rain. Green-dominant tones keep it leafy.
   const leaf = canvasTexture(256,
-    leafPainter('#5c7550', '#7d9268', '#93a87e', ['#4e6644', '#8ba078', '#68805a']));
+    leafPainter('#7f9a68', '#a9bd8b', '#bfd0a2', ['#6d8a58', '#b7c79a', '#8ba876']));
   const dead = canvasTexture(256,
-    leafPainter('#8a6f46', '#b09468', '#cbb086', ['#6e5636', '#c9ae7e', '#7d623c']));
+    leafPainter('#9a7c4e', '#c2a878', '#d8bf92', ['#7d623c', '#d3ba8a', '#8f7148']));
   // tube UVs run v far past 1 (palm trunk v~26), so scale repeats
   // down or the detail turns to noise: ~1 bark tile per 1.2 m of
   // trunk, palm rings ~18 cm apart.
@@ -12363,6 +12370,24 @@ function breakClusterCards(geo) {
     new THREE.Float32BufferAttribute(C, 4));
   return out;
 }
+// v118: blend foliage normals toward world up. Real leaf cards and
+// fronds point every way, so half a canopy faces away from sun/sky
+// and Lambert diffuse crushes it to black under rain cloud. A partial
+// up-blend mimics sky-lit translucent foliage (the classic tree
+// shading trick) without any specular/sheen path back to grey.
+function blendFoliageNormalsUp(geo, amount) {
+  const nor = geo.attributes.normal;
+  if (!nor) return geo;
+  for (let i = 0; i < nor.count; i++) {
+    let x = nor.getX(i) * (1 - amount);
+    let y = nor.getY(i) * (1 - amount) + amount;
+    let z = nor.getZ(i) * (1 - amount);
+    const l = Math.hypot(x, y, z) || 1;
+    nor.setXYZ(i, x / l, y / l, z / l);
+  }
+  nor.needsUpdate = true;
+  return geo;
+}
 async function initBlenderTrees() {
   try {
     await animalGlbGate; // title/first frame and character first
@@ -12466,12 +12491,35 @@ async function initBlenderTrees() {
             mat.transparent = false; mat.alphaTest = 0;
             mat.side = THREE.DoubleSide;
           }
+          if (foliage) {
+            // v118 black-canopy fix, material layer: solid leaves carry
+            // very dark green vertex colours (mean g ~0.16 linear), so
+            // a >1 green-dominant colour multiplier restores the albedo
+            // the canvas map alone cannot; cluster cards need only a
+            // nudge. Slight green emissive (daylight-scaled in
+            // updateSky, zero at night/in cave) fakes leaf translucency
+            // under rain cloud -- Lambert diffuse/emissive only, still
+            // no sheen, specular, env or metalness to turn grey.
+            if (srcMat.name === 'LeafClusterAlpha') mat.color.setRGB(1.08, 1.12, 1.02);
+            else if (srcMat.name === 'DeadFronds') mat.color.setRGB(1.25, 1.2, 1.1);
+            else mat.color.setRGB(1.55, 1.85, 1.35);
+            const dead = srcMat.name === 'DeadFronds';
+            mat.emissive.set(dead ? 0x2a1d0c : 0x1d3d16);
+            mat.emissiveIntensity = 0.3;
+            mat.userData.foliageGlow = dead ? 0.55 : 1;
+            blenderFoliageMats.push(mat);
+            blendFoliageNormalsUp(geo, srcMat.name === 'LeafClusterAlpha' ? 0.55
+              : srcMat.name === 'Leaves' ? 0.42
+              : srcMat.name === 'PalmFronds' ? 0.38 : 0.3);
+          }
           mat.needsUpdate = true;
           blenderTreeStats.materials = blenderTreeStats.materials || [];
           blenderTreeStats.materials.push({ name: mat.name, type: mat.type,
             map: !!mat.map, bump: !!mat.bumpMap, flat: !!mat.flatShading,
             alphaTest: mat.alphaTest, sheen: mat.sheen || 0,
-            roughness: mat.roughness, metalness: mat.metalness });
+            roughness: mat.roughness, metalness: mat.metalness,
+            emissive: mat.emissive ? mat.emissive.getHex() : 0,
+            color: [mat.color.r, mat.color.g, mat.color.b] });
           if (foliage) addTripWobble(mat, sp === 'palm' ? 0.043 : sp === 'leafy' ? 0.027 : 0.025);
           const im = makeIM(geo, mat, Math.max(1, speciesNodes.length), false);
           im.frustumCulled = false;
@@ -18196,9 +18244,9 @@ function updateSky() {
   const lightDir = sunDir.clone(); lightDir.y = Math.max(lightDir.y, 0.07); lightDir.normalize();
   sun.position.copy(player.position).addScaledVector(lightDir, 110);
   sun.target.position.copy(player.position);
-  sun.intensity = 3.05 * sstep(-0.055, 0.20, elev) * (1 - duskT * 0.10) * (1 - state.weather.cloud * 0.72) + lightningFlash * 1.6;
+  sun.intensity = 3.05 * sstep(-0.055, 0.20, elev) * (1 - duskT * 0.10) * (1 - state.weather.cloud * 0.58) + lightningFlash * 1.6; // v118 rain midday was crushing foliage to black
   sun.color.copy(sunSunset).lerp(sunDawn, dawnT).lerp(sunDeep, deepT * 0.85).lerp(sunNoon, clamp(elev * 1.7, 0, 1));
-  hemi.intensity = (0.30 + dayT * 0.42) * (1 - state.weather.cloud * 0.22) + lightningFlash * 0.55; // moonlit floor: night stays readable
+  hemi.intensity = (0.34 + dayT * 0.48) * (1 - state.weather.cloud * 0.05) + lightningFlash * 0.55; // v118 overcast sky is the main light in rain; moonlit floor keeps night readable
   moon.position.copy(player.position).addScaledVector(moonDir, 90);
   moon.target.position.copy(player.position);
   moon.intensity = nightT * 0.85 * (1 - state.weather.cloud * 0.8);
@@ -18209,6 +18257,7 @@ function updateSky() {
   rim.color.copy(sunSunset).lerp(sunDawn, dawnT).lerp(sunDeep, deepT * 0.85).lerp(sunNoon, clamp(elev * 1.4, 0, 1));
   scaleEnvironment(dayT * (1 - state.weather.cloud * 0.45));
   hemi.color.copy(skyUni.topColor.value).lerp(new THREE.Color(0xffffff), 0.45);
+  hemi.groundColor.setHex(0x3d4a34).lerp(new THREE.Color(0x71865a), dayT); // v118 green ground bounce lifts canopy undersides
   stars.material.uniforms.uOpacity.value = nightT * 0.95 * (1 - state.weather.cloud * 0.92);
   stars.material.uniforms.uTime.value = elapsed;
   stars.position.copy(camera.position);
@@ -18232,7 +18281,7 @@ function updateSky() {
     }
   }
   // exposure: gentle night lift, golden-hour warmth, bright noon
-  renderer.toneMappingExposure = 0.94 + dayT * 0.20 + duskT * 0.05 - state.weather.cloud * 0.07 + lightningFlash * 0.10;
+  renderer.toneMappingExposure = 0.94 + dayT * 0.20 + duskT * 0.05 - state.weather.cloud * 0.02 + lightningFlash * 0.10; // v118 gentler rain dimming
   sunElev = elev;
   airTemp = 15 + dayT * 9 + Math.max(0, elev) * 3.5 - state.weather.cloud * 2.6 - state.weather.rain * 1.8;
   // v90 cave darkness: daylight dies with depth -- torch, crystals and
@@ -18252,6 +18301,14 @@ function updateSky() {
       renderer.toneMappingExposure *= 1 - dk * 0.08; // v94: was crushing torch light
       airTemp = lerp(airTemp, 11, dk); // cold underground
     }
+  }
+  // v118: leaf translucency glow follows daylight and cloud (stronger
+  // under rain cloud, zero at night and in the cave) so canopies read
+  // green at rainy midday without ever glowing after dark.
+  {
+    const glow = dayT * (0.30 + state.weather.cloud * 0.38) * (1 - caveDarkness());
+    for (const m of blenderFoliageMats)
+      m.emissiveIntensity = glow * (m.userData.foliageGlow || 1);
   }
   const label = p < 0.04 ? 'SUNRISE' : p < 0.38 ? 'MORNING' : p < 0.55 ? 'MIDDAY' :
     p < DAY_FRAC - 0.035 ? 'AFTERNOON' : p < DAY_FRAC + 0.025 ? 'SUNSET' : p < 0.95 ? 'NIGHT' : 'LATE NIGHT';
