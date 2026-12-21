@@ -58,6 +58,10 @@
   #btnUse { width:72px; height:72px; right:146px; bottom:calc(34px + env(safe-area-inset-bottom)); font-size:13px; }
   #btnJump { width:72px; height:72px; right:40px; bottom:calc(148px + env(safe-area-inset-bottom)); font-size:13px; }
   #hotbar { bottom:calc(14px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); display:flex; gap:6px; padding:6px; border-radius:17px; }
+  /* v116 drop amount bar: above the hotbar, centre stays clear */
+  #dropBar { position:fixed; z-index:12; bottom:calc(84px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); display:none; align-items:center; gap:7px; padding:8px 10px; border-radius:15px; color:#eef3f1; font-size:13px; font-weight:750; white-space:nowrap; }
+  #dropBar button { min-height:38px; padding:7px 13px; border-radius:11px; border:1px solid rgba(232,180,90,.65); background:rgba(232,180,90,.16); color:#f4cf7d; font-family:inherit; font-size:13px; font-weight:850; cursor:pointer; }
+  #dropBar button:active { transform:scale(.95); }
   /* resource bar lives at the very top edge as one full-width row;
      logo, action buttons and status panel sit below it */
   /* top bar = ALL resources (icon + readable count badge); bottom hotbar
@@ -274,7 +278,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v115 · loading…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v116 · loading…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -336,6 +340,13 @@
 </div>
 
 <div class="hud glass" id="hotbar" aria-label="Hotbar"></div>
+<div class="glass" id="dropBar" role="group" aria-label="Drop item">
+  <span id="dropLabel">Drop</span>
+  <button id="drop1Btn">Drop 1</button>
+  <button id="drop10Btn">Drop 10</button>
+  <button id="dropAllBtn">Drop all</button>
+  <button id="dropCloseBtn" aria-label="Cancel drop">&#10005;</button>
+</div>
 
 <div class="glass" id="buildBar">
   <span id="buildLabel">Build</span>
@@ -470,6 +481,9 @@
     <div class="invTitle">MIGRATED OVERFLOW — move these into free slots</div>
     <div class="invGrid" id="invOverflowGrid"></div>
   </div>
+  <div class="chestRow">
+    <button class="buildBtn" id="packDropBtn">Drop selected item</button>
+  </div>
   <button class="closeBtn" id="backpackClose">Close</button>
 </div>
 
@@ -547,13 +561,14 @@
   </ul>
   
   </div></div>
-  <div class="helpCat"><button class="helpCatBtn" id="helpCatInventory" aria-expanded="false" aria-controls="helpCatInventoryBody"><span>Inventory &amp; crafting</span><span class="helpCatMeta">7 tips</span><span class="helpCatChevron">&#9662;</span></button>
+  <div class="helpCat"><button class="helpCatBtn" id="helpCatInventory" aria-expanded="false" aria-controls="helpCatInventoryBody"><span>Inventory &amp; crafting</span><span class="helpCatMeta">8 tips</span><span class="helpCatChevron">&#9662;</span></button>
   <div class="helpCatBody" id="helpCatInventoryBody" style="display:none">
 
   <ul>
     <li>You start with <b>8 hotbar slots</b>. Each stack or tool takes one slot.</li>
     <li>The <b>top bar</b> shows totals. Tap food there to eat.</li>
     <li>Only hotbar items can be equipped or used quickly.</li>
+    <li><b>Drop:</b> long-press a hotbar item, or select it in Pack and tap Drop — pick 1, 10 or all. USE picks the pile back up.</li>
     <li>A <b>makeshift backpack</b> (12 fiber + 4 leather) adds 10 slots. Open it with <b>Pack</b> (I).</li>
     <li>Crafting can spend from hotbar and backpack together.</li>
     <li>Craft is grouped in categories — tap one to drop its recipes down.</li>
@@ -797,7 +812,7 @@
     <div id="bootTrack"><div id="bootBar"></div></div>
     <button id="bootRetry" type="button">RELOAD GAME</button>
   </div>
-  <div class="ver" id="titleVer">v115 · loading…</div>
+  <div class="ver" id="titleVer">v116 · loading…</div>
 </div>
 
 <div id="coopPill"></div>
@@ -836,7 +851,7 @@
 
 <script>
 (function () {
-  var BUILD_VERSION = 115;
+  var BUILD_VERSION = 116;
   window.__IB_BUILD_VERSION = BUILD_VERSION;
   var startedAt = Date.now(), ready = false, failed = false;
   ['verLabel', 'titleVer'].forEach(function (id) {
@@ -921,10 +936,10 @@
   show('Loading island…', 6);
 })();
 </script>
-<script src="assets-textures.js?v=115" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
+<script src="assets-textures.js?v=116" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
 <script type="module" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load game engine')">
 import * as THREE from 'three';
-const BUILD_VERSION = 115;
+const BUILD_VERSION = 116;
 const bootStage = (text, pct) => { try { window.__ibBoot && window.__ibBoot.stage(text, pct); } catch (e) {} };
 const bootYield = async (text, pct) => {
   bootStage(text, pct);
@@ -1176,7 +1191,7 @@ function clampToCave(pos, r, force) {
 await bootYield('Starting 3D engine…', 14);
 // ---------- renderer / scene ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); // v116: Maa FPS still low -- start lean, auto-quality steps down from here
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1240,10 +1255,10 @@ scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff2d8, 2.9);
 sun.castShadow = true;
 // adaptive shadow resolution: crisp on desktop, lighter on phone height
-const SHADOW_SIZE = Math.min(innerWidth, innerHeight) >= 700 ? 2048 : 1536;
+const SHADOW_SIZE = Math.min(innerWidth, innerHeight) >= 700 ? 1536 : 1024; // v116 FPS
 sun.shadow.mapSize.set(SHADOW_SIZE, SHADOW_SIZE);
-sun.shadow.camera.left = -36; sun.shadow.camera.right = 36;
-sun.shadow.camera.top = 36; sun.shadow.camera.bottom = -36;
+sun.shadow.camera.left = -30; sun.shadow.camera.right = 30;
+sun.shadow.camera.top = 30; sun.shadow.camera.bottom = -30;
 sun.shadow.camera.near = 1; sun.shadow.camera.far = 200;
 sun.shadow.bias = -0.00035; sun.shadow.normalBias = 0.025; sun.shadow.radius = 3.5;
 scene.add(sun); scene.add(sun.target);
@@ -2257,7 +2272,7 @@ function setVegetationDensity(tier) {
   // v111: stronger steps so the denser grass/ferns give back more than
   // they cost on a struggling device; gatherable trees/bushes are never
   // hidden, but their foliage stops casting shadows from tier 2.
-  const f = [1, 0.7, 0.45, 0.28][Math.min(3, Math.max(0, tier | 0))];
+  const f = [1, 0.6, 0.35, 0.2][Math.min(3, Math.max(0, tier | 0))]; // v116 FPS
   for (const v of vegDensityIMs) v.im.count = Math.max(1, Math.floor(v.full * f));
   vegetationStats.densityFactor = f;
   // v113 performance: Blender foliage never casts shadows (alpha
@@ -2608,7 +2623,7 @@ const outerNodeStats = {};
   }
 
   // --- grass tufts: cross-plane blades, wind sway ---
-  const GRASS = 9000; // v111: denser meadow (auto-quality density-scaled)
+  const GRASS = 5200; // v116: Maa FPS low -- leaner meadow (density-scaled)
   const grassTex = (() => {
     const cv = document.createElement('canvas'); cv.width = cv.height = 128;
     const ctx = cv.getContext('2d');
@@ -2627,7 +2642,7 @@ const outerNodeStats = {};
     addTripWobble(new THREE.MeshStandardMaterial({ map: grassTex, alphaTest: 0.32, side: THREE.DoubleSide, roughness: 1 }), 0.06), GRASS, false);
   const grassSpots = [];
   for (let i = 0; i < GRASS * 2 && grassSpots.length < GRASS; i++) {
-    const s = vegSpot(0.2, 0.28, grassSpots.length >= 5600); if (s) grassSpots.push(s);
+    const s = vegSpot(0.2, 0.28, grassSpots.length >= 3400); if (s) grassSpots.push(s);
   }
   shuffle(grassSpots).forEach((s, i) => {
     dummy.position.set(s.x, s.h - 0.02, s.z);
@@ -2648,7 +2663,7 @@ const outerNodeStats = {};
   registerVegDensity(grassIM, grassSpots.length);
 
   // --- ferns: arcing serrated fronds, denser near freshwater ---
-  const FERNS = 1050; // v111: denser undergrowth (density-scaled)
+  const FERNS = 700; // v116 FPS (density-scaled)
   const fernGeo = (() => {
     const pos = [], col = [], uv = [];
     let sd = 987654;
@@ -6072,6 +6087,9 @@ function save() {
       // build still read them (load migrates it only if inv has none)
       seeds: { potato: state.inv.potatoSeed || 0, carrot: state.inv.carrotSeed || 0,
         pumpkin: state.inv.pumpkinSeed || 0 },
+      drops: lootDrops.filter(l => l.dropped).slice(0, 64).map(l =>
+        [l.type, +l.x.toFixed(2), +l.z.toFixed(2), +(l.baseY ?? 0).toFixed(2),
+         l.count || 1, l.meta || 0]), // v116 dropped piles persist
       plots: state.plots.map(pl => [pl.type, pl.x, pl.z, pl.yaw, pl.y,
         Math.round(pl.moisture * 100) / 100,
         pl.slots.map(e => e ? [e.crop, Math.round(e.growth * 1000) / 1000] : null)])
@@ -6172,6 +6190,12 @@ function load() {
     for (const c of state.chests) attachChestMesh(c); // v95
     for (const pl of state.plots) attachPlotMesh(pl); // v99
     if (d.corpse) { state.corpse = d.corpse; spawnCorpseMesh(); }
+    for (const r of (Array.isArray(d.drops) ? d.drops : []).slice(0, 64))
+      if (Array.isArray(r) && ITEM_DEFS[r[0]] && isFinite(r[1]) && isFinite(r[2]))
+        spawnLoot(r[0], r[1], r[2], isFinite(r[3]) ? r[3] : undefined,
+          clamp(Math.floor(r[4]) || 1, 1, 99999),
+          { exact: true, meta: clamp(Math.floor(r[5]) || 0, 0, 3),
+            dropped: true, life: 1800 }); // v116
     // death persists across reloads: health 0 in an old save means dead too
     state.dead = !!d.dead || state.health <= 0;
     if (state.dead) state.tripT = 0; // death ends the trip, even in a save
@@ -10272,7 +10296,20 @@ function renderHotbar() {
   const bar = $('hotbar'); bar.innerHTML = '';
   state.hotbar.forEach((item, i) => {
     const b = slotButton(item, 'hotbar', i);
-    b.addEventListener('click', () => selectHotbarIndex(i));
+    // v116: long-press a hotbar item to drop it (Maa asked for
+    // hotbar dropping, not only Pack); a plain tap still uses it
+    let pressTimer = 0, longPressed = false;
+    b.addEventListener('pointerdown', () => {
+      longPressed = false;
+      if (!item) return;
+      pressTimer = setTimeout(() => { longPressed = true; showDropBar(item); }, 450);
+    });
+    const cancelPress = () => clearTimeout(pressTimer);
+    b.addEventListener('pointerup', cancelPress);
+    b.addEventListener('pointerleave', cancelPress);
+    b.addEventListener('pointercancel', cancelPress);
+    b.addEventListener('contextmenu', e => e.preventDefault());
+    b.addEventListener('click', () => { if (!longPressed) selectHotbarIndex(i); });
     bar.appendChild(b);
   });
 }
@@ -10296,7 +10333,7 @@ function renderInvGrids() {
   $('invBackTitle').textContent = state.backpack ? 'BACKPACK (10)' :
     'BACKPACK — craft one (12 fiber + 4 leather) for 10 slots';
   $('backpackSub').textContent = state.backpack
-    ? 'Tap an item, then tap a slot to move or swap it. Only hotbar items can be used quickly.'
+    ? 'Tap an item, then tap a slot to move or swap it, or Drop it on the ground. Only hotbar items can be used quickly.'
     : 'You carry only the 8 hotbar stacks. Craft a makeshift backpack (12 fiber + 4 leather) for 10 more slots.';
   $('invOverflowWrap').style.display = state.overflow.length ? 'block' : 'none';
   if (state.overflow.length) fill('invOverflowGrid', state.overflow, 'overflow');
@@ -11944,9 +11981,9 @@ async function animalAttachGlb(a) {
 // cards with no alpha map); explicit colours + vertex colours, and
 // the leaf-cluster alpha texture is generated on a canvas here.
 const BLENDER_TREE_CAPS = [ // [palm, leafy, bush, rock] near LOD1 per tier
-  [7, 6, 5, 5], [5, 5, 4, 4], [3, 3, 3, 3], [2, 2, 2, 2]];
-const BLENDER_TREE_RANGE = [24, 21, 18, 15]; // near LOD1 radius (m)
-const BLENDER_FAR_CUTOFF = [999, 85, 65, 50]; // far LOD2 hidden past this
+  [5, 4, 3, 4], [4, 3, 3, 3], [2, 2, 2, 2], [1, 1, 1, 1]]; // v116 FPS
+const BLENDER_TREE_RANGE = [20, 17, 14, 11]; // near LOD1 radius (m)
+const BLENDER_FAR_CUTOFF = [70, 55, 42, 34]; // far LOD2 hidden past this
 const blenderTreeStats = { ready: false, active: {}, tris: 0, drawCalls: 0 };
 let blenderTreesReady = false, blenderTreeTimer = 0;
 function blenderSpeciesOf(n) {
@@ -12000,12 +12037,12 @@ function leafClusterTexture() {
     ctx.beginPath(); ctx.moveTo(x, y);
     ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke();
   }
-  for (let i = 0; i < 460; i++) {
+  for (let i = 0; i < 680; i++) {
     // clustered distribution, denser centre (gauss-ish via avg of 3)
     const x = S / 2 + ((rnd2() + rnd2() + rnd2()) / 3 - 0.5) * S * 1.05;
     const y = S / 2 + ((rnd2() + rnd2() + rnd2()) / 3 - 0.5) * S * 1.05;
     if (x < 15 || x > S - 15 || y < 15 || y > S - 15) continue;
-    const a = rnd2() * 6.28, L = 30 + rnd2() * 34, W = L * (0.3 + rnd2() * 0.12);
+    const a = rnd2() * 6.28, L = 34 + rnd2() * 38, W = L * (0.34 + rnd2() * 0.12);
     const depth = rnd2();
     const r = Math.round(13 + depth * 26), g = Math.round(40 + depth * 60), b = Math.round(11 + depth * 17);
     ctx.fillStyle = `rgb(${r},${g},${b})`;
@@ -12027,7 +12064,7 @@ function leafClusterTexture() {
     ctx.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); ctx.stroke();
   }
   const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   _leafClusterTex = tex;
   return tex;
 }
@@ -12279,6 +12316,11 @@ async function initBlenderTrees() {
           const idx = geo.index ? geo.index.count : geo.attributes.position.count;
           speciesTris += Math.floor(idx / 3);
           const mat = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material).clone();
+          // v116 grey canopy shards (Maa v115 screenshot): the game
+          // GLBs carry no metallicFactor, so glTF defaults metalness
+          // to 1 and leaf-cluster cards mirrored the grey sky env
+          // map. Nothing on a tree is metal.
+          mat.metalness = 0;
           const mname = (mat.name || '') + ' ' + (mesh.name || '');
           const foliage = /leaf|frond|cluster|canopy/i.test(mname);
           const berries = /berr/i.test(mname);
@@ -12293,8 +12335,8 @@ async function initBlenderTrees() {
           if (/cluster/i.test(mname)) {
             // canvas alpha texture: cards can never render as grey slabs
             mat.map = leafClusterTexture();
-            mat.color.set(0xe8eee0); mat.roughness = 0.92; mat.envMapIntensity = 0.3;
-            mat.transparent = false; mat.alphaTest = 0.5;
+            mat.color.set(0xd8e2cc); mat.roughness = 0.96; mat.envMapIntensity = 0.1;
+            mat.transparent = false; mat.alphaTest = 0.4;
             mat.side = THREE.DoubleSide;
           } else if (/TreeBark/i.test(mname)) {
             detail(surf.bark, 0.85, 0.97, 0.22);
@@ -12322,7 +12364,7 @@ async function initBlenderTrees() {
           blenderTreeStats.materials = blenderTreeStats.materials || [];
           blenderTreeStats.materials.push({ name: mat.name, map: !!mat.map,
             bump: !!mat.bumpMap, flat: !!mat.flatShading,
-            roughness: mat.roughness });
+            roughness: mat.roughness, metalness: mat.metalness });
           if (foliage) addTripWobble(mat, sp === 'palm' ? 0.043 : sp === 'leafy' ? 0.027 : 0.025);
           const im = makeIM(geo, mat, Math.max(1, speciesNodes.length), false);
           im.frustumCulled = false;
@@ -16035,7 +16077,31 @@ const LOOT_DEFS = {
   shell: { label: 'Turtle shell', color: 0x7d9a5b },
   rawMeat: { label: 'Raw meat', color: 0xb8454f },
   leather: { label: 'Leather', color: 0x9a6b42 },
-  fat: { label: 'Fat', color: 0xe8dcc2 }
+  fat: { label: 'Fat', color: 0xe8dcc2 },
+  // v116: every carried item can be dropped, so every type needs a
+  // label/colour for the ground pile and its USE prompt
+  cookedMeat: { label: 'Cooked meat', color: 0x8a4a2c },
+  rawFish: { label: 'Raw fish', color: 0x7fa8b8 },
+  cookedFish: { label: 'Cooked fish', color: 0xc98a4a },
+  fuel: { label: 'Low-grade fuel', color: 0xc9572e },
+  bandage: { label: 'Bandage', color: 0xe3cf9f },
+  potato: { label: 'Potato', color: 0xc9a15a },
+  carrot: { label: 'Carrot', color: 0xe07f2e },
+  pumpkin: { label: 'Pumpkin', color: 0xd97a26 },
+  cookedPotato: { label: 'Cooked potato', color: 0xa9743f },
+  cookedCarrot: { label: 'Cooked carrot', color: 0xc96a3a },
+  cookedPumpkin: { label: 'Cooked pumpkin', color: 0xb5762a },
+  potatoSeed: { label: 'Potato seeds', color: 0xc9a15a },
+  carrotSeed: { label: 'Carrot seeds', color: 0xe07f2e },
+  pumpkinSeed: { label: 'Pumpkin seeds', color: 0xf0e2c8 },
+  axe: { label: 'Axe', color: 0xb9c1c9 },
+  pickaxe: { label: 'Pickaxe (kirka)', color: 0xb9c1c9 },
+  sword: { label: 'Sword', color: 0xd7dee4 },
+  greatsword: { label: 'Ancient Greatsword', color: 0x7fd8e8 },
+  spear: { label: 'Spear', color: 0xa9743f },
+  rod: { label: 'Fishing rod', color: 0xa9743f },
+  torch: { label: 'Torch', color: 0xe8943a },
+  waterskin: { label: 'Waterskin', color: 0x8a5f36 }
 };
 function makeLootMesh(type) {
   const g = new THREE.Group();
@@ -16096,20 +16162,58 @@ function makeLootMesh(type) {
       const head = aBox(aMat(0xc9a15a, 0.35), 0.3, 0.2, 0.05);
       head.position.set(-0.16, 0.52, 0); head.rotation.z = -0.5; g.add(head);
     }
+  } else if (['axe','pickaxe','sword','greatsword','spear','rod','torch','waterskin'].includes(type)) {
+    // v116 dropped tool lying on the ground, readable silhouette
+    const handle = aCapsule(aMat(type === 'waterskin' ? 0x8a5f36 : 0x8a5a33, 0.9), 0.035, 0.5);
+    handle.position.y = 0.09; handle.rotation.z = Math.PI / 2; handle.rotation.y = 0.5; g.add(handle);
+    if (type === 'axe') {
+      const head = aBox(aMat(0x9aa4ac, 0.4), 0.3, 0.2, 0.05);
+      head.position.set(0.26, 0.13, -0.14); head.rotation.y = 0.5; g.add(head);
+    } else if (type === 'pickaxe') {
+      const bar = aCapsule(aMat(0x9aa4ac, 0.4), 0.035, 0.42);
+      bar.position.set(0.26, 0.13, -0.14); bar.rotation.x = Math.PI / 2; bar.rotation.y = 0.5; g.add(bar);
+    } else if (type === 'sword' || type === 'greatsword') {
+      const blade = aBox(aMat(0xd7dee4, 0.3), type === 'greatsword' ? 0.95 : 0.7, 0.035,
+        type === 'greatsword' ? 0.13 : 0.09);
+      blade.position.set(0.42, 0.07, -0.22); blade.rotation.y = 0.5; g.add(blade);
+      if (type === 'greatsword') {
+        const gem = aBall(aMat(0x7fd8e8, 0.25), 0.055);
+        gem.position.set(0.05, 0.12, -0.03); g.add(gem);
+      }
+    } else if (type === 'spear') {
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.24, 8), aMat(0xb9c1c9, 0.4));
+      tip.position.set(0.36, 0.08, -0.19); tip.rotation.z = -Math.PI / 2; tip.rotation.y = 0.5;
+      tip.castShadow = true; g.add(tip);
+    } else if (type === 'torch') {
+      const flame = aBall(aMat(0xe8943a, 0.5), 0.1, 1, 1.35, 1);
+      flame.position.set(0.3, 0.16, -0.16); g.add(flame);
+    } else if (type === 'waterskin') {
+      const skin = aBall(aMat(0x8a5f36, 0.85), 0.2, 1.1, 0.75, 0.9);
+      skin.position.y = 0.15; g.add(skin);
+    } else { // rod: bobber on the line
+      const bob = aBall(aMat(0xc23b2e, 0.5), 0.06);
+      bob.position.set(0.34, 0.08, -0.18); g.add(bob);
+    }
   } else {
-    const blob = aBall(aMat(0xe8dcc2, 0.5), 0.19, 1.1, 0.75, 1); blob.position.y = 0.14; g.add(blob);
-    const blob2 = aBall(aMat(0xf2ead6, 0.5), 0.12, 1, 0.8, 1); blob2.position.set(0.14, 0.2, 0.08); g.add(blob2);
+    const col = (LOOT_DEFS[type] || {}).color || 0xe8dcc2;
+    const blob = aBall(aMat(col, 0.7), 0.19, 1.1, 0.75, 1); blob.position.y = 0.14; g.add(blob);
+    const blob2 = aBall(aMat(col, 0.7), 0.12, 1, 0.8, 1); blob2.position.set(0.14, 0.2, 0.08); g.add(blob2);
   }
   return g;
 }
-function spawnLoot(type, x, z, y, count = 1) {
+function spawnLoot(type, x, z, y, count = 1, opts = {}) {
   const mesh = makeLootMesh(type);
-  const lx = x + (Math.random() - 0.5) * 1.1, lz = z + (Math.random() - 0.5) * 1.1;
+  const lx = opts.exact ? x : x + (Math.random() - 0.5) * 1.1;
+  const lz = opts.exact ? z : z + (Math.random() - 0.5) * 1.1;
   const baseY = y !== undefined ? y : inCaveXZ(lx, lz) ? CAVE.y : terrainH(lx, lz); // v90 cave loot on cave floor
   mesh.position.set(lx, baseY, lz);
   if (count > 1) mesh.scale.setScalar(Math.min(1.6, 1 + count * 0.04)); // v102 sack piles read bigger
   scene.add(mesh);
-  lootDrops.push({ type, mesh, x: lx, z: lz, baseY, t: 0, life: 150, count });
+  const drop = { type, mesh, x: lx, z: lz, baseY, t: 0,
+    life: opts.life || 150, count, meta: opts.meta || 0,
+    dropped: !!opts.dropped }; // v116 player-dropped piles persist
+  lootDrops.push(drop);
+  return drop;
 }
 const GNOME_SPECIALS = ['gnomeHat', 'gnomePickaxe', 'gnomeAxe'];
 function applyGnomeSpecial(type) {
@@ -16157,6 +16261,16 @@ function collectLoot() {
       burst(l.x, (l.baseY ?? terrainH(l.x, l.z)) + 0.6, l.z, LOOT_DEFS[l.type].color, 22, 2.4);
       continue;
     }
+    if (TOOL_KEYS.includes(l.type)) { // v116 dropped tool pile
+      if (itemOwned(l.type)) { leftBehind = l.type; continue; }
+      if (!canGainItem(l.type)) { leftBehind = l.type; continue; }
+      restoreStoredTool(l.type, l.meta || 0);
+      ensureItemSlot(l.type, false);
+      gains[l.type] = (gains[l.type] || 0) + 1;
+      scene.remove(l.mesh); l.collected = true;
+      burst(l.x, (l.baseY ?? terrainH(l.x, l.z)) + 0.5, l.z, LOOT_DEFS[l.type].color, 10, 1.6);
+      continue;
+    }
     if (!addItem(l.type, l.count || 1)) { leftBehind = l.type; continue; }
     gains[l.type] = (gains[l.type] || 0) + (l.count || 1);
     scene.remove(l.mesh); l.collected = true;
@@ -16166,11 +16280,79 @@ function collectLoot() {
     if (lootDrops[i].collected) lootDrops.splice(i, 1);
   SFX.rustle(player.position.x, player.position.z);
   const gainText = Object.entries(gains).map(([t, n]) => '+' + n + ' ' + LOOT_DEFS[t].label.toLowerCase()).join('  ');
-  if (leftBehind) fullToast(leftBehind);
+  if (leftBehind && TOOL_KEYS.includes(leftBehind) && itemOwned(leftBehind))
+    toast('You already carry a ' + LOOT_DEFS[leftBehind].label.toLowerCase() + ' — it stays on the ground');
+  else if (leftBehind) fullToast(leftBehind);
   else toast(gainText);
   refreshHUD(); save();
   return true;
 }
+// ---------- v116 drop items (Maa) ----------
+// Long-press a hotbar item, or select it in Pack and tap Drop, then
+// choose 1 / 10 / all. The pile lands in front of the player and
+// USE picks it back up. Tools keep tier/charges via chest meta.
+// Dropped piles persist in the save; in co-op a guest sends an
+// intent and the host spawns the authoritative pile.
+let dropBarItem = null;
+function dropItem(item, amount) {
+  if (state.dead || !ITEM_DEFS[item] || !itemOwned(item)) return false;
+  const isTool = TOOL_KEYS.includes(item);
+  const have = isTool ? 1 : (state.inv[item] || 0);
+  const n = amount === 'all' ? have : clamp(Math.floor(amount) || 1, 1, have);
+  if (!(n > 0)) return false;
+  const meta = isTool ? chestToolMeta(item) : 0;
+  if (isTool) clearStoredTool(item);
+  else state.inv[item] -= n;
+  syncInventorySlots();
+  const fx = Math.sin(state.yaw), fz = Math.cos(state.yaw);
+  const dx = player.position.x + fx * 1.15, dz = player.position.z + fz * 1.15;
+  const dy = inCaveXZ(dx, dz) ? CAVE.y : Math.max(player.position.y, terrainH(dx, dz));
+  if (window.__coopGuest) {
+    coopSendToHost({ t: 'dropItem', type: item, count: n, meta,
+      x: +dx.toFixed(2), z: +dz.toFixed(2), y: +dy.toFixed(2) });
+  } else {
+    // merge into a nearby dropped pile of the same item+meta
+    const near = lootDrops.find(l => l.dropped && l.type === item &&
+      (l.meta || 0) === meta && Math.hypot(l.x - dx, l.z - dz) < 1.3 &&
+      Math.abs((l.baseY ?? 0) - dy) <= 2.6);
+    if (near && !isTool) {
+      near.count = (near.count || 1) + n;
+      near.life = Math.max(near.life, 1800);
+      near.mesh.scale.setScalar(Math.min(1.6, 1 + near.count * 0.04));
+    } else {
+      spawnLoot(item, dx, dz, dy, n, { exact: true, meta, dropped: true, life: 1800 });
+    }
+  }
+  pickedSlot = null;
+  invGridSig = ''; hotbarSig = '';
+  renderInvGrids(); renderHotbar(); refreshViewmodel(); refreshHUD();
+  SFX.rustle(player.position.x, player.position.z);
+  toast('Dropped ' + itemLabel(item).toLowerCase() + (n > 1 ? ' x' + n : '') + ' — USE to pick it back up');
+  save();
+  return true;
+}
+function showDropBar(item) {
+  if (!item || !itemOwned(item)) return;
+  dropBarItem = item;
+  const have = TOOL_KEYS.includes(item) ? 1 : (state.inv[item] || 0);
+  $('dropLabel').textContent = 'Drop ' + itemLabel(item) + (have > 1 ? ' x' + have : '');
+  $('drop10Btn').style.display = have > 1 ? '' : 'none';
+  $('dropAllBtn').style.display = have > 1 ? '' : 'none';
+  $('drop1Btn').textContent = have > 1 ? 'Drop 1' : 'Drop it';
+  $('dropBar').style.display = 'flex';
+}
+function hideDropBar() { dropBarItem = null; $('dropBar').style.display = 'none'; }
+$('drop1Btn').addEventListener('click', () => { if (dropBarItem) dropItem(dropBarItem, 1); hideDropBar(); });
+$('drop10Btn').addEventListener('click', () => { if (dropBarItem) dropItem(dropBarItem, 10); hideDropBar(); });
+$('dropAllBtn').addEventListener('click', () => { if (dropBarItem) dropItem(dropBarItem, 'all'); hideDropBar(); });
+$('dropCloseBtn').addEventListener('click', hideDropBar);
+$('packDropBtn').addEventListener('click', () => {
+  if (!pickedSlot) { toast('Tap an item first, then Drop'); return; }
+  const arr = pickedSlot.area === 'hotbar' ? state.hotbar :
+    pickedSlot.area === 'backpack' ? state.backpackSlots : state.overflow;
+  const item = arr[pickedSlot.index];
+  if (item) showDropBar(item);
+});
 const SPEAR_REACH = 3.8, SPEAR_DAMAGE = 3;
 function animalTarget() {
   // nearest living animal in swing range and in front of the player;
@@ -18157,20 +18339,20 @@ addEventListener('resize', () => {
 
 // quality auto-scale for Pixel smoothness
 let fpsAcc = 0, fpsN = 0, qualityTier = 0;
-const PR_TIERS = [Math.min(devicePixelRatio, 1.75), 1.4, 1.15, 1.0]; // v113: Maa reported low FPS
+const PR_TIERS = [Math.min(devicePixelRatio, 1.5), 1.25, 1.0, 0.85]; // v116: Maa FPS still low in v115
 function autoQuality(dt) {
   fpsAcc += dt; fpsN++;
-  if (fpsAcc >= 2) { // v113: react faster, smoothness over detail
+  if (fpsAcc >= 1.5) { // v116: react faster, smoothness over detail
     const fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0;
-    if (fps < 48 && qualityTier < PR_TIERS.length - 1) {
-      qualityTier = Math.min(PR_TIERS.length - 1, qualityTier + (fps < 28 ? 2 : 1));
+    if (fps < 50 && qualityTier < PR_TIERS.length - 1) {
+      qualityTier = Math.min(PR_TIERS.length - 1, qualityTier + (fps < 30 ? 2 : 1));
       renderer.setPixelRatio(PR_TIERS[qualityTier]);
-      const shSize = qualityTier >= 3 ? 768 : qualityTier >= 2 ? 1024 : qualityTier >= 1 ? 1280 : SHADOW_SIZE;
+      const shSize = qualityTier >= 3 ? 512 : qualityTier >= 2 ? 640 : qualityTier >= 1 ? 768 : SHADOW_SIZE;
       if (sun.shadow.mapSize.x !== shSize) {
         sun.shadow.mapSize.set(shSize, shSize);
         if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
       }
-      const q = qualityTier >= 2 ? 0 : qualityTier >= 1 ? 0.55 : 1;
+      const q = qualityTier >= 2 ? 0 : qualityTier >= 1 ? 0.4 : 0.75;
       waterUni.uQuality.value = q; freshUni.uQuality.value = q; skyUni.uQuality.value = q;
       cloudGroup.children.forEach((cl, i) => { cl.visible = qualityTier < 2 || i % 2 === 0; });
       stars.geometry.setDrawRange(0, qualityTier >= 2 ? 700 : 1400);
@@ -18366,7 +18548,8 @@ function coopDynamic() {
       +a.group.position.z.toFixed(2), +a.yaw.toFixed(2),
       Math.round(a.hp), a.alive ? 1 : 0, a.packLeader ? 1 : 0, a.cave ? 1 : 0]),
     loot: lootDrops.map(l => [l.type, +l.x.toFixed(2), +l.z.toFixed(2),
-      +(l.baseY ?? 0).toFixed(2), l.count || 1])
+      +(l.baseY ?? 0).toFixed(2), l.count || 1, l.meta || 0,
+      l.dropped ? 1 : 0]) // v116 dropped piles + tool meta
   };
 }
 function coopApplyDynamic(d) {
@@ -18409,7 +18592,8 @@ function coopApplyDynamic(d) {
       if (r[4] > 1) mesh.scale.setScalar(Math.min(1.6, 1 + r[4] * 0.04));
       scene.add(mesh);
       lootDrops.push({ type: r[0], mesh, x: r[1], z: r[2], baseY: r[3],
-        t: 0, life: 150, count: r[4] || 1 });
+        t: 0, life: r[6] ? 1800 : 150, count: r[4] || 1,
+        meta: r[5] || 0, dropped: !!r[6] }); // v116
     }
   }
 }
@@ -18697,10 +18881,31 @@ function coopHostHandleGuest(guestId, msg) {
       if (Math.hypot(l.x - gx, l.z - gz) > 4) continue;
       scene.remove(l.mesh);
       lootDrops.splice(i, 1);
-      grants.push([l.type, l.count || 1]);
+      grants.push([l.type, l.count || 1, l.meta || 0]); // v116 tool meta
     }
     const t = coop.conns.get(guestId);
     if (t) t.send({ t: 'lootGrant', grants });
+  } else if (msg.t === 'dropItem') {
+    // v116 guest dropped from their own inventory; host spawns the
+    // authoritative pile near the guest's known position
+    const type = msg.type;
+    if (ITEM_DEFS[type] && isFinite(msg.x) && isFinite(msg.z) &&
+        Math.hypot(msg.x - p.x, msg.z - p.z) < 8) {
+      const isTool = TOOL_KEYS.includes(type);
+      const count = isTool ? 1 : clamp(Math.floor(msg.count) || 1, 1, 99999);
+      const meta = clamp(Math.floor(msg.meta) || 0, 0, 3);
+      const y = isFinite(msg.y) ? msg.y : terrainH(msg.x, msg.z);
+      const near = lootDrops.find(l => l.dropped && l.type === type &&
+        (l.meta || 0) === meta && Math.hypot(l.x - msg.x, l.z - msg.z) < 1.3);
+      if (near && !isTool) {
+        near.count = (near.count || 1) + count;
+        near.life = Math.max(near.life, 1800);
+        near.mesh.scale.setScalar(Math.min(1.6, 1 + near.count * 0.04));
+      } else {
+        spawnLoot(type, msg.x, msg.z, y, count,
+          { exact: true, meta, dropped: true, life: 1800 });
+      }
+    }
   } else if (msg.t === 'leave') {
     const t = coop.conns.get(guestId);
     if (t) t.close();
@@ -18756,8 +18961,16 @@ function coopGuestHandle(msg) {
     coopApplyNodes(msg.rows);
   } else if (msg.t === 'lootGrant') {
     const gains = {};
-    for (const [type, n] of (msg.grants || [])) {
+    for (const [type, n, meta] of (msg.grants || [])) {
       if (GNOME_SPECIALS.includes(type)) { applyGnomeSpecial(type); continue; }
+      if (TOOL_KEYS.includes(type)) { // v116 dropped tool, tier/charges kept
+        if (!itemOwned(type) && canGainItem(type)) {
+          restoreStoredTool(type, meta || 0);
+          ensureItemSlot(type, false);
+          gains[type] = (gains[type] || 0) + 1;
+        } else toast('You already carry a ' + LOOT_DEFS[type].label.toLowerCase());
+        continue;
+      }
       if (addItem(type, n)) gains[type] = (gains[type] || 0) + n;
       else fullToast(type);
     }
@@ -19365,7 +19578,8 @@ function animate() {
       prompt.innerHTML = 'Loot your corpse &mdash; <b>USE</b>';
       prompt.style.display = 'block';
     } else if (lootNear) {
-      prompt.innerHTML = 'Gather ' + LOOT_DEFS[lootNear.type].label.toLowerCase() + ' &mdash; <b>USE</b>';
+      prompt.innerHTML = 'Pick up ' + LOOT_DEFS[lootNear.type].label.toLowerCase() +
+        ((lootNear.count || 1) > 1 ? ' x' + lootNear.count : '') + ' &mdash; <b>USE</b>';
       prompt.style.display = 'block';
     } else if (nearestPlot()) {
       prompt.innerHTML = plotPromptText(nearestPlot());
@@ -19822,7 +20036,7 @@ window.__game = { state, player, nodes, campfires, furnaces, anvils, workbenches
   nearestDoor, toggleDoor, lineBlockedByBuilding, resolveBuildingCollisions, openingBelow,
   foundationSiteInfo, foundationDeckY, foundationOnPillars, foundationPillarList, resolvePillarCollisions, validatePlacement, supportBaseY, makePieceMesh, canDemolish, removePiece,
   inOpening, serializeBuildings, BUILD_DEFS, CELL, STOREY, MAX_STOREY,
-  get buildMode() { return buildMode; }, get grounded() { return grounded; }, updateAnimals, hitAnimal, animalTarget, collectLoot, cookMeat, eatMeat, nearestLoot, nearestCampfireDist, spawnLoot, resolveCollisions, cameraBoomLimit, buildingCameraHit, thirdPersonCamDist, updateCameraOcclusion, pieceCamBounds, camFadedPieces, collidersNear, die, damagePlayer, chooseRespawn, doRespawn, placeBed, placeSleepingBag, collectCorpse, nearestCorpse, showDeathOverlay, buildBed, buildSleepingBag, PLAYER_R, scene, renderer,
+  get buildMode() { return buildMode; }, get grounded() { return grounded; }, updateAnimals, hitAnimal, animalTarget, collectLoot, dropItem, showDropBar, hideDropBar, blenderTreeStats, BLENDER_TREE_CAPS, BLENDER_TREE_RANGE, BLENDER_FAR_CUTOFF, cookMeat, eatMeat, nearestLoot, nearestCampfireDist, spawnLoot, resolveCollisions, cameraBoomLimit, buildingCameraHit, thirdPersonCamDist, updateCameraOcclusion, pieceCamBounds, camFadedPieces, collidersNear, die, damagePlayer, chooseRespawn, doRespawn, placeBed, placeSleepingBag, collectCorpse, nearestCorpse, showDeathOverlay, buildBed, buildSleepingBag, PLAYER_R, scene, renderer,
   vegetationStats, setVegetationDensity, decorColliders, outerNodeStats, biomeAt, shoreR, oldShoreR, STREAMS,
   ITEM_DEFS, addItem, canGainItem, canCraftOutput, findItem, inHotbar, freeSlots, ensureItemSlot, syncInventorySlots, migrateInventory, equipItem, selectHotbarIndex, selectSlot, tapInvSlot, renderHotbar, renderInvGrids, craftSpear, craftBackpack, SPEAR_REACH, SPEAR_DAMAGE, camera, terrainH, doGather, doSwing, doUse, castFishing, reelFishing, cancelFishing, updateFishing, fishing, nearFreshwater, atSeaEdge, FRESH_BODIES, freshNorm, streamInfo, isFreshWaterAt, waterYAt, drinkFreshwater, drinkWaterskin, cookFish, eatFish, LAKE, lakeNorm, doEatMushroom, placeCampfire, toggleView, selectSlot, initAudio, SFX, get AC() { return AC; }, get chopSampleCount() { return chopBufs.length; }, get mineSampleCount() { return mineBufs.length; }, get fallSampleCount() { return fallBufs.length; }, get fireSampleCount() { return fireBufs.length; }, get fireSampleGain() { return fireSampleGain; }, get birdSampleCount() { return birdBufs.length; }, get birdSampleGain() { return birdSampleGain; }, get cricketSampleCount() { return cricketBufs.length; }, get cricketSampleGain() { return cricketSampleGain; }, get waveSampleCount() { return waveBufs.length; }, get waveSampleGain() { return waveSampleGain; }, get sandStepSampleCount() { return sandStepBufs.length; }, get grassStepSampleCount() { return grassStepBufs.length; }, get eatSampleCount() { return eatBufs.length; }, get drinkSampleCount() { return drinkBufs.length; }, get gatherSampleCount() { return gatherBufs.length; }, get tripMusicSampleCount() { return tripMusicBufs.length; }, get tripMusicGain() { return tripMusicGain ? tripMusicGain.gain.value : 0; }, get tripMusicPlaying() { return !!tripMusicSrc; }, get breathSampleCount() { return breathBufs.length; }, get breathGain() { return breathGainNode ? breathGainNode.gain.value : 0; }, get breathPlaying() { return !!breathSrc; }, get breathSwell() { return breathSwellNow; }, get chickenSampleCount() { return chickenBufs.length; }, get pigSampleCount() { return pigBufs.length; }, get cowSampleCount() { return cowBufs.length; }, get crabSampleCount() { return crabBufs.length; }, get fishCastSampleCount() { return fishCastBufs.length; }, get fishSplashSampleCount() { return fishSplashBufs.length; }, get fishReelSampleCount() { return fishReelBufs.length; }, get tripIntensity() { return tripIntensityNow; }, tripEnvelope, ambienceOn, toggleMusic, toggleSound, updateAmbience, updateTripMusic, applyLook, openLook, closeLook, get glbActive() { return glbActive; }, FACE_GLB, FACE_SHAPE, applyFaceMorph, get faceMorphStats() { return faceMorphStats; }, hairClumpMesh, beardClumpMesh, makeHairGeometry, makeBeardGeometry, updateHairBeardClumps, faceDetailG, faceDetailParts, updateFaceDetail, headG, beardSegs, mustacheWings, get lookYawOffset() { return lookYawOffset; }, get lookFaceZoom() { return lookFaceZoom; }, ANIMAL_HOMES, animalSpawnPos, animalResetPose, animalPlay, animalGlbStatus, get glbError() { return glbError; }, get glbGender() { return glbGender; }, get glbCurrent() { return glbCurrent; }, glbEnsure, updateGlb, TEX, HAIR_STYLES, FACE_NAMES, BODY_NAMES, BODY_DEFS, BEARD_STYLES, GENDERS, paintFace, hairExtra, femaleTopG, beardG, clothingWarmth, craftClothing, ARMOR_DEFS, CLOTHING_ARMOR, clothingArmorValue, armorValue, reducedAttackDamage, craftArmor, armorParts, craftBandage, useBandage, BANDAGE_COST, BANDAGE_HEAL, BANDAGE_TIME, get bandageHealLeft() { return bandageHealLeft; }, get waveProceduralGain() { return waveGain; }, get fireProceduralGain() { return fireGain; }, get clangSampleCount() { return clangBufs.length; }, get furnaceSampleCount() { return furnaceBufs.length; }, get furnaceSampleGain() { return furnaceSampleGain; }, get furnaceProceduralGain() { return furnaceGain; }, get nearNode() { return nearNode; }, set nearNode(v) { nearNode = v; },
   startGame, beginNewGameCustomization,
