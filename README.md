@@ -4201,3 +4201,50 @@ already low, so the plant is rebuilt bushy and cheap:
   hides the whole plant, FPS in meadow.
 - `BUILD_VERSION = 120` (both scripts), static labels v120,
   texture tag `?v=120`, `version.json` = 120.
+
+## v121 -- Blender pig in game (own model, Maa approved)
+
+- The approved Blender pig (LOD1, 11,544 tris) replaces the
+  Polyfork pig completely: the old GLB is gone from
+  `assets-animals.js`, the procedural pig only shows until the GLB
+  lands (never beside it), and the Polyfork pig credit is removed
+  from Help/`docs/asset-credits.md` (own-model credit added).
+- Game GLB (`~/workspace/blender-models/animals/pig/glb/pig-game.glb`,
+  built by `make_game_pig.py`): embedded skin texture stripped
+  (Maa's Pixel does not decode GLB textures -- v112 grey slabs),
+  constant animation channels pruned (51 -> 3-12 per clip), long
+  clips resampled, normals/UVs/weights quantized, UVs only on the
+  skin primitive. 1,184,984 B LOD1 -> 369,576 B game GLB (old pig
+  was 432,192 B); bundle 3,781,045 -> 3,697,693 B.
+- Canvas skin texture in game (`pigSkinTexture`): pink mottled
+  skin, grain/bristle speckle, wrinkle creases, mud low on the
+  body, bump from the same canvas; all pig materials matte
+  (metalness 0, low env) so no grey sky-mirror sheen. Tiny parts
+  (eyes/nostrils/bristles) cast no shadow.
+- Scale 0.85 (~0.84 m high, ~1.52 m long, like the old pig);
+  collision radius, HP, speed, flee/hostile behaviour, drops
+  (2 raw meat + 1 leather + 1 fat), wolf-pack pig hunting and
+  co-op animal sync unchanged (same type/def/state paths).
+- Clips wired: Idle, Graze (graze mode, was Idle), Walk, Run,
+  Attack, Hit (hit reaction, was none), Death; respawn resets to
+  Idle upright via the existing `animalResetPose`.
+- Performance: 11,544 tris x 5 pigs = 57,720 tris (old pig
+  2,890 x 5 = 14,450), 8 primitives/pig; bundle smaller than
+  before. Maa's Pixel FPS check still needed.
+- Validation: node --check boot/module/all bundles OK (script 0
+  is importmap JSON); ESLint no-undef 0; 361 IDs, no dupes; no
+  v120 labels/tags. Boot executed in jsdom harness in shipped
+  order (boot script -> textures -> animals bundle -> module,
+  fake WebGL, real THREE + real GLB parse) to ready title v121,
+  no boot errors: all 5 pigs GLB-attached at scale 0.85 with all
+  7 actions, procedural parts hidden, canvas skin map present,
+  metalness 0 everywhere; every clip played through
+  `animalPlay` + mixer update; reset pose upright Idle;
+  `killAnimal` dropped rawMeat x2 + leather + fat; animal census
+  crab/chicken/pig/cow 5, turtle/wolf/fox 4, all species GLB.
+  No in-game screenshot (headless Chrome policy-blocked) -- Maa's
+  Pixel check: v121 label, pig looks pink/natural (not grey, not
+  plasticine), legs/rounded rump in motion, graze head-down,
+  hit flinch, death + respawn upright, FPS near pigs.
+- `BUILD_VERSION = 121` (both scripts), static labels v121,
+  texture tag `?v=121`, `version.json` = 121.
