@@ -3703,3 +3703,45 @@ camera inside the cave wall, and the torch held the wrong way.
   prompt near spawn, bare-hand tree/rock message, craft first axe.
 - `BUILD_VERSION = 108` (both scripts), static + boot-set labels
   v108, texture tag `?v=108`, `version.json` = 108.
+
+## v109 ground pickups crouch-reach like berries
+
+- Maa: driftwood and the other ground pickups (sticks, small
+  stones) must animate like berry gathering -- crouch and reach
+  down to pick from the ground, not a hand hit. Root cause: the
+  pickup nodes carry type wood/stone, and `doGather` chose the
+  'chop' GLB action by node type, so sticks/driftwood/pebbles got
+  the overhead chop while berries (type berry) got 'pick'
+  (Pick up (ground) clip). Fix: a `gatherKind` ('pick' | 'chop')
+  set in `doGather` -- pickups and soft nodes (berry/fiber/
+  mushroom) are 'pick', trees/rocks/ore stay 'chop' -- and passed
+  to `playGlbAction`, so all three pickups now play the same
+  Pick up (ground) clip as berries, with no chop overlay.
+- Same pose in the other views: the procedural fallback rig
+  crouches (hips dip 0.34 m, knees bend, torso leans, right arm
+  reaches down-forward) instead of the overhead chop arc, and the
+  first-person viewmodel reaches down-forward instead of chopping.
+  `gatherKind` resets to 'chop' when the gather anim ends;
+  doSwing (animals/air) and fishing cast/reel set 'chop'
+  explicitly, so no pick pose leaks into combat or drinking.
+- Input unchanged: pickups still gather with SWING, prompt still
+  "Gather sticks (+2 wood) by hand - SWING". Gains, respawn,
+  bare-hand tree/rock block and save format unchanged. Co-op
+  remote avatars never showed a gather animation (berries
+  included) and still do not.
+- Validation: boot script + module + both bundles `node --check`
+  OK (inline script 0 is the importmap JSON), 328 element IDs no
+  duplicates. Harness on the real extracted `doGather` 24/24
+  PASS: sticks/small stones/driftwood glb 'pick' + gatherKind
+  'pick' with gains +2/+2/+3 and depletion, berry/fiber/mushroom
+  unchanged 'pick' +2/+1/+3, bare-hand tree/rock still blocked
+  (hp/inventory unchanged, chop-kind attempt), axe tree chops
+  +2, ore without kirka blocked, procedural crouch + viewmodel
+  reach branches present, kind reset, SWING prompt kept, version
+  labels. No in-game screenshot (headless Chrome policy-blocked)
+  and boot to first frame not executed -- Maa's Pixel check: v109
+  label, sticks/stones/driftwood crouch-reach like berries in
+  third person (and first person), berries unchanged, bare-hand
+  tree still refused.
+- `BUILD_VERSION = 109` (both scripts), static labels v109,
+  texture tag `?v=109`, `version.json` = 109.
