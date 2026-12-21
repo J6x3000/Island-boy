@@ -278,7 +278,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v126 · loading…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v127 · loading…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -733,8 +733,8 @@
     <li>Effects and ambience are clean Freesound CC0 recordings; full list in docs/sound-credits.md.</li>
     <li>Ground, bark, rock and plank photo textures are Poly Haven CC0.</li>
     <li>Crab model is Quaternius CC0.</li>
-    <li>Chicken, dog, cat, turtle, dragon, wolf and fox by Polyfork (polyfork.dev), CC BY 4.0, modified — smooth stylized low-poly, not photorealistic.</li>
-    <li>The pig and cow are our own models, made in Blender for Island Boy.</li>
+    <li>Chicken, dog, cat, turtle, dragon, cave boss and fox by Polyfork (polyfork.dev), CC BY 4.0, modified — smooth stylized low-poly, not photorealistic.</li>
+    <li>The pig, cow and wolf are our own models, made in Blender for Island Boy.</li>
     <li>Palm, leafy tree, bush and rock models are our own, made in Blender for Island Boy; detailed versions show up close, simpler ones far away so the game stays smooth.</li>
     <li>See docs/asset-credits.md for full model credits.</li>
   </ul>
@@ -813,7 +813,7 @@
     <div id="bootTrack"><div id="bootBar"></div></div>
     <button id="bootRetry" type="button">RELOAD GAME</button>
   </div>
-  <div class="ver" id="titleVer">v126 · loading…</div>
+  <div class="ver" id="titleVer">v127 · loading…</div>
 </div>
 
 <div id="coopPill"></div>
@@ -852,7 +852,7 @@
 
 <script>
 (function () {
-  var BUILD_VERSION = 126;
+  var BUILD_VERSION = 127;
   window.__IB_BUILD_VERSION = BUILD_VERSION;
   var startedAt = Date.now(), ready = false, failed = false;
   ['verLabel', 'titleVer'].forEach(function (id) {
@@ -937,10 +937,10 @@
   show('Loading island…', 6);
 })();
 </script>
-<script src="assets-textures.js?v=126" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
+<script src="assets-textures.js?v=127" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
 <script type="module" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load game engine')">
 import * as THREE from 'three';
-const BUILD_VERSION = 126;
+const BUILD_VERSION = 127;
 const bootStage = (text, pct) => { try { window.__ibBoot && window.__ibBoot.stage(text, pct); } catch (e) {} };
 const bootYield = async (text, pct) => {
   bootStage(text, pct);
@@ -11836,7 +11836,7 @@ $('respawnBtn').addEventListener('click', doRespawn);
 
 
 await bootYield('Preparing animals…', 88);
-// ---------- Animal models (own Blender pig v121; Polyfork chicken/dog/cat CC BY 4.0
+// ---------- Animal models (own Blender pig v121, cow v126, wolf v127; Polyfork chicken/dog/cat CC BY 4.0
 // modified; Quaternius cow CC0 via Poly Pizza; Grab3D crab CC0) ----------
 // Rounded smooth pig/hen replace the blocky Farm Animal Pack models
 // (Maa playtest v47); cow (Ultimate Animated Animals) unchanged. Crab is
@@ -11884,7 +11884,7 @@ const ANIMAL_CLIPS = {
   dog: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: null, death: null, hit: null },
   cat: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: null, death: null, hit: null },
   dragon: { idle: 'Idle', run: 'Run', fire: 'FireBreath' },
-  wolf: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: null, death: null, hit: null }, // v96 lunge/death procedural
+  wolf: { idle: 'Idle', graze: 'Graze', walk: 'Walk', run: 'Run', attack: 'Attack', death: 'Death', hit: 'Hit' }, // v127 own Blender wolf
   fox: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: null, death: null, hit: null },
   boss: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: null, death: null, hit: null } // v90: lunge/death procedural // v86: Run clip slowed = walk, full speed = run; wings folded, occasional stretch in code
 };
@@ -12395,6 +12395,189 @@ function applyCowMaterials(root) {
     }
   });
 }
+
+// v127 own Blender wolf (Maa approved from renders): textureless
+// GLB + canvas agouti coat, same route as pig/cow. Coat UV wraps
+// around the body (0.5 spine, seam under the belly), v nose ->
+// tail; canvas exactly periodic in u, no flank seam. The pack
+// leader gets the silver-mane variant of the same coat.
+const _wolfCoatTex = {};
+function wolfCoatTexture(leader) {
+  const key = leader ? 'leader' : 'wolf';
+  if (_wolfCoatTex[key]) return _wolfCoatTex[key];
+  const S = 512, cv = document.createElement('canvas');
+  cv.width = cv.height = S;
+  const ctx = cv.getContext('2d');
+  let seed = leader ? 777127 : 211227;
+  const rnd2 = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const G = 128;
+  const makeField = octaves => {
+    const f = new Float32Array(G * G);
+    for (const [cells, amp] of octaves) {
+      const g = new Float32Array((cells + 1) * (cells + 1));
+      for (let i = 0; i < g.length; i++) g[i] = rnd2();
+      for (let y = 0; y <= cells; y++) g[y * (cells + 1) + cells] = g[y * (cells + 1)]; // exact u-periodicity
+      for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+        const gx = x / G * cells, gy = y / G * cells;
+        const ix = Math.floor(gx) % cells, iy = Math.min(cells - 1, Math.floor(gy));
+        let fx = gx - Math.floor(gx), fy = gy - Math.floor(gy);
+        fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+        const r0 = iy * (cells + 1), r1 = (iy + 1) * (cells + 1);
+        f[y * G + x] += amp * ((g[r0 + ix] * (1 - fx) + g[r0 + ix + 1] * fx) * (1 - fy) +
+                               (g[r1 + ix] * (1 - fx) + g[r1 + ix + 1] * fx) * fy);
+      }
+    }
+    return f;
+  };
+  const fN = makeField([[6,0.40],[13,0.32],[29,0.18],[61,0.10]]);
+  const fN2 = makeField([[9,0.50],[21,0.30],[43,0.20]]);
+  const sample = (f, u, v) => {
+    const gx = ((u % 1) + 1) % 1 * G, gy = Math.max(0, Math.min(0.9999, v)) * G;
+    const ix = Math.floor(gx) % G, iy = Math.floor(gy);
+    const fx = gx - Math.floor(gx), fy = gy - iy;
+    const x1 = (ix + 1) % G, y1 = Math.min(G - 1, iy + 1);
+    return (f[iy * G + ix] * (1 - fx) + f[iy * G + x1] * fx) * (1 - fy) +
+           (f[y1 * G + ix] * (1 - fx) + f[y1 * G + x1] * fx) * fy;
+  };
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const base = leader ? [0.66,0.63,0.58] : [0.52,0.46,0.36];
+  const dark = leader ? [0.16,0.16,0.17] : [0.10,0.09,0.08];
+  const cream = leader ? [0.80,0.77,0.69] : [0.84,0.78,0.66];
+  const brown = leader ? [0.52,0.44,0.34] : [0.60,0.43,0.26];
+  const B = S / 2;
+  const img = ctx.createImageData(B, B), px = img.data;
+  const saddleArr = new Float32Array(B * B);
+  for (let y = 0; y < B; y++) {
+    const v = 1 - y / B; // canvas row -> body v (nose 0, tail 1)
+    for (let x = 0; x < B; x++) {
+      const u = x / B;
+      const n = sample(fN, u, v), n2 = sample(fN2, u, v);
+      const du = Math.min(Math.abs(u - 0.5), 1 - Math.abs(u - 0.5)); // 0 spine, 0.5 belly
+      const saddle = Math.pow(clamp01(1 - du / 0.34), 1.15);
+      const patch = clamp01((n2 - 0.38) * 2.4) * clamp01(1 - du / 0.42);
+      const belly = clamp01((du - 0.30) / 0.20);
+      const flank = clamp01(1 - Math.abs(du - 0.22) / 0.16);
+      saddleArr[y * B + x] = saddle;
+      let r = base[0] * (0.74 + 0.52 * n), g = base[1] * (0.74 + 0.52 * n), b = base[2] * (0.74 + 0.52 * n);
+      const mix = (col, k) => { r = r * (1 - k) + col[0] * k; g = g * (1 - k) + col[1] * k; b = b * (1 - k) + col[2] * k; };
+      mix([dark[0] * 1.3, dark[1] * 1.3, dark[2] * 1.3], 0.58 * patch);
+      const dk = 0.75 + 0.5 * n2;
+      mix([dark[0] * dk, dark[1] * dk, dark[2] * dk], 0.72 * saddle);
+      mix(brown, 0.55 * flank * clamp01(n2 - 0.35));
+      const ck = 0.88 + 0.2 * n;
+      mix([cream[0] * ck, cream[1] * ck, cream[2] * ck], 0.82 * belly);
+      // head markings: dark cap, pale cheeks/muzzle, tan bridge
+      const head = clamp01((0.30 - v) / 0.12);
+      const cap = Math.exp(-((du / 0.16) ** 2)) * clamp01((0.26 - v) / 0.10) * clamp01((v - 0.07) / 0.06);
+      const cheek = Math.exp(-(((du - 0.20) / 0.10) ** 2 + ((v - 0.17) / 0.075) ** 2));
+      const muzzle = Math.exp(-(((du - 0.10) / 0.13) ** 2 + ((v - 0.045) / 0.05) ** 2));
+      const bridge = Math.exp(-((du / 0.055) ** 2)) * clamp01((0.16 - v) / 0.08);
+      mix([dark[0] * 1.15, dark[1] * 1.15, dark[2] * 1.15], 0.55 * cap);
+      mix(cream, 0.62 * cheek * head);
+      mix([cream[0] * 0.92, cream[1] * 0.92, cream[2] * 0.92], 0.55 * muzzle);
+      mix([brown[0] * 1.1, brown[1] * 1.1, brown[2] * 1.1], 0.45 * bridge);
+      for (const vy of [0.40, 0.72]) { // shoulder / hip guard-hair patches
+        const gp = Math.exp(-(((du - 0.24) / 0.13) ** 2 + ((v - vy) / 0.09) ** 2));
+        mix([dark[0] * 1.2, dark[1] * 1.2, dark[2] * 1.2], 0.38 * gp);
+      }
+      const flankLight = Math.exp(-(((du - 0.30) / 0.10) ** 2)) * clamp01((v - 0.30) / 0.15);
+      mix(cream, 0.30 * flankLight);
+      if (leader) { // silver mane band around neck/shoulders
+        const mane = Math.exp(-(((v - 0.34) / 0.09) ** 2)) * clamp01(1 - du / 0.42);
+        mix([0.78, 0.78, 0.76], 0.55 * mane);
+      }
+      const o = (y * B + x) * 4;
+      px[o] = clamp01(r) * 255; px[o + 1] = clamp01(g) * 255; px[o + 2] = clamp01(b) * 255; px[o + 3] = 255;
+    }
+  }
+  const baseCv = document.createElement('canvas');
+  baseCv.width = baseCv.height = B;
+  baseCv.getContext('2d').putImageData(img, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(baseCv, 0, 0, S, S);
+  // guard-hair strokes flowing toward the tail (canvas up = +v),
+  // darker over the saddle; wrapped in x so the belly seam closes
+  ctx.lineCap = 'round'; ctx.lineWidth = 1;
+  for (let i = 0; i < 20000; i++) {
+    const x = rnd2() * S, y = rnd2() * S;
+    const saddle = saddleArr[Math.floor(y / 2) * B + Math.floor(x / 2)];
+    const len = 4 + rnd2() * 7, sway = (rnd2() - 0.5) * 4;
+    const tone = rnd2();
+    if (rnd2() < 0.25 + 0.55 * saddle)
+      ctx.strokeStyle = `rgba(${18 + tone * 41 | 0},${15 + tone * 33 | 0},${13 + tone * 28 | 0},${0.10 + rnd2() * 0.14})`;
+    else if (rnd2() < 0.28)
+      ctx.strokeStyle = `rgba(${143 + tone * 56 | 0},${130 + tone * 51 | 0},${107 + tone * 43 | 0},${0.10 + rnd2() * 0.14})`;
+    else
+      ctx.strokeStyle = `rgba(${107 + tone * 77 | 0},${87 + tone * 61 | 0},${61 + tone * 46 | 0},${0.10 + rnd2() * 0.14})`;
+    for (const dx of [-S, 0, S]) {
+      ctx.beginPath(); ctx.moveTo(x + dx, y); ctx.lineTo(x + dx + sway, y - len); ctx.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 8;
+  _wolfCoatTex[key] = tex;
+  return tex;
+}
+let _wolfLegTailTex = null;
+function wolfLegTailTexture() {
+  if (_wolfLegTailTex) return _wolfLegTailTex;
+  const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const ctx = cv.getContext('2d');
+  // tube UV v runs leg top -> paw / tail base -> tip; flipY=false
+  // below, so canvas y = v * S: dark at top, paler below.
+  const gr = ctx.createLinearGradient(0, 0, 0, S);
+  gr.addColorStop(0, '#423b2e'); gr.addColorStop(1, '#8c7d63');
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, S, S);
+  let seed = 4242127; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  ctx.lineCap = 'round'; ctx.lineWidth = 1;
+  for (let i = 0; i < 12000; i++) {
+    const x = rnd() * S, y = rnd() * S, len = 3 + rnd() * 7, sway = (rnd() - 0.5) * 3, tone = rnd();
+    ctx.strokeStyle = rnd() < 0.4
+      ? `rgba(${20 + tone * 46 | 0},${18 + tone * 38 | 0},${15 + tone * 31 | 0},${0.15 + rnd() * 0.17})`
+      : `rgba(${122 + tone * 87 | 0},${110 + tone * 77 | 0},${87 + tone * 61 | 0},${0.15 + rnd() * 0.17})`;
+    for (const dx of [-S, 0, S]) { ctx.beginPath(); ctx.moveTo(x + dx, y); ctx.lineTo(x + dx + sway, y + len); ctx.stroke(); }
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = 8;
+  _wolfLegTailTex = tex; return tex;
+}
+function applyWolfMaterials(root, leader) {
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    // clone: clones share materials, leader coat differs per wolf
+    o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone();
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    if (mats.some(m => m && /Eye|Teeth|Claw/.test(m.name))) o.castShadow = false;
+    for (const m of mats) {
+      m.side = (m.name === 'WolfCoatMat' || m.name === 'WolfLegTailMat') ? THREE.FrontSide : THREE.DoubleSide;
+      m.metalness = 0; // matte coat, never sky-mirror grey (v116/v117 lesson)
+      m.envMapIntensity = 0.25;
+      if (m.name === 'WolfCoatMat') {
+        m.map = wolfCoatTexture(leader);
+        m.bumpMap = m.map; m.bumpScale = 0.06;
+        m.color.setRGB(1, 1, 1); m.roughness = 0.94;
+      } else if (m.name === 'WolfLegTailMat') {
+        m.map = wolfLegTailTexture(); m.bumpMap = m.map; m.bumpScale = 0.05;
+        m.color.setRGB(1, 1, 1); m.roughness = 0.95;
+      } else if (m.name === 'WolfEye' || m.name === 'WolfPupil') {
+        m.roughness = 0.05; // glossy amber iris
+      } else if (m.name === 'WolfEyeHighlight') {
+        m.roughness = 0.05;
+        if (m.emissive) { m.emissive.setRGB(1, 1, 1); m.emissiveIntensity = 0.55; }
+      } else if (m.name === 'WolfNose') {
+        m.roughness = 0.32;
+      } else if (m.name === 'WolfTeeth') {
+        m.roughness = 0.35;
+      } else {
+        m.roughness = Math.max(m.roughness || 0.7, 0.5);
+      }
+      m.needsUpdate = true;
+    }
+  });
+}
 async function animalAttachGlb(a) {
   try {
     const gltf = await animalGlbLoad(a.type);
@@ -12403,6 +12586,7 @@ async function animalAttachGlb(a) {
     root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
     if (a.type === 'pig') applyPigMaterials(root); // v124 canvas spotted coat
     if (a.type === 'cow') applyCowMaterials(root); // v126 canvas Holstein coat + eye halos
+    if (a.type === 'wolf') applyWolfMaterials(root, a.packLeader); // v127 canvas agouti / silver-mane leader
     root.visible = true; // v122 explicit
     a.group.add(root);
     if (a.type === 'boss') { // v90: glowing red eyes + bone spine spikes on the wolf
@@ -12427,7 +12611,10 @@ async function animalAttachGlb(a) {
       spikeAt(bones.Hips, 0.15, -0.02, 0.28, -0.65);
       spikeAt(bones.Head, 0.13, -0.05, 0.22, -0.7);
     }
-    if (a.packLeader) addPackLeaderMarkings(a, root); // v96 silver mane + amber eyes
+    if (a.packLeader && a.leaderMarkings) { // v127: silver mane is in the coat texture; drop fallback tufts
+      if (a.leaderMarkings.parent) a.leaderMarkings.parent.remove(a.leaderMarkings);
+      a.leaderMarkings = null;
+    }
     a.glbRoot = root;
     a.glbMixer = new THREE.AnimationMixer(root);
     a.glbActions = {};
@@ -17244,6 +17431,7 @@ function playerInWolfWay(wolf, pig) {
     Math.abs(player.position.y - wolf.group.position.y) < 2.2;
 }
 function wolfBitePig(wolf, pig) {
+  animalPlay(wolf, 'attack', 0.06, 1.5, true); // v127 Attack clip
   const dmg = wolf.packLeader ? 4 : 2; // v122: no one-bite pig kill
   pig.hp -= dmg; pig.hitFlash = 1; pig.hitAnimT = 0.45;
   pig.fleeT = 3.2; pig.mode = 'flee';
@@ -17320,12 +17508,12 @@ function updateAnimals(dt) {
       if (a.glbMixer) a.glbMixer.update(dt); // Death clip plays, then clamps
       // procedural fallback topples over; GLB uses its Death clip
       const topple = Math.min(a.deathT / 0.55, 1);
-      g.rotation.z = a.glbRoot && !['crab','turtle','wolf','fox'].includes(a.type) ? 0 : topple * Math.PI / 2 * 0.92;
+      g.rotation.z = a.glbRoot && !['crab','turtle','fox'].includes(a.type) ? 0 : topple * Math.PI / 2 * 0.92;
       if (a.glbRoot && (a.type === 'crab' || a.type === 'turtle')) { // death flip onto its back
         a.glbRoot.rotation.z = topple * Math.PI * 0.92;
         a.glbRoot.position.y = Math.sin(topple * Math.PI) * (a.type === 'turtle' ? 0.22 : 0.10);
       }
-      if (a.glbRoot && (a.type === 'wolf' || a.type === 'fox')) { // v96: no Death clip -- topple onto its side
+      if (a.glbRoot && a.type === 'fox') { // v96: no Death clip -- topple onto its side (wolf: v127 Death clip)
         a.glbRoot.rotation.z = topple * Math.PI * 0.48;
         a.glbRoot.position.y = Math.sin(topple * Math.PI) * 0.16 + topple * 0.10;
       }
@@ -17459,6 +17647,7 @@ function updateAnimals(dt) {
         if (distP > reach || blocked) { speed = a.def.chase; moving = true; }
         else if (a.attackCd <= 0) {
           a.attackCd = 1.15; a.attackAnimT = 0.55;
+          animalPlay(a, 'attack', 0.06, 1.5, true); // v127 Attack clip
           damagePlayer(a.packLeader ? 10 : a.def.dmg,
             a.packLeader ? 'The pack leader got you.' : 'A wolf got you. Firelight keeps the pack off.', true);
           a.lastAttackedPlayerAt = elapsed;
@@ -17668,7 +17857,7 @@ function updateAnimals(dt) {
       a.glbRoot.position.z = lunge;
       a.glbRoot.position.y = 0;
     }
-    if (a.glbRoot && (a.type === 'wolf' || a.type === 'fox')) {
+    if (a.glbRoot && a.type === 'fox') { // wolf lunges via its v127 Attack clip
       const lunge = a.attackAnimT > 0 ? Math.sin((0.55 - a.attackAnimT) / 0.55 * Math.PI) * 0.30 : 0;
       a.glbRoot.position.z = lunge;
       a.glbRoot.rotation.x = a.attackAnimT > 0 ? -0.12 : 0;
