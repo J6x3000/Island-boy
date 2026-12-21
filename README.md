@@ -4107,3 +4107,55 @@ metalness path back to pale grey shards):
   no foliage glow at night, FPS unchanged.
 - `BUILD_VERSION = 118` (both scripts), static labels v118,
   texture tag `?v=118`, `version.json` = 118.
+
+## v119 -- Cartoon trees made natural: olive palette, canopy depth
+
+Maa's v118 rain screenshot: trees read as flat saturated cartoon
+green. The v118 black-canopy rescue stacked pure-green texture x
+>1 green instance tones x 1.85 green material boost x strong
+emissive (0.68 rain) x up-blended normals, erasing all modelling.
+v119 keeps the no-grey/no-black floor but desaturates and adds
+depth, foliage still plain Lambert (no sheen/specular/env/
+metalness path back to grey shards):
+- Cluster canvas palette: deep moss / olive / yellow-olive / muted
+  sage / occasional dry leaf (mean RGB 60/86/38, saturation proxy
+  0.55 vs v118 35/91/30 at 0.67), shaded half + lit tip per leaf,
+  fine mottling, more twiggy branchlets, fewer airier leaves
+  (840 attempts, coverage 0.68). Single-leaf map olive/khaki with
+  muted vein and brown flecks.
+- Instance tones desaturated olive/yellow-olive with per-tree
+  luminance spread (leafy three families: olive, yellow-olive,
+  deep moss); trunk/rock tones darker warm-cool variation.
+- Baked canopy depth AO in vertex colours at load
+  (applyFoliageDepthAO): inner/low 0.70 -> outer/high 1.14 with
+  warm lit rim / cool shade, 10 foliage meshes; geometry, tri
+  counts and draw calls unchanged.
+- Material multipliers gentler and less green-skewed (solid
+  1.48/1.60/1.26, cluster 1.08/1.12/1.0); emissive reduced
+  (rain midday 0.38, clear 0.16, night/cave 0); normals up-blend
+  reduced (cluster 0.38, leaves 0.30, palm 0.27, dead 0.22).
+- Trunk contrast: darker greyer bark with lit ridge edges, deeper
+  palm ring grooves; grading a touch deeper (rain sun cloud
+  dimming 0.62, desaturated ground bounce 0x667354, exposure
+  0.92 + dayT*0.18 - cloud*0.03; rain midday sun 1.16, hemi 0.78,
+  exposure 1.07).
+- Previews: ~/workspace/blender-models/trees/renders/
+  preview-v119-rain.png and preview-v119-sun.png (Blender Cycles,
+  game LOD1 GLBs, v119 canvas textures rasterised to
+  renders/v119-textures/, tints/AO/emissive/normals mirrored),
+  inspected -- olive canopies with inner shade and lit rim in
+  rain and sun, not cartoon, not black, no grey. Lighting differs
+  from the game; not screenshots.
+- Validation: node --check boot/module/all bundles OK; ESLint
+  no-undef 0; 361 IDs, no dupes, no stale v118 labels/tags; jsdom
+  boot executed in shipped order to ready title (v119 label, 564
+  nodes), real tree bundle parsed (22 materials, zero
+  MeshPhysicalMaterial, sheen 0, foliage Lambert, cluster
+  alphaTest 0.58, foliageAO 0.70-1.14 over 10 meshes), rain/
+  clear/night updateSky checks PASS (emissive 0.38 rain, 0.16
+  clear, 0 night). No in-game screenshot (headless Chrome
+  policy-blocked) -- Maa's Pixel check: v119 label, trees natural
+  olive in rain and sun (not cartoon, not black, no grey shards),
+  trunk contrast, FPS unchanged.
+- `BUILD_VERSION = 119` (both scripts), static labels v119,
+  texture tag `?v=119`, `version.json` = 119.
