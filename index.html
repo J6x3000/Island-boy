@@ -278,7 +278,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v124 · loading…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v125 · loading…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -732,9 +732,9 @@
     <li>Ambience mutes during a mushroom trip; psytrance and breathing play instead.</li>
     <li>Effects and ambience are clean Freesound CC0 recordings; full list in docs/sound-credits.md.</li>
     <li>Ground, bark, rock and plank photo textures are Poly Haven CC0.</li>
-    <li>Cow and crab models are Quaternius CC0.</li>
+    <li>Crab model is Quaternius CC0.</li>
     <li>Chicken, dog, cat, turtle, dragon, wolf and fox by Polyfork (polyfork.dev), CC BY 4.0, modified — smooth stylized low-poly, not photorealistic.</li>
-    <li>The pig is our own model, made in Blender for Island Boy.</li>
+    <li>The pig and cow are our own models, made in Blender for Island Boy.</li>
     <li>Palm, leafy tree, bush and rock models are our own, made in Blender for Island Boy; detailed versions show up close, simpler ones far away so the game stays smooth.</li>
     <li>See docs/asset-credits.md for full model credits.</li>
   </ul>
@@ -813,7 +813,7 @@
     <div id="bootTrack"><div id="bootBar"></div></div>
     <button id="bootRetry" type="button">RELOAD GAME</button>
   </div>
-  <div class="ver" id="titleVer">v124 · loading…</div>
+  <div class="ver" id="titleVer">v125 · loading…</div>
 </div>
 
 <div id="coopPill"></div>
@@ -852,7 +852,7 @@
 
 <script>
 (function () {
-  var BUILD_VERSION = 124;
+  var BUILD_VERSION = 125;
   window.__IB_BUILD_VERSION = BUILD_VERSION;
   var startedAt = Date.now(), ready = false, failed = false;
   ['verLabel', 'titleVer'].forEach(function (id) {
@@ -937,10 +937,10 @@
   show('Loading island…', 6);
 })();
 </script>
-<script src="assets-textures.js?v=124" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
+<script src="assets-textures.js?v=125" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
 <script type="module" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load game engine')">
 import * as THREE from 'three';
-const BUILD_VERSION = 124;
+const BUILD_VERSION = 125;
 const bootStage = (text, pct) => { try { window.__ibBoot && window.__ibBoot.stage(text, pct); } catch (e) {} };
 const bootYield = async (text, pct) => {
   bootStage(text, pct);
@@ -11874,11 +11874,11 @@ function loadAnimalBundle() {
   }).catch(e => { animalBundlePromise = null; throw e; });
   return animalBundlePromise;
 }
-const ANIMAL_GLB_SCALE = { chicken: 0.85, pig: 0.92, cow: 0.38, crab: 2.3, dog: 0.92, cat: 1.12, turtle: 0.62, wolf: 0.92, fox: 0.72, dragon: 2.45, boss: 2.45 } // v90 boss wolf ~2.6 m at the head, ~3.3 m long; // v86 dragon ~9.0 m long, ~7.0 m tall, wings folded on the ground // pig ~0.86 m, hen ~0.55 m, crab ~0.46 m, dog ~0.72 m high, cat ~0.37 m, turtle ~1.0 m long
+const ANIMAL_GLB_SCALE = { chicken: 0.85, pig: 0.92, cow: 0.95, crab: 2.3, dog: 0.92, cat: 1.12, turtle: 0.62, wolf: 0.92, fox: 0.72, dragon: 2.45, boss: 2.45 } // v90 boss wolf ~2.6 m at the head, ~3.3 m long; // v86 dragon ~9.0 m long, ~7.0 m tall, wings folded on the ground // pig ~0.86 m, hen ~0.55 m, crab ~0.46 m, dog ~0.72 m high, cat ~0.37 m, turtle ~1.0 m long
 const ANIMAL_CLIPS = {
   chicken: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: 'Attack', death: 'Death', hit: null },
   pig: { idle: 'Idle', graze: 'Graze', walk: 'Walk', run: 'Run', attack: 'Attack', death: 'Death', hit: 'Hit' }, // v121 own Blender pig
-  cow: { idle: 'Idle', graze: 'Eating', walk: 'Walk', run: 'Gallop', attack: 'Attack_Headbutt', death: 'Death', hit: 'Idle_HitReact_Left' },
+  cow: { idle: 'Idle', graze: 'Graze', walk: 'Walk', run: 'Run', attack: 'Attack', death: 'Death', hit: 'Hit' }, // v125 own Blender Holstein
   crab: { idle: null, graze: null, walk: null, run: null, attack: null, death: null, hit: null }, // static GLB: procedural overlay below
   turtle: { idle: 'Idle', graze: 'Idle', walk: 'Swim', run: 'Swim fast', attack: null, death: null, hit: null }, // Polyfork sea turtle: paddle clips read as beach crawl; death flip + lunge procedural
   dog: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: null, death: null, hit: null },
@@ -12129,6 +12129,183 @@ function applyPigMaterials(root) {
     }
   });
 }
+// v125 own Blender Holstein cow (Maa approved from renders):
+// same textureless-GLB + canvas-coat route as the pig. Coat UV
+// wraps around the body (0.5 spine, seam under the belly), v
+// nose -> tail; canvas exactly periodic in u, no flank seam.
+let _cowCoatTex = null;
+function cowCoatTexture() {
+  if (_cowCoatTex) return _cowCoatTex;
+  const S = 512, cv = document.createElement('canvas');
+  cv.width = cv.height = S;
+  const ctx = cv.getContext('2d');
+  let seed = 125125;
+  const rnd2 = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  // v124: spotted coat painted in body UV space, matching the
+  // approved Blender render: u wraps around the body (0.5 spine,
+  // 0.25/0.75 flanks, seam under the belly), v runs nose -> tail.
+  // Canvas y is flipped against v (CanvasTexture flipY), so a patch
+  // at body v lands at canvas y = (1 - v) * S. Everything is exactly
+  // periodic in u, so the belly seam stays invisible (v123 lesson).
+  const patches = [ // Holstein, asymmetric; eye patches low v, white blaze kept below
+    [0.25,0.075,0.08,0.05],[0.75,0.075,0.08,0.05],
+    [0.34,0.20,0.12,0.06],[0.68,0.23,0.10,0.07],[0.50,0.31,0.11,0.055],
+    [0.24,0.38,0.085,0.08],[0.78,0.42,0.09,0.085],[0.58,0.48,0.13,0.07],
+    [0.36,0.58,0.10,0.08],[0.72,0.63,0.08,0.07],[0.50,0.72,0.12,0.065],
+    [0.27,0.80,0.09,0.07],[0.76,0.84,0.11,0.075],[0.48,0.90,0.13,0.06],
+    [0.20,0.25,0.07,0.06],[0.84,0.28,0.065,0.055],[0.18,0.66,0.06,0.07],[0.85,0.72,0.055,0.06]
+  ];
+  // value-noise fields precomputed at 128^2, bilinearly sampled,
+  // periodic in u (grid x wraps), clamped in v
+  const G = 128;
+  const makeField = octaves => {
+    const f = new Float32Array(G * G);
+    for (const [cells, amp] of octaves) {
+      const g = new Float32Array((cells + 1) * (cells + 1));
+      for (let i = 0; i < g.length; i++) g[i] = rnd2();
+      for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+        const gx = x / G * cells, gy = y / G * cells;
+        const ix = Math.floor(gx) % cells, iy = Math.min(cells - 1, Math.floor(gy));
+        let fx = gx - Math.floor(gx), fy = gy - Math.floor(gy);
+        fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+        const r0 = iy * (cells + 1), r1 = (iy + 1) * (cells + 1);
+        f[y * G + x] += amp * ((g[r0 + ix] * (1 - fx) + g[r0 + ix + 1] * fx) * (1 - fy) +
+                               (g[r1 + ix] * (1 - fx) + g[r1 + ix + 1] * fx) * fy);
+      }
+    }
+    return f;
+  };
+  const fN = makeField([[5,0.45],[11,0.30],[23,0.17],[47,0.08]]);
+  const fN2 = makeField([[7,0.5],[17,0.3],[37,0.2]]);
+  const fWU = makeField([[6,0.16],[15,0.07]]);
+  const fWV = makeField([[8,0.13],[19,0.06]]);
+  const fEdge = makeField([[43,0.55],[91,0.28]]);
+  const sample = (f, u, v) => {
+    const gx = ((u % 1) + 1) % 1 * G, gy = Math.max(0, Math.min(0.9999, v)) * G;
+    const ix = Math.floor(gx) % G, iy = Math.floor(gy);
+    const fx = gx - Math.floor(gx), fy = gy - iy;
+    const x1 = (ix + 1) % G, y1 = Math.min(G - 1, iy + 1);
+    return (f[iy * G + ix] * (1 - fx) + f[iy * G + x1] * fx) * (1 - fy) +
+           (f[y1 * G + ix] * (1 - fx) + f[y1 * G + x1] * fx) * fy;
+  };
+  // base coat computed at half res and upscaled (soft patch edges,
+  // 4x faster on the phone); hair strokes below stay at full res
+  const B = S / 2;
+  const img = ctx.createImageData(B, B), px = img.data;
+  const maskArr = new Float32Array(B * B);
+  for (let y = 0; y < B; y++) {
+    const v = 1 - y / B; // canvas row -> body v (nose 0, tail 1)
+    for (let x = 0; x < B; x++) {
+      const u = x / B;
+      const n = sample(fN, u, v), n2 = sample(fN2, u, v);
+      // domain-warped patch field: lobed, torn edges, narrow bridges
+      const uw = u + sample(fWU, u, v) - 0.115;
+      const vw = Math.max(0, Math.min(1, v + sample(fWV, u, v) - 0.095));
+      let field = 0;
+      for (const [pu, pv, ru, rv] of patches) {
+        let du = Math.abs(((uw % 1) + 1) % 1 - pu); du = Math.min(du, 1 - du);
+        const dx = du / ru, dy = (vw - pv) / rv;
+        const d = Math.sqrt((dx * 0.94 + dy * 0.34) ** 2 + (dy * 0.94 - dx * 0.34) ** 2);
+        if (1.28 - d > field) field = 1.28 - d;
+      }
+      const edge = field + (n - 0.5) * 1.15 + (n2 - 0.5) * 0.75 +
+                   (sample(fEdge, u, v) - 0.415);
+      let mask = Math.max(0, Math.min(1, (edge - 0.30) / 0.24));
+      mask = mask * mask * (3 - 2 * mask);
+      maskArr[y * B + x] = mask;
+      // warm white Holstein base, near-black patches (never flat);
+      // clean white forehead blaze at the spine centre, low v
+      const blazeD = Math.min(Math.abs(u - 0.5), 1 - Math.abs(u - 0.5));
+      const blaze = Math.exp(-((blazeD / 0.105) ** 2)) * Math.max(0, Math.min(1, 1 - v / 0.20));
+      mask *= 1 - 0.92 * blaze;
+      maskArr[y * B + x] = mask;
+      let r = 0.91 + 0.045 * (n - 0.5), g = 0.885 + 0.04 * (n - 0.5),
+          b = 0.825 + 0.035 * (n2 - 0.5);
+      r = r * (1 - mask) + (0.055 + 0.045 * n) * mask;
+      g = g * (1 - mask) + (0.052 + 0.04 * n2) * mask;
+      b = b * (1 - mask) + (0.050 + 0.035 * n) * mask;
+      // mud low on the body, toward the belly seam (u near 0/1)
+      const belly = Math.max(0, 1 - Math.min(u, 1 - u) / 0.16);
+      const mud = belly * Math.max(0, Math.min(1, (n2 - 0.42) * 1.5)) * 0.28;
+      r = r * (1 - mud) + 0.55 * mud;
+      g = g * (1 - mud) + 0.46 * mud;
+      b = b * (1 - mud) + 0.34 * mud;
+      const o = (y * B + x) * 4;
+      px[o] = Math.max(0, Math.min(255, r * 255));
+      px[o + 1] = Math.max(0, Math.min(255, g * 255));
+      px[o + 2] = Math.max(0, Math.min(255, b * 255));
+      px[o + 3] = 255;
+    }
+  }
+  const baseCv = document.createElement('canvas');
+  baseCv.width = baseCv.height = B;
+  baseCv.getContext('2d').putImageData(img, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(baseCv, 0, 0, S, S);
+  // coarse hair strokes flowing toward the tail (canvas up = +v),
+  // coloured from the patch mask so black patches grow black bristles;
+  // drawn at wrapped x offsets so the belly seam stays closed
+  ctx.lineCap = 'round'; ctx.lineWidth = 1;
+  for (let i = 0; i < 20000; i++) {
+    const x = rnd2() * S, y = rnd2() * S;
+    const dark = maskArr[Math.floor(y / 2) * B + Math.floor(x / 2)] > 0.5;
+    const len = 4 + rnd2() * 8, sway = (rnd2() - 0.5) * 4;
+    ctx.strokeStyle = dark
+      ? `rgba(${10 + rnd2() * 34 | 0},${10 + rnd2() * 30 | 0},${10 + rnd2() * 28 | 0},${0.20 + rnd2() * 0.22})`
+      : `rgba(${219 + rnd2() * 34 | 0},${214 + rnd2() * 32 | 0},${199 + rnd2() * 30 | 0},${0.16 + rnd2() * 0.18})`;
+    for (const dx of [-S, 0, S]) {
+      ctx.beginPath();
+      ctx.moveTo(x + dx, y);
+      ctx.lineTo(x + dx + sway, y - len);
+      ctx.stroke();
+    }
+  }
+  // faint wrinkle creases, wrapped in x like the hair
+  ctx.strokeStyle = 'rgba(105,92,80,0.14)';
+  for (let i = 0; i < 40; i++) {
+    const x = rnd2() * S, y = rnd2() * S, a = rnd2() * 6.28, l = 24 + rnd2() * 70;
+    ctx.lineWidth = 1 + rnd2() * 1.6;
+    for (const dx of [-S, 0, S]) {
+      ctx.beginPath(); ctx.moveTo(x + dx, y);
+      ctx.quadraticCurveTo(x + dx + Math.cos(a) * l * 0.5,
+                           y + Math.sin(a) * l * 0.5 + 5,
+                           x + dx + Math.cos(a) * l, y + Math.sin(a) * l);
+      ctx.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 8;
+  _cowCoatTex = tex;
+  return tex;
+}
+
+function applyCowMaterials(root) {
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    if (mats.some(m => m && /Eye/.test(m.name))) o.castShadow = false;
+    for (const m of mats) {
+      if (!m || m.userData.ibCowDone) continue;
+      m.userData.ibCowDone = true;
+      m.side = m.name === 'CowCoatMat' ? THREE.FrontSide : THREE.DoubleSide;
+      m.metalness = 0; // matte coat, never sky-mirror grey (v116/v117 lesson)
+      m.envMapIntensity = 0.25;
+      if (m.name === 'CowCoatMat') {
+        m.map = cowCoatTexture();
+        m.bumpMap = m.map; m.bumpScale = 0.08; // gentle, patch edges must not emboss
+        m.color.setRGB(1, 1, 1);
+        m.roughness = 0.88;
+      } else if (m.name === 'CowEye') {
+        m.roughness = 0.18;
+      } else {
+        m.roughness = Math.max(m.roughness || 0.7, 0.5);
+      }
+      m.needsUpdate = true;
+    }
+  });
+}
 async function animalAttachGlb(a) {
   try {
     const gltf = await animalGlbLoad(a.type);
@@ -12136,6 +12313,7 @@ async function animalAttachGlb(a) {
     root.scale.setScalar(ANIMAL_GLB_SCALE[a.type] || 1);
     root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
     if (a.type === 'pig') applyPigMaterials(root); // v124 canvas spotted coat
+    if (a.type === 'cow') applyCowMaterials(root); // v125 canvas Holstein coat
     root.visible = true; // v122 explicit
     a.group.add(root);
     if (a.type === 'boss') { // v90: glowing red eyes + bone spine spikes on the wolf
