@@ -274,7 +274,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v110 · loading…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v111 · loading…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -796,7 +796,7 @@
     <div id="bootTrack"><div id="bootBar"></div></div>
     <button id="bootRetry" type="button">RELOAD GAME</button>
   </div>
-  <div class="ver" id="titleVer">v110 · loading…</div>
+  <div class="ver" id="titleVer">v111 · loading…</div>
 </div>
 
 <div id="coopPill"></div>
@@ -835,7 +835,7 @@
 
 <script>
 (function () {
-  var BUILD_VERSION = 110;
+  var BUILD_VERSION = 111;
   window.__IB_BUILD_VERSION = BUILD_VERSION;
   var startedAt = Date.now(), ready = false, failed = false;
   ['verLabel', 'titleVer'].forEach(function (id) {
@@ -920,10 +920,10 @@
   show('Loading island…', 6);
 })();
 </script>
-<script src="assets-textures.js?v=110" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
+<script src="assets-textures.js?v=111" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
 <script type="module" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load game engine')">
 import * as THREE from 'three';
-const BUILD_VERSION = 110;
+const BUILD_VERSION = 111;
 const bootStage = (text, pct) => { try { window.__ibBoot && window.__ibBoot.stage(text, pct); } catch (e) {} };
 const bootYield = async (text, pct) => {
   bootStage(text, pct);
@@ -1859,24 +1859,24 @@ function frondGeo() {
   // placement pitch) with paired leaflets angled out/down like a real
   // pinnate frond, instead of one solid plane.
   const pos = [], uv = [];
-  const spine = t => [0, 3.4 * t, 2.35 * t * t];
+  const spine = t => [0, 3.45 * t, 2.62 * t * t]; // v111: longer arc, tips droop lower
   const quad = (a, b, c, d) => { // a-b-c, a-c-d
     pos.push(...a, ...b, ...c, ...a, ...c, ...d);
     uv.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1);
   };
-  const SEG = 15;
+  const SEG = 16;
   for (let i = 0; i < SEG; i++) {
     const t0 = i / SEG, t1 = (i + 1) / SEG;
     const s0 = spine(t0), s1 = spine(t1);
     quad([s0[0] - 0.022, s0[1], s0[2]], [s0[0] + 0.022, s0[1], s0[2]],
          [s1[0] + 0.014, s1[1], s1[2]], [s1[0] - 0.014, s1[1], s1[2]]); // rib
     if (i < 2) continue;
-    const len = 0.92 * Math.sin(Math.PI * (0.12 + 0.8 * t0)) * (1 - t0 * 0.25);
+    const len = 1.04 * Math.sin(Math.PI * (0.1 + 0.82 * t0)) * (1 - t0 * 0.22);
     for (const side of [-1, 1]) {
       const base = [s0[0], s0[1], s0[2]];
       const mid = [side * len * 0.55, s0[1] + 0.1, s0[2] + 0.16];
-      const tip = [side * len, s0[1] - 0.16 - t0 * 0.22, s0[2] + 0.42];
-      const w = 0.038;
+      const tip = [side * len, s0[1] - 0.24 - t0 * 0.36, s0[2] + 0.46];
+      const w = 0.046;
       quad([base[0], base[1] - w, base[2]], [base[0], base[1] + w, base[2]],
            [mid[0], mid[1] + w * 0.7, mid[2]], [mid[0], mid[1] - w * 0.7, mid[2]]);
       quad([mid[0], mid[1] - w * 0.7, mid[2]], [mid[0], mid[1] + w * 0.7, mid[2]],
@@ -1918,8 +1918,9 @@ function canopyGeo() {
     v.set(p.getX(i), p.getY(i), p.getZ(i));
     const d = v.clone().normalize();
     const n = hash(Math.round(d.x * 6) + 40, Math.round(d.y * 6) * 3 + Math.round(d.z * 6));
-    v.multiplyScalar(0.86 + n * 0.3);
-    v.y *= 0.82;
+    const n2 = hash(Math.round(d.x * 13) + 71, Math.round(d.z * 13) - Math.round(d.y * 9));
+    v.multiplyScalar(0.8 + n * 0.34 + n2 * 0.14); // v111: lumpier leaf-mass silhouette
+    v.y *= 0.86; v.x *= 1.06;
     p.setXYZ(i, v.x, v.y, v.z);
   }
   g.computeVertexNormals();
@@ -2150,30 +2151,24 @@ function bushGeos(seedOff) {
   };
   // one small pointed-oval leaf, folded along the midrib, drooping tip
   const oneLeaf = (base, dir, len, wid, colBase, colTip) => {
+    // v111: 2-triangle kite leaf (was 3) -- the saved triangle pays for
+    // ~50% more, bigger leaves per cluster, so bushes read leafier at
+    // the same triangle budget.
     const across = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0));
     if (across.lengthSq() < 0.05) across.set(1, 0, 0); else across.normalize();
-    const SEG = 1;
-    let prevL = base.clone(), prevR = base.clone(), prevC = colBase;
-    for (let i = 1; i <= SEG; i++) {
-      const t = i / SEG;
-      const centre = base.clone().addScaledVector(dir, len * t);
-      centre.y -= len * 0.22 * t * t;
-      const w = wid * Math.sin(Math.PI * (0.14 + t * 0.6));
-      const L = centre.clone().addScaledVector(across, -w);
-      const R = centre.clone().addScaledVector(across, w);
-      L.y -= w * 0.55; R.y -= w * 0.55;
-      const col = colBase.clone().lerp(colTip, t);
-      tri(leaf, prevL, prevR, R, prevC, prevC, col, [0, (i - 1) / SEG], [1, (i - 1) / SEG], [1, t]);
-      tri(leaf, prevL, R, L, prevC, col, col, [0, (i - 1) / SEG], [1, t], [0, t]);
-      prevL = L; prevR = R; prevC = col;
-    }
+    const mid = base.clone().addScaledVector(dir, len * 0.42);
+    mid.y -= len * 0.05;
+    const L = mid.clone().addScaledVector(across, -wid); L.y -= wid * 0.55;
+    const R = mid.clone().addScaledVector(across, wid); R.y -= wid * 0.55;
     const tip = base.clone().addScaledVector(dir, len * 1.12);
-    tip.y -= len * 0.26;
-    tri(leaf, prevL, prevR, tip, prevC, prevC, colTip, [0, 1], [1, 1], [0.5, 1]);
+    tip.y -= len * 0.26; // drooping tip
+    const colMid = colBase.clone().lerp(colTip, 0.45);
+    tri(leaf, base, L, tip, colBase, colMid, colTip, [0.5, 0], [0, 0.42], [0.5, 1]);
+    tri(leaf, base, tip, R, colBase, colTip, colMid, [0.5, 0], [0.5, 1], [1, 0.42]);
   };
   // rosette of leaves fanning out of a twig node; outer/higher = lighter
   const cluster = (centre, outDir, scale, lightBoost) => {
-    const n = 5 + Math.floor(rand() * 3);
+    const n = 8 + Math.floor(rand() * 3); // v111: denser rosettes
     // deep emerald leaning olive in patches -- clearly darker/warmer than hemp
     const hue = 0.27 + rand() * 0.05;
     for (let i = 0; i < n; i++) {
@@ -2182,7 +2177,7 @@ function bushGeos(seedOff) {
         .add(new THREE.Vector3(Math.sin(yaw) * 0.75, rrange(-0.12, 0.62), Math.cos(yaw) * 0.75)).normalize();
       const light = 0.11 + lightBoost + rand() * 0.08;
       const base = centre.clone().addScaledVector(dir, rrange(0.01, 0.05));
-      oneLeaf(base, dir, rrange(0.17, 0.26) * scale, rrange(0.058, 0.082) * scale,
+      oneLeaf(base, dir, rrange(0.19, 0.29) * scale, rrange(0.07, 0.098) * scale,
         C(hue, 0.54, light), C(hue - 0.025, 0.48, light + 0.09)); // sunlit tips lean olive
     }
   };
@@ -2192,8 +2187,11 @@ function bushGeos(seedOff) {
     const pt = t => base.clone().addScaledVector(dir, len * t)
       .addScaledVector(bend, len * t * t)
       .add(new THREE.Vector3(0, -len * 0.1 * t * t * (depth > 0 ? 1 : 0.3), 0));
-    tube([0, 0.35, 0.7, 1].map(pt), radius, radius * 0.45,
-      C(0.08, 0.38, 0.16 + depth * 0.03), C(0.24, 0.36, 0.26), depth === 0 ? 5 : 4);
+    // v111: twigs are mostly hidden by leaves -- fewer tube segments and
+    // radial sides at depth, freeing the budget for palm/canopy detail.
+    tube((depth === 0 ? [0, 0.35, 0.7, 1] : depth === 1 ? [0, 0.5, 1] : [0, 1]).map(pt),
+      radius, radius * 0.45,
+      C(0.08, 0.38, 0.16 + depth * 0.03), C(0.24, 0.36, 0.26), depth === 0 ? 4 : 3);
     const out = dir.clone(); out.y = Math.max(0.05, out.y * 0.5); out.normalize();
     const lightBoost = Math.min(0.13, base.y * 0.1 + depth * 0.035);
     cluster(pt(depth === 0 ? 0.38 : 0.72), out, 0.92 - depth * 0.06, lightBoost);
@@ -2257,7 +2255,7 @@ function scatterPos(minH, maxH, minR = 6, maxR = 50) {
 
 const PALMS = 30, LEAFY = 26, ROCKS = 26, FIBER = 30, BUSH = 20;
 const palmTrunkIM = makeIM(palmTrunkGeo(), MAT.palmTrunk, PALMS);
-const frondIM = makeIM(frondGeo(), MAT.frond, PALMS * 13);
+const frondIM = makeIM(frondGeo(), MAT.frond, PALMS * 16);
 const coconutIM = makeIM(new THREE.SphereGeometry(0.17, 8, 6), MAT.coconut, PALMS * 4, false);
 const leafyTrunkGeo = new THREE.CylinderGeometry(0.15, 0.38, 3.6, 9, 5);
 { // slight bend + root flare
@@ -2271,8 +2269,8 @@ const leafyTrunkGeo = new THREE.CylinderGeometry(0.15, 0.38, 3.6, 9, 5);
 }
 const leafyTrunkIM = makeIM(leafyTrunkGeo, MAT.trunk, LEAFY);
 const branchGeo = new THREE.CylinderGeometry(0.035, 0.1, 2.0, 6); branchGeo.translate(0, 1.0, 0);
-const branchIM = makeIM(branchGeo, MAT.trunk, LEAFY * 3);
-const canopyIM = makeIM(canopyGeo(), MAT.canopy, LEAFY * 4);
+const branchIM = makeIM(branchGeo, MAT.trunk, LEAFY * 5);
+const canopyIM = makeIM(canopyGeo(), MAT.canopy, LEAFY * 6);
 const rockIM = makeIM(rockGeo(3), MAT.rock, ROCKS);
 const ORE = 10;
 const oreIM = makeIM(rockGeo(17), MAT.oreRock, ORE);
@@ -2313,13 +2311,14 @@ for (let i = 0; i < PALMS; i++) {
   addPart(node, palmTrunkIM, i, new THREE.Vector3(s.x, s.h - 0.1, s.z), baseQ, new THREE.Vector3(sc, sc, sc));
   const topLocal = new THREE.Vector3(1.15, 5.6, 0).multiplyScalar(sc).applyQuaternion(baseQ);
   const top = new THREE.Vector3(s.x + topLocal.x, s.h - 0.1 + topLocal.y, s.z + topLocal.z);
-  for (let f = 0; f < 13; f++) {
-    const yaw = (f / 13) * Math.PI * 2 + rr(-0.18, 0.18);
-    // two tiers: upper fronds reach out, lower fronds hang down
-    const pitch = f % 2 === 0 ? rr(0.72, 1.0) : rr(1.18, 1.52);
+  for (let f = 0; f < 16; f++) {
+    const yaw = (f / 16) * Math.PI * 2 + rr(-0.16, 0.16) + (f >= 11 ? 0.19 : 0);
+    // v111 three tiers: spear fronds up, mid crown out, lower skirt droops
+    const pitch = f < 5 ? rr(0.5, 0.78) : f < 11 ? rr(0.95, 1.28) : rr(1.38, 1.68);
     const qq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0))
       .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, 0, 0)));
-    addPart(node, frondIM, i * 13 + f, top, qq, new THREE.Vector3(sc, sc * rr(0.9, 1.08), sc));
+    const fsc = sc * (f >= 11 ? rr(0.78, 0.9) : rr(0.92, 1.1));
+    addPart(node, frondIM, i * 16 + f, top, qq, new THREE.Vector3(fsc, fsc, fsc));
   }
   for (let c = 0; c < 4; c++) {
     const a = rr(0, Math.PI * 2);
@@ -2336,16 +2335,16 @@ for (let i = 0; i < LEAFY; i++) {
   const sc = rr(0.9, 1.35); node.collR *= sc;
   addPart(node, leafyTrunkIM, i, new THREE.Vector3(s.x, s.h + 1.6 * sc, s.z),
     quatFromEuler(rr(-0.06, 0.06), rr(0, 6.3), rr(-0.06, 0.06)), new THREE.Vector3(sc, sc, sc));
-  for (let b = 0; b < 3; b++) { // branches reaching into the canopy blobs
-    const ba = (b / 3) * Math.PI * 2 + rr(-0.4, 0.4);
-    addPart(node, branchIM, i * 3 + b,
+  for (let b = 0; b < 5; b++) { // v111: five branches reaching into the canopy
+    const ba = (b / 5) * Math.PI * 2 + rr(-0.4, 0.4);
+    addPart(node, branchIM, i * 5 + b,
       new THREE.Vector3(s.x + 0.12 * sc, s.h + rr(2.4, 3.0) * sc, s.z),
       quatFromEuler(Math.sin(ba) * rr(0.55, 0.85), 0, -Math.cos(ba) * rr(0.55, 0.85)),
       new THREE.Vector3(sc, sc * rr(0.85, 1.15), sc));
   }
-  const blobs = [[0, 4.3, 0, 1.25], [1.05, 3.7, 0.4, 0.85], [-0.95, 3.85, -0.35, 0.8], [0.25, 3.55, -0.95, 0.72]];
+  const blobs = [[0, 4.35, 0, 1.22], [1.1, 3.75, 0.42, 0.84], [-1.0, 3.9, -0.36, 0.8], [0.28, 3.6, -1.0, 0.72], [-0.45, 3.45, 0.95, 0.66], [0.72, 4.55, -0.55, 0.62]];
   blobs.forEach((b, bi) => {
-    addPart(node, canopyIM, i * 4 + bi,
+    addPart(node, canopyIM, i * 6 + bi,
       new THREE.Vector3(s.x + b[0] * sc, s.h + b[1] * sc, s.z + b[2] * sc),
       quatFromEuler(rr(0, 3), rr(0, 3), rr(0, 3)),
       new THREE.Vector3(b[3] * sc, b[3] * sc * 0.88, b[3] * sc));
@@ -2455,7 +2454,7 @@ for (const im of [palmTrunkIM, frondIM, coconutIM, leafyTrunkIM, branchIM, canop
   // leafy trees: one coherent crown tone per tree (olive / yellow-green /
   // deep green), blobs only nudged around it
   for (let i = 0; i < canopyIM.count; i++) {
-    const tree = Math.floor(i / 4), fam = hash(tree, 201);
+    const tree = Math.floor(i / 6), fam = hash(tree, 201);
     const base = fam < 0.38 ? [0.92, 1.0, 0.68]        // olive
       : fam < 0.72 ? [1.08, 1.1, 0.72]                  // yellow-green
       : [0.72, 0.94, 0.7];                              // deep green
@@ -2464,7 +2463,7 @@ for (const im of [palmTrunkIM, frondIM, coconutIM, leafyTrunkIM, branchIM, canop
   }
   // palms: blue-green crowns, coherent per palm, fronds vary a little
   for (let i = 0; i < frondIM.count; i++) {
-    const palm = Math.floor(i / 13), warm = hash(palm, 202);
+    const palm = Math.floor(i / 16), warm = hash(palm, 202);
     c.setRGB(0.74 + warm * 0.2 + hash(i, 4) * 0.1, 0.98 + hash(i, 5) * 0.16, 0.84 + (1 - warm) * 0.22 + hash(i, 6) * 0.1);
     frondIM.setColorAt(i, c);
   }
@@ -2507,9 +2506,16 @@ const vegDensityIMs = [];  // non-solid decor scaled by auto-quality
 const vegetationStats = {};
 function registerVegDensity(im, full) { vegDensityIMs.push({ im, full }); im.count = full; }
 function setVegetationDensity(tier) {
-  const f = [1, 0.75, 0.5, 0.32][Math.min(3, Math.max(0, tier | 0))];
+  // v111: stronger steps so the denser grass/ferns give back more than
+  // they cost on a struggling device; gatherable trees/bushes are never
+  // hidden, but their foliage stops casting shadows from tier 2.
+  const f = [1, 0.7, 0.45, 0.28][Math.min(3, Math.max(0, tier | 0))];
   for (const v of vegDensityIMs) v.im.count = Math.max(1, Math.floor(v.full * f));
   vegetationStats.densityFactor = f;
+  scene.traverse(o => {
+    if (o.isInstancedMesh && (o.material === MAT.frond || o.material === MAT.canopy || o.material === MAT.bushLeaf))
+      o.castShadow = tier < 2;
+  });
 }
 
 // ---------- v82 outer-ring gather nodes ----------
@@ -2546,7 +2552,7 @@ const outerNodeStats = {};
     for (let i = 0; i < im.count; i++) im.setMatrixAt(i, dummy.matrix); };
   // palms on the new coasts
   const O_PALMS = 18, oPalmTrunk = makeIM(palmTrunkGeo(), MAT.palmTrunk, O_PALMS),
-        oFrond = makeIM(frondGeo(), MAT.frond, O_PALMS * 13),
+        oFrond = makeIM(frondGeo(), MAT.frond, O_PALMS * 16),
         oCoco = makeIM(new THREE.SphereGeometry(0.17, 8, 6), MAT.coconut, O_PALMS * 4, false);
   [oPalmTrunk, oFrond, oCoco].forEach(hideIM);
   let placed = 0;
@@ -2557,13 +2563,14 @@ const outerNodeStats = {};
     addPart(node, oPalmTrunk, i, new THREE.Vector3(sp.x, sp.h - 0.1, sp.z), baseQ, new THREE.Vector3(sc, sc, sc));
     const topLocal = new THREE.Vector3(1.15, 5.6, 0).multiplyScalar(sc).applyQuaternion(baseQ);
     const top = new THREE.Vector3(sp.x + topLocal.x, sp.h - 0.1 + topLocal.y, sp.z + topLocal.z);
-    for (let f = 0; f < 13; f++) {
-      const yaw = (f / 13) * Math.PI * 2 + rr(-0.18, 0.18);
-      const pitch = f % 2 === 0 ? rr(0.72, 1.0) : rr(1.18, 1.52);
+    for (let f = 0; f < 16; f++) {
+      const yaw = (f / 16) * Math.PI * 2 + rr(-0.16, 0.16) + (f >= 11 ? 0.19 : 0);
+      const pitch = f < 5 ? rr(0.5, 0.78) : f < 11 ? rr(0.95, 1.28) : rr(1.38, 1.68); // v111 three tiers
       const qq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0))
         .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, 0, 0)));
-      addPart(node, oFrond, i * 13 + f, top, qq, new THREE.Vector3(sc, sc * rr(0.9, 1.08), sc));
-      c.setRGB(0.74 + rnd() * 0.2, 0.98 + rnd() * 0.16, 0.84 + rnd() * 0.22); oFrond.setColorAt(i * 13 + f, c);
+      const fsc = sc * (f >= 11 ? rr(0.78, 0.9) : rr(0.92, 1.1));
+    addPart(node, oFrond, i * 16 + f, top, qq, new THREE.Vector3(fsc, fsc, fsc));
+      c.setRGB(0.74 + rnd() * 0.2, 0.98 + rnd() * 0.16, 0.84 + rnd() * 0.22); oFrond.setColorAt(i * 16 + f, c);
     }
     for (let k = 0; k < 4; k++) {
       const a = rr(0, Math.PI * 2);
@@ -2574,8 +2581,8 @@ const outerNodeStats = {};
   outerNodeStats.palms = placed;
   // leafy forest trees
   const O_LEAFY = 18, oLeafTrunk = makeIM(leafyTrunkGeo, MAT.trunk, O_LEAFY),
-        oBranch = makeIM(branchGeo, MAT.trunk, O_LEAFY * 3),
-        oCanopy = makeIM(canopyGeo(), MAT.canopy, O_LEAFY * 4);
+        oBranch = makeIM(branchGeo, MAT.trunk, O_LEAFY * 5),
+        oCanopy = makeIM(canopyGeo(), MAT.canopy, O_LEAFY * 6);
   [oLeafTrunk, oBranch, oCanopy].forEach(hideIM);
   placed = 0;
   for (let i = 0; i < O_LEAFY; i++) {
@@ -2584,16 +2591,16 @@ const outerNodeStats = {};
     const node = { type: 'wood', name: 'Tree', x: sp.x, z: sp.z, y: sp.h, hp: 5, maxHp: 5, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.4 * sc };
     addPart(node, oLeafTrunk, i, new THREE.Vector3(sp.x, sp.h + 1.6 * sc, sp.z),
       quatFromEuler(rr(-0.06, 0.06), rr(0, 6.3), rr(-0.06, 0.06)), new THREE.Vector3(sc, sc, sc));
-    for (let b = 0; b < 3; b++) {
-      const ba = (b / 3) * Math.PI * 2 + rr(-0.4, 0.4);
-      addPart(node, oBranch, i * 3 + b, new THREE.Vector3(sp.x + 0.12 * sc, sp.h + rr(2.4, 3.0) * sc, sp.z),
+    for (let b = 0; b < 5; b++) {
+      const ba = (b / 5) * Math.PI * 2 + rr(-0.4, 0.4);
+      addPart(node, oBranch, i * 5 + b, new THREE.Vector3(sp.x + 0.12 * sc, sp.h + rr(2.4, 3.0) * sc, sp.z),
         quatFromEuler(Math.sin(ba) * rr(0.55, 0.85), 0, -Math.cos(ba) * rr(0.55, 0.85)),
         new THREE.Vector3(sc, sc * rr(0.85, 1.15), sc));
     }
-    [[0, 4.3, 0, 1.25], [1.05, 3.7, 0.4, 0.85], [-0.95, 3.85, -0.35, 0.8], [0.25, 3.55, -0.95, 0.72]].forEach((b, bi) => {
-      addPart(node, oCanopy, i * 4 + bi, new THREE.Vector3(sp.x + b[0] * sc, sp.h + b[1] * sc, sp.z + b[2] * sc),
+    [[0, 4.35, 0, 1.22], [1.1, 3.75, 0.42, 0.84], [-1.0, 3.9, -0.36, 0.8], [0.28, 3.6, -1.0, 0.72], [-0.45, 3.45, 0.95, 0.66], [0.72, 4.55, -0.55, 0.62]].forEach((b, bi) => {
+      addPart(node, oCanopy, i * 6 + bi, new THREE.Vector3(sp.x + b[0] * sc, sp.h + b[1] * sc, sp.z + b[2] * sc),
         quatFromEuler(rr(0, 3), rr(0, 3), rr(0, 3)), new THREE.Vector3(b[3] * sc, b[3] * sc * 0.88, b[3] * sc));
-      c.setRGB(0.72 + rnd() * 0.3, 0.94 + rnd() * 0.16, 0.68 + rnd() * 0.12); oCanopy.setColorAt(i * 4 + bi, c);
+      c.setRGB(0.72 + rnd() * 0.3, 0.94 + rnd() * 0.16, 0.68 + rnd() * 0.12); oCanopy.setColorAt(i * 6 + bi, c);
     });
     nodes.push(node); placed++;
   }
@@ -2788,10 +2795,10 @@ const outerNodeStats = {};
   // --- extra palms + leafy trees: real wood gather nodes ---
   const DECOR_PALMS = 20, DECOR_LEAFY = 18; // v82: extra 8+8 in the outer ring
   const decorPalmTrunkIM = makeIM(palmTrunkGeo(), MAT.palmTrunk, DECOR_PALMS);
-  const decorFrondIM = makeIM(frondGeo(), MAT.frond, DECOR_PALMS * 13);
+  const decorFrondIM = makeIM(frondGeo(), MAT.frond, DECOR_PALMS * 16);
   const decorLeafyTrunkIM = makeIM(leafyTrunkGeo, MAT.trunk, DECOR_LEAFY);
-  const decorBranchIM = makeIM(branchGeo, MAT.trunk, DECOR_LEAFY * 3);
-  const decorCanopyIM = makeIM(canopyGeo(), MAT.canopy, DECOR_LEAFY * 4);
+  const decorBranchIM = makeIM(branchGeo, MAT.trunk, DECOR_LEAFY * 5);
+  const decorCanopyIM = makeIM(canopyGeo(), MAT.canopy, DECOR_LEAFY * 6);
   for (const im of [decorPalmTrunkIM, decorFrondIM, decorLeafyTrunkIM, decorBranchIM, decorCanopyIM]) {
     dummy.position.set(0, -50, 0); dummy.quaternion.identity(); dummy.scale.set(0, 0, 0);
     dummy.updateMatrix();
@@ -2818,14 +2825,15 @@ const outerNodeStats = {};
     addPart(node, decorPalmTrunkIM, i, new THREE.Vector3(s.x, s.h - 0.1, s.z), baseQ, new THREE.Vector3(sc, sc, sc));
     const topLocal = new THREE.Vector3(1.15, 5.6, 0).multiplyScalar(sc).applyQuaternion(baseQ);
     const top = new THREE.Vector3(s.x + topLocal.x, s.h - 0.1 + topLocal.y, s.z + topLocal.z);
-    for (let f = 0; f < 13; f++) {
-      const yaw = (f / 13) * Math.PI * 2 + rr(-0.18, 0.18);
-      const pitch = f % 2 === 0 ? rr(0.72, 1.0) : rr(1.18, 1.52);
+    for (let f = 0; f < 16; f++) {
+      const yaw = (f / 16) * Math.PI * 2 + rr(-0.16, 0.16) + (f >= 11 ? 0.19 : 0);
+      const pitch = f < 5 ? rr(0.5, 0.78) : f < 11 ? rr(0.95, 1.28) : rr(1.38, 1.68); // v111 three tiers
       const qq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0))
         .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, 0, 0)));
-      addPart(node, decorFrondIM, i * 13 + f, top, qq, new THREE.Vector3(sc, sc * rr(0.9, 1.08), sc));
+      const fsc = sc * (f >= 11 ? rr(0.78, 0.9) : rr(0.92, 1.1));
+    addPart(node, decorFrondIM, i * 16 + f, top, qq, new THREE.Vector3(fsc, fsc, fsc));
       c.setRGB(0.74 + palmWarm * 0.2 + rnd() * 0.1, 0.98 + rnd() * 0.16, 0.84 + (1 - palmWarm) * 0.22 + rnd() * 0.1);
-      decorFrondIM.setColorAt(i * 13 + f, c);
+      decorFrondIM.setColorAt(i * 16 + f, c);
     }
     nodes.push(node);
     decorSpots.push({ x: s.x, z: s.z, r: 0.42 * sc });
@@ -2840,21 +2848,21 @@ const outerNodeStats = {};
     const node = { type: 'wood', name: 'Tree', x: s.x, z: s.z, y: s.h, hp: 5, maxHp: 5, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.4 * sc };
     addPart(node, decorLeafyTrunkIM, i, new THREE.Vector3(s.x, s.h + 1.6 * sc, s.z),
       quatFromEuler(rr(-0.06, 0.06), rr(0, 6.3), rr(-0.06, 0.06)), new THREE.Vector3(sc, sc, sc));
-    for (let b = 0; b < 3; b++) {
-      const ba = (b / 3) * Math.PI * 2 + rr(-0.4, 0.4);
-      addPart(node, decorBranchIM, i * 3 + b,
+    for (let b = 0; b < 5; b++) {
+      const ba = (b / 5) * Math.PI * 2 + rr(-0.4, 0.4);
+      addPart(node, decorBranchIM, i * 5 + b,
         new THREE.Vector3(s.x + 0.12 * sc, s.h + rr(2.4, 3.0) * sc, s.z),
         quatFromEuler(Math.sin(ba) * rr(0.55, 0.85), 0, -Math.cos(ba) * rr(0.55, 0.85)),
         new THREE.Vector3(sc, sc * rr(0.85, 1.15), sc));
     }
-    const blobs = [[0, 4.3, 0, 1.25], [1.05, 3.7, 0.4, 0.85], [-0.95, 3.85, -0.35, 0.8], [0.25, 3.55, -0.95, 0.72]];
+    const blobs = [[0, 4.35, 0, 1.22], [1.1, 3.75, 0.42, 0.84], [-1.0, 3.9, -0.36, 0.8], [0.28, 3.6, -1.0, 0.72], [-0.45, 3.45, 0.95, 0.66], [0.72, 4.55, -0.55, 0.62]];
     blobs.forEach((b, bi) => {
-      addPart(node, decorCanopyIM, i * 4 + bi,
+      addPart(node, decorCanopyIM, i * 6 + bi,
         new THREE.Vector3(s.x + b[0] * sc, s.h + b[1] * sc, s.z + b[2] * sc),
         quatFromEuler(rr(0, 3), rr(0, 3), rr(0, 3)),
         new THREE.Vector3(b[3] * sc, b[3] * sc * 0.88, b[3] * sc));
       c.setRGB(crownBase[0] * (0.92 + rnd() * 0.16), crownBase[1] * (0.94 + rnd() * 0.14), crownBase[2] * (0.92 + rnd() * 0.16));
-      decorCanopyIM.setColorAt(i * 4 + bi, c);
+      decorCanopyIM.setColorAt(i * 6 + bi, c);
     });
     nodes.push(node);
     decorSpots.push({ x: s.x, z: s.z, r: 0.4 * sc });
@@ -2905,11 +2913,11 @@ const outerNodeStats = {};
   });
 
   // --- grass tufts: cross-plane blades, wind sway ---
-  const GRASS = 7200; // v82: +2600 outer-ring tufts
+  const GRASS = 9000; // v111: denser meadow (auto-quality density-scaled)
   const grassTex = (() => {
     const cv = document.createElement('canvas'); cv.width = cv.height = 128;
     const ctx = cv.getContext('2d');
-    for (let i = 0; i < 34; i++) {
+    for (let i = 0; i < 52; i++) {
       const x = 10 + hash(i, 31) * 108, bend = (hash(i, 32) - 0.5) * 46, h = 78 + hash(i, 33) * 48;
       ctx.strokeStyle = ['#8aa860', '#a4bc72', '#77985a', '#b7c47e', '#6b905c', '#c2b878'][i % 6];
       ctx.lineWidth = 5; ctx.lineCap = 'round';
@@ -2918,13 +2926,13 @@ const outerNodeStats = {};
     }
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
   })();
-  const grassPlane = new THREE.PlaneGeometry(0.9, 0.62); grassPlane.translate(0, 0.31, 0);
+  const grassPlane = new THREE.PlaneGeometry(1.0, 0.7); grassPlane.translate(0, 0.35, 0);
   const grassGeo = mergeGeos([grassPlane, grassPlane.clone().rotateY(Math.PI / 2)]);
   const grassIM = makeIM(grassGeo,
     addTripWobble(new THREE.MeshStandardMaterial({ map: grassTex, alphaTest: 0.32, side: THREE.DoubleSide, roughness: 1 }), 0.06), GRASS, false);
   const grassSpots = [];
   for (let i = 0; i < GRASS * 2 && grassSpots.length < GRASS; i++) {
-    const s = vegSpot(0.2, 0.28, grassSpots.length >= 4600); if (s) grassSpots.push(s);
+    const s = vegSpot(0.2, 0.28, grassSpots.length >= 5600); if (s) grassSpots.push(s);
   }
   shuffle(grassSpots).forEach((s, i) => {
     dummy.position.set(s.x, s.h - 0.02, s.z);
@@ -2945,17 +2953,17 @@ const outerNodeStats = {};
   registerVegDensity(grassIM, grassSpots.length);
 
   // --- ferns: arcing serrated fronds, denser near freshwater ---
-  const FERNS = 820;
+  const FERNS = 1050; // v111: denser undergrowth (density-scaled)
   const fernGeo = (() => {
     const pos = [], col = [], uv = [];
     let sd = 987654;
     const frnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
-    const FRONDS = 8, SEG = 4;
+    const FRONDS = 11, SEG = 3; // v111: fuller fern crowns
     for (let f = 0; f < FRONDS; f++) {
       const yaw = (f / FRONDS) * Math.PI * 2 + frnd() * 0.5;
       const out = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
       const side = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-      const len = 0.62 + frnd() * 0.3, lift = 0.42 + frnd() * 0.22;
+      const len = 0.66 + frnd() * 0.34, lift = 0.44 + frnd() * 0.24;
       const hue = 0.385 + frnd() * 0.035; // dark teal, distinct from hemp/grass
       let prevL = new THREE.Vector3(0, 0.02, 0), prevR = prevL.clone();
       let prevC = new THREE.Color().setHSL(hue, 0.52, 0.14);
@@ -2963,7 +2971,7 @@ const outerNodeStats = {};
         const t = i / SEG;
         const centre = out.clone().multiplyScalar(len * t);
         centre.y = 0.02 + lift * Math.sin(t * Math.PI * 0.72) - 0.16 * t * t;
-        const w = 0.13 * Math.sin(Math.PI * Math.min(1, 0.15 + t * 0.95)) * (i % 2 ? 1 : 0.68);
+        const w = 0.15 * Math.sin(Math.PI * Math.min(1, 0.15 + t * 0.95)) * (i % 2 ? 1 : 0.68);
         const L = centre.clone().addScaledVector(side, -w);
         const R = centre.clone().addScaledVector(side, w);
         L.y -= w * 0.35; R.y -= w * 0.35;
@@ -2985,7 +2993,7 @@ const outerNodeStats = {};
     addTripWobble(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.92 }), 0.04), FERNS, false);
   const fernSpots = [];
   for (let i = 0; i < FERNS * 2 && fernSpots.length < FERNS; i++) {
-    const s = vegSpot(0.42, 0.33, fernSpots.length >= 520); if (s) fernSpots.push(s);
+    const s = vegSpot(0.42, 0.33, fernSpots.length >= 650); if (s) fernSpots.push(s);
   }
   shuffle(fernSpots).forEach((s, i) => {
     dummy.position.set(s.x, s.h - 0.02, s.z);
