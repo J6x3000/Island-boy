@@ -272,5 +272,6 @@ nothing to credit.
   completely; that credit no longer applies to the pig. Game GLB
   is textureless (skin texture generated on a canvas in game,
   Maa's Pixel does not decode embedded GLB textures), LOD1
-  11,544 tris, 369,576 B shipped base64 in `assets-animals.js`.
+  11,544 tris, 390,596 B shipped base64 in `assets-animals.js`
+  (v123 flank-seam fix: cylindrical skin UV, seam under the belly).
   No external licence or attribution needed.
