@@ -274,7 +274,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v112 · loading…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v113 · loading…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -797,7 +797,7 @@
     <div id="bootTrack"><div id="bootBar"></div></div>
     <button id="bootRetry" type="button">RELOAD GAME</button>
   </div>
-  <div class="ver" id="titleVer">v112 · loading…</div>
+  <div class="ver" id="titleVer">v113 · loading…</div>
 </div>
 
 <div id="coopPill"></div>
@@ -836,7 +836,7 @@
 
 <script>
 (function () {
-  var BUILD_VERSION = 112;
+  var BUILD_VERSION = 113;
   window.__IB_BUILD_VERSION = BUILD_VERSION;
   var startedAt = Date.now(), ready = false, failed = false;
   ['verLabel', 'titleVer'].forEach(function (id) {
@@ -921,10 +921,10 @@
   show('Loading island…', 6);
 })();
 </script>
-<script src="assets-textures.js?v=112" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
+<script src="assets-textures.js?v=113" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
 <script type="module" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load game engine')">
 import * as THREE from 'three';
-const BUILD_VERSION = 112;
+const BUILD_VERSION = 113;
 const bootStage = (text, pct) => { try { window.__ibBoot && window.__ibBoot.stage(text, pct); } catch (e) {} };
 const bootYield = async (text, pct) => {
   bootStage(text, pct);
@@ -1823,73 +1823,18 @@ function addTripWobble(mat, amp) {
 const MAT = {
   trunk: new THREE.MeshStandardMaterial({ color: 0x8a6844, roughness: 1 }),
   palmTrunk: new THREE.MeshStandardMaterial({ color: 0xa0825a, roughness: 1 }),
-  frond: new THREE.MeshStandardMaterial({ color: 0x447a42, roughness: 0.9, side: THREE.DoubleSide }),
-  canopy: new THREE.MeshStandardMaterial({ color: 0x64884a, roughness: 0.95, flatShading: true }),
   rock: new THREE.MeshStandardMaterial({ color: 0x9299a1, roughness: 1, flatShading: true }),
   oreRock: new THREE.MeshStandardMaterial({ color: 0x7a4a38, roughness: 0.82, metalness: 0.35, flatShading: true }),
   oreChunk: new THREE.MeshStandardMaterial({ color: 0xc96a3a, roughness: 0.42, metalness: 0.75, flatShading: true, emissive: 0x2a1206 }),
-  coconut: new THREE.MeshStandardMaterial({ color: 0x7d9a3d, roughness: 0.9 }),
-  berry: new THREE.MeshStandardMaterial({ color: 0xc24a55, roughness: 0.42 }),
   shroomStem: new THREE.MeshStandardMaterial({ color: 0xf3e7cf, roughness: 0.85, emissive: 0x2a2114, emissiveIntensity: 0.35 }),
   shroomCap: new THREE.MeshStandardMaterial({ color: 0xd63a2a, roughness: 0.5, emissive: 0x4a0d06, emissiveIntensity: 0.55 }),
   shroomSpot: new THREE.MeshStandardMaterial({ color: 0xfff3dc, roughness: 0.8, emissive: 0x332817, emissiveIntensity: 0.4 }),
   hempLeaf: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }),
-  hempStalk: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.94 }),
-  bushLeaf: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }),
-  bushTwig: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.96 })
+  hempStalk: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.94 })
 };
 
-addTripWobble(MAT.frond, 0.045); addTripWobble(MAT.canopy, 0.028); addTripWobble(MAT.hempStalk, 0.02); addTripWobble(MAT.hempLeaf, 0.03); addTripWobble(MAT.bushLeaf, 0.026); addTripWobble(MAT.bushTwig, 0.011);
+addTripWobble(MAT.hempStalk, 0.02); addTripWobble(MAT.hempLeaf, 0.03);
 // bent palm trunk geometry
-function palmTrunkGeo() {
-  const g = new THREE.CylinderGeometry(0.13, 0.24, 5.6, 9, 24);
-  g.translate(0, 2.8, 0);
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const y = p.getY(i), t = y / 5.6;
-    // ringed palm trunk + root flare at the base
-    const ring = 1 + 0.075 * Math.sin(y * 9.5) + 0.55 * Math.exp(-y * 3.2);
-    p.setX(i, p.getX(i) * ring + t * t * 1.15);
-    p.setZ(i, p.getZ(i) * ring);
-  }
-  g.computeVertexNormals();
-  return g;
-}
-function frondGeo() {
-  // Feathered palm frond: a central rib arcing +Y toward +Z (droop, see
-  // placement pitch) with paired leaflets angled out/down like a real
-  // pinnate frond, instead of one solid plane.
-  const pos = [], uv = [];
-  const spine = t => [0, 3.45 * t, 2.62 * t * t]; // v111: longer arc, tips droop lower
-  const quad = (a, b, c, d) => { // a-b-c, a-c-d
-    pos.push(...a, ...b, ...c, ...a, ...c, ...d);
-    uv.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1);
-  };
-  const SEG = 16;
-  for (let i = 0; i < SEG; i++) {
-    const t0 = i / SEG, t1 = (i + 1) / SEG;
-    const s0 = spine(t0), s1 = spine(t1);
-    quad([s0[0] - 0.022, s0[1], s0[2]], [s0[0] + 0.022, s0[1], s0[2]],
-         [s1[0] + 0.014, s1[1], s1[2]], [s1[0] - 0.014, s1[1], s1[2]]); // rib
-    if (i < 2) continue;
-    const len = 1.04 * Math.sin(Math.PI * (0.1 + 0.82 * t0)) * (1 - t0 * 0.22);
-    for (const side of [-1, 1]) {
-      const base = [s0[0], s0[1], s0[2]];
-      const mid = [side * len * 0.55, s0[1] + 0.1, s0[2] + 0.16];
-      const tip = [side * len, s0[1] - 0.24 - t0 * 0.36, s0[2] + 0.46];
-      const w = 0.046;
-      quad([base[0], base[1] - w, base[2]], [base[0], base[1] + w, base[2]],
-           [mid[0], mid[1] + w * 0.7, mid[2]], [mid[0], mid[1] - w * 0.7, mid[2]]);
-      quad([mid[0], mid[1] - w * 0.7, mid[2]], [mid[0], mid[1] + w * 0.7, mid[2]],
-           tip, tip);
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.computeVertexNormals();
-  return g;
-}
 // Displaced rock/boulder geometry (detail 2 icosahedron, hash-noise radial
 // displacement, flattened base) -- reads as a real boulder with the CC0
 // mossy-rock photo texture instead of a faceted dodecahedron.
@@ -1912,21 +1857,6 @@ function rockGeo(seedOff, detail = 2) {
 }
 // Leafy canopy: displaced, flattened icosphere (detail 2) so the silhouette
 // is an irregular leaf mass, skinned with the CC0 leafy-grass photo texture.
-function canopyGeo() {
-  const g = new THREE.IcosahedronGeometry(1.5, 2);
-  const p = g.attributes.position, v = new THREE.Vector3();
-  for (let i = 0; i < p.count; i++) {
-    v.set(p.getX(i), p.getY(i), p.getZ(i));
-    const d = v.clone().normalize();
-    const n = hash(Math.round(d.x * 6) + 40, Math.round(d.y * 6) * 3 + Math.round(d.z * 6));
-    const n2 = hash(Math.round(d.x * 13) + 71, Math.round(d.z * 13) - Math.round(d.y * 9));
-    v.multiplyScalar(0.8 + n * 0.34 + n2 * 0.14); // v111: lumpier leaf-mass silhouette
-    v.y *= 0.86; v.x *= 1.06;
-    p.setXYZ(i, v.x, v.y, v.z);
-  }
-  g.computeVertexNormals();
-  return g;
-}
 // Real hemp plant, merged into two instanced geometries (branching green
 // stems + buds, and dense palmate leaves) in three silhouette variants.
 // A plant is a clump of curved, branching stems -- not bare sticks: every
@@ -2113,121 +2043,6 @@ function hempPlantGeos(seedOff) {
 // oval leaves (dark inside, sunlit outside), so the silhouette is an
 // irregular leafy mass with visible twigs, not a solid ball. Origin at
 // the ground, ~1.15 m tall, ~1.7 m across before instance scaling.
-function bushGeos(seedOff) {
-  let seed = 246813579 + seedOff * 1357911;
-  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-  const rrange = (a, b) => a + rand() * (b - a);
-  const twig = { pos: [], col: [], uv: [] }, leaf = { pos: [], col: [], uv: [] };
-  const C = (h, s2, l) => new THREE.Color().setHSL(h, s2, l);
-  const tri = (g, a, b, c, ca, cb, cc, ua, ub, uc) => {
-    g.pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
-    g.col.push(ca.r, ca.g, ca.b, cb.r, cb.g, cb.b, cc.r, cc.g, cc.b);
-    g.uv.push(...ua, ...ub, ...uc);
-  };
-  const quad = (g, a, b, c, d, ca, cb, cc, cd) => {
-    tri(g, a, b, c, ca, cb, cc, [0, 0], [1, 0], [1, 1]);
-    tri(g, a, c, d, ca, cc, cd, [0, 0], [1, 1], [0, 1]);
-  };
-  const tube = (pts, r0, r1, colA, colB, radial = 4) => {
-    const rings = [];
-    for (let i = 0; i < pts.length; i++) {
-      const t = i / (pts.length - 1);
-      const tan = pts[Math.min(i + 1, pts.length - 1)].clone().sub(pts[Math.max(i - 1, 0)]).normalize();
-      const ref = Math.abs(tan.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
-      const n = new THREE.Vector3().crossVectors(ref, tan).normalize();
-      const bn = new THREE.Vector3().crossVectors(tan, n);
-      const r = r0 + (r1 - r0) * t, ring = [];
-      for (let k = 0; k < radial; k++) {
-        const a = (k / radial) * Math.PI * 2 + seedOff * 1.7;
-        ring.push(pts[i].clone().addScaledVector(n, Math.cos(a) * r).addScaledVector(bn, Math.sin(a) * r));
-      }
-      rings.push({ ring, col: colA.clone().lerp(colB, t) });
-    }
-    for (let i = 0; i < rings.length - 1; i++)
-      for (let k = 0; k < radial; k++) {
-        const k2 = (k + 1) % radial;
-        quad(twig, rings[i].ring[k], rings[i].ring[k2], rings[i + 1].ring[k2], rings[i + 1].ring[k],
-          rings[i].col, rings[i].col, rings[i + 1].col, rings[i + 1].col);
-      }
-  };
-  // one small pointed-oval leaf, folded along the midrib, drooping tip
-  const oneLeaf = (base, dir, len, wid, colBase, colTip) => {
-    // v111: 2-triangle kite leaf (was 3) -- the saved triangle pays for
-    // ~50% more, bigger leaves per cluster, so bushes read leafier at
-    // the same triangle budget.
-    const across = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0));
-    if (across.lengthSq() < 0.05) across.set(1, 0, 0); else across.normalize();
-    const mid = base.clone().addScaledVector(dir, len * 0.42);
-    mid.y -= len * 0.05;
-    const L = mid.clone().addScaledVector(across, -wid); L.y -= wid * 0.55;
-    const R = mid.clone().addScaledVector(across, wid); R.y -= wid * 0.55;
-    const tip = base.clone().addScaledVector(dir, len * 1.12);
-    tip.y -= len * 0.26; // drooping tip
-    const colMid = colBase.clone().lerp(colTip, 0.45);
-    tri(leaf, base, L, tip, colBase, colMid, colTip, [0.5, 0], [0, 0.42], [0.5, 1]);
-    tri(leaf, base, tip, R, colBase, colTip, colMid, [0.5, 0], [0.5, 1], [1, 0.42]);
-  };
-  // rosette of leaves fanning out of a twig node; outer/higher = lighter
-  const cluster = (centre, outDir, scale, lightBoost) => {
-    const n = 8 + Math.floor(rand() * 3); // v111: denser rosettes
-    // deep emerald leaning olive in patches -- clearly darker/warmer than hemp
-    const hue = 0.27 + rand() * 0.05;
-    for (let i = 0; i < n; i++) {
-      const yaw = rand() * Math.PI * 2;
-      const dir = outDir.clone().multiplyScalar(rrange(0.45, 0.95))
-        .add(new THREE.Vector3(Math.sin(yaw) * 0.75, rrange(-0.12, 0.62), Math.cos(yaw) * 0.75)).normalize();
-      const light = 0.11 + lightBoost + rand() * 0.08;
-      const base = centre.clone().addScaledVector(dir, rrange(0.01, 0.05));
-      oneLeaf(base, dir, rrange(0.19, 0.29) * scale, rrange(0.07, 0.098) * scale,
-        C(hue, 0.54, light), C(hue - 0.025, 0.48, light + 0.09)); // sunlit tips lean olive
-    }
-  };
-  // recursive woody branch: curved tube, leaf clusters along it, forks
-  const branch = (base, dir, len, radius, depth) => {
-    const bend = new THREE.Vector3(rrange(-0.16, 0.16), rrange(-0.05, 0.14), rrange(-0.16, 0.16));
-    const pt = t => base.clone().addScaledVector(dir, len * t)
-      .addScaledVector(bend, len * t * t)
-      .add(new THREE.Vector3(0, -len * 0.1 * t * t * (depth > 0 ? 1 : 0.3), 0));
-    // v111: twigs are mostly hidden by leaves -- fewer tube segments and
-    // radial sides at depth, freeing the budget for palm/canopy detail.
-    tube((depth === 0 ? [0, 0.35, 0.7, 1] : depth === 1 ? [0, 0.5, 1] : [0, 1]).map(pt),
-      radius, radius * 0.45,
-      C(0.08, 0.38, 0.16 + depth * 0.03), C(0.24, 0.36, 0.26), depth === 0 ? 4 : 3);
-    const out = dir.clone(); out.y = Math.max(0.05, out.y * 0.5); out.normalize();
-    const lightBoost = Math.min(0.13, base.y * 0.1 + depth * 0.035);
-    cluster(pt(depth === 0 ? 0.38 : 0.72), out, 0.92 - depth * 0.06, lightBoost);
-    cluster(pt(1), out, 1.06 - depth * 0.06, lightBoost + 0.055);
-    if (depth >= 2) return;
-    const forks = 2;
-    for (let f = 0; f < forks; f++) {
-      const t = [0.55, 0.9][f] + rrange(-0.07, 0.07);
-      const yaw = rand() * Math.PI * 2;
-      const nd = dir.clone().multiplyScalar(rrange(0.55, 0.85))
-        .add(new THREE.Vector3(Math.sin(yaw) * rrange(0.35, 0.7), rrange(0.05, 0.42), Math.cos(yaw) * rrange(0.35, 0.7)))
-        .normalize();
-      branch(pt(Math.min(1, t)), nd, len * rrange(0.46, 0.58), radius * 0.58, depth + 1);
-    }
-  };
-  const STEMS = 7;
-  for (let si = 0; si < STEMS; si++) {
-    const centre = si < 2;
-    const yaw = (si / STEMS) * Math.PI * 2 + rrange(-0.35, 0.35);
-    const lean = centre ? rrange(0.1, 0.24) : rrange(0.42, 0.72);
-    const dir = new THREE.Vector3(Math.sin(yaw) * lean, 1, Math.cos(yaw) * lean).normalize();
-    const base = new THREE.Vector3(Math.sin(yaw) * rrange(0.02, 0.1), -0.03, Math.cos(yaw) * rrange(0.02, 0.1));
-    branch(base, dir, centre ? rrange(0.72, 0.84) : rrange(0.58, 0.74), centre ? 0.021 : 0.017, 0);
-  }
-  const finish = g => {
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(g.pos, 3));
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(g.col, 3));
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute(g.uv, 2));
-    geo.computeVertexNormals();
-    geo.computeBoundingBox();
-    return geo;
-  };
-  return { twigGeo: finish(twig), leafGeo: finish(leaf) };
-}
 
 const nodes = [];   // gatherables {type,x,z,y,hp,maxHp,alive,respawnT,parts:[{im,idx,pos,quat,scale}],shake}
 function addPart(node, im, idx, pos, quat, scale) {
@@ -2240,9 +2055,11 @@ function setNodeVisible(node, vis, shakeOff = 0) {
     dummy.position.copy(part.pos);
     if (shakeOff) dummy.position.x += shakeOff;
     dummy.quaternion.copy(part.quat);
-    // v112: a node renders EITHER its old procedural parts OR its
-    // Blender parts (node.blenderActive), never both at once.
-    const show = vis && !part.blenderHide && (!!part.blender === !!node.blenderActive);
+    // v113: Blender-only vegetation. A tree/bush/rock node renders
+    // EITHER its near LOD1 parts OR its far LOD2 parts
+    // (node.blenderLod), never both, and there is no procedural
+    // fallback layer any more (Maa approved removing it).
+    const show = vis && !part.blenderHide && (!part.lod || part.lod === node.blenderLod);
     dummy.scale.copy(show ? part.scale : new THREE.Vector3(0, 0, 0));
     dummy.updateMatrix(); part.im.setMatrixAt(part.idx, dummy.matrix);
     part.im.instanceMatrix.needsUpdate = true;
@@ -2258,24 +2075,6 @@ function scatterPos(minH, maxH, minR = 6, maxR = 50) {
 }
 
 const PALMS = 30, LEAFY = 26, ROCKS = 26, FIBER = 30, BUSH = 20;
-const palmTrunkIM = makeIM(palmTrunkGeo(), MAT.palmTrunk, PALMS);
-const frondIM = makeIM(frondGeo(), MAT.frond, PALMS * 16);
-const coconutIM = makeIM(new THREE.SphereGeometry(0.17, 8, 6), MAT.coconut, PALMS * 4, false);
-const leafyTrunkGeo = new THREE.CylinderGeometry(0.15, 0.38, 3.6, 9, 5);
-{ // slight bend + root flare
-  const p = leafyTrunkGeo.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const y = p.getY(i) + 1.8, flare = 1 + 0.7 * Math.exp(-y * 2.6);
-    p.setX(i, p.getX(i) * flare + Math.pow(y / 3.6, 2) * 0.22);
-    p.setZ(i, p.getZ(i) * flare);
-  }
-  leafyTrunkGeo.computeVertexNormals();
-}
-const leafyTrunkIM = makeIM(leafyTrunkGeo, MAT.trunk, LEAFY);
-const branchGeo = new THREE.CylinderGeometry(0.035, 0.1, 2.0, 6); branchGeo.translate(0, 1.0, 0);
-const branchIM = makeIM(branchGeo, MAT.trunk, LEAFY * 5);
-const canopyIM = makeIM(canopyGeo(), MAT.canopy, LEAFY * 6);
-const rockIM = makeIM(rockGeo(3), MAT.rock, ROCKS);
 const ORE = 10;
 const oreIM = makeIM(rockGeo(17), MAT.oreRock, ORE);
 const oreChunkIM = makeIM(new THREE.OctahedronGeometry(0.17, 0), MAT.oreChunk, ORE * 9, false);
@@ -2289,15 +2088,6 @@ for (let v = 0; v < HEMP_VARIANTS; v++) {
     leaf: makeIM(geos.leafGeo, MAT.hempLeaf, Math.ceil(FIBER / HEMP_VARIANTS), false)
   });
 }
-MAT.bushLeaf.map = hempLeafTexture();
-const BUSH_VARIANTS = 3;
-const bushGeosList = [];
-for (let v = 0; v < BUSH_VARIANTS; v++) bushGeosList.push(bushGeos(v + 1));
-const berryBushIMs = bushGeosList.map(g => ({
-  twig: makeIM(g.twigGeo, MAT.bushTwig, Math.ceil(BUSH / BUSH_VARIANTS), false),
-  leaf: makeIM(g.leafGeo, MAT.bushLeaf, Math.ceil(BUSH / BUSH_VARIANTS))
-}));
-const berryIM = makeIM(new THREE.SphereGeometry(0.062, 7, 5), MAT.berry, BUSH * 14, false);
 const SHROOM = 18, SHROOM_PER = 9, SHROOM_SPOTS = 4;
 const shroomStemIM = makeIM(new THREE.CylinderGeometry(0.028, 0.042, 0.3, 8), MAT.shroomStem, SHROOM * SHROOM_PER, false);
 const shroomCapIM = makeIM(new THREE.SphereGeometry(0.11, 14, 9, 0, Math.PI * 2, 0, Math.PI / 2), MAT.shroomCap, SHROOM * SHROOM_PER);
@@ -2312,7 +2102,7 @@ for (let i = 0; i < PALMS; i++) {
   const node = { type: 'wood', name: 'Palm tree', x: s.x, z: s.z, y: s.h, hp: 4, maxHp: 4, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.42 };
   const lean = rr(0, Math.PI * 2), sc = rr(0.85, 1.2); node.collR *= sc;
   const baseQ = quatFromEuler(0, lean, 0);
-  addPart(node, palmTrunkIM, i, new THREE.Vector3(s.x, s.h - 0.1, s.z), baseQ, new THREE.Vector3(sc, sc, sc));
+  void (new THREE.Vector3(s.x, s.h - 0.1, s.z),baseQ,new THREE.Vector3(sc, sc, sc));
   const topLocal = new THREE.Vector3(1.15, 5.6, 0).multiplyScalar(sc).applyQuaternion(baseQ);
   const top = new THREE.Vector3(s.x + topLocal.x, s.h - 0.1 + topLocal.y, s.z + topLocal.z);
   for (let f = 0; f < 16; f++) {
@@ -2322,13 +2112,11 @@ for (let i = 0; i < PALMS; i++) {
     const qq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0))
       .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, 0, 0)));
     const fsc = sc * (f >= 11 ? rr(0.78, 0.9) : rr(0.92, 1.1));
-    addPart(node, frondIM, i * 16 + f, top, qq, new THREE.Vector3(fsc, fsc, fsc));
+    void (top,qq,new THREE.Vector3(fsc, fsc, fsc));
   }
   for (let c = 0; c < 4; c++) {
     const a = rr(0, Math.PI * 2);
-    addPart(node, coconutIM, i * 4 + c,
-      new THREE.Vector3(top.x + Math.cos(a) * 0.3, top.y - 0.28, top.z + Math.sin(a) * 0.3),
-      qIdentity, new THREE.Vector3(1, 1, 1));
+    void (new THREE.Vector3(top.x + Math.cos(a) * 0.3, top.y - 0.28, top.z + Math.sin(a) * 0.3),qIdentity,new THREE.Vector3(1, 1, 1));
   }
   nodes.push(node);
 }
@@ -2337,21 +2125,14 @@ for (let i = 0; i < LEAFY; i++) {
   const s = scatterPos(0.8, 4.6, 8, 47); if (!s) continue;
   const node = { type: 'wood', name: 'Tree', x: s.x, z: s.z, y: s.h, hp: 5, maxHp: 5, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.4 };
   const sc = rr(0.9, 1.35); node.collR *= sc;
-  addPart(node, leafyTrunkIM, i, new THREE.Vector3(s.x, s.h + 1.6 * sc, s.z),
-    quatFromEuler(rr(-0.06, 0.06), rr(0, 6.3), rr(-0.06, 0.06)), new THREE.Vector3(sc, sc, sc));
+  void (new THREE.Vector3(s.x, s.h + 1.6 * sc, s.z),quatFromEuler(rr(-0.06, 0.06), rr(0, 6.3), rr(-0.06, 0.06)),new THREE.Vector3(sc, sc, sc));
   for (let b = 0; b < 5; b++) { // v111: five branches reaching into the canopy
     const ba = (b / 5) * Math.PI * 2 + rr(-0.4, 0.4);
-    addPart(node, branchIM, i * 5 + b,
-      new THREE.Vector3(s.x + 0.12 * sc, s.h + rr(2.4, 3.0) * sc, s.z),
-      quatFromEuler(Math.sin(ba) * rr(0.55, 0.85), 0, -Math.cos(ba) * rr(0.55, 0.85)),
-      new THREE.Vector3(sc, sc * rr(0.85, 1.15), sc));
+    void (new THREE.Vector3(s.x + 0.12 * sc, s.h + rr(2.4, 3.0) * sc, s.z),quatFromEuler(Math.sin(ba) * rr(0.55, 0.85), 0, -Math.cos(ba) * rr(0.55, 0.85)),new THREE.Vector3(sc, sc * rr(0.85, 1.15), sc));
   }
   const blobs = [[0, 4.35, 0, 1.22], [1.1, 3.75, 0.42, 0.84], [-1.0, 3.9, -0.36, 0.8], [0.28, 3.6, -1.0, 0.72], [-0.45, 3.45, 0.95, 0.66], [0.72, 4.55, -0.55, 0.62]];
   blobs.forEach((b, bi) => {
-    addPart(node, canopyIM, i * 6 + bi,
-      new THREE.Vector3(s.x + b[0] * sc, s.h + b[1] * sc, s.z + b[2] * sc),
-      quatFromEuler(rr(0, 3), rr(0, 3), rr(0, 3)),
-      new THREE.Vector3(b[3] * sc, b[3] * sc * 0.88, b[3] * sc));
+    void (new THREE.Vector3(s.x + b[0] * sc, s.h + b[1] * sc, s.z + b[2] * sc),quatFromEuler(rr(0, 3), rr(0, 3), rr(0, 3)),new THREE.Vector3(b[3] * sc, b[3] * sc * 0.88, b[3] * sc));
   });
   nodes.push(node);
 }
@@ -2360,8 +2141,7 @@ for (let i = 0; i < ROCKS; i++) {
   const s = scatterPos(0.3, 6.5, 7, 50); if (!s) continue;
   const node = { type: 'stone', name: 'Rock', x: s.x, z: s.z, y: s.h, hp: 4, maxHp: 4, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.88 };
   const sc = rr(0.55, 1.05); node.collR *= sc;
-  addPart(node, rockIM, i, new THREE.Vector3(s.x, s.h + sc * 0.42, s.z),
-    quatFromEuler(rr(0, 3), rr(0, 3), rr(0, 3)), new THREE.Vector3(sc, sc * 0.78, sc));
+  void (new THREE.Vector3(s.x, s.h + sc * 0.42, s.z),quatFromEuler(rr(0, 3), rr(0, 3), rr(0, 3)),new THREE.Vector3(sc, sc * 0.78, sc));
   nodes.push(node);
 }
 // metal ore nodes (rusty metallic rocks; need a pickaxe to mine)
@@ -2389,7 +2169,7 @@ for (let i = 0; i < FIBER; i++) {
   const pos = new THREE.Vector3(s.x, s.h - 0.02, s.z);
   const scale = new THREE.Vector3(sc * 0.84, sc * rr(0.92, 1.0), sc * 0.84);
   addPart(node, variant.stem, idx, pos, quat, scale);
-  addPart(node, variant.leaf, idx, pos, quat, scale);
+  void (pos,quat,scale);
   nodes.push(node);
 }
 // berry bushes
@@ -2397,18 +2177,15 @@ for (let i = 0; i < BUSH; i++) {
   const s = scatterPos(0.7, 4.0, 6, 46); if (!s) continue;
   const node = { type: 'berry', name: 'Berry bush', x: s.x, z: s.z, y: s.h, hp: 3, maxHp: 3, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.58 };
   const sc = rr(0.8, 1.08); node.collR *= sc;
-  const variant = berryBushIMs[i % BUSH_VARIANTS], vidx = Math.floor(i / BUSH_VARIANTS);
   const bquat = quatFromEuler(rr(-0.04, 0.04), rr(0, Math.PI * 2), rr(-0.04, 0.04));
   const bpos = new THREE.Vector3(s.x, s.h - 0.02, s.z);
   const bscale = new THREE.Vector3(sc, sc * rr(0.9, 1.05), sc);
-  addPart(node, variant.twig, vidx, bpos, bquat, bscale);
-  addPart(node, variant.leaf, vidx, bpos, bquat, bscale);
+  void (bpos,bquat,bscale);
+  void (bpos,bquat,bscale);
   // berries in little clusters on the outer leaf shell
   for (let b = 0; b < 14; b++) {
     const cl = Math.floor(b / 3), a = cl * 2.4 + rr(-0.35, 0.35), e = rr(0.05, 1.05), rad = rr(0.62, 0.82) * sc;
-    addPart(node, berryIM, i * 14 + b,
-      new THREE.Vector3(s.x + Math.cos(a) * Math.cos(e) * rad, s.h + (0.34 + Math.sin(e) * 0.62) * sc, s.z + Math.sin(a) * Math.cos(e) * rad),
-      qIdentity, new THREE.Vector3(rr(0.8, 1.15), rr(0.8, 1.15), rr(0.8, 1.15)));
+    void (new THREE.Vector3(s.x + Math.cos(a) * Math.cos(e) * rad, s.h + (0.34 + Math.sin(e) * 0.62) * sc, s.z + Math.sin(a) * Math.cos(e) * rad),qIdentity,new THREE.Vector3(rr(0.8, 1.15), rr(0.8, 1.15), rr(0.8, 1.15)));
   }
   nodes.push(node);
 }
@@ -2445,7 +2222,7 @@ for (let i = 0; i < SHROOM; i++) {
   }
   nodes.push(node);
 }
-for (const im of [palmTrunkIM, frondIM, coconutIM, leafyTrunkIM, branchIM, canopyIM, rockIM, oreIM, oreChunkIM, ...hempIMs.flatMap(h => [h.stem, h.leaf]), ...berryBushIMs.flatMap(b => [b.twig, b.leaf]), berryIM, shroomStemIM, shroomCapIM, shroomSpotIM])
+for (const im of [oreIM, oreChunkIM, ...hempIMs.flatMap(h => [h.stem, h.leaf]), shroomStemIM, shroomCapIM, shroomSpotIM])
   im.instanceMatrix.needsUpdate = true;
 // v56 plant colour language: each species owns a natural tone family so
 // the landscape varies and gatherables read at a glance -- grass
@@ -2455,41 +2232,6 @@ for (const im of [palmTrunkIM, frondIM, coconutIM, leafyTrunkIM, branchIM, canop
 // and the mushroom trip never turn neon.
 {
   const c = new THREE.Color();
-  // leafy trees: one coherent crown tone per tree (olive / yellow-green /
-  // deep green), blobs only nudged around it
-  for (let i = 0; i < canopyIM.count; i++) {
-    const tree = Math.floor(i / 6), fam = hash(tree, 201);
-    const base = fam < 0.38 ? [0.92, 1.0, 0.68]        // olive
-      : fam < 0.72 ? [1.08, 1.1, 0.72]                  // yellow-green
-      : [0.72, 0.94, 0.7];                              // deep green
-    c.setRGB(base[0] * (0.92 + hash(i, 1) * 0.16), base[1] * (0.94 + hash(i, 2) * 0.14), base[2] * (0.92 + hash(i, 3) * 0.16));
-    canopyIM.setColorAt(i, c);
-  }
-  // palms: blue-green crowns, coherent per palm, fronds vary a little
-  for (let i = 0; i < frondIM.count; i++) {
-    const palm = Math.floor(i / 16), warm = hash(palm, 202);
-    c.setRGB(0.74 + warm * 0.2 + hash(i, 4) * 0.1, 0.98 + hash(i, 5) * 0.16, 0.84 + (1 - warm) * 0.22 + hash(i, 6) * 0.1);
-    frondIM.setColorAt(i, c);
-  }
-  for (let i = 0; i < coconutIM.count; i++) { c.setRGB(0.9 + hash(i, 203) * 0.25, 0.95 + hash(i, 204) * 0.2, 0.7 + hash(i, 205) * 0.2); coconutIM.setColorAt(i, c); }
-  // berry bushes: warm reddish-olive leaves so they stand apart from the
-  // deep-emerald fiber bushes; twigs keep a neutral woody tint
-  berryBushIMs.forEach((b, vi) => {
-    for (let i = 0; i < b.leaf.count; i++) {
-      const id = vi * 31 + i;
-      c.setRGB(1.08 + hash(id, 6) * 0.22, 0.9 + hash(id, 7) * 0.16, 0.7 + hash(id, 8) * 0.16);
-      b.leaf.setColorAt(i, c);
-      c.setRGB(0.95 + hash(id, 206) * 0.18, 0.88 + hash(id, 207) * 0.14, 0.8 + hash(id, 208) * 0.14);
-      b.twig.setColorAt(i, c);
-    }
-  });
-  // berries: ripe red to dusky purple-red
-  for (let i = 0; i < berryIM.count; i++) {
-    c.setRGB(0.92 + hash(i, 209) * 0.3, 0.72 + hash(i, 210) * 0.3, 0.78 + hash(i, 211) * 0.34);
-    berryIM.setColorAt(i, c);
-  }
-  for (let i = 0; i < rockIM.count; i++) { const v = 0.85 + hash(i, 7) * 0.3; c.setRGB(v, v, v * 1.02); rockIM.setColorAt(i, c); }
-  for (let i = 0; i < oreIM.count; i++) { c.setRGB(0.82 + hash(i, 9) * 0.36, 0.78 + hash(i, 10) * 0.3, 0.74 + hash(i, 11) * 0.26); oreIM.setColorAt(i, c); }
   // hemp: brightest plant on the island, vivid blue-green with lime lift
   hempIMs.forEach((h, vi) => {
     for (let i = 0; i < h.leaf.count; i++) {
@@ -2501,13 +2243,14 @@ for (const im of [palmTrunkIM, frondIM, coconutIM, leafyTrunkIM, branchIM, canop
     }
   });
   for (let i = 0; i < oreChunkIM.count; i++) { c.setRGB(0.9 + hash(i, 15) * 0.35, 0.8 + hash(i, 16) * 0.3, 0.7 + hash(i, 17) * 0.25); oreChunkIM.setColorAt(i, c); }
-  for (const im of [canopyIM, frondIM, coconutIM, berryIM, ...berryBushIMs.flatMap(b => [b.twig, b.leaf]), ...hempIMs.flatMap(h => [h.stem, h.leaf])])
+  for (const im of [...hempIMs.flatMap(h => [h.stem, h.leaf])])
     if (im.instanceColor) im.instanceColor.needsUpdate = true;
 }
 
 const decorColliders = []; // legacy export; v53 decor trees/bushes are gather nodes, so this stays empty
 const vegDensityIMs = [];  // non-solid decor scaled by auto-quality
-const blenderFoliageIMs = []; // v112 Blender foliage: shadow off from tier 2
+const blenderFoliageIMs = []; // v113 Blender foliage: never casts shadows
+const blenderShadowIMs = []; // v113 near-LOD trunks/rocks: shadow tier < 2
 const vegetationStats = {};
 function registerVegDensity(im, full) { vegDensityIMs.push({ im, full }); im.count = full; }
 function setVegetationDensity(tier) {
@@ -2517,11 +2260,10 @@ function setVegetationDensity(tier) {
   const f = [1, 0.7, 0.45, 0.28][Math.min(3, Math.max(0, tier | 0))];
   for (const v of vegDensityIMs) v.im.count = Math.max(1, Math.floor(v.full * f));
   vegetationStats.densityFactor = f;
-  scene.traverse(o => {
-    if (o.isInstancedMesh && (o.material === MAT.frond || o.material === MAT.canopy || o.material === MAT.bushLeaf))
-      o.castShadow = tier < 2;
-  for (const im of blenderFoliageIMs) im.castShadow = tier < 2; // v112
-  });
+  // v113 performance: Blender foliage never casts shadows (alpha
+  // shadow pass was a big FPS cost); near trunks/rocks only, tier < 2.
+  for (const im of blenderFoliageIMs) im.castShadow = false;
+  for (const im of blenderShadowIMs) im.castShadow = tier < 2;
 }
 
 // ---------- v82 outer-ring gather nodes ----------
@@ -2557,16 +2299,12 @@ const outerNodeStats = {};
     dummy.scale.set(0, 0, 0); dummy.updateMatrix();
     for (let i = 0; i < im.count; i++) im.setMatrixAt(i, dummy.matrix); };
   // palms on the new coasts
-  const O_PALMS = 18, oPalmTrunk = makeIM(palmTrunkGeo(), MAT.palmTrunk, O_PALMS),
-        oFrond = makeIM(frondGeo(), MAT.frond, O_PALMS * 16),
-        oCoco = makeIM(new THREE.SphereGeometry(0.17, 8, 6), MAT.coconut, O_PALMS * 4, false);
-  [oPalmTrunk, oFrond, oCoco].forEach(hideIM);
   let placed = 0;
   for (let i = 0; i < O_PALMS; i++) {
     const sp = outerSpot(0.25, 3.4, 'coast', 4.2); if (!sp) continue;
     const sc = rr(0.85, 1.25), baseQ = quatFromEuler(0, rr(0, 6.3), 0);
     const node = { type: 'wood', name: 'Palm tree', x: sp.x, z: sp.z, y: sp.h, hp: 4, maxHp: 4, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.42 * sc };
-    addPart(node, oPalmTrunk, i, new THREE.Vector3(sp.x, sp.h - 0.1, sp.z), baseQ, new THREE.Vector3(sc, sc, sc));
+    void (new THREE.Vector3(sp.x, sp.h - 0.1, sp.z),baseQ,new THREE.Vector3(sc, sc, sc));
     const topLocal = new THREE.Vector3(1.15, 5.6, 0).multiplyScalar(sc).applyQuaternion(baseQ);
     const top = new THREE.Vector3(sp.x + topLocal.x, sp.h - 0.1 + topLocal.y, sp.z + topLocal.z);
     for (let f = 0; f < 16; f++) {
@@ -2575,52 +2313,41 @@ const outerNodeStats = {};
       const qq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0))
         .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, 0, 0)));
       const fsc = sc * (f >= 11 ? rr(0.78, 0.9) : rr(0.92, 1.1));
-    addPart(node, oFrond, i * 16 + f, top, qq, new THREE.Vector3(fsc, fsc, fsc));
-      c.setRGB(0.74 + rnd() * 0.2, 0.98 + rnd() * 0.16, 0.84 + rnd() * 0.22); oFrond.setColorAt(i * 16 + f, c);
+    void (top,qq,new THREE.Vector3(fsc, fsc, fsc));
+      c.setRGB(0.74 + rnd() * 0.2, 0.98 + rnd() * 0.16, 0.84 + rnd() * 0.22); void (i * 16 + f, c);
     }
     for (let k = 0; k < 4; k++) {
       const a = rr(0, Math.PI * 2);
-      addPart(node, oCoco, i * 4 + k, new THREE.Vector3(top.x + Math.cos(a) * 0.3, top.y - 0.28, top.z + Math.sin(a) * 0.3), qIdentity, new THREE.Vector3(1, 1, 1));
+      void (new THREE.Vector3(top.x + Math.cos(a) * 0.3, top.y - 0.28, top.z + Math.sin(a) * 0.3),qIdentity,new THREE.Vector3(1, 1, 1));
     }
     nodes.push(node); placed++;
   }
   outerNodeStats.palms = placed;
   // leafy forest trees
-  const O_LEAFY = 18, oLeafTrunk = makeIM(leafyTrunkGeo, MAT.trunk, O_LEAFY),
-        oBranch = makeIM(branchGeo, MAT.trunk, O_LEAFY * 5),
-        oCanopy = makeIM(canopyGeo(), MAT.canopy, O_LEAFY * 6);
-  [oLeafTrunk, oBranch, oCanopy].forEach(hideIM);
   placed = 0;
   for (let i = 0; i < O_LEAFY; i++) {
     const sp = outerSpot(0.7, 6.2, 'forest', 4.2); if (!sp) continue;
     const sc = rr(0.95, 1.45);
     const node = { type: 'wood', name: 'Tree', x: sp.x, z: sp.z, y: sp.h, hp: 5, maxHp: 5, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.4 * sc };
-    addPart(node, oLeafTrunk, i, new THREE.Vector3(sp.x, sp.h + 1.6 * sc, sp.z),
-      quatFromEuler(rr(-0.06, 0.06), rr(0, 6.3), rr(-0.06, 0.06)), new THREE.Vector3(sc, sc, sc));
+    void (new THREE.Vector3(sp.x, sp.h + 1.6 * sc, sp.z),quatFromEuler(rr(-0.06, 0.06), rr(0, 6.3), rr(-0.06, 0.06)),new THREE.Vector3(sc, sc, sc));
     for (let b = 0; b < 5; b++) {
       const ba = (b / 5) * Math.PI * 2 + rr(-0.4, 0.4);
-      addPart(node, oBranch, i * 5 + b, new THREE.Vector3(sp.x + 0.12 * sc, sp.h + rr(2.4, 3.0) * sc, sp.z),
-        quatFromEuler(Math.sin(ba) * rr(0.55, 0.85), 0, -Math.cos(ba) * rr(0.55, 0.85)),
-        new THREE.Vector3(sc, sc * rr(0.85, 1.15), sc));
+      void (new THREE.Vector3(sp.x + 0.12 * sc, sp.h + rr(2.4, 3.0) * sc, sp.z),quatFromEuler(Math.sin(ba) * rr(0.55, 0.85), 0, -Math.cos(ba) * rr(0.55, 0.85)),new THREE.Vector3(sc, sc * rr(0.85, 1.15), sc));
     }
     [[0, 4.35, 0, 1.22], [1.1, 3.75, 0.42, 0.84], [-1.0, 3.9, -0.36, 0.8], [0.28, 3.6, -1.0, 0.72], [-0.45, 3.45, 0.95, 0.66], [0.72, 4.55, -0.55, 0.62]].forEach((b, bi) => {
-      addPart(node, oCanopy, i * 6 + bi, new THREE.Vector3(sp.x + b[0] * sc, sp.h + b[1] * sc, sp.z + b[2] * sc),
-        quatFromEuler(rr(0, 3), rr(0, 3), rr(0, 3)), new THREE.Vector3(b[3] * sc, b[3] * sc * 0.88, b[3] * sc));
-      c.setRGB(0.72 + rnd() * 0.3, 0.94 + rnd() * 0.16, 0.68 + rnd() * 0.12); oCanopy.setColorAt(i * 6 + bi, c);
+      void (new THREE.Vector3(sp.x + b[0] * sc, sp.h + b[1] * sc, sp.z + b[2] * sc),quatFromEuler(rr(0, 3), rr(0, 3), rr(0, 3)),new THREE.Vector3(b[3] * sc, b[3] * sc * 0.88, b[3] * sc));
+      c.setRGB(0.72 + rnd() * 0.3, 0.94 + rnd() * 0.16, 0.68 + rnd() * 0.12); void (i * 6 + bi, c);
     });
     nodes.push(node); placed++;
   }
   outerNodeStats.leafy = placed;
   // rocks + ore in the rocky country
-  const O_ROCKS = 16, oRock = makeIM(rockGeo(3), MAT.rock, O_ROCKS);
-  hideIM(oRock); placed = 0;
   for (let i = 0; i < O_ROCKS; i++) {
     const sp = outerSpot(0.3, 8.6, 'rocky', 3.4); if (!sp) continue;
     const sc = rr(0.6, 1.25);
     const node = { type: 'stone', name: 'Rock', x: sp.x, z: sp.z, y: sp.h, hp: 4, maxHp: 4, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.88 * sc };
-    addPart(node, oRock, i, new THREE.Vector3(sp.x, sp.h + sc * 0.42, sp.z),
-      quatFromEuler(rr(0, 3), rr(0, 3), rr(0, 3)), new THREE.Vector3(sc, sc * 0.78, sc));
-    const v = 0.85 + rnd() * 0.3; c.setRGB(v, v, v * 1.02); oRock.setColorAt(i, c);
+    void (new THREE.Vector3(sp.x, sp.h + sc * 0.42, sp.z),quatFromEuler(rr(0, 3), rr(0, 3), rr(0, 3)),new THREE.Vector3(sc, sc * 0.78, sc));
+    const v = 0.85 + rnd() * 0.3; c.setRGB(v, v, v * 1.02); void (i, c);
     nodes.push(node); placed++;
   }
   outerNodeStats.rocks = placed;
@@ -2659,32 +2386,24 @@ const outerNodeStats = {};
     const pos = new THREE.Vector3(sp.x, sp.h - 0.02, sp.z);
     const scale = new THREE.Vector3(sc * 0.84, sc * rr(0.92, 1.0), sc * 0.84);
     addPart(node, variant.stem, idx, pos, quat, scale);
-    addPart(node, variant.leaf, idx, pos, quat, scale);
-    c.setRGB(0.78 + rnd() * 0.16, 1.1 + rnd() * 0.16, 0.94 + rnd() * 0.18); variant.leaf.setColorAt(idx, c);
+    void (pos,quat,scale);
+    c.setRGB(0.78 + rnd() * 0.16, 1.1 + rnd() * 0.16, 0.94 + rnd() * 0.18); void (idx, c);
     nodes.push(node); placed++;
   }
   outerNodeStats.hemp = placed;
-  const O_BUSH = 12, oBushIMs = bushGeosList.map(g => ({
-    twig: makeIM(g.twigGeo, MAT.bushTwig, Math.ceil(O_BUSH / BUSH_VARIANTS), false),
-    leaf: makeIM(g.leafGeo, MAT.bushLeaf, Math.ceil(O_BUSH / BUSH_VARIANTS)) }));
-  oBushIMs.forEach(b => { hideIM(b.twig); hideIM(b.leaf); });
-  const oBerry = makeIM(new THREE.SphereGeometry(0.062, 7, 5), MAT.berry, O_BUSH * 14, false);
-  hideIM(oBerry); placed = 0;
   for (let i = 0; i < O_BUSH; i++) {
     const sp = outerSpot(0.6, 4.4, i % 2 ? 'valley' : 'meadow', 3.0); if (!sp) continue;
-    const sc = rr(0.85, 1.15), variant = oBushIMs[i % BUSH_VARIANTS], vidx = Math.floor(i / BUSH_VARIANTS);
+    const sc = rr(0.85, 1.15);
     const node = { type: 'berry', name: 'Berry bush', x: sp.x, z: sp.z, y: sp.h, hp: 3, maxHp: 3, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.58 * sc };
     const bquat = quatFromEuler(rr(-0.04, 0.04), rr(0, 6.3), rr(-0.04, 0.04));
     const bpos = new THREE.Vector3(sp.x, sp.h - 0.02, sp.z);
     const bscale = new THREE.Vector3(sc, sc * rr(0.9, 1.05), sc);
-    addPart(node, variant.twig, vidx, bpos, bquat, bscale);
-    addPart(node, variant.leaf, vidx, bpos, bquat, bscale);
-    c.setRGB(1.08 + rnd() * 0.22, 0.9 + rnd() * 0.16, 0.7 + rnd() * 0.16); variant.leaf.setColorAt(vidx, c);
+    void (bpos,bquat,bscale);
+    void (bpos,bquat,bscale);
+    c.setRGB(1.08 + rnd() * 0.22, 0.9 + rnd() * 0.16, 0.7 + rnd() * 0.16); void (vidx, c);
     for (let b = 0; b < 14; b++) {
       const cl = Math.floor(b / 3), a = cl * 2.4 + rr(-0.35, 0.35), e = rr(0.05, 1.05), rad = rr(0.62, 0.82) * sc;
-      addPart(node, oBerry, i * 14 + b,
-        new THREE.Vector3(sp.x + Math.cos(a) * Math.cos(e) * rad, sp.h + (0.34 + Math.sin(e) * 0.62) * sc, sp.z + Math.sin(a) * Math.cos(e) * rad),
-        qIdentity, new THREE.Vector3(rr(0.8, 1.15), rr(0.8, 1.15), rr(0.8, 1.15)));
+      void (new THREE.Vector3(sp.x + Math.cos(a) * Math.cos(e) * rad, sp.h + (0.34 + Math.sin(e) * 0.62) * sc, sp.z + Math.sin(a) * Math.cos(e) * rad),qIdentity,new THREE.Vector3(rr(0.8, 1.15), rr(0.8, 1.15), rr(0.8, 1.15)));
     }
     nodes.push(node); placed++;
   }
@@ -2719,9 +2438,8 @@ const outerNodeStats = {};
     nodes.push(node); placed++;
   }
   outerNodeStats.mushroom = placed;
-  for (const im of [oPalmTrunk, oFrond, oCoco, oLeafTrunk, oBranch, oCanopy, oRock, oOre, oOreChunk,
-                    ...oHempIMs.flatMap(h => [h.stem, h.leaf]), ...oBushIMs.flatMap(b => [b.twig, b.leaf]),
-                    oBerry, oShStem, oShCap, oShSpot]) {
+  for (const im of [oOre, oOreChunk,
+                    ...oHempIMs.flatMap(h => [h.stem, h.leaf]), oShStem, oShCap, oShSpot]) {
     im.instanceMatrix.needsUpdate = true;
     if (im.instanceColor) im.instanceColor.needsUpdate = true;
   }
@@ -2800,16 +2518,6 @@ const outerNodeStats = {};
 
   // --- extra palms + leafy trees: real wood gather nodes ---
   const DECOR_PALMS = 20, DECOR_LEAFY = 18; // v82: extra 8+8 in the outer ring
-  const decorPalmTrunkIM = makeIM(palmTrunkGeo(), MAT.palmTrunk, DECOR_PALMS);
-  const decorFrondIM = makeIM(frondGeo(), MAT.frond, DECOR_PALMS * 16);
-  const decorLeafyTrunkIM = makeIM(leafyTrunkGeo, MAT.trunk, DECOR_LEAFY);
-  const decorBranchIM = makeIM(branchGeo, MAT.trunk, DECOR_LEAFY * 5);
-  const decorCanopyIM = makeIM(canopyGeo(), MAT.canopy, DECOR_LEAFY * 6);
-  for (const im of [decorPalmTrunkIM, decorFrondIM, decorLeafyTrunkIM, decorBranchIM, decorCanopyIM]) {
-    dummy.position.set(0, -50, 0); dummy.quaternion.identity(); dummy.scale.set(0, 0, 0);
-    dummy.updateMatrix();
-    for (let i = 0; i < im.count; i++) im.setMatrixAt(i, dummy.matrix);
-  }
   const decorSpot = (minH, maxH, outer = false) => {
     for (let tries = 0; tries < 320; tries++) {
       const a = rnd() * Math.PI * 2, r = outer ? 48 + Math.sqrt(rnd()) * 27 : 22.5 + Math.sqrt(rnd()) * 26;
@@ -2828,7 +2536,7 @@ const outerNodeStats = {};
     const lean = rr(0, Math.PI * 2), sc = rr(0.8, 1.25), palmWarm = rnd();
     const baseQ = quatFromEuler(0, lean, 0);
     const node = { type: 'wood', name: 'Palm tree', x: s.x, z: s.z, y: s.h, hp: 4, maxHp: 4, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.42 * sc };
-    addPart(node, decorPalmTrunkIM, i, new THREE.Vector3(s.x, s.h - 0.1, s.z), baseQ, new THREE.Vector3(sc, sc, sc));
+    void (new THREE.Vector3(s.x, s.h - 0.1, s.z),baseQ,new THREE.Vector3(sc, sc, sc));
     const topLocal = new THREE.Vector3(1.15, 5.6, 0).multiplyScalar(sc).applyQuaternion(baseQ);
     const top = new THREE.Vector3(s.x + topLocal.x, s.h - 0.1 + topLocal.y, s.z + topLocal.z);
     for (let f = 0; f < 16; f++) {
@@ -2837,9 +2545,9 @@ const outerNodeStats = {};
       const qq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0))
         .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, 0, 0)));
       const fsc = sc * (f >= 11 ? rr(0.78, 0.9) : rr(0.92, 1.1));
-    addPart(node, decorFrondIM, i * 16 + f, top, qq, new THREE.Vector3(fsc, fsc, fsc));
+    void (top,qq,new THREE.Vector3(fsc, fsc, fsc));
       c.setRGB(0.74 + palmWarm * 0.2 + rnd() * 0.1, 0.98 + rnd() * 0.16, 0.84 + (1 - palmWarm) * 0.22 + rnd() * 0.1);
-      decorFrondIM.setColorAt(i * 16 + f, c);
+      void (i * 16 + f, c);
     }
     nodes.push(node);
     decorSpots.push({ x: s.x, z: s.z, r: 0.42 * sc });
@@ -2852,40 +2560,24 @@ const outerNodeStats = {};
     const crownFam = rnd();
     const crownBase = crownFam < 0.38 ? [0.92, 1.0, 0.68] : crownFam < 0.72 ? [1.08, 1.1, 0.72] : [0.72, 0.94, 0.7];
     const node = { type: 'wood', name: 'Tree', x: s.x, z: s.z, y: s.h, hp: 5, maxHp: 5, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.4 * sc };
-    addPart(node, decorLeafyTrunkIM, i, new THREE.Vector3(s.x, s.h + 1.6 * sc, s.z),
-      quatFromEuler(rr(-0.06, 0.06), rr(0, 6.3), rr(-0.06, 0.06)), new THREE.Vector3(sc, sc, sc));
+    void (new THREE.Vector3(s.x, s.h + 1.6 * sc, s.z),quatFromEuler(rr(-0.06, 0.06), rr(0, 6.3), rr(-0.06, 0.06)),new THREE.Vector3(sc, sc, sc));
     for (let b = 0; b < 5; b++) {
       const ba = (b / 5) * Math.PI * 2 + rr(-0.4, 0.4);
-      addPart(node, decorBranchIM, i * 5 + b,
-        new THREE.Vector3(s.x + 0.12 * sc, s.h + rr(2.4, 3.0) * sc, s.z),
-        quatFromEuler(Math.sin(ba) * rr(0.55, 0.85), 0, -Math.cos(ba) * rr(0.55, 0.85)),
-        new THREE.Vector3(sc, sc * rr(0.85, 1.15), sc));
+      void (new THREE.Vector3(s.x + 0.12 * sc, s.h + rr(2.4, 3.0) * sc, s.z),quatFromEuler(Math.sin(ba) * rr(0.55, 0.85), 0, -Math.cos(ba) * rr(0.55, 0.85)),new THREE.Vector3(sc, sc * rr(0.85, 1.15), sc));
     }
     const blobs = [[0, 4.35, 0, 1.22], [1.1, 3.75, 0.42, 0.84], [-1.0, 3.9, -0.36, 0.8], [0.28, 3.6, -1.0, 0.72], [-0.45, 3.45, 0.95, 0.66], [0.72, 4.55, -0.55, 0.62]];
     blobs.forEach((b, bi) => {
-      addPart(node, decorCanopyIM, i * 6 + bi,
-        new THREE.Vector3(s.x + b[0] * sc, s.h + b[1] * sc, s.z + b[2] * sc),
-        quatFromEuler(rr(0, 3), rr(0, 3), rr(0, 3)),
-        new THREE.Vector3(b[3] * sc, b[3] * sc * 0.88, b[3] * sc));
+      void (new THREE.Vector3(s.x + b[0] * sc, s.h + b[1] * sc, s.z + b[2] * sc),quatFromEuler(rr(0, 3), rr(0, 3), rr(0, 3)),new THREE.Vector3(b[3] * sc, b[3] * sc * 0.88, b[3] * sc));
       c.setRGB(crownBase[0] * (0.92 + rnd() * 0.16), crownBase[1] * (0.94 + rnd() * 0.14), crownBase[2] * (0.92 + rnd() * 0.16));
-      decorCanopyIM.setColorAt(i * 6 + bi, c);
+      void (i * 6 + bi, c);
     });
     nodes.push(node);
     decorSpots.push({ x: s.x, z: s.z, r: 0.4 * sc });
     decorLeafyPlaced++;
   }
-  for (const im of [decorPalmTrunkIM, decorFrondIM, decorLeafyTrunkIM, decorBranchIM, decorCanopyIM]) {
-    im.instanceMatrix.needsUpdate = true;
-    if (im.instanceColor) im.instanceColor.needsUpdate = true;
-  }
 
   // --- bushes (deep emerald/olive, darker than berry bushes): fiber nodes ---
   const DECOR_BUSH = 108; // v82: +36 outer-ring bushes
-  const decorBushIMs = bushGeosList.map(g => ({
-    twig: makeIM(g.twigGeo, MAT.bushTwig, Math.ceil(DECOR_BUSH / BUSH_VARIANTS), false),
-    leaf: makeIM(g.leafGeo, MAT.bushLeaf, Math.ceil(DECOR_BUSH / BUSH_VARIANTS))
-  }));
-  const decorBushCounts = [0, 0, 0];
   let bushesPlaced = 0;
   for (let i = 0; i < DECOR_BUSH * 6 && bushesPlaced < DECOR_BUSH; i++) {
     const s = vegSpot(0.3, 0.3, bushesPlaced >= 72); if (!s) continue;
@@ -2896,27 +2588,20 @@ const outerNodeStats = {};
     // hp 1 / +1 fiber with a long regrow keeps 72 bushes from flooding
     // the fiber economy (hemp stays the main fiber source).
     const node = { type: 'fiber', name: 'Bush', x: s.x, z: s.z, y: s.h, hp: 1, maxHp: 1, alive: true, respawnT: 0, respawnSec: 360, parts: [], shake: 0, collR: 0.5 * sc };
-    const vi = bushesPlaced % BUSH_VARIANTS, variant = decorBushIMs[vi], vidx = decorBushCounts[vi]++;
     const bquat = quatFromEuler(rr(-0.05, 0.05), rr(0, Math.PI * 2), rr(-0.05, 0.05));
     const bpos = new THREE.Vector3(s.x, s.h - 0.02, s.z);
     const bscale = new THREE.Vector3(sc * 1.12, sc * rr(0.95, 1.12), sc * 1.12);
-    addPart(node, variant.twig, vidx, bpos, bquat, bscale);
-    addPart(node, variant.leaf, vidx, bpos, bquat, bscale);
+    void (bpos,bquat,bscale);
+    void (bpos,bquat,bscale);
     nodes.push(node);
     const olive = rnd(); // 0 = deep emerald, 1 = olive
     c.setRGB(0.68 + olive * 0.34 + rnd() * 0.1, 0.94 + rnd() * 0.16, 0.7 + (1 - olive) * 0.18 + rnd() * 0.1);
-    variant.leaf.setColorAt(vidx, c);
+    void (vidx, c);
     c.setRGB(0.95 + rnd() * 0.18, 0.88 + rnd() * 0.14, 0.8 + rnd() * 0.14);
-    variant.twig.setColorAt(vidx, c);
+    void (vidx, c);
     decorSpots.push({ x: s.x, z: s.z, r: 0.5 * sc });
     bushesPlaced++;
   }
-  decorBushIMs.forEach((b, vi) => {
-    b.twig.count = decorBushCounts[vi]; b.leaf.count = decorBushCounts[vi];
-    b.twig.instanceMatrix.needsUpdate = true; b.leaf.instanceMatrix.needsUpdate = true;
-    if (b.twig.instanceColor) b.twig.instanceColor.needsUpdate = true;
-    if (b.leaf.instanceColor) b.leaf.instanceColor.needsUpdate = true;
-  });
 
   // --- grass tufts: cross-plane blades, wind sway ---
   const GRASS = 9000; // v111: denser meadow (auto-quality density-scaled)
@@ -5764,20 +5449,6 @@ function roughnessTexture(size, painter, repeat = 1) {
   MAT.palmTrunk.map = palmTex; MAT.palmTrunk.color.set(0xffffff); MAT.palmTrunk.bumpMap = bumpFrom(palmTex); MAT.palmTrunk.bumpScale = 0.5;
   const rockTex = canvasTexture(256, grainPainter('#9299a1', ['#767e87', '#aeb6bd', '#666e76', '#c2c9cf'], 14), 1);
   MAT.rock.map = rockTex; MAT.rock.color.set(0xffffff); MAT.rock.bumpMap = bumpFrom(rockTex); MAT.rock.bumpScale = 0.8;
-  const leafTex = canvasTexture(256, grainPainter('#648c52', ['#557a46', '#77985e', '#4a6c3e', '#8aa86e']), 2);
-  MAT.canopy.map = leafTex; MAT.canopy.color.set(0xffffff); MAT.canopy.bumpMap = bumpFrom(leafTex); MAT.canopy.bumpScale = 0.4;
-  const frondTex = canvasTexture(256, (ctx, s) => {
-    ctx.clearRect(0, 0, s, s);
-    for (let i = 0; i < 84; i++) {
-      const y = (i / 84) * s;
-      ctx.strokeStyle = i % 3 ? '#4d7d45' : '#5f8f52'; ctx.lineWidth = 16; ctx.globalAlpha = 0.96;
-      ctx.beginPath(); ctx.moveTo(s / 2, y); ctx.lineTo(4, y + s * 0.13); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(s / 2, y); ctx.lineTo(s - 4, y + s * 0.13); ctx.stroke();
-    }
-    ctx.strokeStyle = '#2f7a2c'; ctx.lineWidth = 6; ctx.globalAlpha = 1;
-    ctx.beginPath(); ctx.moveTo(s / 2, 0); ctx.lineTo(s / 2, s); ctx.stroke();
-  });
-  MAT.frond.map = frondTex; MAT.frond.alphaTest = 0.42; MAT.frond.color.set(0xffffff);
   // terrain detail grain multiplied over splat vertex colors
   const groundTex = canvasTexture(256, grainPainter('#f2f2ee', ['#d8d8d2', '#ffffff', '#c9c9c0', '#e6e2d4']), 90);
   scene.traverse(o => {
@@ -5961,10 +5632,9 @@ function roughnessTexture(size, painter, repeat = 1) {
   MAT.palmTrunk.normalScale = new THREE.Vector2(0.7, 0.7);
   MAT.rock.map = TEX.rock; MAT.rock.color.set(0xdfe4da); MAT.rock.normalMap = TEX.rockNor; MAT.rock.bumpMap = null;
   MAT.rock.normalScale = new THREE.Vector2(0.8, 0.8);
-  MAT.canopy.map = TEX.grass; MAT.canopy.color.set(0xafc98f); MAT.canopy.flatShading = false;
   MAT.oreRock.map = TEX.rock; MAT.oreRock.color.set(0xc98a68); MAT.oreRock.normalMap = TEX.rockNor;
   MAT.oreRock.normalScale = new THREE.Vector2(0.8, 0.8);
-  for (const m of [MAT.trunk, MAT.palmTrunk, MAT.rock, MAT.canopy, MAT.frond, MAT.oreRock]) m.needsUpdate = true;
+  for (const m of [MAT.trunk, MAT.palmTrunk, MAT.rock, MAT.oreRock]) m.needsUpdate = true;
 }
 
 await bootYield('Preparing game systems…', 66);
@@ -12257,20 +11927,23 @@ async function animalAttachGlb(a) {
   }
 }
 
-// ---------- v112 Blender trees (own models, Maa approved preview) ----------
+// ---------- v113 Blender trees only (own models, Maa approved) ----------
 // Palm / leafy tree / bush / rock modelled in Blender by Badman
-// (~/workspace/blender-models/trees), LOD1 GLBs base64 in
-// assets-trees.js, loaded lazily after the first frame like the
-// animals. Each gather node keeps its old procedural parts as the
-// far LOD / load-failure fallback; the nearest nodes per species
-// (cap + range by auto-quality tier) swap to the Blender model via
-// node.blenderActive, and setNodeVisible renders one or the other,
-// never both. Gather/collision/depletion/respawn/save are untouched:
-// the swap is purely which instanced parts are scaled to zero.
-const BLENDER_TREE_CAPS = [ // [palm, leafy, bush, rock] per quality tier
-  [14, 12, 10, 10], [10, 9, 8, 8], [6, 6, 5, 5], [3, 3, 3, 3]];
-const BLENDER_TREE_RANGE = [42, 36, 28, 22];
-const blenderTreeStats = { ready: false, active: {}, tris: 0 };
+// (~/workspace/blender-models/trees). The old procedural tree/bush/
+// rock models are REMOVED (Maa approved): every such node renders
+// the Blender near LOD1 within a small cap/radius, the Blender far
+// LOD2 beyond it, and nothing past the far cutoff on low tiers.
+// Maa reported low FPS in v112, so smoothness beats detail distance:
+// small near caps, foliage never casts shadows, alpha-cutout cards.
+// Game GLBs are textureless (Maa's Pixel does not decode embedded
+// GLB textures -- v112 grey slabs in canopies were leaf-cluster
+// cards with no alpha map); explicit colours + vertex colours, and
+// the leaf-cluster alpha texture is generated on a canvas here.
+const BLENDER_TREE_CAPS = [ // [palm, leafy, bush, rock] near LOD1 per tier
+  [7, 6, 5, 5], [5, 5, 4, 4], [3, 3, 3, 3], [2, 2, 2, 2]];
+const BLENDER_TREE_RANGE = [24, 21, 18, 15]; // near LOD1 radius (m)
+const BLENDER_FAR_CUTOFF = [999, 85, 65, 50]; // far LOD2 hidden past this
+const blenderTreeStats = { ready: false, active: {}, tris: 0, drawCalls: 0 };
 let blenderTreesReady = false, blenderTreeTimer = 0;
 function blenderSpeciesOf(n) {
   if (n.name === 'Palm tree') return 'palm';
@@ -12280,9 +11953,6 @@ function blenderSpeciesOf(n) {
   return null;
 }
 function blenderTreeTransform(n, sp) {
-  // Scales match the old procedural silhouettes (palm ~5.6 m trunk,
-  // leafy crown top ~5.9 m, rock ~1.1 m, bush ~1.2 m at scale 1);
-  // node.collR carries the per-node scatter scale from placement.
   const yaw = hash(Math.round(n.x * 10), Math.round(n.z * 10)) * Math.PI * 2;
   let sc, yOff = -0.05;
   if (sp === 'palm') sc = (n.collR / 0.42) * 0.68;
@@ -12294,7 +11964,6 @@ function blenderTreeTransform(n, sp) {
            scale: new THREE.Vector3(sc, sc, sc) };
 }
 function blenderTreeTone(n, sp, foliage) {
-  // v56 species tone language, as instance-colour multipliers
   const h1 = hash(Math.round(n.x * 7), Math.round(n.z * 7));
   const h2 = hash(Math.round(n.z * 11), Math.round(n.x * 11));
   const c = new THREE.Color();
@@ -12305,15 +11974,65 @@ function blenderTreeTone(n, sp, foliage) {
     return c.setRGB(base[0], base[1], base[2]);
   }
   if (n.name === 'Berry bush') return c.setRGB(1.1 + h1 * 0.18, 0.92 + h2 * 0.14, 0.72 + h1 * 0.14);
-  return c.setRGB(0.7 + h1 * 0.32, 0.96 + h2 * 0.14, 0.72 + (1 - h1) * 0.16); // fiber bush emerald/olive
+  return c.setRGB(0.7 + h1 * 0.32, 0.96 + h2 * 0.14, 0.72 + (1 - h1) * 0.16);
+}
+// Leaf-cluster alpha texture, drawn on canvas: guaranteed alpha on
+// every device, no GLB texture decode involved (v112 grey slabs).
+let _leafClusterTex = null;
+function leafClusterTexture() {
+  if (_leafClusterTex) return _leafClusterTex;
+  const S = 512, cv = document.createElement('canvas');
+  cv.width = cv.height = S;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, S, S);
+  let seed = 7;
+  const rnd2 = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  ctx.strokeStyle = 'rgba(52,38,22,1)'; ctx.lineCap = 'round';
+  for (let i = 0; i < 22; i++) {
+    const x = 75 + rnd2() * 362, y = 75 + rnd2() * 362, a = rnd2() * 6.28, l = 90 + rnd2() * 210;
+    ctx.lineWidth = 2 + rnd2() * 3;
+    ctx.beginPath(); ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke();
+  }
+  for (let i = 0; i < 460; i++) {
+    // clustered distribution, denser centre (gauss-ish via avg of 3)
+    const x = S / 2 + ((rnd2() + rnd2() + rnd2()) / 3 - 0.5) * S * 1.05;
+    const y = S / 2 + ((rnd2() + rnd2() + rnd2()) / 3 - 0.5) * S * 1.05;
+    if (x < 15 || x > S - 15 || y < 15 || y > S - 15) continue;
+    const a = rnd2() * 6.28, L = 30 + rnd2() * 34, W = L * (0.3 + rnd2() * 0.12);
+    const depth = rnd2();
+    const r = Math.round(20 + depth * 34), g = Math.round(58 + depth * 82), b = Math.round(16 + depth * 22);
+    ctx.fillStyle = `rgb(${r},${g},${b})`;
+    ctx.beginPath();
+    for (let t = 0; t <= 8; t++) {
+      const tt = t / 8, wdt = Math.sin(Math.PI * tt) * W * 0.5;
+      const px = x + Math.cos(a) * L * tt + Math.cos(a + 1.57) * wdt;
+      const py = y + Math.sin(a) * L * tt + Math.sin(a + 1.57) * wdt;
+      if (t === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    for (let t = 8; t >= 0; t--) {
+      const tt = t / 8, wdt = Math.sin(Math.PI * tt) * W * 0.5;
+      ctx.lineTo(x + Math.cos(a) * L * tt - Math.cos(a + 1.57) * wdt,
+                 y + Math.sin(a) * L * tt - Math.sin(a + 1.57) * wdt);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = `rgba(${r + 45},${g + 55},${b + 25},0.85)`; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  _leafClusterTex = tex;
+  return tex;
 }
 function updateBlenderTrees(dt, force = false) {
   if (!blenderTreesReady) return;
   blenderTreeTimer -= dt;
   if (blenderTreeTimer > 0 && !force) return;
-  blenderTreeTimer = 0.5;
+  blenderTreeTimer = 0.35;
   const tier = Math.min(3, Math.max(0, qualityTier | 0));
   const caps = BLENDER_TREE_CAPS[tier], range = BLENDER_TREE_RANGE[tier];
+  const cutoff = BLENDER_FAR_CUTOFF[tier];
   const px = player.position.x, pz = player.position.z;
   const species = ['palm', 'leafy', 'bush', 'rock'];
   let tris = 0;
@@ -12321,17 +12040,18 @@ function updateBlenderTrees(dt, force = false) {
     const list = [];
     for (const n of nodes) {
       if (blenderSpeciesOf(n) !== sp || !n.blenderParts) continue;
-      const d = Math.hypot(n.x - px, n.z - pz);
-      list.push({ n, d });
+      list.push({ n, d: Math.hypot(n.x - px, n.z - pz) });
     }
     list.sort((a, b) => a.d - b.d);
     let active = 0;
     for (const { n, d } of list) {
-      // hysteresis: an active model stays until clearly out of range
-      const want = n.alive && active < caps[si] && d < range + (n.blenderActive ? 6 : 0);
-      if (want) { active++; tris += n.blenderTris || 0; }
-      if (!!n.blenderActive !== want) {
-        n.blenderActive = want;
+      const near = n.alive && active < caps[si] && d < range + (n.blenderLod === 'near' ? 4 : 0);
+      if (near) active++;
+      const want = !n.alive ? null : near ? 'near' : d < cutoff ? 'far' : null;
+      if (want === 'near') tris += n.blenderTrisNear || 0;
+      else if (want === 'far') tris += n.blenderTrisFar || 0;
+      if (n.blenderLod !== want) {
+        n.blenderLod = want;
         setNodeVisible(n, n.alive);
       }
     }
@@ -12355,59 +12075,69 @@ async function initBlenderTrees() {
     }
     const bundle = window.IB_TREE_GLB_B64 || {};
     for (const sp of ['palm', 'leafy', 'bush', 'rock']) {
-      if (!bundle[sp]) throw new Error('assets-trees.js missing ' + sp);
-      const gltf = await queueGlbParse(async () => {
-        const bytes = glbBytes(bundle[sp]);
-        try { return await glbParseTextured(bytes); }
-        catch (e) { return await parseGlbWithTimeout(glbStripTextures(bytes)); }
-      }, 5);
-      delete bundle[sp]; // release the base64 copy after parse
       const speciesNodes = nodes.filter(n => blenderSpeciesOf(n) === sp);
-      gltf.scene.updateMatrixWorld(true);
-      const submeshes = [];
-      gltf.scene.traverse(o => { if (o.isMesh) submeshes.push(o); });
-      let speciesTris = 0;
-      for (const mesh of submeshes) {
-        const geo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
-        const idx = geo.index ? geo.index.count : geo.attributes.position.count;
-        speciesTris += Math.floor(idx / 3);
-        const mat = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material).clone();
-        const mname = (mat.name || '') + ' ' + (mesh.name || '');
-        const foliage = /leaf|frond|cluster|canopy/i.test(mname);
-        const berries = /berr/i.test(mname);
-        if (foliage) {
-          // alpha-cutout leaves: no transparent sorting cost on Pixel
-          mat.transparent = false; mat.alphaTest = 0.42; mat.side = THREE.DoubleSide;
-          addTripWobble(mat, sp === 'palm' ? 0.043 : sp === 'leafy' ? 0.027 : 0.025);
+      for (const [key, lod] of [[sp, 'near'], [sp + 'Far', 'far']]) {
+        if (!bundle[key]) throw new Error('assets-trees.js missing ' + key);
+        // textureless GLBs by design: plain parse, no image decode
+        const gltf = await queueGlbParse(
+          () => parseGlbWithTimeout(glbBytes(bundle[key])), 60);
+        delete bundle[key]; // release the base64 copy after parse
+        gltf.scene.updateMatrixWorld(true);
+        const submeshes = [];
+        gltf.scene.traverse(o => { if (o.isMesh) submeshes.push(o); });
+        let speciesTris = 0;
+        for (const mesh of submeshes) {
+          const geo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
+          const idx = geo.index ? geo.index.count : geo.attributes.position.count;
+          speciesTris += Math.floor(idx / 3);
+          const mat = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material).clone();
+          const mname = (mat.name || '') + ' ' + (mesh.name || '');
+          const foliage = /leaf|frond|cluster|canopy/i.test(mname);
+          const berries = /berr/i.test(mname);
+          if (/cluster/i.test(mname)) {
+            // canvas alpha texture: cards can never render as grey slabs
+            mat.map = leafClusterTexture();
+            mat.color.set(0xffffff);
+            mat.transparent = false; mat.alphaTest = 0.5;
+            mat.side = THREE.DoubleSide; mat.needsUpdate = true;
+          } else if (foliage) {
+            mat.transparent = false; mat.alphaTest = 0;
+            mat.side = THREE.DoubleSide;
+          }
+          if (foliage) addTripWobble(mat, sp === 'palm' ? 0.043 : sp === 'leafy' ? 0.027 : 0.025);
+          const im = makeIM(geo, mat, Math.max(1, speciesNodes.length), false);
+          im.frustumCulled = false;
+          // v113 performance: foliage and far LOD never cast shadows;
+          // near trunks/rocks cast only on quality tier < 2.
+          im.castShadow = false;
+          if (foliage) blenderFoliageIMs.push(im);
+          else if (lod === 'near' && !berries) blenderShadowIMs.push(im);
+          blenderTreeStats.drawCalls++;
+          speciesNodes.forEach((n, i) => {
+            const t = blenderTreeTransform(n, sp);
+            const hide = berries && n.name !== 'Berry bush';
+            n.parts.push({ im, idx: i, pos: t.pos, quat: t.quat, scale: t.scale,
+                           lod, blenderHide: hide });
+            n.blenderParts = true;
+            im.setColorAt(i, blenderTreeTone(n, sp, foliage));
+          });
+          if (im.instanceColor) im.instanceColor.needsUpdate = true;
         }
-        const im = makeIM(geo, mat, Math.max(1, speciesNodes.length), !berries);
-        im.frustumCulled = false;
-        if (foliage) blenderFoliageIMs.push(im);
-        speciesNodes.forEach((n, i) => {
-          const t = blenderTreeTransform(n, sp);
-          // fiber bushes must not wear the berry submesh (berry bushes do)
-          const hide = berries && n.name !== 'Berry bush';
-          n.parts.push({ im, idx: i, pos: t.pos, quat: t.quat, scale: t.scale,
-                         blender: true, blenderHide: hide });
-          n.blenderParts = true;
-          im.setColorAt(i, blenderTreeTone(n, sp, foliage));
-        });
-        if (im.instanceColor) im.instanceColor.needsUpdate = true;
-      }
-      for (const n of speciesNodes) {
-        n.blenderTris = speciesTris;
-        setNodeVisible(n, n.alive); // hides Blender parts until manager activates
+        for (const n of speciesNodes) {
+          if (lod === 'near') n.blenderTrisNear = speciesTris;
+          else n.blenderTrisFar = speciesTris;
+        }
+        blenderTreeStats[key + 'Tris'] = speciesTris;
       }
       blenderTreeStats[sp + 'Nodes'] = speciesNodes.length;
-      blenderTreeStats[sp + 'Tris'] = speciesTris;
+      for (const n of speciesNodes) setNodeVisible(n, n.alive);
     }
     blenderTreesReady = true;
     blenderTreeStats.ready = true;
     updateBlenderTrees(0, true);
     console.info('Blender trees active:', JSON.stringify(blenderTreeStats));
   } catch (e) {
-    // fallback: old procedural vegetation stays, nothing double-renders
-    console.error('Blender trees failed, keeping procedural:', e);
+    console.error('Blender trees failed:', e);
   }
 }
 initBlenderTrees();
@@ -18208,13 +17938,13 @@ addEventListener('resize', () => {
 
 // quality auto-scale for Pixel smoothness
 let fpsAcc = 0, fpsN = 0, qualityTier = 0;
-const PR_TIERS = [Math.min(devicePixelRatio, 2), 1.5, 1.25, 1.0];
+const PR_TIERS = [Math.min(devicePixelRatio, 1.75), 1.4, 1.15, 1.0]; // v113: Maa reported low FPS
 function autoQuality(dt) {
   fpsAcc += dt; fpsN++;
-  if (fpsAcc >= 3) {
+  if (fpsAcc >= 2) { // v113: react faster, smoothness over detail
     const fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0;
-    if (fps < 42 && qualityTier < PR_TIERS.length - 1) {
-      qualityTier++;
+    if (fps < 48 && qualityTier < PR_TIERS.length - 1) {
+      qualityTier = Math.min(PR_TIERS.length - 1, qualityTier + (fps < 28 ? 2 : 1));
       renderer.setPixelRatio(PR_TIERS[qualityTier]);
       const shSize = qualityTier >= 3 ? 768 : qualityTier >= 2 ? 1024 : qualityTier >= 1 ? 1280 : SHADOW_SIZE;
       if (sun.shadow.mapSize.x !== shSize) {
@@ -19504,7 +19234,7 @@ function animate() {
         if (n.shake === 0) setNodeVisible(n, true, 0);
       }
     }
-    updateBlenderTrees(dt); // v112 distance/quality LOD swap
+    updateBlenderTrees(dt); // v113 Blender near/far LOD swap
     if (!window.__coopGuest) updateStalkers(dt); // v107 host simulates
     if (!window.__coopGuest) updateGnomeRaid(dt); // v102 boat raid schedule + boat
     if (window.__coopGuest) coopAnimalVisualTick(dt); else updateAnimals(dt); // v107
