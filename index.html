@@ -278,7 +278,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v116 · loading…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v117 · loading…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -812,7 +812,7 @@
     <div id="bootTrack"><div id="bootBar"></div></div>
     <button id="bootRetry" type="button">RELOAD GAME</button>
   </div>
-  <div class="ver" id="titleVer">v116 · loading…</div>
+  <div class="ver" id="titleVer">v117 · loading…</div>
 </div>
 
 <div id="coopPill"></div>
@@ -851,7 +851,7 @@
 
 <script>
 (function () {
-  var BUILD_VERSION = 116;
+  var BUILD_VERSION = 117;
   window.__IB_BUILD_VERSION = BUILD_VERSION;
   var startedAt = Date.now(), ready = false, failed = false;
   ['verLabel', 'titleVer'].forEach(function (id) {
@@ -936,10 +936,10 @@
   show('Loading island…', 6);
 })();
 </script>
-<script src="assets-textures.js?v=116" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
+<script src="assets-textures.js?v=117" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
 <script type="module" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load game engine')">
 import * as THREE from 'three';
-const BUILD_VERSION = 116;
+const BUILD_VERSION = 117;
 const bootStage = (text, pct) => { try { window.__ibBoot && window.__ibBoot.stage(text, pct); } catch (e) {} };
 const bootYield = async (text, pct) => {
   bootStage(text, pct);
@@ -12011,9 +12011,9 @@ function blenderTreeTone(n, sp, foliage) {
   // v115: tones stay below 1 -- the old >1 multipliers plus flat
   // textureless colours rendered pale/plasticine on Maa's Pixel.
   if (!foliage) { const v = 0.76 + h1 * 0.2; return c.setRGB(v, v, v * 1.01); }
-  if (sp === 'palm') return c.setRGB(0.62 + h1 * 0.14, 0.82 + h2 * 0.12, 0.66 + (1 - h1) * 0.14);
+  if (sp === 'palm') return c.setRGB(0.68 + h1 * 0.14, 0.88 + h2 * 0.1, 0.7 + (1 - h1) * 0.12);
   if (sp === 'leafy') {
-    const base = h1 < 0.38 ? [0.74, 0.82, 0.58] : h1 < 0.72 ? [0.84, 0.88, 0.6] : [0.6, 0.78, 0.58];
+    const base = h1 < 0.38 ? [0.82, 0.9, 0.64] : h1 < 0.72 ? [0.9, 0.94, 0.66] : [0.68, 0.84, 0.64];
     return c.setRGB(base[0], base[1], base[2]);
   }
   if (n.name === 'Berry bush') return c.setRGB(0.86 + h1 * 0.14, 0.76 + h2 * 0.1, 0.58 + h1 * 0.1);
@@ -12030,21 +12030,25 @@ function leafClusterTexture() {
   ctx.clearRect(0, 0, S, S);
   let seed = 7;
   const rnd2 = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  ctx.strokeStyle = 'rgba(52,38,22,1)'; ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(34,24,12,1)'; ctx.lineCap = 'round';
   for (let i = 0; i < 22; i++) {
     const x = 75 + rnd2() * 362, y = 75 + rnd2() * 362, a = rnd2() * 6.28, l = 90 + rnd2() * 210;
     ctx.lineWidth = 2 + rnd2() * 3;
     ctx.beginPath(); ctx.moveTo(x, y);
     ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke();
   }
-  for (let i = 0; i < 680; i++) {
-    // clustered distribution, denser centre (gauss-ish via avg of 3)
-    const x = S / 2 + ((rnd2() + rnd2() + rnd2()) / 3 - 0.5) * S * 1.05;
-    const y = S / 2 + ((rnd2() + rnd2() + rnd2()) / 3 - 0.5) * S * 1.05;
-    if (x < 15 || x > S - 15 || y < 15 || y > S - 15) continue;
-    const a = rnd2() * 6.28, L = 34 + rnd2() * 38, W = L * (0.34 + rnd2() * 0.12);
+  for (let i = 0; i < 980; i++) {
+    // v117: near-uniform distribution, smaller leaves -- the old
+    // centre-dense gauss made each card a solid opaque triangle
+    // shard with sparse edges (Maa v116 screenshot silhouette)
+    const x = S / 2 + ((rnd2() + rnd2()) / 2 - 0.5) * S * 1.12;
+    const y = S / 2 + ((rnd2() + rnd2()) / 2 - 0.5) * S * 1.12;
+    if (x < 12 || x > S - 12 || y < 12 || y > S - 12) continue;
+    const a = rnd2() * 6.28, L = 23 + rnd2() * 30, W = L * (0.36 + rnd2() * 0.12);
     const depth = rnd2();
-    const r = Math.round(13 + depth * 26), g = Math.round(40 + depth * 60), b = Math.round(11 + depth * 17);
+    // v117: no pale leaves -- the brightest cluster leaf stays a
+    // deep green even before instance/vertex tones multiply down
+    const r = Math.round(9 + depth * 17), g = Math.round(31 + depth * 43), b = Math.round(8 + depth * 12);
     ctx.fillStyle = `rgb(${r},${g},${b})`;
     ctx.beginPath();
     for (let t = 0; t <= 8; t++) {
@@ -12058,13 +12062,20 @@ function leafClusterTexture() {
       ctx.lineTo(x + Math.cos(a) * L * tt - Math.cos(a + 1.57) * wdt,
                  y + Math.sin(a) * L * tt - Math.sin(a + 1.57) * wdt);
     }
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = `rgba(${r + 45},${g + 55},${b + 25},0.85)`; ctx.lineWidth = 1.4;
+    ctx.closePath();
+    // v117: dark outline dilates the leaf edge, so mipmapped rim
+    // texels bleed dark green, never pale, at card silhouettes
+    ctx.strokeStyle = 'rgb(7,22,6)'; ctx.lineWidth = 3.5; ctx.stroke();
+    ctx.fill();
+    ctx.strokeStyle = `rgba(${r + 16},${g + 22},${b + 9},0.55)`; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(x, y);
     ctx.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); ctx.stroke();
   }
   const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
   _leafClusterTex = tex;
   return tex;
 }
@@ -12238,8 +12249,10 @@ function blenderSurfaceTextures() {
     ctx.globalAlpha = 1;
     speckle(ctx, s, 2600, spot, 341, 0.26, 3);
   };
+  // v117: darker leaf detail -- the pale vein/mid tones read as
+  // grey streaks on fronds in Maa's v116 screenshot
   const leaf = canvasTexture(256,
-    leafPainter('#7e9470', '#aebc9c', '#d3dec0', ['#6c8460', '#c2cfae', '#8aa07a']));
+    leafPainter('#5c7550', '#7d9268', '#93a87e', ['#4e6644', '#8ba078', '#68805a']));
   const dead = canvasTexture(256,
     leafPainter('#8a6f46', '#b09468', '#cbb086', ['#6e5636', '#c9ae7e', '#7d623c']));
   // tube UVs run v far past 1 (palm trunk v~26), so scale repeats
@@ -12284,6 +12297,72 @@ function updateBlenderTrees(dt, force = false) {
   });
   blenderTreeStats.tris = tris;
 }
+// v117: cluster cards are single huge triangles in the GLB --
+// that triangular silhouette is the "shard" Maa sees. Break each
+// near-LOD card into 4 midpoint sub-triangles, shrunk toward
+// their centroids with a slight normal offset, so the canopy
+// reads as broken foliage masses instead of flat shards.
+// Far LOD keeps the cheap cards (distance hides the silhouette).
+function breakClusterCards(geo) {
+  const src = geo.index ? geo.toNonIndexed() : geo;
+  const pos = src.attributes.position, nor = src.attributes.normal;
+  const uv = src.attributes.uv, col = src.attributes.color;
+  // COLOR_0 arrives as normalized Uint16 -- read the raw array
+  // (BufferAttribute.getX rejects that component type here)
+  const colArr = col ? col.array : null;
+  const colScale = colArr instanceof Uint8Array ? 1 / 255
+    : colArr instanceof Uint16Array ? 1 / 65535 : 1;
+  const colAt = i => {
+    const o = i * col.itemSize;
+    return [colArr[o] * colScale, colArr[o + 1] * colScale,
+            colArr[o + 2] * colScale,
+            col.itemSize > 3 ? colArr[o + 3] * colScale : 1];
+  };
+  const P = [], N = [], U = [], C = [];
+  const v = i => [pos.getX(i), pos.getY(i), pos.getZ(i)];
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+  for (let t = 0; t < pos.count; t += 3) {
+    // shrink the whole card first: card tips spike past the
+    // canopy silhouette as sharp shards
+    const raw = [v(t), v(t + 1), v(t + 2)];
+    const rc = [(raw[0][0] + raw[1][0] + raw[2][0]) / 3,
+                (raw[0][1] + raw[1][1] + raw[2][1]) / 3,
+                (raw[0][2] + raw[1][2] + raw[2][2]) / 3];
+    const [a, b, c] = raw.map(p => [rc[0] + (p[0] - rc[0]) * 0.74,
+                                    rc[1] + (p[1] - rc[1]) * 0.74,
+                                    rc[2] + (p[2] - rc[2]) * 0.74]);
+    const ab = mid(a, b), bc = mid(b, c), ca = mid(c, a);
+    const subs = [[a, ab, ca], [ab, b, bc], [ca, bc, c], [ab, bc, ca]];
+    const uvA = uv ? [uv.getX(t), uv.getY(t)] : [0, 0];
+    const uvB = uv ? [uv.getX(t + 1), uv.getY(t + 1)] : [1, 0];
+    const uvC = uv ? [uv.getX(t + 2), uv.getY(t + 2)] : [0, 1];
+    const uvAB = mid(uvA, uvB), uvBC = mid(uvB, uvC), uvCA = mid(uvC, uvA);
+    const subUv = [[uvA, uvAB, uvCA], [uvAB, uvB, uvBC],
+                   [uvCA, uvBC, uvC], [uvAB, uvBC, uvCA]];
+    const n = nor ? [nor.getX(t), nor.getY(t), nor.getZ(t)] : [0, 1, 0];
+    subs.forEach((tri, si) => {
+      const cen = [(tri[0][0] + tri[1][0] + tri[2][0]) / 3,
+                   (tri[0][1] + tri[1][1] + tri[2][1]) / 3,
+                   (tri[0][2] + tri[1][2] + tri[2][2]) / 3];
+      const off = ((t / 3 + si) % 3 - 1) * 0.035;
+      tri.forEach((p, pi) => {
+        P.push(cen[0] + (p[0] - cen[0]) * 0.86 + n[0] * off,
+               cen[1] + (p[1] - cen[1]) * 0.86 + n[1] * off,
+               cen[2] + (p[2] - cen[2]) * 0.86 + n[2] * off);
+        N.push(n[0], n[1], n[2]);
+        U.push(subUv[si][pi][0], subUv[si][pi][1]);
+        if (col) C.push(...colAt(t));
+      });
+    });
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  out.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  out.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+  if (col) out.setAttribute('color',
+    new THREE.Float32BufferAttribute(C, 4));
+  return out;
+}
 async function initBlenderTrees() {
   try {
     await animalGlbGate; // title/first frame and character first
@@ -12312,31 +12391,58 @@ async function initBlenderTrees() {
         gltf.scene.traverse(o => { if (o.isMesh) submeshes.push(o); });
         let speciesTris = 0;
         for (const mesh of submeshes) {
-          const geo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
+          const srcMat0 = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+          let geo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
+          if (lod === 'near' && srcMat0.name === 'LeafClusterAlpha')
+            geo = breakClusterCards(geo); // v117 anti-shard
           const idx = geo.index ? geo.index.count : geo.attributes.position.count;
           speciesTris += Math.floor(idx / 3);
-          const mat = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material).clone();
-          // v116 grey canopy shards (Maa v115 screenshot): the game
-          // GLBs carry no metallicFactor, so glTF defaults metalness
-          // to 1 and leaf-cluster cards mirrored the grey sky env
-          // map. Nothing on a tree is metal.
-          mat.metalness = 0;
-          const mname = (mat.name || '') + ' ' + (mesh.name || '');
-          const foliage = /leaf|frond|cluster|canopy/i.test(mname);
+          const srcMat = srcMat0;
+          const mname = (srcMat.name || '') + ' ' + (mesh.name || '');
+          // v117: classify by MATERIAL name only -- the old mesh-name
+          // regex missed "Leaves" (no "leaf" substring) and matched
+          // "LeafyTrunk", so solid leaves got env/specular Standard
+          // material + shadow casting and leafy bark lost its bump
+          const foliage = /^(Leaves|PalmFronds|DeadFronds|LeafClusterAlpha)$/
+            .test(srcMat.name || '');
           const berries = /berr/i.test(mname);
+          // v117 grey canopy shards, real root cause (Maa v116
+          // screenshot): the Blender leaf materials carried
+          // KHR_materials_sheen with a WHITE sheen colour, so
+          // GLTFLoader built MeshPhysicalMaterial with sheen 1 --
+          // grazing-angle cards/fronds lit up pale grey-white.
+          // v116 metalness=0 could not fix that. The bundle now
+          // strips the extension AND materials are rebuilt fresh
+          // here: foliage is plain Lambert (diffuse only -- no
+          // sheen, specular, env or metalness can exist), bark /
+          // rock / berries fresh Standard with metalness 0.
+          const hasVCol = !!geo.attributes.color;
+          const mat = foliage
+            ? new THREE.MeshLambertMaterial({ name: srcMat.name,
+                color: 0xffffff, vertexColors: hasVCol,
+                side: THREE.DoubleSide })
+            : new THREE.MeshStandardMaterial({ name: srcMat.name,
+                color: srcMat.color ? srcMat.color.clone() : 0xffffff,
+                vertexColors: hasVCol, roughness: 0.97,
+                metalness: 0, envMapIntensity: 0.2,
+                side: THREE.DoubleSide });
           // v115: canvas surface detail by material name -- flat
           // textureless colours looked pale/plasticine (Maa v114).
           const surf = blenderSurfaceTextures();
           const detail = (tex, bump, rough, env) => {
-            mat.map = tex; mat.bumpMap = bumpFrom(tex); mat.bumpScale = bump;
-            mat.color.set(0xffffff); mat.roughness = rough;
-            mat.metalness = 0; mat.envMapIntensity = env;
+            mat.map = tex; mat.color.set(0xffffff);
+            if (!mat.isMeshLambertMaterial) { // Lambert: diffuse only
+              mat.bumpMap = bumpFrom(tex); mat.bumpScale = bump;
+              mat.roughness = rough; mat.metalness = 0;
+              mat.envMapIntensity = env;
+            }
           };
           if (/cluster/i.test(mname)) {
-            // canvas alpha texture: cards can never render as grey slabs
+            // v117: Lambert + dark canvas alpha texture + high
+            // alphaTest -- no sheen/specular/env path to pale grey
             mat.map = leafClusterTexture();
-            mat.color.set(0xd8e2cc); mat.roughness = 0.96; mat.envMapIntensity = 0.1;
-            mat.transparent = false; mat.alphaTest = 0.4;
+            mat.color.set(0xffffff);
+            mat.transparent = false; mat.alphaTest = 0.58;
             mat.side = THREE.DoubleSide;
           } else if (/TreeBark/i.test(mname)) {
             detail(surf.bark, 0.85, 0.97, 0.22);
@@ -12355,15 +12461,16 @@ async function initBlenderTrees() {
             detail(surf.dead, 0.5, 1.0, 0.25);
             mat.color.set(0x9a7a4e);
           } else if (berries) {
-            mat.color.set(0x9c1a2c); mat.roughness = 0.5; mat.envMapIntensity = 0.5;
+            mat.color.set(0x9c1a2c); mat.roughness = 0.55; mat.envMapIntensity = 0.25;
           } else if (foliage) {
             mat.transparent = false; mat.alphaTest = 0;
-            mat.side = THREE.DoubleSide; mat.roughness = 0.92;
+            mat.side = THREE.DoubleSide;
           }
           mat.needsUpdate = true;
           blenderTreeStats.materials = blenderTreeStats.materials || [];
-          blenderTreeStats.materials.push({ name: mat.name, map: !!mat.map,
-            bump: !!mat.bumpMap, flat: !!mat.flatShading,
+          blenderTreeStats.materials.push({ name: mat.name, type: mat.type,
+            map: !!mat.map, bump: !!mat.bumpMap, flat: !!mat.flatShading,
+            alphaTest: mat.alphaTest, sheen: mat.sheen || 0,
             roughness: mat.roughness, metalness: mat.metalness });
           if (foliage) addTripWobble(mat, sp === 'palm' ? 0.043 : sp === 'leafy' ? 0.027 : 0.025);
           const im = makeIM(geo, mat, Math.max(1, speciesNodes.length), false);
