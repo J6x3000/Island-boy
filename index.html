@@ -278,7 +278,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v123 · loading…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v124 · loading…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -813,7 +813,7 @@
     <div id="bootTrack"><div id="bootBar"></div></div>
     <button id="bootRetry" type="button">RELOAD GAME</button>
   </div>
-  <div class="ver" id="titleVer">v123 · loading…</div>
+  <div class="ver" id="titleVer">v124 · loading…</div>
 </div>
 
 <div id="coopPill"></div>
@@ -852,7 +852,7 @@
 
 <script>
 (function () {
-  var BUILD_VERSION = 123;
+  var BUILD_VERSION = 124;
   window.__IB_BUILD_VERSION = BUILD_VERSION;
   var startedAt = Date.now(), ready = false, failed = false;
   ['verLabel', 'titleVer'].forEach(function (id) {
@@ -937,10 +937,10 @@
   show('Loading island…', 6);
 })();
 </script>
-<script src="assets-textures.js?v=123" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
+<script src="assets-textures.js?v=124" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
 <script type="module" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load game engine')">
 import * as THREE from 'three';
-const BUILD_VERSION = 123;
+const BUILD_VERSION = 124;
 const bootStage = (text, pct) => { try { window.__ibBoot && window.__ibBoot.stage(text, pct); } catch (e) {} };
 const bootYield = async (text, pct) => {
   bootStage(text, pct);
@@ -11955,7 +11955,7 @@ function animalResetPose(a) {
 
 // v121 own Blender pig (Maa approved from renders): the game GLB is
 // textureless because Maa's Pixel does not decode embedded GLB
-// textures (v112 grey canopy slabs), so the pink mottled skin is
+// textures (v112 grey canopy slabs), so the spotted coat is
 // drawn on a canvas here, like the tree leaf-cluster texture.
 let _pigSkinTex = null;
 function pigSkinTexture() {
@@ -11963,57 +11963,135 @@ function pigSkinTexture() {
   const S = 512, cv = document.createElement('canvas');
   cv.width = cv.height = S;
   const ctx = cv.getContext('2d');
-  ctx.fillStyle = 'rgb(203,143,124)'; // base pink skin
-  ctx.fillRect(0, 0, S, S);
-  let seed = 31;
+  let seed = 71221;
   const rnd2 = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  // v123: every mark is drawn at all nine wrapped offsets, so the
-  // canvas is exactly periodic in both axes. The old canvas was not:
-  // its left/right edges met along the pig's flank as the dark
-  // nose-to-tail line Maa saw, and the bump map sharpened it.
-  const wrapped = draw => {
-    for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) draw(dx, dy);
+  // v124: spotted coat painted in body UV space, matching the
+  // approved Blender render: u wraps around the body (0.5 spine,
+  // 0.25/0.75 flanks, seam under the belly), v runs nose -> tail.
+  // Canvas y is flipped against v (CanvasTexture flipY), so a patch
+  // at body v lands at canvas y = (1 - v) * S. Everything is exactly
+  // periodic in u, so the belly seam stays invisible (v123 lesson).
+  const patches = [ // (u, v, ru, rv), asymmetric like a real spotted pig
+    [0.50,0.30,0.13,0.07],[0.66,0.24,0.085,0.055],[0.78,0.38,0.07,0.06],
+    [0.72,0.58,0.09,0.08],[0.82,0.72,0.06,0.055],[0.58,0.68,0.10,0.075],
+    [0.44,0.52,0.10,0.07],[0.31,0.34,0.09,0.08],[0.24,0.55,0.10,0.09],
+    [0.34,0.74,0.085,0.075],[0.50,0.84,0.12,0.065],[0.68,0.88,0.08,0.05],
+    [0.28,0.16,0.07,0.055],[0.74,0.13,0.065,0.05],[0.40,0.12,0.08,0.045]
+  ];
+  // value-noise fields precomputed at 128^2, bilinearly sampled,
+  // periodic in u (grid x wraps), clamped in v
+  const G = 128;
+  const makeField = octaves => {
+    const f = new Float32Array(G * G);
+    for (const [cells, amp] of octaves) {
+      const g = new Float32Array((cells + 1) * (cells + 1));
+      for (let i = 0; i < g.length; i++) g[i] = rnd2();
+      for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+        const gx = x / G * cells, gy = y / G * cells;
+        const ix = Math.floor(gx) % cells, iy = Math.min(cells - 1, Math.floor(gy));
+        let fx = gx - Math.floor(gx), fy = gy - Math.floor(gy);
+        fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+        const r0 = iy * (cells + 1), r1 = (iy + 1) * (cells + 1);
+        f[y * G + x] += amp * ((g[r0 + ix] * (1 - fx) + g[r0 + ix + 1] * fx) * (1 - fy) +
+                               (g[r1 + ix] * (1 - fx) + g[r1 + ix + 1] * fx) * fy);
+      }
+    }
+    return f;
   };
-  for (let i = 0; i < 900; i++) { // soft mottling: paler / rosier patches
-    const x = rnd2() * S, y = rnd2() * S, r = 14 + rnd2() * 52;
-    const rosy = rnd2() < 0.45;
-    wrapped((dx, dy) => {
-      const gr = ctx.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
-      gr.addColorStop(0, rosy ? 'rgba(196,112,100,0.20)' : 'rgba(226,172,152,0.20)');
-      gr.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = gr;
-      ctx.beginPath(); ctx.arc(x + dx, y + dy, r, 0, 6.29); ctx.fill();
-    });
+  const fN = makeField([[5,0.45],[11,0.30],[23,0.17],[47,0.08]]);
+  const fN2 = makeField([[7,0.5],[17,0.3],[37,0.2]]);
+  const fWU = makeField([[6,0.16],[15,0.07]]);
+  const fWV = makeField([[8,0.13],[19,0.06]]);
+  const fEdge = makeField([[43,0.55],[91,0.28]]);
+  const sample = (f, u, v) => {
+    const gx = ((u % 1) + 1) % 1 * G, gy = Math.max(0, Math.min(0.9999, v)) * G;
+    const ix = Math.floor(gx) % G, iy = Math.floor(gy);
+    const fx = gx - Math.floor(gx), fy = gy - iy;
+    const x1 = (ix + 1) % G, y1 = Math.min(G - 1, iy + 1);
+    return (f[iy * G + ix] * (1 - fx) + f[iy * G + x1] * fx) * (1 - fy) +
+           (f[y1 * G + ix] * (1 - fx) + f[y1 * G + x1] * fx) * fy;
+  };
+  // base coat computed at half res and upscaled (soft patch edges,
+  // 4x faster on the phone); hair strokes below stay at full res
+  const B = S / 2;
+  const img = ctx.createImageData(B, B), px = img.data;
+  const maskArr = new Float32Array(B * B);
+  for (let y = 0; y < B; y++) {
+    const v = 1 - y / B; // canvas row -> body v (nose 0, tail 1)
+    for (let x = 0; x < B; x++) {
+      const u = x / B;
+      const n = sample(fN, u, v), n2 = sample(fN2, u, v);
+      // domain-warped patch field: lobed, torn edges, narrow bridges
+      const uw = u + sample(fWU, u, v) - 0.115;
+      const vw = Math.max(0, Math.min(1, v + sample(fWV, u, v) - 0.095));
+      let field = 0;
+      for (const [pu, pv, ru, rv] of patches) {
+        let du = Math.abs(((uw % 1) + 1) % 1 - pu); du = Math.min(du, 1 - du);
+        const dx = du / ru, dy = (vw - pv) / rv;
+        const d = Math.sqrt((dx * 0.94 + dy * 0.34) ** 2 + (dy * 0.94 - dx * 0.34) ** 2);
+        if (1.28 - d > field) field = 1.28 - d;
+      }
+      const edge = field + (n - 0.5) * 1.15 + (n2 - 0.5) * 0.75 +
+                   (sample(fEdge, u, v) - 0.415);
+      let mask = Math.max(0, Math.min(1, (edge - 0.30) / 0.24));
+      mask = mask * mask * (3 - 2 * mask);
+      maskArr[y * B + x] = mask;
+      // cream / pale-pink base, black-brown patches (never flat)
+      let r = 0.815 + 0.07 * (n - 0.5), g = 0.65 + 0.065 * (n - 0.5),
+          b = 0.535 + 0.055 * (n2 - 0.5);
+      const rosy = Math.max(0, Math.min(1, (n2 - 0.58) * 1.8)) * 0.35;
+      r += 0.035 * rosy; g -= 0.025 * rosy; b -= 0.018 * rosy;
+      r = r * (1 - mask) + (0.13 + 0.07 * n) * mask;
+      g = g * (1 - mask) + (0.11 + 0.055 * n2) * mask;
+      b = b * (1 - mask) + (0.10 + 0.045 * n) * mask;
+      // mud low on the body, toward the belly seam (u near 0/1)
+      const belly = Math.max(0, 1 - Math.min(u, 1 - u) / 0.16);
+      const mud = belly * Math.max(0, Math.min(1, (n2 - 0.45) * 1.4)) * 0.35;
+      r = r * (1 - mud) + 0.45 * mud;
+      g = g * (1 - mud) + 0.35 * mud;
+      b = b * (1 - mud) + 0.25 * mud;
+      const o = (y * B + x) * 4;
+      px[o] = Math.max(0, Math.min(255, r * 255));
+      px[o + 1] = Math.max(0, Math.min(255, g * 255));
+      px[o + 2] = Math.max(0, Math.min(255, b * 255));
+      px[o + 3] = 255;
+    }
   }
-  for (let i = 0; i < 2600; i++) { // fine skin grain + bristle speckle
+  const baseCv = document.createElement('canvas');
+  baseCv.width = baseCv.height = B;
+  baseCv.getContext('2d').putImageData(img, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(baseCv, 0, 0, S, S);
+  // coarse hair strokes flowing toward the tail (canvas up = +v),
+  // coloured from the patch mask so black patches grow black bristles;
+  // drawn at wrapped x offsets so the belly seam stays closed
+  ctx.lineCap = 'round'; ctx.lineWidth = 1;
+  for (let i = 0; i < 22000; i++) {
     const x = rnd2() * S, y = rnd2() * S;
-    ctx.fillStyle = rnd2() < 0.5 ? 'rgba(150,92,80,0.16)' : 'rgba(232,186,166,0.16)';
-    wrapped((dx, dy) => ctx.fillRect(x + dx, y + dy, 1.6, 1.6));
+    const dark = maskArr[Math.floor(y / 2) * B + Math.floor(x / 2)] > 0.5;
+    const len = 5 + rnd2() * 10, sway = (rnd2() - 0.5) * 4;
+    ctx.strokeStyle = dark
+      ? `rgba(${20 + rnd2() * 50 | 0},${18 + rnd2() * 38 | 0},${15 + rnd2() * 30 | 0},${0.20 + rnd2() * 0.22})`
+      : `rgba(${204 + rnd2() * 40 | 0},${168 + rnd2() * 38 | 0},${132 + rnd2() * 33 | 0},${0.16 + rnd2() * 0.18})`;
+    for (const dx of [-S, 0, S]) {
+      ctx.beginPath();
+      ctx.moveTo(x + dx, y);
+      ctx.lineTo(x + dx + sway, y - len);
+      ctx.stroke();
+    }
   }
-  ctx.strokeStyle = 'rgba(158,98,86,0.20)'; ctx.lineCap = 'round';
-  for (let i = 0; i < 46; i++) { // faint wrinkle creases
+  // faint wrinkle creases, wrapped in x like the hair
+  ctx.strokeStyle = 'rgba(120,84,70,0.18)';
+  for (let i = 0; i < 40; i++) {
     const x = rnd2() * S, y = rnd2() * S, a = rnd2() * 6.28, l = 24 + rnd2() * 70;
     ctx.lineWidth = 1 + rnd2() * 1.6;
-    wrapped((dx, dy) => {
-      ctx.beginPath(); ctx.moveTo(x + dx, y + dy);
+    for (const dx of [-S, 0, S]) {
+      ctx.beginPath(); ctx.moveTo(x + dx, y);
       ctx.quadraticCurveTo(x + dx + Math.cos(a) * l * 0.5,
-                           y + dy + Math.sin(a) * l * 0.5 + 5,
-                           x + dx + Math.cos(a) * l,
-                           y + dy + Math.sin(a) * l);
+                           y + Math.sin(a) * l * 0.5 + 5,
+                           x + dx + Math.cos(a) * l, y + Math.sin(a) * l);
       ctx.stroke();
-    });
-  }
-  // Sparse mud all over (the cylindrical skin UV's V runs nose-to-
-  // tail now, so a V-band would paint mud on the nose, not the belly).
-  for (let i = 0; i < 90; i++) {
-    const x = rnd2() * S, y = rnd2() * S, r = 8 + rnd2() * 34;
-    wrapped((dx, dy) => {
-      const gr = ctx.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
-      gr.addColorStop(0, 'rgba(112,88,66,0.18)');
-      gr.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = gr;
-      ctx.beginPath(); ctx.arc(x + dx, y + dy, r, 0, 6.29); ctx.fill();
-    });
+    }
   }
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -12039,7 +12117,7 @@ function applyPigMaterials(root) {
       m.envMapIntensity = 0.25;
       if (m.name === 'PigSkinMat') {
         m.map = pigSkinTexture();
-        m.bumpMap = m.map; m.bumpScale = 0.18; // v123: was 0.6, ribbed the flank
+        m.bumpMap = m.map; m.bumpScale = 0.10; // v124: gentle, patch edges must not emboss
         m.color.setRGB(1, 1, 1);
         m.roughness = 0.82;
       } else if (m.name === 'PigEye') {
@@ -12057,7 +12135,7 @@ async function animalAttachGlb(a) {
     const root = cloneSkinned(gltf.scene);
     root.scale.setScalar(ANIMAL_GLB_SCALE[a.type] || 1);
     root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
-    if (a.type === 'pig') applyPigMaterials(root); // v121/v123 canvas skin
+    if (a.type === 'pig') applyPigMaterials(root); // v124 canvas spotted coat
     root.visible = true; // v122 explicit
     a.group.add(root);
     if (a.type === 'boss') { // v90: glowing red eyes + bone spine spikes on the wolf
