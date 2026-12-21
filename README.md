@@ -4285,3 +4285,48 @@ already low, so the plant is rebuilt bushy and cheap:
   with 8 pigs (11,544 tris each).
 - `BUILD_VERSION = 122` (both scripts), static labels v122,
   texture tag `?v=122`, `version.json` = 122.
+
+## v123 -- pig flank line removed (Maa: line nose-to-tail along the side)
+
+- Root cause, three stacked defects on the exact line Maa saw:
+  the body/head loft UV seam started at angle 0, i.e. dead centre
+  of the flank, running nose-to-tail; the in-game canvas skin was
+  not periodic, so its left/right edges met there as a dark line
+  sharpened by bumpScale 0.6; and the head loft's V went negative
+  and was clamped flat by the game-GLB quantizer, streaking the
+  texture longitudinally. The belly-flatten formula also had a
+  derivative break (a crease along each lower flank), skin was
+  DoubleSide (inside of overlapping muscle masses showed), and
+  normals were quantized to 8 bits.
+- Model (`build_pig.py`, rebuilt + re-rendered, side view inspected:
+  no longitudinal line): loft/tube rings start at the belly;
+  belly flatten is a smoothstep; every skin part gets one
+  cylindrical UV layout (angle around the longitudinal axis, the
+  only U discontinuity under the belly, V nose-to-tail in 0..1).
+  Shipped game GLB seam analysis: UV-jump triangles now sit at
+  |x| <= 0.13 around the underside centreline (was x ~ +0.30 at
+  flank height), none on either flank.
+- Game (`make_game_pig.py` + `pigSkinTexture`): UVs wrap modulo 1
+  instead of clamping; normals 16-bit; canvas is exactly periodic
+  (every mark drawn at all nine wrapped offsets, draw-call counted:
+  8,910 arcs / 23,401 rects / 414 strokes); mud is sparse all-over
+  (cylindrical V is longitudinal); bumpScale 0.6 -> 0.18; skin
+  FrontSide, thin parts stay double-sided. Pig game GLB
+  369,576 -> 390,596 B, still 11,544 tris / 8 primitives;
+  `assets-animals.js` 3,697,693 -> 3,725,815 B (only the pig entry
+  changed, verified byte-wise against the v122 bundle).
+- Validation: node --check boot/module/all bundles OK; ESLint
+  no-undef 0; 361 IDs, no dupes; no stale v122 labels/tags. Boot
+  executed in jsdom harness in shipped order (boot script ->
+  textures -> module, fake WebGL/canvas, real THREE + real GLB
+  parse) to ready title v123, 564 nodes: 8 pigs GLB-attached,
+  procedural parts hidden, all 7 actions on every pig, skin
+  FrontSide / bump 0.18 / metalness 0 / repeat-wrapped map;
+  every clip played, reset pose upright. Blender Cycles side
+  render inspected (no flank line; shoulder/ham intersection
+  curves remain, reading as muscle). No in-game screenshot
+  (headless Chrome policy-blocked) -- Maa's Pixel check: v123
+  label, pig flank nose-to-tail with no line in sun and shade,
+  both sides, graze/walk/run, FPS near pigs.
+- `BUILD_VERSION = 123` (both scripts), static labels v123,
+  texture tag `?v=123`, `version.json` = 123.
