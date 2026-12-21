@@ -278,7 +278,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v120 · loading…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v121 · loading…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -733,7 +733,8 @@
     <li>Effects and ambience are clean Freesound CC0 recordings; full list in docs/sound-credits.md.</li>
     <li>Ground, bark, rock and plank photo textures are Poly Haven CC0.</li>
     <li>Cow and crab models are Quaternius CC0.</li>
-    <li>Pig, chicken, dog, cat, turtle, dragon, wolf and fox by Polyfork (polyfork.dev), CC BY 4.0, modified — smooth stylized low-poly, not photorealistic.</li>
+    <li>Chicken, dog, cat, turtle, dragon, wolf and fox by Polyfork (polyfork.dev), CC BY 4.0, modified — smooth stylized low-poly, not photorealistic.</li>
+    <li>The pig is our own model, made in Blender for Island Boy.</li>
     <li>Palm, leafy tree, bush and rock models are our own, made in Blender for Island Boy; detailed versions show up close, simpler ones far away so the game stays smooth.</li>
     <li>See docs/asset-credits.md for full model credits.</li>
   </ul>
@@ -812,7 +813,7 @@
     <div id="bootTrack"><div id="bootBar"></div></div>
     <button id="bootRetry" type="button">RELOAD GAME</button>
   </div>
-  <div class="ver" id="titleVer">v120 · loading…</div>
+  <div class="ver" id="titleVer">v121 · loading…</div>
 </div>
 
 <div id="coopPill"></div>
@@ -851,7 +852,7 @@
 
 <script>
 (function () {
-  var BUILD_VERSION = 120;
+  var BUILD_VERSION = 121;
   window.__IB_BUILD_VERSION = BUILD_VERSION;
   var startedAt = Date.now(), ready = false, failed = false;
   ['verLabel', 'titleVer'].forEach(function (id) {
@@ -936,10 +937,10 @@
   show('Loading island…', 6);
 })();
 </script>
-<script src="assets-textures.js?v=120" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
+<script src="assets-textures.js?v=121" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
 <script type="module" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load game engine')">
 import * as THREE from 'three';
-const BUILD_VERSION = 120;
+const BUILD_VERSION = 121;
 const bootStage = (text, pct) => { try { window.__ibBoot && window.__ibBoot.stage(text, pct); } catch (e) {} };
 const bootYield = async (text, pct) => {
   bootStage(text, pct);
@@ -11835,7 +11836,7 @@ $('respawnBtn').addEventListener('click', doRespawn);
 
 
 await bootYield('Preparing animals…', 88);
-// ---------- Animal models (Polyfork pig/chicken/dog/cat CC BY 4.0
+// ---------- Animal models (own Blender pig v121; Polyfork chicken/dog/cat CC BY 4.0
 // modified; Quaternius cow CC0 via Poly Pizza; Grab3D crab CC0) ----------
 // Rounded smooth pig/hen replace the blocky Farm Animal Pack models
 // (Maa playtest v47); cow (Ultimate Animated Animals) unchanged. Crab is
@@ -11873,10 +11874,10 @@ function loadAnimalBundle() {
   }).catch(e => { animalBundlePromise = null; throw e; });
   return animalBundlePromise;
 }
-const ANIMAL_GLB_SCALE = { chicken: 0.85, pig: 0.78, cow: 0.38, crab: 2.3, dog: 0.92, cat: 1.12, turtle: 0.62, wolf: 0.92, fox: 0.72, dragon: 2.45, boss: 2.45 } // v90 boss wolf ~2.6 m at the head, ~3.3 m long; // v86 dragon ~9.0 m long, ~7.0 m tall, wings folded on the ground // pig ~0.86 m, hen ~0.55 m, crab ~0.46 m, dog ~0.72 m high, cat ~0.37 m, turtle ~1.0 m long
+const ANIMAL_GLB_SCALE = { chicken: 0.85, pig: 0.85, cow: 0.38, crab: 2.3, dog: 0.92, cat: 1.12, turtle: 0.62, wolf: 0.92, fox: 0.72, dragon: 2.45, boss: 2.45 } // v90 boss wolf ~2.6 m at the head, ~3.3 m long; // v86 dragon ~9.0 m long, ~7.0 m tall, wings folded on the ground // pig ~0.86 m, hen ~0.55 m, crab ~0.46 m, dog ~0.72 m high, cat ~0.37 m, turtle ~1.0 m long
 const ANIMAL_CLIPS = {
   chicken: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: 'Attack', death: 'Death', hit: null },
-  pig: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: 'Attack', death: 'Death', hit: null },
+  pig: { idle: 'Idle', graze: 'Graze', walk: 'Walk', run: 'Run', attack: 'Attack', death: 'Death', hit: 'Hit' }, // v121 own Blender pig
   cow: { idle: 'Idle', graze: 'Eating', walk: 'Walk', run: 'Gallop', attack: 'Attack_Headbutt', death: 'Death', hit: 'Idle_HitReact_Left' },
   crab: { idle: null, graze: null, walk: null, run: null, attack: null, death: null, hit: null }, // static GLB: procedural overlay below
   turtle: { idle: 'Idle', graze: 'Idle', walk: 'Swim', run: 'Swim fast', attack: null, death: null, hit: null }, // Polyfork sea turtle: paddle clips read as beach crawl; death flip + lunge procedural
@@ -11951,12 +11952,91 @@ function animalResetPose(a) {
   a.attackAnimT = 0; a.hitAnimT = 0;
   if (a.glbMixer) { a.animCurrent = ''; animalPlay(a, 'idle', 0); a.glbMixer.update(0.001); }
 }
+
+// v121 own Blender pig (Maa approved from renders): the game GLB is
+// textureless because Maa's Pixel does not decode embedded GLB
+// textures (v112 grey canopy slabs), so the pink mottled skin is
+// drawn on a canvas here, like the tree leaf-cluster texture.
+let _pigSkinTex = null;
+function pigSkinTexture() {
+  if (_pigSkinTex) return _pigSkinTex;
+  const S = 512, cv = document.createElement('canvas');
+  cv.width = cv.height = S;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = 'rgb(203,143,124)'; // base pink skin
+  ctx.fillRect(0, 0, S, S);
+  let seed = 31;
+  const rnd2 = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (let i = 0; i < 900; i++) { // soft mottling: paler / rosier patches
+    const x = rnd2() * S, y = rnd2() * S, r = 14 + rnd2() * 52;
+    const rosy = rnd2() < 0.45;
+    const gr = ctx.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, rosy ? 'rgba(196,112,100,0.20)' : 'rgba(226,172,152,0.20)');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gr;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.29); ctx.fill();
+  }
+  for (let i = 0; i < 2600; i++) { // fine skin grain + bristle speckle
+    const x = rnd2() * S, y = rnd2() * S;
+    ctx.fillStyle = rnd2() < 0.5 ? 'rgba(150,92,80,0.16)' : 'rgba(232,186,166,0.16)';
+    ctx.fillRect(x, y, 1.6, 1.6);
+  }
+  ctx.strokeStyle = 'rgba(158,98,86,0.20)'; ctx.lineCap = 'round';
+  for (let i = 0; i < 46; i++) { // faint wrinkle creases
+    const x = rnd2() * S, y = rnd2() * S, a = rnd2() * 6.28, l = 24 + rnd2() * 70;
+    ctx.lineWidth = 1 + rnd2() * 1.6;
+    ctx.beginPath(); ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + Math.cos(a) * l * 0.5, y + Math.sin(a) * l * 0.5 + 5,
+                         x + Math.cos(a) * l, y + Math.sin(a) * l);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 130; i++) { // grey-brown mud low on the body (v near 0)
+    const x = rnd2() * S, y = S - Math.pow(rnd2(), 1.8) * S * 0.30, r = 8 + rnd2() * 34;
+    const gr = ctx.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(112,88,66,0.26)');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gr;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.29); ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 4;
+  _pigSkinTex = tex;
+  return tex;
+}
+function applyPigMaterials(root) {
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    // tiny parts do not need a shadow pass (5 pigs x 8 prims, FPS)
+    if (mats.some(m => m && /Eye|Nostril|Bristle/.test(m.name))) o.castShadow = false;
+    for (const m of mats) {
+      if (!m || m.userData.ibPigDone) continue;
+      m.userData.ibPigDone = true;
+      m.metalness = 0; // matte skin, never sky-mirror grey (v116/v117 lesson)
+      m.envMapIntensity = 0.25;
+      if (m.name === 'PigSkinMat') {
+        m.map = pigSkinTexture();
+        m.bumpMap = m.map; m.bumpScale = 0.6;
+        m.color.setRGB(1, 1, 1);
+        m.roughness = 0.82;
+      } else if (m.name === 'PigEye') {
+        m.roughness = 0.25;
+      } else {
+        m.roughness = Math.max(m.roughness || 0.7, 0.62);
+      }
+      m.needsUpdate = true;
+    }
+  });
+}
 async function animalAttachGlb(a) {
   try {
     const gltf = await animalGlbLoad(a.type);
     const root = cloneSkinned(gltf.scene);
     root.scale.setScalar(ANIMAL_GLB_SCALE[a.type] || 1);
     root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+    if (a.type === 'pig') applyPigMaterials(root); // v121 canvas skin
     a.group.add(root);
     if (a.type === 'boss') { // v90: glowing red eyes + bone spine spikes on the wolf
       const bones = {};
