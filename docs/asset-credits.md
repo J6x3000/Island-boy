@@ -290,3 +290,18 @@ nothing to credit.
   decode embedded GLB textures), LOD1 14,800 tris, 372,752 B
   shipped base64 in `assets-animals.js`, seam under the belly.
   No external licence or attribution needed.
+
+## v126 -- horned improved Blender cow (own model)
+
+- Cow: original model made by Badman in Blender for Island Boy
+  (procedural geometry, rig and Idle/Graze/Walk/Run/Attack/Hit/
+  Death animations, no third-party assets; Maa's reference
+  photos used for proportions/markings only, no pixels or
+  watermarks copied, no ear tags/collar/numbers), approved by
+  Maa from renders before integration. Replaces the v125 cow
+  completely. Game GLB is textureless (Holstein coat with eye
+  halos, leg coat and horn keratin generated on canvases in
+  game, Maa's Pixel does not decode embedded GLB textures),
+  LOD1 17,790 tris, 447,528 B shipped base64 in
+  `assets-animals.js`, seam under the belly.
+  No external licence or attribution needed.
