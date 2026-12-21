@@ -3784,3 +3784,46 @@ camera inside the cave wall, and the torch held the wrong way.
   readable, corner X closes.
 - `BUILD_VERSION = 110` (both scripts), static labels v110,
   texture tag `?v=110`, `version.json` = 110.
+
+## v111 trees & nature manual detailing
+
+- Maa approved detailing trees/nature toward the preview picture
+  (AI preview, in-game simpler): palms get 16 fronds in three
+  tiers (spear fronds up, mid crown out, lower skirt drooping,
+  skirt shorter) with a longer droop arc and wider leaflets;
+  leafy trees get five branches and six varied canopy lobes
+  (was three/four) with a lumpier displaced silhouette; bushes
+  get denser rosettes of bigger leaves (8-10 per cluster, was
+  5-7); grass 7200 -> 9000 tufts with a fuller blade texture
+  and wider tufts; ferns 820 -> 1050 with 11-frond crowns
+  (was 8). Distinct species tones, wind sway, gather nodes,
+  collision, depletion/respawn and save format unchanged --
+  every tree/bush is still a real gather node, no fake decor.
+- Performance measured, not guessed: frond 134 -> 144 tris,
+  canopy 180 tris, bush 2961 -> 2288 tris (2-triangle kite
+  leaves and cheaper hidden twigs pay for the extra leaves).
+  Allocated vegetation total ~658,916 -> ~652,228 tris
+  (-1.0%) despite more fronds/lobes/grass/ferns. Auto-quality
+  density steps strengthened (1/0.7/0.45/0.28) and foliage
+  (frond/canopy/bush leaf) stops casting shadows from tier 2;
+  gatherable trees/bushes are never density-hidden.
+- Validation: boot script + module + both bundles
+  `node --check` OK (inline script 0 is the importmap JSON;
+  a comment-hidden `.forEach` in the six-lobe edit was caught
+  by this check and fixed), 354 element IDs no duplicates.
+  Harness 25/25 PASS: geometry triangle census and totals,
+  bush bounding box, all three palm/leafy sites allocate and
+  index 16 fronds / 6 lobes / 5 branches with no stale x13,
+  grass/fern counts, density tiers 0/2/3 incl. foliage shadow
+  off at tier 2, extracted `doGather` (axe palm chop +2,
+  depletion hides + respawn, bush hand-gather +1/360 s,
+  berry +2) and extracted collision (alive trunk pushes the
+  player out to collR+PLAYER_R, depleted node does not
+  collide). No in-game screenshot (headless Chrome
+  policy-blocked) and boot to first frame not executed --
+  Maa's Pixel check: v111 label, palm crown tiers/drooping
+  skirt, leafy crown fullness, bush leafiness, grass/fern
+  density, smoothness in the densest forest view, chopping a
+  palm and a leafy tree, gathering a bush.
+- `BUILD_VERSION = 111` (both scripts), static labels v111,
+  texture tag `?v=111`, `version.json` = 111.
