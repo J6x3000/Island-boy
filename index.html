@@ -101,6 +101,12 @@
   .panel h2 { padding-right:46px; }
   #pausePanel .big { padding:0 46px; }
   #helpPanel p { font-size:14.5px; line-height:1.55; margin-bottom:9px; color:rgba(238,243,241,.92); }
+  #helpPanel { width:min(520px,94vw); }
+  #helpPanel h3 { font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:#8fd8c8; margin:18px 0 7px; padding-top:12px; border-top:1px solid rgba(255,255,255,.14); }
+  #helpPanel h3:first-of-type { border-top:0; padding-top:2px; margin-top:4px; }
+  #helpPanel ul { margin:0 0 4px; padding-left:20px; }
+  #helpPanel li { font-size:14.5px; line-height:1.5; margin-bottom:5px; color:rgba(238,243,241,.94); }
+  #helpPanel li b { color:#f0c67c; }
   #pausePanel { text-align:center; }
   #lookPanel { left:auto; right:14px; transform:translateY(-50%); width:min(390px,94vw); max-height:92vh; overflow-y:auto; z-index:40; scrollbar-width:thin; }
   .lookRow { margin-bottom:10px; }
@@ -261,7 +267,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v107 · loading…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v108 · loading…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -507,37 +513,157 @@
   <button class="panelX" id="helpX" aria-label="Close help">&#10005;</button>
   <h2>Island Boy</h2>
   <div class="sub">You washed up with nothing. This island is home now.</div>
-  <p><b>Co-op (up to 4 players):</b> on the title screen tap <b>HOST CO-OP</b> to get a 6-letter code, or <b>JOIN CO-OP</b> and enter a friend's code (an invite link with ?join=CODE fills it in). The host's island and base are shared; <b>every player keeps their own character and inventory</b>, and a guest's own singleplayer island is never overwritten. The world lives on the host's device — <b>if the host leaves or closes the game, co-op ends for everyone</b>. Connection is direct phone-to-phone (WebRTC, free PeerJS signalling, no account); if that fails, the co-op panel has a manual invite/answer code fallback. Some strict mobile networks block direct connections without a relay server, so a join can fail even with the right code — try Wi-Fi or the manual invite. First version limits: other players are simple avatars with name labels, animals hunt the host (they can still bite a guest standing next to them), and simultaneous building edits are last-writer-wins.</p>
-  <p><b>Move:</b> left joystick (push fully to sprint) or WASD + Shift. Drag the right side of the screen to look around. <b>View</b> (V) switches to optional first person; third person is the main view.</p>
-  <p><b>Swing:</b> face a tree, rock, hemp plant (fiber) or berry bush and tap SWING (or E). Swing at crabs, chickens, pigs and cows to hunt them — they flee when hit. Gather their meat, leather and fat with USE.</p>
-  <p><b>Wolves &amp; foxes:</b> a <b>wolf pack</b> roams the forest and highlands together — the bigger silver-maned <b>pack leader</b> is stronger than the rest. Wolves <b>hunt pigs</b>; do not stand in their way, or the pack turns on you too. Shy <b>foxes</b> flee fast and may snatch loose raw meat or berries from the ground — hit one and it drops its prize. Wolf and fox both give meat and leather.</p>
-  <p><b>Gnome raids:</b> every few days a <b>horn</b> warns you in the morning — a boat of about <b>10 gnomes</b> lands on the beach and they spend the day <b>chopping trees, smashing rocks and bushes, killing animals</b> and attacking you if you get close. Everything they gather goes in their sacks: <b>kill a gnome and its whole sack drops as loot</b>. Now and then one also drops something special — a <b>gnome hat</b> (armor +3, worn at once), a <b>gnome pickaxe (kirka)</b> or a <b>gnome axe</b>, both better than metal — but it is luck, never guaranteed. Survivors run back to the boat in the evening and sail away. Your companion helps you fight them. Watch the GNOMES row while a raid is on.</p>
-  <p><b>Use:</b> context action — gather loot, cook at a campfire, drink fresh water, or eat berries (F). Tap food in the top resource bar to eat; cooked is far better than raw.</p>
-  <p><b>Inventory:</b> you start with <b>8 hotbar slots</b> — each stack of resources, food or tools takes one slot, and gathering a new kind of item is blocked when every slot is full. Craft a <b>makeshift backpack</b> (12 fiber + 4 leather) for <b>10 extra storage slots</b>; open it with the <b>Pack</b> button (I) and tap an item then a slot to move/swap it. Only items on the <b>bottom hotbar</b> can be equipped or used quickly (food, bandage, waterskin included); the <b>top bar</b> shows totals of everything carried. Crafting can use resources from hotbar and backpack together. A primitive <b>spear</b> (4 wood + 2 stone + 2 fiber) deals 3 damage with longer reach.</p>
-  <p><b>Fresh water &amp; fishing:</b> the sea is salt water — you cannot drink it. Drink and fill a waterskin (2 leather + 2 fiber, 3 drinks) at any green <b>fresh water</b>: the <b>northeast lake</b>, <b>west pond</b>, <b>southeast pond</b>, <b>north pond</b>, or the <b>stream</b> running from the north pond into the lake. The stream bed lies below sea level and the water is deep — crossing it means wading slowly, or building a foundation bridge on stone pillars. Craft a fishing rod (4 wood + 3 fiber, hotbar when equipped), face the sea or fresh water and tap SWING to cast; when the bobber dips and splashes, tap <b>USE</b> fast to reel in a fish. Cook fish at a campfire.</p>
-  <p><b>Survive:</b> watch hunger, thirst and warmth. Nights are cold; a torch or campfire keeps you warm.</p>
-  <p><b>Weather:</b> the island cycles through <b>clear, cloudy, rain and storm</b> — grey clouds, wet dark ground, stronger wind in the trees, and in a storm occasional <b>lightning and thunder</b>. Getting rained on outdoors slowly chills you and makes you hungrier; <b>under a roof or floor indoors you stay dry</b>. A campfire in the open rain burns lower (less warmth and light, still cooks, still keeps stalkers off); under cover it burns normally.</p>
-  <p><b>Turtles &amp; rainwater:</b> <b>sea turtles</b> crawl the beaches. Hunt one for <b>raw meat and a turtle shell</b>. Craft a <b>Rainwater Collector</b> (1 shell + 6 wood + 4 fiber) and place it with the ghost like a building — the upturned shell funnel <b>fills while it rains</b> (faster in a storm, it must stand under open sky). Stand by it and press <b>USE</b> to drink or fill your waterskin (pläsku); each drink or fill lowers the water level, and rain refills it. Demolish gives half materials back.</p>
-  <p><b>Storage chests:</b> craft a <b>Small Storage Chest</b> (12 wood + 6 fiber, 12 slots, stacks of 250) or a <b>Large Storage Chest</b> (4 metal bars + 20 wood + 8 fiber, 24 slots, stacks of 500) and place it with the ghost like every other deployable — indoors on a foundation/floor works too. Stand at a chest and tap <b>USE</b> to open it: tap your hotbar/backpack items to store them (Move 1 / 10 / all), tap chest slots to take them back, or use Deposit all / Take all. Tools keep their tier (metal axe/pickaxe, waterskin charges) in the chest; worn clothes, armor, backpack and Lantern Helmet stay on you. Chest contents autosave and survive death. Seeds are ordinary inventory items too, so you can keep them in a separate chest. Give a chest a <b>name</b> in its menu (Set name) and the name is painted on a wooden sign on the chest itself, readable from front and back; it also shows in the USE prompt. A chest can be moved with its contents and name from its own menu, and demolished for half materials only once it is empty.</p>
-  <p><b>Night stalkers:</b> the day is long — <b>11 minutes of daylight, 4 minutes of night</b> (15-minute cycle) — so build your base before dark. At dusk you get a <b>30-second warning</b>, then shadow stalkers with glowing eyes hunt you: <b>2 on the first night, one more every night after</b> (3, 4, 5… up to 8) (watch the HUNTERS row). They flee at dawn. Firelight protects you — stay within about 6 m of a <b>campfire</b>, a <b>lit fireplace</b> or a <b>smelting furnace</b> — and so does a <b>house with the door closed</b>. Fight back with sword, spear or axe; your companion helps. A dead stalker drops <b>2 raw meat, 1 leather and 1 fat</b>.</p>
-  <p><b>Secret cave:</b> somewhere in the <b>rocky northwest highlands</b> a dark opening hides in a cliff face — look for bones and a faint crystal glint. Inside: a crystal-lit tunnel, <b>night stalkers</b>, and a treasure chamber guarded by the <b>Alpha Stalker</b>, an especially big shadow wolf. Just <b>walk into the mouth</b> to enter and walk back out to leave — no button needed. Bring a <b>torch</b> or a <b>Lantern Helmet</b> (2 metal bars + 2 low-grade fuel + 4 fiber) — daylight dies with depth, and the lantern leaves both hands free for a sword. Toggle it with the Lantern button or T; it burns fuel while lit and can be refilled in Craft with 1 low-grade fuel. The chest holds the <b>Ancient Greatsword</b> (8 damage, long reach) and refills every 3 days, but so does its guard. Your companion follows you in; as a dragon it waits outside.</p>
-  <p><b>Boss model:</b> Wolf by Polyfork (https://polyfork.dev/asset/wolf-base), CC BY 4.0, modified (welded, smooth normals, shadow repaint, resampled/quantized; glowing eyes and bone spine spikes added in code, scaled up as the Alpha Stalker). Smooth stylized low-poly like the other Polyfork animals, not photorealistic.</p>
-  <p><b>Mushrooms:</b> red mushroom patches grow in the grass. Swing to gather, tap the mushroom in the top resource bar to eat. Tasty and filling &mdash; but 1 in 4 is psychedelic: colours melt, the world breathes and warps, shamanic psytrance pulses for about 50 seconds — and the animals turn hostile and hunt YOU until it wears off. Your companion transforms too: dog or cat becomes a <b>huge dragon</b> for the whole trip, walking on the ground beside you and breathing <b>rainbows instead of fire</b> at anything that attacks you (or that you attack). Same name, same hunger — and when the colours settle, your dog or cat is back.</p>
-  <p><b>Sound:</b> chop, footsteps and other effects toggle with the Sound button. <b>Music</b> toggles the background ambience (birds, crickets, waves, campfire, furnace); it switches off automatically during a mushroom trip so only the psytrance and deep breathing play, and the picture swells with each breath. Rain and wind follow the <b>Music</b> ambience toggle (and mute during a trip); <b>thunder</b> is an effect, so it plays whenever Sound is on.</p>
-  <p><b>Sound credits:</b> effects and ambience are clean Freesound recordings (CC0) by super8ude, birdswkaren, NoisyRedFox, ecfike, ahriik, nonamethefish, RyanKingArt, HighPeakEmma, BlondPanda, Ali_6868, Luthien22, FaKexxChaos, Benthran, OwlStorm, iwanPlays, GemstoneProductions99, Montacue, j1987, onehugeeye, Artmasterrich, MBPL, JarredGibb, TheKingOfGeeks360 and KL_Falcon, el_boss, BranndyBottle, loganzsound (anvil clangs) and myLoop (furnace fire). Full list with links in docs/sound-credits.md. Ground, bark, rock and plank photo textures are Poly Haven CC0 (Rob Tuytel, Charlotte Baglioni, Dimitrios Savva/Rico Cilliers); cow/crab models are Quaternius CC0; pig/chicken by Polyfork (https://polyfork.dev/asset/pig-base, https://polyfork.dev/asset/chicken-base), CC BY 4.0, modified. See docs/asset-credits.md.</p>
-  <p><b>Metal:</b> rusty <b>metal ore</b> rocks dot the island, but an axe just bounces off — craft a <b>stone pickaxe (kirka)</b> first (3 stone + 2 wood + 1 fiber, hotbar when equipped) and mine ore with it. Render <b>low-grade fuel</b> from animal fat + fiber, build a <b>furnace</b> (15 stone + 6 wood + 2 fuel) and smelt <b>2 ore + 3 wood into 1 metal bar</b> in 20 seconds — tap USE at the furnace or use the Craft menu to queue more bars. Place a <b>workbench</b> on a foundation and an <b>anvil</b> (5 bars) beside it, then forge a <b>metal axe</b>, <b>metal pickaxe</b> and <b>metal sword</b> (equip it from the hotbar). Tools switch by themselves: sword for animals, axe for wood, pickaxe for stone and ore.</p>
-  <p><b>Armor:</b> your fiber clothes protect you too — <b>shirt +2, pants +2, hat +1</b>, so the full fiber outfit is <b>armor 5</b>. Armor sets give <b>fiber armor 5</b> (20 fiber), <b>leather armor 12</b> (8 leather + 6 fiber) or <b>metal armor 20</b> (8 metal bars + 4 leather at a workbench + anvil); the HUD shows whichever is higher, so clothes and a set do not stack. Each armor point cuts <b>attack</b> damage by 2% (armor 5 = -10%, leather -24%, metal -40%). Armor does not protect against hunger, thirst, cold or falls, and stays on you when you die, like your clothes.</p>
-  <p><b>Healing:</b> food only heals a little, and you cannot eat on a full stomach. Craft <b>bandages</b> from <b>3 fiber</b> and tap the Bandage in your hotbar (it must be on the hotbar to use) to restore <b>+25 health</b> over a few seconds — hunger does not matter. A bandage is never wasted at full health.</p>
-  <p><b>Furniture:</b> in Craft &rarr; Home &amp; Storage (or Build) you can ghost-place a <b>Table</b> (8 wood + 2 fiber), <b>Chair</b> (5 wood + 2 fiber), <b>Rug</b> (8 fiber, furniture can stand on it), <b>Fireplace</b> (18 stone + 6 wood + 2 fuel) and <b>Armchair</b> (10 wood + 6 fiber + 2 leather) — arrows, Rotate, Level and Place like every deployable, indoors or outdoors. Stand at a chair or armchair and tap <b>USE</b> to <b>sit and rest</b>: health recovers faster and hunger drains slower (armchair rests best); USE, jump or moving stands you up. A fireplace burns for about 10 minutes when built; tap <b>USE</b> at it to add wood (+3 minutes each). While lit it gives light and warmth, <b>keeps night stalkers off</b> like a campfire, and you can <b>cook meat, fish and crops</b> at it. Furniture demolishes from the placement bar (Are you sure?) for half materials back.</p>
-  <p><b>Farming:</b> gather berry bushes, hemp and mushroom patches and you may find <b>potato, carrot or pumpkin seeds</b> in nature. Build a <b>Small Garden Plot</b> (4 wood + 2 fiber, 1 plant) or <b>Large Garden Plot</b> (10 wood + 4 fiber, 4 plants) from Craft or Build — same ghost, arrows, Rotate and Place, on open soil outdoors. <b>USE</b> at a plot to plant seeds, water it and harvest. Rain waters open plots by itself; by hand, watering uses a waterskin charge, rainwater from a collector, or fresh water nearby. Wet soil grows fast, dry soil slowly — carrot about 3 minutes, potato 4, pumpkin 6 when kept wet. Seeds are <b>inventory items</b> (hotbar/backpack stacks, top-bar counts) and can be stored in a chest like anything else — take them out to plant. Harvest gives the crop <b>plus new seeds</b>, so the garden sustains itself. Eat potato, carrot and pumpkin raw from your hotbar, or cook them at a campfire for much more hunger. An empty plot demolishes for half materials back; harvest first if something is growing.</p>
-  <p><b>Companion:</b> your dog or cat follows you around the island. Feed it <b>raw meat</b> (chicken, pig or cow) with <b>USE</b> when it is close — watch its pink hunger bar under ARMOR. It fights beside you: when you attack an animal, or one attacks you, your companion rushes in to bite or scratch the same target. It has no health of its own and cannot be killed separately — it only falls when you die, and revives beside you when you respawn. A hungry pet slows down and sits. Build it a <b>dog house / cat house</b> (12 wood + 6 fiber + 2 leather, Craft or Build menu) with the same ghost preview as other buildings — arrow pad nudges it in 0.5 m steps, Rotate turns the doorway, Level +/- aims at another floor, Place confirms and Cancel leaves an existing house untouched. It can stand outdoors, on a foundation, or on an upper floor indoors, and your companion returns there to sleep at night. Choosing it again moves it for the same cost; Demolish removes it for half the materials back. Change species, breed, name, coat and size any time from the pause menu (Character). During a psychedelic mushroom trip it walks beside you on the ground as a big rainbow-breathing dragon (wings folded, only an occasional stretch; indoors it waits outside) and cannot be fed until it turns back.</p>
-  <p><b>Wolf &amp; fox models:</b> Wolf by Polyfork (https://polyfork.dev/asset/wolf-base) and Fox by Polyfork (https://polyfork.dev/asset/fox-base), CC BY 4.0, modified (welded, smooth normals, keyframe resample, attribute quantization; the pack leader's silver mane and amber eyes are added in code). Smooth stylized low-poly like the other Polyfork animals, not photorealistic.</p>
-  <p><b>Turtle model:</b> Sea turtle by Polyfork (https://polyfork.dev/asset/sea-turtle-base), CC BY 4.0, modified (welded, smooth normals, keyframe resample, attribute quantization, hips grounded for the beach crawl).</p>
-  <p><b>Pet models:</b> Dog by Polyfork (https://polyfork.dev/asset/dog-base) and Cat by Polyfork (https://polyfork.dev/asset/cat-option-b-base), CC BY 4.0, modified (welded, smooth normals, keyframe resample, attribute quantization); breed coats are painted onto the model surface in code.</p>
-  <p><b>Dragon model:</b> Red fire dragon by Polyfork (https://polyfork.dev/asset/red-fire-dragon-base), CC BY 4.0, modified (welded, smooth normals, keyframe resample, attribute quantization, Walk clip pruned; occasional wing stretch and rainbow breath are in code). Scaled to about 9 m nose-to-tail and 7 m tall, wings folded while it walks.</p>
-  <p><b>Craft &amp; build:</b> the Craft menu is grouped into <b>categories</b> (Tools, Stations &amp; Metal, Light &amp; Fire, Food &amp; Water, Clothes/Armor/Healing, Home &amp; Storage, Farming) — tap a category and its recipes drop down. Stone axe, torch, Lantern Helmet (2 metal bars + 2 low-grade fuel + 4 fiber; hands-free light, refill with 1 fuel), campfire, fiber clothing (shirt +2 armor, pants +2, hat +1 — each piece also keeps you warmer at night), and a sleeping bag or bed to set your respawn point. Starting a new game opens character customization automatically; change your look later from the pause menu (Character). Your island autosaves as you play.</p>
-  <p><b>Building:</b> Build menu (B) — foundation, wall, window wall, door, floor, stairs and roof, up to <b>10 storeys</b> tall. A ghost preview shows where the piece goes (green = can place); press <b>Place</b> to confirm. The arrow pad nudges the ghost one grid step in the screen direction of the arrow, whatever way the camera faces (hold to repeat slowly), Rotate turns walls/stairs and the pet house, Level +/- aims at higher storeys, and you keep moving, turning and sprinting normally while building. Walls stand on foundation/floor edges, a floor or roof needs just one wall below (triangle-edge walls count too), and adjacent roofs join into one unified roof. On a steep bank, across the stream, on a pond edge or over the shore a foundation stands on open <b>stone pillars</b> down to the ground or riverbed, so the river keeps flowing underneath — you can wade between the pillars, and the deck stays level with its neighbours. Stairs climb through a <b>stair opening</b> that automatically appears in the floor or roof above them (and closes again if you demolish the stairs). Doors open/close with USE — a closed door keeps animals, even trip-hostile ones, outside. Demolish lives in the <b>placement bar</b>: while any ghost is up, tap the red <b>Demolish</b> button, face the piece or item, tap Demolish and confirm <b>Are you sure?</b> — it refunds half the materials but refuses to remove pieces that hold others up, a smelting furnace, a non-empty chest or a planted plot. Inside a house the third-person camera pulls in close, and any wall, floor or roof that would block your view of yourself fades out until it no longer does. <b>Every placeable item</b> — campfire, furnace, workbench, anvil, bed, sleeping bag, pet house, rainwater collector, chest, garden plot and furniture — is placed the same way: a green/red ghost with the reason on the build bar, arrow pad nudges in 0.5 m steps, Rotate turns it, Level +/- aims at another floor, Place confirms (cost is charged only then) and Cancel charges nothing. A workbench must stand wholly on a foundation or floor. Choosing bed, sleeping bag or pet house again moves it. <b>Triangles (Rust-style):</b> Triangle Foundation / Floor / Roof are equilateral with the same 3 m side as a square — aim the ghost at any slab edge and it snaps on flush, and a square slab aimed at a triangle side snaps onto it too, so you can grow a honeycomb ring around your base as an extra protection layer. Rotate prefers an apex direction, arrows move the aim. <b>Walls, window walls and doors also snap onto the free edges of triangle foundations/floors</b> (Rotate chooses which side, arrows move the aim, Level stacks them on the wall below), so a base can be designed around triangles and honeycomb rings — a closed triangle house with a roof and closed door shelters you like a square one. <b>Fence and Gate</b> use the same ghost: fence stands on bare ground or a foundation/floor edge, the gate opens/closes with USE. Gnomes now also attack your base — fence, gate, doors, windows and walls have health and break if left undefended, so a fence + honeycomb ring buys you time.</p>
-  <p><b>Death &amp; respawn:</b> if your health hits zero you die — there is no auto-respawn. Choose where to wake: your bed (10 s, keep items), your sleeping bag (30 s, keep items), or the beach (20 s, but everything you carried stays on your corpse where you fell — walk back and loot it with USE). Your look, worn clothes and armor stay with you either way.</p>
+  <h3>Start here — your first tools</h3>
+  <ul>
+    <li><b>Bare hands cannot chop trees or break rocks.</b></li>
+    <li>Pick up <b>sticks</b> on the ground and <b>driftwood</b> on the beach for wood.</li>
+    <li>Pick up <b>small stones</b> on the ground for stone.</li>
+    <li>Gather <b>hemp</b> by hand for fiber.</li>
+    <li>Craft a <b>Stone Axe</b> (3 stone + 2 wood + 1 fiber) to chop trees.</li>
+    <li>Craft a <b>Stone Pickaxe / kirka</b> (3 stone + 2 wood + 1 fiber) to mine rocks and ore.</li>
+    <li>Berries, hemp and mushrooms can always be gathered by hand.</li>
+  </ul>
+  <h3>Controls</h3>
+  <ul>
+    <li><b>Move:</b> left joystick (push fully to sprint) or WASD + Shift.</li>
+    <li><b>Look:</b> drag the right side of the screen.</li>
+    <li><b>SWING</b> (E): gather, chop, mine or fight what you face.</li>
+    <li><b>USE</b> (F): loot, cook, drink, open doors and chests, sit, feed your pet.</li>
+    <li><b>View</b> (V): optional first person. Third person is the main view.</li>
+    <li>Tools switch by themselves: axe for wood, kirka for stone/ore, sword or spear for animals.</li>
+  </ul>
+  <h3>Inventory &amp; crafting</h3>
+  <ul>
+    <li>You start with <b>8 hotbar slots</b>. Each stack or tool takes one slot.</li>
+    <li>The <b>top bar</b> shows totals. Tap food there to eat.</li>
+    <li>Only hotbar items can be equipped or used quickly.</li>
+    <li>A <b>makeshift backpack</b> (12 fiber + 4 leather) adds 10 slots. Open it with <b>Pack</b> (I).</li>
+    <li>Crafting can spend from hotbar and backpack together.</li>
+    <li>Craft is grouped in categories — tap one to drop its recipes down.</li>
+    <li>A <b>spear</b> (4 wood + 2 stone + 2 fiber) deals 3 damage with long reach.</li>
+  </ul>
+  <h3>Survive — food, water, weather</h3>
+  <ul>
+    <li>Watch <b>health, hunger, thirst and warmth</b>. Nights are cold.</li>
+    <li>Cooked food is far better than raw. Cook at a campfire or fireplace.</li>
+    <li>The sea is salt water — you cannot drink it.</li>
+    <li>Drink and fill a <b>waterskin</b> (2 leather + 2 fiber) at lakes, ponds and streams.</li>
+    <li>The stream is deep: wade slowly, or bridge it with pillar foundations.</li>
+    <li><b>Fishing:</b> craft a rod (4 wood + 3 fiber), face water, SWING to cast, USE fast when the bobber dips.</li>
+    <li>Weather cycles <b>clear, cloudy, rain and storm</b>, with lightning and thunder.</li>
+    <li>Rain outdoors chills you. Under a roof or floor you stay dry.</li>
+    <li>An open campfire burns lower in rain, but still cooks and keeps stalkers off.</li>
+    <li><b>Bandages</b> (3 fiber) restore +25 health, even on a full stomach.</li>
+  </ul>
+  <h3>Animals &amp; dangers</h3>
+  <ul>
+    <li>Hunt crabs, chickens, pigs, cows and beach turtles. Loot with USE.</li>
+    <li>Turtles drop a <b>shell</b>: craft a <b>Rainwater Collector</b> (1 shell + 6 wood + 4 fiber).</li>
+    <li>The collector fills in open-sky rain. USE to drink or fill your waterskin.</li>
+    <li>A <b>wolf pack</b> hunts pigs. The bigger silver-maned leader is stronger.</li>
+    <li>Do not stand in the wolves' way, or the pack turns on you.</li>
+    <li>Shy <b>foxes</b> flee and may snatch loose raw meat or berries.</li>
+    <li>Day is <b>11 minutes</b>, night <b>4 minutes</b>. Build before dark.</li>
+    <li><b>Night stalkers:</b> 2 on night one, one more each night, up to 8.</li>
+    <li>Firelight or a house with the door closed keeps stalkers away.</li>
+    <li>Dead stalkers drop 2 raw meat, 1 leather and 1 fat.</li>
+    <li><b>Gnome raids:</b> a horn warns you, then about 10 gnomes land by boat.</li>
+    <li>They break nature, kill animals, attack you and smash base pieces.</li>
+    <li>Kill a gnome to loot its whole sack. Hat, kirka and axe drops are random luck.</li>
+    <li>Survivors sail away in the evening.</li>
+    <li>Red <b>mushrooms</b> fill you up, but 1 in 4 starts a psychedelic trip.</li>
+    <li>During a trip animals hunt you, and your pet becomes a huge rainbow-breathing dragon.</li>
+  </ul>
+  <h3>Armor &amp; healing</h3>
+  <ul>
+    <li>Fiber clothes protect you: shirt +2, pants +2, hat +1 — full outfit <b>armor 5</b>.</li>
+    <li>Armor sets: fiber 5, leather 12, metal 20. Clothes and a set do not stack; higher wins.</li>
+    <li>Each armor point cuts attack damage by 2%.</li>
+    <li>Armor does not stop hunger, thirst, cold or falls.</li>
+  </ul>
+  <h3>Building &amp; home</h3>
+  <ul>
+    <li>Build (B): foundation, wall, window wall, door, floor, stairs, roof — up to <b>10 storeys</b>.</li>
+    <li>A <b>ghost</b> shows placement: green can place, red shows the reason.</li>
+    <li>Arrow pad nudges in the screen direction. Rotate turns. Level +/- aims higher.</li>
+    <li>You keep moving and sprinting normally while building.</li>
+    <li>A floor or roof needs just <b>one wall below</b>. Adjacent roofs join into one.</li>
+    <li>Foundations over banks, streams and shore stand on open <b>stone pillars</b>.</li>
+    <li>Stairs open a hatch in the floor or roof above them.</li>
+    <li>Doors and gates open/close with USE. Closed doors keep animals out.</li>
+    <li><b>Triangles</b> join squares on every side for a Rust-style honeycomb ring.</li>
+    <li>Walls, windows and doors also stand on triangle free edges.</li>
+    <li><b>Fence and Gate</b> use the same ghost placement.</li>
+    <li>Every placeable uses the ghost: campfire, furnace, workbench, anvil, bed, bag, pet house, collector, chest, plot, furniture.</li>
+    <li>Cost is charged only on <b>Place</b>. Cancel charges nothing.</li>
+    <li>A workbench must stand wholly on a foundation or floor.</li>
+    <li><b>Demolish</b> is in the placement bar. It asks <b>Are you sure?</b> and refunds half.</li>
+    <li>Demolish refuses load-bearing pieces, a smelting furnace, a full chest and a planted plot.</li>
+    <li>Indoors the camera pulls in; blocking walls and roofs fade out.</li>
+  </ul>
+  <h3>Furniture, storage &amp; farming</h3>
+  <ul>
+    <li>Table, chair, rug, fireplace and armchair ghost-place like everything else.</li>
+    <li>USE a chair or armchair to <b>sit and rest</b>: health recovers, hunger slows.</li>
+    <li>A lit <b>fireplace</b> warms, cooks and keeps stalkers off. USE adds wood.</li>
+    <li><b>Small chest:</b> 12 wood + 6 fiber, 12 slots. <b>Large chest:</b> 4 metal bars + 20 wood + 8 fiber, 24 slots.</li>
+    <li>USE a chest to store or take items (Move 1 / 10 / all, Deposit all / Take all).</li>
+    <li>Tools keep their tier in a chest. Name a chest and the name shows on its sign.</li>
+    <li>Find <b>potato, carrot and pumpkin seeds</b> gathering bushes, hemp and mushrooms.</li>
+    <li>Small plot (4 wood + 2 fiber) grows 1 plant; large plot (10 wood + 4 fiber) grows 4.</li>
+    <li>Rain waters open plots. Water by hand with waterskin, collector or fresh water.</li>
+    <li>Harvest gives the crop plus new seeds. Eat raw or cook at a fire.</li>
+  </ul>
+  <h3>Companion</h3>
+  <ul>
+    <li>Your dog or cat follows you and fights beside you.</li>
+    <li>Feed it <b>raw meat</b> with USE. Watch its pink hunger bar.</li>
+    <li>It has no health of its own. It only falls when you die, and revives with you.</li>
+    <li>Build a <b>dog house / cat house</b> (12 wood + 6 fiber + 2 leather) with the ghost.</li>
+    <li>Change species, breed, name, coat and size in pause &rarr; Character.</li>
+  </ul>
+  <h3>Metal &amp; the secret cave</h3>
+  <ul>
+    <li>Metal ore needs a <b>kirka</b>. An axe just bounces off.</li>
+    <li>Make <b>low-grade fuel</b> from animal fat + fiber.</li>
+    <li>Build a <b>furnace</b> (15 stone + 6 wood + 2 fuel).</li>
+    <li>Smelt <b>2 ore + 3 wood &rarr; 1 metal bar</b> in 20 seconds.</li>
+    <li>Place a workbench on a foundation and an anvil (5 bars) beside it.</li>
+    <li>Forge metal axe, metal pickaxe and metal sword there.</li>
+    <li>A hidden cave waits in the <b>rocky northwest highlands</b> — look for bones and crystal glint.</li>
+    <li>Walk into the mouth to enter. Walk back out to leave.</li>
+    <li>Bring a torch or <b>Lantern Helmet</b> (2 metal bars + 2 fuel + 4 fiber, hands free).</li>
+    <li>The <b>Alpha Stalker</b> guards the Ancient Greatsword. The chest refills every 3 days — so does its guard.</li>
+  </ul>
+  <h3>Death &amp; respawn</h3>
+  <ul>
+    <li>There is no auto-respawn. Choose where to wake.</li>
+    <li>Bed: 10 s, keep items. Sleeping bag: 30 s, keep items.</li>
+    <li>Beach: 20 s, but your items stay on your corpse. Loot it with USE.</li>
+    <li>Look, worn clothes and armor stay with you.</li>
+    <li>Your island autosaves as you play.</li>
+  </ul>
+  <h3>Co-op (up to 4 players)</h3>
+  <ul>
+    <li>Title screen: <b>HOST CO-OP</b> for a 6-letter code, or <b>JOIN CO-OP</b> with a friend's code.</li>
+    <li>The host island and base are shared.</li>
+    <li>Every player keeps their own character and inventory.</li>
+    <li>A guest's own singleplayer island is never overwritten.</li>
+    <li>The world lives on the host device. If the host leaves, co-op ends.</li>
+    <li>Direct phone-to-phone connection; a manual invite/answer fallback is in the panel.</li>
+    <li>Some strict mobile networks block direct joins. Try Wi-Fi or the manual invite.</li>
+    <li>Other players are simple name-label avatars. Simultaneous edits are last-writer-wins.</li>
+  </ul>
+  <h3>Sound &amp; credits</h3>
+  <ul>
+    <li><b>Sound</b> toggles effects. <b>Music</b> toggles ambience (birds, crickets, waves, rain).</li>
+    <li>Ambience mutes during a mushroom trip; psytrance and breathing play instead.</li>
+    <li>Effects and ambience are clean Freesound CC0 recordings; full list in docs/sound-credits.md.</li>
+    <li>Ground, bark, rock and plank photo textures are Poly Haven CC0.</li>
+    <li>Cow and crab models are Quaternius CC0.</li>
+    <li>Pig, chicken, dog, cat, turtle, dragon, wolf and fox by Polyfork (polyfork.dev), CC BY 4.0, modified — smooth stylized low-poly, not photorealistic.</li>
+    <li>See docs/asset-credits.md for full model credits.</li>
+  </ul>
   <p id="glbDiag"><b>Character:</b> loading…</p>
   <button class="closeBtn" id="helpClose">Close</button>
 </div>
@@ -612,7 +738,7 @@
     <div id="bootTrack"><div id="bootBar"></div></div>
     <button id="bootRetry" type="button">RELOAD GAME</button>
   </div>
-  <div class="ver" id="titleVer">v107 · loading…</div>
+  <div class="ver" id="titleVer">v108 · loading…</div>
 </div>
 
 <div id="coopPill"></div>
@@ -651,7 +777,7 @@
 
 <script>
 (function () {
-  var BUILD_VERSION = 107;
+  var BUILD_VERSION = 108;
   window.__IB_BUILD_VERSION = BUILD_VERSION;
   var startedAt = Date.now(), ready = false, failed = false;
   ['verLabel', 'titleVer'].forEach(function (id) {
@@ -736,10 +862,10 @@
   show('Loading island…', 6);
 })();
 </script>
-<script src="assets-textures.js?v=107" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
+<script src="assets-textures.js?v=108" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
 <script type="module" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load game engine')">
 import * as THREE from 'three';
-const BUILD_VERSION = 107;
+const BUILD_VERSION = 108;
 const bootStage = (text, pct) => { try { window.__ibBoot && window.__ibBoot.stage(text, pct); } catch (e) {} };
 const bootYield = async (text, pct) => {
   bootStage(text, pct);
@@ -2955,6 +3081,115 @@ const cloudMats = [];
     d.updateMatrix(); im.setMatrixAt(i, d.matrix);
   });
   im.renderOrder = 1; scene.add(im);
+}
+
+
+// ---------- v108 ground pickups: sticks, small stones, driftwood ----------
+// First tools without bare-hand tree/rock breaking. Own seeded RNG so
+// existing world generation and node order stay byte-identical; new
+// nodes append after every old node, so co-op node indices for old
+// nodes do not shift and both v108 peers generate the same pickups.
+{
+  let pseed = 987654321;
+  const prnd = () => { pseed = (pseed * 16807) % 2147483647; return (pseed - 1) / 2147483646; };
+  const prr = (a, b) => a + prnd() * (b - a);
+  const clearOfNodes = (x, z, d) => nodes.every(n => (n.x - x) ** 2 + (n.z - z) ** 2 > d * d);
+  const pickupSpot = (minH, maxH, minR, maxR) => {
+    for (let tries = 0; tries < 160; tries++) {
+      const a = prnd() * Math.PI * 2, r = minR + Math.sqrt(prnd()) * (maxR - minR);
+      const x = Math.cos(a) * r, z = Math.sin(a) * r, h = terrainH(x, z);
+      if (h < minH || h > maxH) continue;
+      if (freshNorm(x, z) < 1.12 || streamInfo(x, z).d < 1.8) continue;
+      if (!clearOfNodes(x, z, 1.6)) continue;
+      return { x, z, h };
+    }
+    return null;
+  };
+  // guaranteed first-tool pickups near the south-beach spawn
+  let spawn = { x: 0, z: 34, h: terrainH(0, 34) };
+  for (let r = 46; r > 30; r -= 0.5) {
+    const x = Math.sin(0.5) * r * 0.35, z = r * 0.94, h = terrainH(x, z);
+    if (h > 0.25 && h < 1.1) { spawn = { x, z, h }; break; }
+  }
+  const nearSpawn = (dx, dz, minH, maxH) => {
+    for (const [ox, oz] of [[dx, dz], [-dx, dz], [dx, -dz], [-dx, -dz], [dz, dx], [-dz, dx]]) {
+      const x = spawn.x + ox, z = spawn.z + oz, h = terrainH(x, z);
+      if (h >= minH && h <= maxH && freshNorm(x, z) > 1.05 && clearOfNodes(x, z, 1.2))
+        return { x, z, h };
+    }
+    return null;
+  };
+  const STICKS = 70, PEBBLES = 60, DRIFT = 28;
+  const stickGeo = new THREE.CylinderGeometry(0.022, 0.038, 1.15, 6);
+  stickGeo.rotateZ(Math.PI / 2);
+  const stickIM = makeIM(stickGeo, MAT.trunk, STICKS * 3, false);
+  const pebbleIM = makeIM(rockGeo(29, 1), MAT.rock, PEBBLES * 4, false);
+  const driftGeo = new THREE.CylinderGeometry(0.085, 0.14, 2.3, 8, 3);
+  driftGeo.rotateZ(Math.PI / 2);
+  const driftIM = makeIM(driftGeo, MAT.palmTrunk, DRIFT * 2, false);
+  const driftStubGeo = new THREE.CylinderGeometry(0.03, 0.055, 0.55, 6);
+  const driftStubIM = makeIM(driftStubGeo, MAT.palmTrunk, DRIFT, false);
+  const pale = new THREE.Color();
+  let placedSticks = 0, placedPebbles = 0, placedDrift = 0;
+  for (let i = 0; i < STICKS; i++) {
+    const s = (i < 4 && nearSpawn(2.2 + i * 1.7, -1.5 - i, 0.3, 2.6)) || pickupSpot(0.45, 6.5, 4, 76);
+    if (!s) continue;
+    const node = { type: 'wood', pickup: 'sticks', name: 'Sticks', x: s.x, z: s.z, y: s.h,
+      hp: 1, maxHp: 1, alive: true, respawnT: 0, respawnSec: 90, parts: [], shake: 0, gain: 2 };
+    for (let k = 0; k < 3; k++) {
+      const a = prr(0, Math.PI * 2), d = k === 0 ? 0 : prr(0.12, 0.34);
+      const px = s.x + Math.cos(a) * d, pz = s.z + Math.sin(a) * d;
+      addPart(node, stickIM, placedSticks * 3 + k,
+        new THREE.Vector3(px, terrainH(px, pz) + 0.045 + k * 0.018, pz),
+        quatFromEuler(prr(-0.06, 0.06), prr(0, Math.PI * 2), prr(-0.06, 0.06)),
+        new THREE.Vector3(prr(0.75, 1.15), 1, 1));
+    }
+    nodes.push(node); placedSticks++;
+  }
+  for (let i = 0; i < PEBBLES; i++) {
+    const s = (i < 4 && nearSpawn(-2.4 - i * 1.6, -2 - i * 0.8, 0.3, 2.8)) || pickupSpot(0.35, 7.5, 4, 76);
+    if (!s) continue;
+    const node = { type: 'stone', pickup: 'pebbles', name: 'Small stones', x: s.x, z: s.z, y: s.h,
+      hp: 1, maxHp: 1, alive: true, respawnT: 0, respawnSec: 90, parts: [], shake: 0, gain: 2 };
+    for (let k = 0; k < 4; k++) {
+      const a = prr(0, Math.PI * 2), d = k === 0 ? 0 : prr(0.1, 0.3);
+      const px = s.x + Math.cos(a) * d, pz = s.z + Math.sin(a) * d, sc = prr(0.11, 0.2);
+      addPart(node, pebbleIM, placedPebbles * 4 + k,
+        new THREE.Vector3(px, terrainH(px, pz) + sc * 0.45, pz),
+        quatFromEuler(prr(0, 3), prr(0, 3), prr(0, 3)),
+        new THREE.Vector3(sc, sc * 0.72, sc));
+    }
+    nodes.push(node); placedPebbles++;
+  }
+  for (let i = 0; i < DRIFT; i++) {
+    const s = (i < 3 && nearSpawn(3 + i * 2.4, 1.2 + i * 0.7, 0.12, 1.15)) || pickupSpot(0.12, 1.15, 18, 80);
+    if (!s) continue;
+    const node = { type: 'wood', pickup: 'driftwood', name: 'Driftwood', x: s.x, z: s.z, y: s.h,
+      hp: 1, maxHp: 1, alive: true, respawnT: 0, respawnSec: 120, parts: [], shake: 0, gain: 3 };
+    const yaw = prr(0, Math.PI * 2);
+    for (let k = 0; k < 2; k++) {
+      const px = s.x + Math.cos(yaw + Math.PI / 2) * k * 0.24, pz = s.z + Math.sin(yaw + Math.PI / 2) * k * 0.24;
+      addPart(node, driftIM, placedDrift * 2 + k,
+        new THREE.Vector3(px, terrainH(px, pz) + 0.1 + k * 0.05, pz),
+        quatFromEuler(prr(-0.04, 0.04), yaw + prr(-0.14, 0.14), prr(-0.04, 0.04)),
+        new THREE.Vector3(prr(0.8, 1.1) - k * 0.18, 1, 1));
+      pale.setRGB(1.35, 1.28, 1.12); // sun-bleached against palm bark
+      driftIM.setColorAt(placedDrift * 2 + k, pale);
+    }
+    addPart(node, driftStubIM, placedDrift,
+      new THREE.Vector3(s.x + Math.cos(yaw) * 0.5, s.h + 0.28, s.z - Math.sin(yaw) * 0.5),
+      quatFromEuler(prr(0.5, 0.85), yaw, prr(-0.3, 0.3)), new THREE.Vector3(1, 1, 1));
+    pale.setRGB(1.3, 1.22, 1.08);
+    driftStubIM.setColorAt(placedDrift, pale);
+    nodes.push(node); placedDrift++;
+  }
+  stickIM.count = placedSticks * 3; pebbleIM.count = placedPebbles * 4;
+  driftIM.count = placedDrift * 2; driftStubIM.count = placedDrift;
+  for (const im of [stickIM, pebbleIM, driftIM, driftStubIM]) {
+    im.instanceMatrix.needsUpdate = true;
+    if (im.instanceColor) im.instanceColor.needsUpdate = true;
+  }
+  window.__pickupCounts = { sticks: placedSticks, pebbles: placedPebbles, driftwood: placedDrift };
 }
 
 await bootYield('Preparing survivor…', 56);
@@ -11365,6 +11600,26 @@ function doGather() {
   const node = nearNode;
   gatherAnim = 1;
   playGlbAction(['wood', 'stone', 'ore'].includes(node.type) ? 'chop' : 'pick');
+  // v108: bare hands cannot break trees/rocks -- axe for trees,
+  // kirka for rocks. Ground pickups and soft gathering stay by hand.
+  if (!node.pickup && node.type === 'wood' &&
+      !(state.slot === 1 && (state.axe || state.metalAxe || state.gnomeAxe)) &&
+      !((state.axe || state.metalAxe || state.gnomeAxe) && inHotbar('axe'))) {
+    gatherCd = 0.5; node.shake = 0.6;
+    toast((state.axe || state.metalAxe || state.gnomeAxe)
+      ? 'Put your axe on the hotbar to chop trees'
+      : 'You need an axe to chop trees — gather sticks or driftwood + small stones, then craft one');
+    return;
+  }
+  if (!node.pickup && node.type === 'stone' &&
+      !(state.slot === 10 && state.pickaxe) &&
+      !(state.pickaxe && inHotbar('pickaxe'))) {
+    gatherCd = 0.5; node.shake = 0.6;
+    toast(state.pickaxe
+      ? 'Put your pickaxe (kirka) on the hotbar to mine rocks'
+      : 'You need a pickaxe (kirka) to break rocks — gather small stones + sticks, then craft one');
+    return;
+  }
   // metal ore: an axe (or bare hands) just bounces off — kirka required
   if (node.type === 'ore' && !state.pickaxe) {
     gatherCd = 0.5; node.shake = 0.6;
@@ -11374,22 +11629,24 @@ function doGather() {
   }
   if (!canGainItem(node.type)) { gatherCd = 0.5; fullToast(node.type); return; }
   // context tool: pickaxe for stone/ore, best axe for wood (hotbar only)
-  if ((node.type === 'stone' || node.type === 'ore') && state.pickaxe && inHotbar('pickaxe') && state.slot !== 10) {
+  if (!node.pickup && (node.type === 'stone' || node.type === 'ore') && state.pickaxe && inHotbar('pickaxe') && state.slot !== 10) {
     equipItem('pickaxe');
-  } else if (node.type === 'wood' && (state.axe || state.metalAxe || state.gnomeAxe) && inHotbar('axe') && state.slot !== 1 && state.slot !== 2) {
+  } else if (!node.pickup && node.type === 'wood' && (state.axe || state.metalAxe || state.gnomeAxe) && inHotbar('axe') && state.slot !== 1 && state.slot !== 2) {
     equipItem('axe');
   }
   const metalTool = (node.type === 'wood' && (state.metalAxe || state.gnomeAxe) && state.slot === 1) ||
     ((node.type === 'stone' || node.type === 'ore') && state.pickaxe >= 2 && state.slot === 10);
   gatherCd = metalTool ? 0.3 : 0.42;
-  if (node.type === 'wood') SFX.chop(node.x, node.z);
+  if (node.pickup) SFX.rustle(node.x, node.z);
+  else if (node.type === 'wood') SFX.chop(node.x, node.z);
   else if (node.type === 'stone' || node.type === 'ore') {
     SFX.mine(node.x, node.z);
     if (node.type === 'ore') SFX.clang(node.x, node.z);
   }
   else SFX.rustle(node.x, node.z);
-  let dmg = 1, gain = 1;
-  if (node.type === 'wood') {
+  let dmg = 1, gain = node.gain || 1; // v108 pickups: sticks/pebbles +2, driftwood +3
+  if (node.pickup) { /* hand pickup: gain already set */ }
+  else if (node.type === 'wood') {
     if (state.gnomeAxe && state.slot === 1) { dmg = 4; gain = 4; } // v102 gnome axe
     else if (state.metalAxe && state.slot === 1) { dmg = 3; gain = 3; }
     else if (state.axe && state.slot === 1) { dmg = 2; gain = 2; }
@@ -11408,7 +11665,7 @@ function doGather() {
   node.hp -= dmg; node.shake = 1;
   if (window.__coopGuest) coopGuestGatherNode(node, dmg); // v107 host owns nodes
   addItem(node.type, gain);
-  burst(node.x, node.y + 1.1, node.z, YIELD[node.type][1], 13, 2.0);
+  burst(node.x, node.y + (node.pickup ? 0.35 : 1.1), node.z, YIELD[node.type][1], 13, 2.0);
   let seedMsg = '';
   if (node.hp <= 0 && (node.type === 'berry' || node.type === 'fiber' || node.type === 'mushroom')) {
     // v99: first seeds come from gathering in nature
@@ -11429,8 +11686,8 @@ function doGather() {
   if (node.hp <= 0) {
     node.alive = false; node.respawnT = node.respawnSec || (node.type === 'mushroom' ? 200 : 130 + Math.random() * 70);
     setNodeVisible(node, false);
-    if (node.type === 'wood') SFX.treeFall(node.x, node.z);
-    burst(node.x, node.y + 0.8, node.z, YIELD[node.type][1], 26, 3.0);
+    if (node.type === 'wood' && !node.pickup) SFX.treeFall(node.x, node.z);
+    burst(node.x, node.y + (node.pickup ? 0.3 : 0.8), node.z, YIELD[node.type][1], 26, 3.0);
   }
   refreshHUD(node.type); save();
 }
@@ -11439,7 +11696,7 @@ function findNearNode() {
   for (const n of nodes) {
     if (!n.alive) continue;
     // small ground pickups win over a trunk behind them
-    const bonus = n.type === 'mushroom' ? 1.3 : (n.type === 'berry' || n.type === 'fiber') ? 0.45 : 0;
+    const bonus = n.pickup ? 1.15 : n.type === 'mushroom' ? 1.3 : (n.type === 'berry' || n.type === 'fiber') ? 0.45 : 0; // v108 small pickups win over trunk/rock behind
     const d = Math.hypot(n.x - player.position.x, n.z - player.position.z) - bonus;
     if (d < bestD) { bestD = d; best = n; }
   }
@@ -12695,7 +12952,7 @@ function gnomePickTarget(a) {
   const g = a.group;
   let bestNode = null, bestNodeD = 58;
   for (const n of nodes) {
-    if (!n.alive) continue;
+    if (!n.alive || n.pickup) continue; // v108 gnomes break nature, not ground pickups
     const d = Math.hypot(n.x - g.position.x, n.z - g.position.z) -
       (n.type === 'wood' ? 4 : n.type === 'berry' ? 2 : 0);
     if (d < bestNodeD) { bestNodeD = d; bestNode = n; }
@@ -12852,7 +13109,7 @@ function gnomeThink(a, dt, distP, dxp, dzp) {
         node.alive = false;
         node.respawnT = node.respawnSec || (node.type === 'mushroom' ? 200 : 130 + Math.random() * 70);
         setNodeVisible(node, false);
-        if (node.type === 'wood' && distP < 40) SFX.treeFall(node.x, node.z);
+        if (node.type === 'wood' && !node.pickup && distP < 40) SFX.treeFall(node.x, node.z);
         burst(node.x, node.y + 0.8, node.z, YIELD[node.type][1], 22, 2.8);
         a.targetNode = null; a.thinkT = 0;
       }
@@ -18211,7 +18468,10 @@ function coopHostHandleGuest(guestId, msg) {
     }
   } else if (msg.t === 'gatherNode') {
     const n = nodes[msg.i | 0];
-    if (n && n.alive &&
+    const toolOk = !n || n.pickup ||
+      (n.type === 'wood' ? (msg.slot === 1 && msg.axe) :
+       (n.type === 'stone' || n.type === 'ore') ? (msg.slot === 10 && msg.pickaxe > 0) : true);
+    if (n && n.alive && toolOk &&
         Math.hypot(n.x - p.x, n.z - p.z) < 7) {
       n.hp -= clamp(msg.dmg | 0, 1, 4);
       n.shake = 1;
@@ -18219,7 +18479,7 @@ function coopHostHandleGuest(guestId, msg) {
         n.alive = false;
         n.respawnT = n.respawnSec || (n.type === 'mushroom' ? 200 : 130 + Math.random() * 70);
         setNodeVisible(n, false);
-        if (n.type === 'wood') SFX.treeFall(n.x, n.z);
+        if (n.type === 'wood' && !n.pickup) SFX.treeFall(n.x, n.z);
       }
     }
   } else if (msg.t === 'collectLoot') {
@@ -18614,7 +18874,7 @@ function coopGuestHitAnimal(a) {
 }
 function coopGuestGatherNode(node, dmg) {
   const i = nodes.indexOf(node);
-  if (i >= 0) coopSendToHost({ t: 'gatherNode', i, dmg });
+  if (i >= 0) coopSendToHost({ t: 'gatherNode', i, dmg, slot: state.slot, axe: !!(state.axe || state.metalAxe || state.gnomeAxe), pickaxe: state.pickaxe }); // v108 host checks tool rule
 }
 function coopGuestCollectLoot() {
   const near = lootDrops.filter(l =>
@@ -18859,8 +19119,8 @@ function animate() {
       if (animalForSwitch && state.greatsword && inHotbar('greatsword')) wantItem = 'greatsword';
       else if (animalForSwitch && state.sword && inHotbar('sword')) wantItem = 'sword';
       else if (animalForSwitch && state.spear && inHotbar('spear')) wantItem = 'spear';
-      else if (nearNode && nearNode.type === 'wood' && (state.axe || state.metalAxe || state.gnomeAxe) && inHotbar('axe')) wantItem = 'axe';
-      else if (nearNode && (nearNode.type === 'stone' || nearNode.type === 'ore') && state.pickaxe && inHotbar('pickaxe')) wantItem = 'pickaxe';
+      else if (nearNode && !nearNode.pickup && nearNode.type === 'wood' && (state.axe || state.metalAxe || state.gnomeAxe) && inHotbar('axe')) wantItem = 'axe';
+      else if (nearNode && !nearNode.pickup && (nearNode.type === 'stone' || nearNode.type === 'ore') && state.pickaxe && inHotbar('pickaxe')) wantItem = 'pickaxe';
       else if (state.slot === 8 && state.rod && inHotbar('rod') && atWaterEdge()) wantItem = 'rod';
       else if (state.slot === 9 && (nearNode || animalForSwitch))
         wantItem = (state.axe || state.metalAxe || state.gnomeAxe) && inHotbar('axe') ? 'axe'
@@ -18941,7 +19201,13 @@ function animate() {
       prompt.style.display = 'block';
     } else if (nearNode) {
       const verb = nearNode.type === 'wood' ? 'Chop' : (nearNode.type === 'stone' || nearNode.type === 'ore') ? 'Mine' : 'Gather';
-      prompt.innerHTML = nearNode.type === 'ore' && !state.pickaxe
+      prompt.innerHTML = nearNode.pickup
+        ? 'Gather ' + nearNode.name.toLowerCase() + ' (+' + (nearNode.gain || 1) + ' ' + nearNode.type + ') by hand &mdash; <b>SWING</b>'
+        : nearNode.type === 'wood' && !(state.axe || state.metalAxe || state.gnomeAxe)
+        ? nearNode.name + ' &mdash; needs an <b>axe</b> (gather sticks/driftwood + small stones first)'
+        : nearNode.type === 'stone' && !state.pickaxe
+        ? 'Rock &mdash; needs a <b>pickaxe (kirka)</b> (gather small stones + sticks first)'
+        : nearNode.type === 'ore' && !state.pickaxe
         ? 'Metal ore &mdash; needs a pickaxe (kirka), craft one in <b>Craft</b>'
         : verb + ' ' + nearNode.name.toLowerCase() + ' &mdash; <b>SWING</b>';
       prompt.style.display = 'block';
