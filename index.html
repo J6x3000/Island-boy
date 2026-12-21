@@ -274,7 +274,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v114 · loading…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v115 · loading…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -797,7 +797,7 @@
     <div id="bootTrack"><div id="bootBar"></div></div>
     <button id="bootRetry" type="button">RELOAD GAME</button>
   </div>
-  <div class="ver" id="titleVer">v114 · loading…</div>
+  <div class="ver" id="titleVer">v115 · loading…</div>
 </div>
 
 <div id="coopPill"></div>
@@ -836,7 +836,7 @@
 
 <script>
 (function () {
-  var BUILD_VERSION = 114;
+  var BUILD_VERSION = 115;
   window.__IB_BUILD_VERSION = BUILD_VERSION;
   var startedAt = Date.now(), ready = false, failed = false;
   ['verLabel', 'titleVer'].forEach(function (id) {
@@ -921,10 +921,10 @@
   show('Loading island…', 6);
 })();
 </script>
-<script src="assets-textures.js?v=114" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
+<script src="assets-textures.js?v=115" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
 <script type="module" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load game engine')">
 import * as THREE from 'three';
-const BUILD_VERSION = 114;
+const BUILD_VERSION = 115;
 const bootStage = (text, pct) => { try { window.__ibBoot && window.__ibBoot.stage(text, pct); } catch (e) {} };
 const bootYield = async (text, pct) => {
   bootStage(text, pct);
@@ -11931,7 +11931,7 @@ async function animalAttachGlb(a) {
   }
 }
 
-// ---------- v113 Blender trees only (own models, Maa approved) ----------
+// ---------- v115 Blender trees only (own models, Maa approved) ----------
 // Palm / leafy tree / bush / rock modelled in Blender by Badman
 // (~/workspace/blender-models/trees). The old procedural tree/bush/
 // rock models are REMOVED (Maa approved): every such node renders
@@ -11971,14 +11971,16 @@ function blenderTreeTone(n, sp, foliage) {
   const h1 = hash(Math.round(n.x * 7), Math.round(n.z * 7));
   const h2 = hash(Math.round(n.z * 11), Math.round(n.x * 11));
   const c = new THREE.Color();
-  if (!foliage) { const v = 0.88 + h1 * 0.24; return c.setRGB(v, v, v * 1.01); }
-  if (sp === 'palm') return c.setRGB(0.78 + h1 * 0.18, 1.0 + h2 * 0.14, 0.88 + (1 - h1) * 0.18);
+  // v115: tones stay below 1 -- the old >1 multipliers plus flat
+  // textureless colours rendered pale/plasticine on Maa's Pixel.
+  if (!foliage) { const v = 0.76 + h1 * 0.2; return c.setRGB(v, v, v * 1.01); }
+  if (sp === 'palm') return c.setRGB(0.62 + h1 * 0.14, 0.82 + h2 * 0.12, 0.66 + (1 - h1) * 0.14);
   if (sp === 'leafy') {
-    const base = h1 < 0.38 ? [0.94, 1.0, 0.7] : h1 < 0.72 ? [1.08, 1.1, 0.74] : [0.74, 0.95, 0.72];
+    const base = h1 < 0.38 ? [0.74, 0.82, 0.58] : h1 < 0.72 ? [0.84, 0.88, 0.6] : [0.6, 0.78, 0.58];
     return c.setRGB(base[0], base[1], base[2]);
   }
-  if (n.name === 'Berry bush') return c.setRGB(1.1 + h1 * 0.18, 0.92 + h2 * 0.14, 0.72 + h1 * 0.14);
-  return c.setRGB(0.7 + h1 * 0.32, 0.96 + h2 * 0.14, 0.72 + (1 - h1) * 0.16);
+  if (n.name === 'Berry bush') return c.setRGB(0.86 + h1 * 0.14, 0.76 + h2 * 0.1, 0.58 + h1 * 0.1);
+  return c.setRGB(0.58 + h1 * 0.24, 0.8 + h2 * 0.12, 0.6 + (1 - h1) * 0.12);
 }
 // Leaf-cluster alpha texture, drawn on canvas: guaranteed alpha on
 // every device, no GLB texture decode involved (v112 grey slabs).
@@ -12005,7 +12007,7 @@ function leafClusterTexture() {
     if (x < 15 || x > S - 15 || y < 15 || y > S - 15) continue;
     const a = rnd2() * 6.28, L = 30 + rnd2() * 34, W = L * (0.3 + rnd2() * 0.12);
     const depth = rnd2();
-    const r = Math.round(20 + depth * 34), g = Math.round(58 + depth * 82), b = Math.round(16 + depth * 22);
+    const r = Math.round(13 + depth * 26), g = Math.round(40 + depth * 60), b = Math.round(11 + depth * 17);
     ctx.fillStyle = `rgb(${r},${g},${b})`;
     ctx.beginPath();
     for (let t = 0; t <= 8; t++) {
@@ -12028,6 +12030,188 @@ function leafClusterTexture() {
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   _leafClusterTex = tex;
   return tex;
+}
+
+// v115 surface detail, canvas-generated like the leaf-cluster alpha
+// above: Maa's Pixel does not decode embedded GLB textures, and the
+// textureless flat colours of v113/v114 looked pale/plasticine in
+// her screenshot. Bark/palm/rock/leaf maps + bump from the same
+// canvas, darker natural colours, high roughness, low env sheen.
+let _blenderSurfTex = null;
+function blenderSurfaceTextures() {
+  if (_blenderSurfTex) return _blenderSurfTex;
+  const speckle = (ctx, s, n, colors, seedBase, aMax = 0.3, size = 2.6) => {
+    for (let i = 0; i < n; i++) {
+      ctx.globalAlpha = 0.08 + hash(i, seedBase) * aMax;
+      ctx.fillStyle = colors[Math.floor(hash(i, seedBase + 1) * colors.length)];
+      const w = 1 + hash(i, seedBase + 2) * size;
+      ctx.fillRect(hash(i, seedBase + 3) * s, hash(i, seedBase + 4) * s, w, w);
+    }
+    ctx.globalAlpha = 1;
+  };
+  // tree bark: deep vertical fissures (tube UV: u around, v along)
+  const bark = canvasTexture(512, (ctx, s) => {
+    ctx.fillStyle = '#4c3620'; ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 46; i++) { // vertical ridge plates
+      const x = hash(i, 201) * s, w = 14 + hash(i, 202) * 42;
+      ctx.globalAlpha = 0.35 + hash(i, 203) * 0.4;
+      ctx.fillStyle = ['#5d4226', '#6b4c2c', '#54391f', '#75552f'][i % 4];
+      for (const ox of [-s, 0, s]) ctx.fillRect(x + ox, 0, w, s);
+    }
+    ctx.globalAlpha = 1; ctx.lineCap = 'round';
+    for (let i = 0; i < 84; i++) { // fissures, periodic in y so v tiles
+      const x = hash(i, 211) * s, ph = hash(i, 212) * 6.28;
+      const amp = 3 + hash(i, 213) * 9, k = 1 + Math.floor(hash(i, 214) * 3);
+      ctx.strokeStyle = i % 3 ? '#241608' : '#33200e';
+      ctx.globalAlpha = 0.55 + hash(i, 215) * 0.4;
+      ctx.lineWidth = 2 + hash(i, 216) * 5;
+      for (const ox of [-s, 0, s]) {
+        ctx.beginPath();
+        for (let y = 0; y <= s; y += 16) {
+          const px = x + ox + Math.sin(y / s * 6.283 * k + ph) * amp;
+          if (y === 0) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+        }
+        ctx.stroke();
+      }
+      ctx.strokeStyle = '#8a683c'; ctx.globalAlpha = 0.35; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (let y = 0; y <= s; y += 16) {
+        const px = x + 4 + Math.sin(y / s * 6.283 * k + ph) * amp;
+        if (y === 0) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+      }
+      ctx.stroke();
+    }
+    for (let i = 0; i < 110; i++) { // short horizontal cracks
+      ctx.globalAlpha = 0.3 + hash(i, 221) * 0.4;
+      ctx.strokeStyle = i % 2 ? '#2a1a0a' : '#7d5a33';
+      ctx.lineWidth = 1 + hash(i, 222) * 2;
+      const x = hash(i, 223) * s, y = hash(i, 224) * s, l = 12 + hash(i, 225) * 46;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + l, y + (hash(i, 226) - 0.5) * 8); ctx.stroke();
+    }
+    for (let i = 0; i < 14; i++) { // knots
+      const x = hash(i, 231) * s, y = hash(i, 232) * s;
+      for (let r = 9; r > 1; r -= 2.4) {
+        ctx.globalAlpha = 0.5;
+        ctx.strokeStyle = r % 4 < 2 ? '#2e1c0c' : '#7a5830'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.ellipse(x, y, r * 0.75, r * 1.25, 0, 0, 7); ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+    speckle(ctx, s, 5200, ['#2e1e0e', '#86643a', '#5d4226', '#99744a'], 241);
+    speckle(ctx, s, 700, ['#44582c', '#55683a'], 251, 0.16, 3.4); // moss flecks
+  });
+  // palm trunk: ring bands + diamond leaf scars + fibres
+  const palm = canvasTexture(512, (ctx, s) => {
+    ctx.fillStyle = '#65503a'; ctx.fillRect(0, 0, s, s);
+    for (let y = 0; y < s; y += 64) { // ring groove + lit lip (64 | 512: tiles in v)
+      ctx.globalAlpha = 0.85; ctx.fillStyle = '#38281870'; ctx.fillRect(0, y, s, 9);
+      ctx.globalAlpha = 0.55; ctx.fillStyle = '#8f7450'; ctx.fillRect(0, y + 9, s, 7);
+      ctx.globalAlpha = 0.3; ctx.fillStyle = '#4c3a26'; ctx.fillRect(0, y + 34, s, 16);
+    }
+    ctx.globalAlpha = 1;
+    for (let row = 0; row < 8; row++) { // leaf-scar diamonds, offset rows
+      for (let col = 0; col < 8; col++) {
+        const x = col * 64 + (row % 2) * 32, y = row * 64 + 32;
+        ctx.globalAlpha = 0.4 + hash(row * 8 + col, 261) * 0.3;
+        ctx.fillStyle = (row + col) % 2 ? '#77603f' : '#57432c';
+        for (const ox of [-s, 0, s]) {
+          ctx.beginPath();
+          ctx.moveTo(x + ox, y - 17); ctx.lineTo(x + ox + 21, y);
+          ctx.lineTo(x + ox, y + 17); ctx.lineTo(x + ox - 21, y);
+          ctx.closePath(); ctx.fill();
+        }
+      }
+    }
+    ctx.globalAlpha = 1; ctx.lineCap = 'round';
+    for (let i = 0; i < 420; i++) { // vertical fibres
+      ctx.globalAlpha = 0.14 + hash(i, 271) * 0.3;
+      ctx.strokeStyle = i % 2 ? '#3e2f1e' : '#967c55';
+      ctx.lineWidth = 0.8 + hash(i, 272) * 1.6;
+      const x = hash(i, 273) * s, y = hash(i, 274) * s, l = 22 + hash(i, 275) * 70;
+      ctx.beginPath(); ctx.moveTo(x, y);
+      ctx.lineTo(x + (hash(i, 276) - 0.5) * 10, y + l); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    speckle(ctx, s, 4200, ['#42321f', '#8a6f4a', '#5d4830', '#a08158'], 281);
+  });
+  // rock: mottled facets, cracks, moss (planar UV on the boulder)
+  const rock = canvasTexture(512, (ctx, s) => {
+    ctx.fillStyle = '#5c615a'; ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 110; i++) { // mineral patches
+      const x = hash(i, 291) * s, y = hash(i, 292) * s, r = 24 + hash(i, 293) * 86;
+      ctx.globalAlpha = 0.16 + hash(i, 294) * 0.3;
+      ctx.fillStyle = ['#4c514c', '#6d7268', '#59524a', '#767a6e', '#474d47'][i % 5];
+      ctx.beginPath();
+      for (let k = 0; k < 7; k++) {
+        const a = k / 7 * 6.283 + hash(i * 7 + k, 295) * 0.7;
+        const rr = r * (0.55 + hash(i * 7 + k, 296) * 0.7);
+        const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
+        if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 52; i++) { // cracks with a lit edge
+      let x = hash(i, 301) * s, y = hash(i, 302) * s;
+      let a = hash(i, 303) * 6.28;
+      for (const [col, off, al] of [['#2c2f2a', 0, 0.75], ['#8b9084', 2.2, 0.4]]) {
+        ctx.strokeStyle = col; ctx.globalAlpha = al;
+        ctx.lineWidth = 1 + hash(i, 304) * 2.4;
+        let px = x + off, py = y + off, pa = a;
+        ctx.beginPath(); ctx.moveTo(px, py);
+        for (let k = 0; k < 6; k++) {
+          pa += (hash(i * 6 + k, 305) - 0.5) * 1.1;
+          px += Math.cos(pa) * (18 + hash(i * 6 + k, 306) * 34);
+          py += Math.sin(pa) * (18 + hash(i * 6 + k, 307) * 34);
+          ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+    }
+    for (let i = 0; i < 84; i++) { // moss cushions
+      const x = hash(i, 311) * s, y = hash(i, 312) * s;
+      ctx.globalAlpha = 0.14 + hash(i, 313) * 0.3;
+      ctx.fillStyle = i % 3 ? '#42582e' : '#5a6e3a';
+      ctx.beginPath();
+      ctx.ellipse(x, y, 9 + hash(i, 314) * 34, 6 + hash(i, 315) * 20, hash(i, 316) * 3, 0, 7);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    speckle(ctx, s, 7600, ['#3e423c', '#7e8478', '#555a50', '#979c8e'], 321);
+    speckle(ctx, s, 900, ['#4c6034', '#6a7e44'], 331, 0.22, 3);
+  });
+  // single leaf detail (leaf UV: u across, v along): vein + variation,
+  // near-neutral so the vertex colour still carries the green
+  const leafPainter = (edge, mid, vein, spot) => (ctx, s) => {
+    for (let x = 0; x < s; x += 4) {
+      const t = Math.abs(x / s - 0.5) * 2;
+      ctx.fillStyle = t < 0.35 ? mid : edge;
+      ctx.globalAlpha = 0.55 + t * 0.45;
+      ctx.fillRect(x, 0, 4, s);
+    }
+    ctx.globalAlpha = 1; ctx.lineCap = 'round';
+    ctx.strokeStyle = vein; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(s / 2, 0); ctx.lineTo(s / 2, s); ctx.stroke();
+    for (let i = 0; i < 26; i++) { // diagonal side veins
+      const y = i / 26 * s;
+      ctx.globalAlpha = 0.4; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(s / 2, y); ctx.lineTo(6, y + s * 0.16); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(s / 2, y); ctx.lineTo(s - 6, y + s * 0.16); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    speckle(ctx, s, 2600, spot, 341, 0.26, 3);
+  };
+  const leaf = canvasTexture(256,
+    leafPainter('#7e9470', '#aebc9c', '#d3dec0', ['#6c8460', '#c2cfae', '#8aa07a']));
+  const dead = canvasTexture(256,
+    leafPainter('#8a6f46', '#b09468', '#cbb086', ['#6e5636', '#c9ae7e', '#7d623c']));
+  // tube UVs run v far past 1 (palm trunk v~26), so scale repeats
+  // down or the detail turns to noise: ~1 bark tile per 1.2 m of
+  // trunk, palm rings ~18 cm apart.
+  bark.repeat.set(0.5, 0.22); palm.repeat.set(0.5, 0.175);
+  rock.repeat.set(0.85, 0.85);
+  _blenderSurfTex = { bark, palm, rock, leaf, dead };
+  return _blenderSurfTex;
 }
 function updateBlenderTrees(dt, force = false) {
   if (!blenderTreesReady) return;
@@ -12098,16 +12282,47 @@ async function initBlenderTrees() {
           const mname = (mat.name || '') + ' ' + (mesh.name || '');
           const foliage = /leaf|frond|cluster|canopy/i.test(mname);
           const berries = /berr/i.test(mname);
+          // v115: canvas surface detail by material name -- flat
+          // textureless colours looked pale/plasticine (Maa v114).
+          const surf = blenderSurfaceTextures();
+          const detail = (tex, bump, rough, env) => {
+            mat.map = tex; mat.bumpMap = bumpFrom(tex); mat.bumpScale = bump;
+            mat.color.set(0xffffff); mat.roughness = rough;
+            mat.metalness = 0; mat.envMapIntensity = env;
+          };
           if (/cluster/i.test(mname)) {
             // canvas alpha texture: cards can never render as grey slabs
             mat.map = leafClusterTexture();
-            mat.color.set(0xffffff);
+            mat.color.set(0xe8eee0); mat.roughness = 0.92; mat.envMapIntensity = 0.3;
             mat.transparent = false; mat.alphaTest = 0.5;
-            mat.side = THREE.DoubleSide; mat.needsUpdate = true;
+            mat.side = THREE.DoubleSide;
+          } else if (/TreeBark/i.test(mname)) {
+            detail(surf.bark, 0.85, 0.97, 0.22);
+          } else if (/PalmBark/i.test(mname)) {
+            detail(surf.palm, 0.7, 0.95, 0.28);
+          } else if (/MossyRock/i.test(mname)) {
+            detail(surf.rock, 1.0, 1.0, 0.2);
+            mat.flatShading = true; // faceted boulder, not a smooth blob
+          } else if (/DeadFronds/i.test(mname)) {
+            detail(surf.dead, 0.3, 1.0, 0.25);
+            mat.transparent = false; mat.alphaTest = 0; mat.side = THREE.DoubleSide;
+          } else if (/Leaves|PalmFronds/i.test(mname)) {
+            detail(surf.leaf, 0.25, 0.92, 0.32);
+            mat.transparent = false; mat.alphaTest = 0; mat.side = THREE.DoubleSide;
+          } else if (/Coconut/i.test(mname)) {
+            detail(surf.dead, 0.5, 1.0, 0.25);
+            mat.color.set(0x9a7a4e);
+          } else if (berries) {
+            mat.color.set(0x9c1a2c); mat.roughness = 0.5; mat.envMapIntensity = 0.5;
           } else if (foliage) {
             mat.transparent = false; mat.alphaTest = 0;
-            mat.side = THREE.DoubleSide;
+            mat.side = THREE.DoubleSide; mat.roughness = 0.92;
           }
+          mat.needsUpdate = true;
+          blenderTreeStats.materials = blenderTreeStats.materials || [];
+          blenderTreeStats.materials.push({ name: mat.name, map: !!mat.map,
+            bump: !!mat.bumpMap, flat: !!mat.flatShading,
+            roughness: mat.roughness });
           if (foliage) addTripWobble(mat, sp === 'palm' ? 0.043 : sp === 'leafy' ? 0.027 : 0.025);
           const im = makeIM(geo, mat, Math.max(1, speciesNodes.length), false);
           im.frustumCulled = false;
