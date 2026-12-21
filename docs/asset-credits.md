@@ -277,3 +277,16 @@ nothing to credit.
   `assets-animals.js`, spotted coat regenerated on a canvas in
   body UV space, seam under the belly (v123 flank-seam fix).
   No external licence or attribution needed.
+
+## v125 -- Blender cow (own model)
+
+- Cow: original model made by Badman in Blender for Island Boy
+  (procedural geometry, rig and Idle/Graze/Walk/Run/Attack/Hit/
+  Death animations, no third-party assets), approved by Maa from
+  renders before integration. Replaces the Quaternius cow (v45)
+  completely; that credit no longer applies to the cow (crab
+  remains Quaternius CC0). Game GLB is textureless (Holstein
+  coat generated on a canvas in game, Maa's Pixel does not
+  decode embedded GLB textures), LOD1 14,800 tris, 372,752 B
+  shipped base64 in `assets-animals.js`, seam under the belly.
+  No external licence or attribution needed.
