@@ -3964,3 +3964,56 @@ camera inside the cave wall, and the torch held the wrong way.
   pale plasticine, FPS in forest unchanged.
 - `BUILD_VERSION = 115` (both scripts), static labels v115,
   texture tag `?v=115`, `version.json` = 115.
+
+## v116 -- Drop items, grey canopy shards fixed, leaner FPS profile
+
+Maa (v115 screenshot): "Lisa aga oleks vaja voimalust ka hotbarilt
+asju droppida, puud on jalle hallide asjadega ja mang ei jookse
+vaga hasti, fps tundub endiselt madal" -- add dropping, including
+from the hotbar; trees again have grey things; FPS still low.
+
+- Drop items: long-press a hotbar item (450 ms, plain tap still
+  uses/equips/eats) or select an item in Pack and tap "Drop
+  selected item"; a compact bar above the hotbar offers Drop 1 /
+  Drop 10 / Drop all (tools: Drop it). The pile lands 1.15 m in
+  front of the player, merges into a nearby dropped pile of the
+  same item, and USE picks it back up (prompt shows the count).
+  Tools drop too and keep tier/charges via the chest meta pattern
+  (metal axe stays metal, waterskin keeps charges); a duplicate
+  tool stays on the ground with a toast. Dropped piles persist in
+  the save (30 min life) and sync in co-op: a guest sends a
+  dropItem intent, the host validates and spawns the authoritative
+  pile; dynamic loot rows and grants carry tool meta. Help gained
+  a Drop tip (Inventory 8 tips).
+- Grey canopy shards, root cause: glTF materials without
+  metallicFactor default to metalness 1 in Three.js. v115 set
+  metalness 0 on bark/leaf/rock detail materials but the
+  leaf-cluster alpha cards (and berries) kept metalness 1, so the
+  cards mirrored the grey sky environment map -- the pale grey
+  shards in Maa's screenshot. v116 forces metalness 0 on every
+  Blender tree material at clone time, tints cluster cards
+  leaf-green with envMapIntensity 0.1, denser cluster texture
+  (680 leaves, alphaTest 0.4, anisotropy 8).
+- Performance (aggressive): start pixel ratio 1.5 (was 2), quality
+  tiers 1.5/1.25/1.0/0.85; auto-quality checks every 1.5 s, drops
+  a tier below 50 fps and two tiers below 30; phone shadow map
+  1024 (was 1536), shadow camera +-30 m, tier shadow sizes
+  768/640/512; grass 9000 -> 5200, ferns 1050 -> 700, vegetation
+  density factors 1/0.6/0.35/0.2; Blender near caps palm/leafy/
+  bush/rock 5/4/3/4 (was 7/6/5/5), near range 20 m (was 24), far
+  LOD cutoff 70 m at tier 0 (was unlimited); water/sky shader
+  quality lowered per tier. Worst-case near vegetation triangles
+  ~194k -> ~130k (-33%) before the far cutoff.
+- Validation: node --check all inline scripts and bundles; ESLint
+  no-undef 0 (boot + module); jsdom harness executed boot in
+  shipped order to ready title (v116, 564 nodes, pixel ratio 1.5),
+  parsed the real tree bundle (all materials metalness 0, cluster
+  map present), and drove drop 10/merge/all, USE pickup, metal
+  axe and waterskin drop/pickup with meta, duplicate-tool stays,
+  save contains dropped piles, drop-bar buttons, co-op loot rows:
+  26/26 PASS. No in-game screenshot (headless Chrome
+  policy-blocked) -- Maa's Pixel check: v116 label, canopy without
+  grey shards, FPS in forest, long-press hotbar drop + Pack drop,
+  pile prompt/USE pickup, near/far pop-in.
+- `BUILD_VERSION = 116` (both scripts), static labels v116,
+  texture tag `?v=116`, `version.json` = 116.
