@@ -3745,3 +3745,42 @@ camera inside the cave wall, and the torch held the wrong way.
   tree still refused.
 - `BUILD_VERSION = 109` (both scripts), static labels v109,
   texture tag `?v=109`, `version.json` = 109.
+
+## v110 Help categories dropdown like Craft
+
+- Maa: the Help (How to Play) categories get the same drop-down
+  menu as the Craft categories. The 13 v108 categories (Start
+  here, Controls, Inventory & crafting, Survive, Animals &
+  dangers, Armor & healing, Building & home, Furniture/storage/
+  farming, Companion, Metal & cave, Death & respawn, Co-op,
+  Sound & credits) are now full-width category buttons with a
+  tip count and chevron, mirroring `.craftCatBtn` styling with a
+  52 px minimum tap target. Tap a category and its tips drop
+  down; tap it again to close; one open at a time; none open
+  until Maa picks one -- exactly the v100 Craft behaviour
+  (`openHelpCategory` mirrors `openCraftCategory`, aria-expanded/
+  aria-controls wired the same way).
+- Content preserved verbatim: all 112 short bullet tips, the
+  Sound & credits lines (Freesound CC0, Poly Haven CC0,
+  Quaternius CC0, Polyfork CC BY 4.0) and the character
+  diagnostic line (now inside the Sound & credits dropdown).
+  Only additions are the "Tap a category to drop its tips down"
+  hint and per-category tip counts. Corner X and Close button
+  unchanged; panel width/max-height unchanged, so the closed
+  category list is far shorter than the old full text wall.
+- Validation: boot script + module + both bundles `node --check`
+  OK (inline script 0 is the importmap JSON), 354 element IDs no
+  duplicates. Harness 25/25 PASS: help text byte-identical to
+  v109 apart from the hint/counts, 112 tips and credits present,
+  13 buttons/bodies all closed with aria-expanded=false
+  initially, extracted toggle code driven through stub DOM --
+  tap opens only that category, tapping another switches (one
+  open), tapping the open one closes it, every category opens
+  alone, invalid key closes all; Craft categories untouched;
+  version labels. No in-game screenshot (headless Chrome
+  policy-blocked) and boot to first frame not executed -- Maa's
+  Pixel check: v110 label, Help opens with all categories
+  closed, tap each category open/closed, Sound & credits
+  readable, corner X closes.
+- `BUILD_VERSION = 110` (both scripts), static labels v110,
+  texture tag `?v=110`, `version.json` = 110.
