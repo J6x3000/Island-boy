@@ -4248,3 +4248,40 @@ already low, so the plant is rebuilt bushy and cheap:
   hit flinch, death + respawn upright, FPS near pigs.
 - `BUILD_VERSION = 121` (both scripts), static labels v121,
   texture tag `?v=121`, `version.json` = 121.
+
+## v122 — pigs findable again (Maa: ran the whole island, saw no pig)
+- Investigation (jsdom harness, shipped order, real GLB parse):
+  v121 pigs DID spawn (5, at their homes), GLB attached, skinned
+  bounding boxes at the group position, feet on terrain, height
+  ~0.85 m, all clips sane, live build byte-identical to local.
+  So no invisible/underground pig: 5 pigs over the doubled island,
+  homes only south/west, a 26 m home leash checked only on mode
+  rolls, fleeing ahead of the player, and a wolf pack that could
+  cross 38 m to hunt, one-bite-kill (leader 5 dmg = pig HP) and
+  re-hunt after 25-45 s against a 45-80 s pig respawn made pigs
+  genuinely scarce on a real route.
+- Fix: 8 pigs with east/central/north homes added ([54,28],
+  [24,-28], [8,8], terrain/water checked); GLB scale 0.85 -> 0.92;
+  pig skin DoubleSide + root.visible explicit (defensive);
+  continuous 22 m home leash; pig respawn 22-40 s and 12 m from
+  player; wolves wait 45 s before first hunt, hunt range 38 -> 26 m,
+  bite 4/2 (no one-bite kill), re-hunt cooldown 90-140 s.
+- Encounter guarantee: every 14 s, if no living pig is within
+  42 m of the player, the farthest pig (or a dead one, revived) is
+  quietly placed on valid grass 24-30 m away behind the player's
+  facing (never pops in on screen) with that as its new home.
+  Host/single-player only (co-op guests sync from host).
+- Validation: node --check boot/module/all bundles OK (a `// v122`
+  comment initially ate a closing brace -- caught by the check and
+  fixed); ESLint no-undef 0; 361 IDs, no dupes; no v121 labels/tags.
+  Boot executed in jsdom harness to ready title v122: 8 pigs GLB,
+  skinned boxes at group positions, feet on terrain. Route sim
+  (sprint loop around the island): 7 of 8 pigs within 25 m, min
+  distance ~1 m, 8 alive throughout. Encounter test: all pigs moved
+  128 m away -> nearest pig 24.7 m within 20 s; kill all 8 ->
+  8 alive, nearest 26 m after 60 s. No in-game screenshot
+  (headless Chrome policy-blocked) -- Maa's Pixel check: v122 label,
+  pigs visible roaming/grazing on a run around the island, FPS
+  with 8 pigs (11,544 tris each).
+- `BUILD_VERSION = 122` (both scripts), static labels v122,
+  texture tag `?v=122`, `version.json` = 122.
