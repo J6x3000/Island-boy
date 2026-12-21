@@ -274,7 +274,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v113 · loading…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v114 · loading…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -797,7 +797,7 @@
     <div id="bootTrack"><div id="bootBar"></div></div>
     <button id="bootRetry" type="button">RELOAD GAME</button>
   </div>
-  <div class="ver" id="titleVer">v113 · loading…</div>
+  <div class="ver" id="titleVer">v114 · loading…</div>
 </div>
 
 <div id="coopPill"></div>
@@ -836,7 +836,7 @@
 
 <script>
 (function () {
-  var BUILD_VERSION = 113;
+  var BUILD_VERSION = 114;
   window.__IB_BUILD_VERSION = BUILD_VERSION;
   var startedAt = Date.now(), ready = false, failed = false;
   ['verLabel', 'titleVer'].forEach(function (id) {
@@ -921,10 +921,10 @@
   show('Loading island…', 6);
 })();
 </script>
-<script src="assets-textures.js?v=113" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
+<script src="assets-textures.js?v=114" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
 <script type="module" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load game engine')">
 import * as THREE from 'three';
-const BUILD_VERSION = 113;
+const BUILD_VERSION = 114;
 const bootStage = (text, pct) => { try { window.__ibBoot && window.__ibBoot.stage(text, pct); } catch (e) {} };
 const bootYield = async (text, pct) => {
   bootStage(text, pct);
@@ -2299,6 +2299,10 @@ const outerNodeStats = {};
     dummy.scale.set(0, 0, 0); dummy.updateMatrix();
     for (let i = 0; i < im.count; i++) im.setMatrixAt(i, dummy.matrix); };
   // palms on the new coasts
+  // v114: outer counts restored -- v113 removed the old instanced
+  // meshes and their count constants with them, but the node loops
+  // still read the counts (O_PALMS boot crash on Maa's Pixel).
+  const O_PALMS = 18, O_LEAFY = 18, O_ROCKS = 16, O_BUSH = 12;
   let placed = 0;
   for (let i = 0; i < O_PALMS; i++) {
     const sp = outerSpot(0.25, 3.4, 'coast', 4.2); if (!sp) continue;
@@ -2400,7 +2404,7 @@ const outerNodeStats = {};
     const bscale = new THREE.Vector3(sc, sc * rr(0.9, 1.05), sc);
     void (bpos,bquat,bscale);
     void (bpos,bquat,bscale);
-    c.setRGB(1.08 + rnd() * 0.22, 0.9 + rnd() * 0.16, 0.7 + rnd() * 0.16); void (vidx, c);
+    c.setRGB(1.08 + rnd() * 0.22, 0.9 + rnd() * 0.16, 0.7 + rnd() * 0.16); void (i, c);
     for (let b = 0; b < 14; b++) {
       const cl = Math.floor(b / 3), a = cl * 2.4 + rr(-0.35, 0.35), e = rr(0.05, 1.05), rad = rr(0.62, 0.82) * sc;
       void (new THREE.Vector3(sp.x + Math.cos(a) * Math.cos(e) * rad, sp.h + (0.34 + Math.sin(e) * 0.62) * sc, sp.z + Math.sin(a) * Math.cos(e) * rad),qIdentity,new THREE.Vector3(rr(0.8, 1.15), rr(0.8, 1.15), rr(0.8, 1.15)));
@@ -2596,9 +2600,9 @@ const outerNodeStats = {};
     nodes.push(node);
     const olive = rnd(); // 0 = deep emerald, 1 = olive
     c.setRGB(0.68 + olive * 0.34 + rnd() * 0.1, 0.94 + rnd() * 0.16, 0.7 + (1 - olive) * 0.18 + rnd() * 0.1);
-    void (vidx, c);
+    void (i, c);
     c.setRGB(0.95 + rnd() * 0.18, 0.88 + rnd() * 0.14, 0.8 + rnd() * 0.14);
-    void (vidx, c);
+    void (i, c);
     decorSpots.push({ x: s.x, z: s.z, r: 0.5 * sc });
     bushesPlaced++;
   }
@@ -8363,7 +8367,7 @@ function validatePetHousePlacement(x, z, level, dir, ignoreCost) {
     if (n.alive && n.collR && rectCircleHit(b, n.x, n.z, n.collR * 0.8))
       return failAt('Clear the ' + n.name.toLowerCase() + ' first');
   }
-  if (!def.rug && Math.abs(player.position.y - y) < 2.2 &&
+  if (Math.abs(player.position.y - y) < 2.2 && // v114: stray def.rug reference removed (no-undef audit)
       player.position.x > b.minX - 0.3 && player.position.x < b.maxX + 0.3 &&
       player.position.z > b.minZ - 0.3 && player.position.z < b.maxZ + 0.3)
     return failAt('You are standing in the way');
