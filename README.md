@@ -4017,3 +4017,47 @@ from the hotbar; trees again have grey things; FPS still low.
   pile prompt/USE pickup, near/far pop-in.
 - `BUILD_VERSION = 116` (both scripts), static labels v116,
   texture tag `?v=116`, `version.json` = 116.
+
+## v117 -- Grey canopy shards, real root cause: white sheen
+
+Maa (v116 screenshot): pale grey shards still at canopy edges and
+on palm fronds. The v116 metalness theory was wrong/incomplete:
+the Blender leaf materials (Leaves, PalmFronds, LeafClusterAlpha)
+carry `KHR_materials_sheen` with a WHITE sheen colour, so
+GLTFLoader built MeshPhysicalMaterial with sheen 1 and
+grazing-angle foliage lit up pale grey-white. Fixes, layered:
+- `make_game_bundle.py` strips all `KHR_materials_*` extensions
+  from the game GLBs (assets-trees.js rebuilt, 3,491,737 B) and
+  raises the cluster alpha cutoff to 0.58.
+- Runtime rebuilds every tree material fresh instead of cloning
+  the GLB material: foliage is plain MeshLambertMaterial (diffuse
+  only -- no sheen, specular, env map or metalness can exist),
+  bark/rock/berries/coconut fresh MeshStandardMaterial,
+  metalness 0, low env.
+- Foliage classified by material name: the old mesh-name regex
+  missed "Leaves" (no "leaf" substring, so solid leaves kept
+  env/specular Standard material and cast shadows) and matched
+  "LeafyTrunk" (leafy bark lost its bump).
+- Cluster canvas texture darker (no pale leaves, dark outline
+  dilation so mipmapped rims bleed dark), alphaTest 0.58, near-
+  uniform smaller leaves (centre-dense texture made solid opaque
+  triangles); near-LOD cluster cards (single huge GLB triangles)
+  are broken at runtime into 4 shrunk sub-triangles each so the
+  silhouette reads as foliage, not shards (leafy near 7,014 ->
+  8,802 tris, bush 13,687 -> 14,227; far LOD unchanged); leaf
+  detail texture darker (pale vein streaks gone); foliage
+  instance tones slightly up so the canopy is not black in rain.
+- Performance: Lambert foliage is cheaper than Physical; solid
+  leaves no longer cast shadows. Caps/LOD/pixel ratio unchanged.
+- Validation: node --check all scripts/bundles; ESLint no-undef
+  0; 361 IDs, no dupes; jsdom boot executed in shipped order to
+  ready title (v117, 564 nodes), real tree bundle parsed: 22
+  materials, zero MeshPhysicalMaterial, sheen 0 everywhere,
+  foliage Lambert, cluster alphaTest 0.58, bark/rock Standard
+  with bump; drop regression 29/29 PASS (spawn tree tris 232,328). Close Blender preview
+  render: ~/workspace/blender-models/trees/renders/preview-v117.png.
+  No in-game screenshot (headless Chrome policy-blocked) -- Maa's
+  Pixel check: v117 label, canopy/frond edges without pale grey
+  shards in sun and rain, FPS in forest.
+- `BUILD_VERSION = 117` (both scripts), static labels v117,
+  texture tag `?v=117`, `version.json` = 117.
