@@ -271,7 +271,9 @@ nothing to credit.
   renders before integration. Replaces the Polyfork pig (v48)
   completely; that credit no longer applies to the pig. Game GLB
   is textureless (skin texture generated on a canvas in game,
-  Maa's Pixel does not decode embedded GLB textures), LOD1
-  11,544 tris, 390,596 B shipped base64 in `assets-animals.js`
-  (v123 flank-seam fix: cylindrical skin UV, seam under the belly).
+  Maa's Pixel does not decode embedded GLB textures). v124:
+  reference-based spotted pig (Maa approved from renders),
+  LOD1 12,886 tris, 327,456 B shipped base64 in
+  `assets-animals.js`, spotted coat regenerated on a canvas in
+  body UV space, seam under the belly (v123 flank-seam fix).
   No external licence or attribution needed.
