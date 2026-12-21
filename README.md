@@ -3900,3 +3900,28 @@ camera inside the cave wall, and the torch held the wrong way.
   forest, near/far swap pop-in, chopping/gathering each species.
 - `BUILD_VERSION = 113` (both scripts), static labels v113,
   texture tag `?v=113`, `version.json` = 113.
+
+## v114 -- boot crash fix (O_PALMS)
+
+- Maa screenshot v113: LOAD FAILED, `O_PALMS is not defined`.
+  Cause: v113 removed the old procedural instanced meshes and
+  their count constants, but the outer-ring node loops still read
+  O_PALMS/O_LEAFY/O_ROCKS/O_BUSH. Counts restored (18/18/16/12,
+  seeded layout unchanged); stray `vidx` references in the bush
+  colour code and a stray `def.rug` in pet-house validation also
+  removed.
+- Audit: ESLint no-undef over boot script + game module = 0
+  (browser globals declared); node --check boot/module/all
+  bundles OK.
+- Boot executed in a jsdom harness (fake WebGL renderer/canvas,
+  real shipped code order: boot script, textures bundle, module
+  top-level await through animate()): completed, title label
+  v114, 564 gather nodes (palm 68, leafy 62, rock 42, ore 18,
+  hemp 48, berry 32, bush 108, mushroom 28, sticks 70, small
+  stones 60, driftwood 28), outer ring placed 18/18 palms/leafy.
+  Character GLB fell back in jsdom only (atob difference), not a
+  game defect. No in-game screenshot (headless Chrome
+  policy-blocked) -- Maa's Pixel check: game opens past title,
+  v114 label, no grey slabs, FPS in forest.
+- `BUILD_VERSION = 114` (both scripts), static labels v114,
+  texture tag `?v=114`, `version.json` = 114.
