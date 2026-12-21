@@ -4470,3 +4470,68 @@ already low, so the plant is rebuilt bushy and cheap:
   horns above ears, no flank seam, FPS near cows.
 - `BUILD_VERSION = 126` (both scripts), static labels v126,
   texture tag `?v=126`, `version.json` = 126.
+
+## v127 -- Blender wolf
+
+- Maa approved the Blender wolf from renders (face approved;
+  hindquarters moved forward over the hind legs after her
+  side-profile comparison) and asked for it in game. LOD1
+  (12,656 tris, 13 primitives) replaces the Polyfork wolf pack
+  completely; 4 wolves, scale 0.92 (leader baseScale 1.28,
+  16 HP, gold bar), behaviour/loot/co-op unchanged (wolf hp
+  10, drops 2 raw meat + 2 leather + 1 fat; leader 3/3/2;
+  pack hunts pigs, campfire holds them off unless Maa started
+  it). Cave Alpha Stalker boss unchanged (Polyfork wolf).
+- Game GLB (`make_game_wolf.py`): embedded textures stripped
+  (Pixel GLB texture decode), constant channels pruned
+  (51 -> 5-14 per clip), clips resampled, UVs wrapped modulo 1,
+  16-bit normals; UVs kept for coat and leg/tail canvas
+  textures. 803,096 -> 349,016 B; `assets-animals.js`
+  3,617,601 -> 3,807,915 B (only the wolf entry changed).
+- Canvas textures in game: agouti coat (`wolfCoatTexture`)
+  mirrors the approved render (dark grizzled saddle, cream
+  belly/cheeks, tan bridge, shoulder/hip patches, ~20,000
+  guard-hair strokes), noise grids wrap in u for exact
+  periodicity (belly seam invisible, v123 lesson); pack leader
+  gets the silver variant with a silver mane band at the
+  neck/shoulders, replacing the v96 code tufts on the GLB
+  (fallback tufts remain only until the GLB lands, then are
+  removed -- exactly one visible layer). Leg/tail coat canvas
+  (dark top to pale paw/tip). Coat/leg-tail FrontSide, thin
+  parts double-sided, metalness 0, amber eye roughness 0.05,
+  highlight emissive 0.55, bump coat 0.06 / leg-tail 0.05.
+  Materials cloned per wolf so the leader coat does not leak
+  onto the pack.
+- Clips: Idle/Graze (sniffing)/Walk/Run/Attack/Hit/Death all
+  wired; Attack plays on player and pig bites, Death clip
+  replaces the v96 procedural topple/lunge for wolves (fox
+  keeps its procedural topple/lunge).
+- Performance: 12,656 x 4 = 50,624 wolf tris, 13 primitives
+  per wolf; FPS on Maa's Pixel to check.
+- Validation: node --check boot/module/all bundles OK (script
+  0 is importmap JSON); ESLint no-undef 0 with browser globals
+  declared; 361 IDs, no dupes; no stale v126 labels/tags.
+  Boot executed in jsdom harness in shipped order (boot script
+  -> textures -> module, fake WebGL/canvas, real THREE + real
+  GLB parse, animal/tree bundles preloaded locally because
+  jsdom cannot fetch file: script inserts) to ready title
+  v127, 564 nodes: 4 wolves GLB-attached at scale 0.92,
+  procedural parts hidden, leader markings removed, all 7
+  actions on every wolf, coat/leg-tail canvas maps
+  repeat-wrapped, metalness 0, leader coat texture distinct
+  from the pack's; every clip played on leader + normal wolf;
+  killAnimal drops rawMeat x2 + leather x2 + fat (leader
+  x3/x3/+fat), Death animCurrent; forced respawn upright,
+  hp restored, Idle. Census crab/chicken/cow 5, pig 8,
+  turtle/wolf/fox 4. Coat texture generated standalone:
+  seam-column mean diff 1.15 (normal) / 0.49 (leader), spine
+  dark vs cream belly, leader mane luminance 138 vs 43.
+  GLB seam analysis: 32 UV-jump triangles at |x| <= 0.027 on
+  the underside centreline, none on either flank. Character
+  GLB textured load timed out in jsdom only and fell back to
+  textureless (known harness limit). No in-game screenshot
+  (headless Chrome policy-blocked) -- Maa's Pixel check: v127
+  label, wolves roaming/hunting, silver-maned leader, amber
+  eyes, no flank seam, Attack/Death clips, FPS near pack.
+- `BUILD_VERSION = 127` (both scripts), static labels v127,
+  texture tag `?v=127`, `version.json` = 127.
