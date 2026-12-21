@@ -4159,3 +4159,45 @@ metalness path back to grey shards):
   trunk contrast, FPS unchanged.
 - `BUILD_VERSION = 119` (both scripts), static labels v119,
   texture tag `?v=119`, `version.json` = 119.
+
+## v120 -- Hemp plants leafy again: bushy olive, not mint sticks
+
+Maa's v119 screenshot: hemp read as tall sparse mint sticks. Root
+cause: hemp nodes only ever received their stem instanced part --
+the leaf part was never added (inner and outer ring alike), so only
+bare stalks rendered. The old leaf geometry was also ~5,000
+tris/plant (~7,600 with stems), too heavy to restore as-is with FPS
+already low, so the plant is rebuilt bushy and cheap:
+- Every hemp node (48: 30 inner + 18 outer) now carries BOTH stem
+  and leaf parts at the same transform, so gather/deplete/respawn/
+  shake move the whole plant together. Outer-ring instance tones
+  are actually set now too (they were computed and discarded).
+- Six leaning stems, fans from low nodes (t=0.14) to a top fan,
+  54 palmate fans / ~348 broad olive leaflets per plant overlapping
+  so no bare stick shows; ~1.72-1.80 m tall, ~2.13-2.19 m wide
+  before instance scale (0.92-1.0 x/z, 0.94-1.02 y).
+- Natural yellow-olive/sage palette: darker olive canvas leaf
+  texture, vertex hue ~0.24, warm instance tones (blue channel
+  well below green), brown-olive stems, matte materials with low
+  env intensity -- distinct from yellow-green grass, emerald
+  bushes and dark-teal ferns, never mint.
+- Performance: 2,022 tris/plant worst variant (630 stem + 1,392
+  leaf), 97,056 tris for all 48 plants, 12 instanced draw calls,
+  no shadow pass -- vs ~363k tris if the old geometry had simply
+  been re-attached.
+- Preview: ~/workspace/blender-models/trees/renders/
+  preview-v120-hemp.png (Blender Cycles render of the three shipped
+  procedural variants, vertex colours x texture-mean tint, inspected
+  -- dense palmate olive clumps, leafy to the base; lighting differs
+  from the game, not a screenshot).
+- Validation: node --check boot/module/all bundles OK; ESLint
+  no-undef 0; 361 IDs, no dupes; jsdom boot executed in shipped
+  order to ready title (v120 label, 564 nodes) with hemp checks:
+  48 hemp nodes, 2 parts each (HempStalk+HempLeaf, same transform),
+  54 fans/~348 leaflets, height/width in range, olive vertex and
+  instance tones, no shadow casting. No in-game screenshot
+  (headless Chrome policy-blocked) -- Maa's Pixel check: v120
+  label, hemp bushy olive and leafy from the base, gather by hand
+  hides the whole plant, FPS in meadow.
+- `BUILD_VERSION = 120` (both scripts), static labels v120,
+  texture tag `?v=120`, `version.json` = 120.
