@@ -3660,3 +3660,46 @@ camera inside the cave wall, and the torch held the wrong way.
 - `BUILD_VERSION = 107` (both scripts), static + boot-set labels
   v107, texture tag `?v=107`, `version.json` = 107. Save format
   unchanged for singleplayer.
+
+## v108 readable How to Play + first tools from ground pickups
+
+- Maa approved: How to Play restructured into headed categories
+  (Start here / Controls / Inventory / Survive / Animals & dangers /
+  Armor / Building / Furniture-storage-farming / Companion / Metal &
+  cave / Death / Co-op / Sound & credits) with short bullet lines
+  instead of long paragraphs. Credits retained in Help.
+- Bare hands can no longer break trees or rocks: trees need an axe
+  equipped (auto-switch from hotbar), rocks need a pickaxe (kirka);
+  clear toast + context prompt say what is needed and where the
+  first materials come from. Axe/kirka owned but in the backpack
+  prompts to put it on the hotbar. Soft gathering (berries, hemp,
+  mushrooms) still works by hand. Existing players with tools are
+  unaffected; save format unchanged.
+- New ground pickups (instanced, own seeded RNG appended after all
+  existing nodes so world generation, old node indices and co-op
+  sync order do not shift; both v108 peers generate identical
+  pickups and the host node broadcast covers them): 70 stick piles
+  (+2 wood), 60 small-stone piles (+2 stone), 28 beach driftwood
+  (+3 wood, sun-bleached logs), guaranteed piles near the
+  south-beach spawn, hand-gathered with SWING, respawn 90 s
+  (driftwood 120 s), no collision, prompt shows yield, pickups win
+  the prompt over a trunk/rock behind them and never auto-equip a
+  tool. Gnomes skip pickups. Guest gather intents carry slot/tool
+  flags and the host validates the tool rule.
+- New-player path: sticks/driftwood + small stones + hemp ->
+  Stone Axe (3 stone + 2 wood + 1 fiber) -> chop trees; same for
+  the stone kirka -> mine rocks.
+- Validation: module + boot script + both bundles `node --check`
+  OK, 328 element IDs no duplicates. Harness on the real extracted
+  `doGather` 22/22 PASS: bare-hand tree/rock blocked with hp and
+  inventory unchanged, sticks +2, 2x small stones +4, hemp/berry/
+  mushroom by hand, shipped axe recipe, crafted axe auto-equips
+  and chops (+2), driftwood +3 by hand, kirka auto-equips and
+  mines, backpack-axe hotbar message, help categories/short lines/
+  credits, co-op flags + host validation, gnome skip, version
+  labels. No in-game screenshot (headless Chrome policy-blocked)
+  and boot to first frame not executed -- Maa's Pixel check: v108
+  label, How to Play readability, sticks/stones/driftwood look and
+  prompt near spawn, bare-hand tree/rock message, craft first axe.
+- `BUILD_VERSION = 108` (both scripts), static + boot-set labels
+  v108, texture tag `?v=108`, `version.json` = 108.
