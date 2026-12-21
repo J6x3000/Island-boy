@@ -305,3 +305,20 @@ nothing to credit.
   LOD1 17,790 tris, 447,528 B shipped base64 in
   `assets-animals.js`, seam under the belly.
   No external licence or attribution needed.
+
+## v127 -- Blender wolf (own model)
+
+- Wolf: original model made by Badman in Blender for Island Boy
+  (procedural geometry, rig and Idle/Graze/Walk/Run/Attack/Hit/
+  Death animations, no third-party assets; Maa's reference
+  photos used for proportions/markings only, no pixels or
+  watermarks copied), approved by Maa from renders before
+  integration (face approved, hindquarters aligned over the
+  hind legs). Replaces the Polyfork wolf pack (v96) completely;
+  that credit no longer applies to the pack wolf (the cave
+  Alpha Stalker boss remains the Polyfork wolf, v90). Game GLB
+  is textureless (agouti coat, silver-mane leader variant and
+  leg/tail coat generated on canvases in game, Maa's Pixel does
+  not decode embedded GLB textures), LOD1 12,656 tris,
+  349,016 B shipped base64 in `assets-animals.js`, seam under
+  the belly. No external licence or attribution needed.
