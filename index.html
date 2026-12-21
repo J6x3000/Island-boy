@@ -267,7 +267,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v108 · loading…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v109 · loading…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -738,7 +738,7 @@
     <div id="bootTrack"><div id="bootBar"></div></div>
     <button id="bootRetry" type="button">RELOAD GAME</button>
   </div>
-  <div class="ver" id="titleVer">v108 · loading…</div>
+  <div class="ver" id="titleVer">v109 · loading…</div>
 </div>
 
 <div id="coopPill"></div>
@@ -777,7 +777,7 @@
 
 <script>
 (function () {
-  var BUILD_VERSION = 108;
+  var BUILD_VERSION = 109;
   window.__IB_BUILD_VERSION = BUILD_VERSION;
   var startedAt = Date.now(), ready = false, failed = false;
   ['verLabel', 'titleVer'].forEach(function (id) {
@@ -862,10 +862,10 @@
   show('Loading island…', 6);
 })();
 </script>
-<script src="assets-textures.js?v=108" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
+<script src="assets-textures.js?v=109" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
 <script type="module" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load game engine')">
 import * as THREE from 'three';
-const BUILD_VERSION = 108;
+const BUILD_VERSION = 109;
 const bootStage = (text, pct) => { try { window.__ibBoot && window.__ibBoot.stage(text, pct); } catch (e) {} };
 const bootYield = async (text, pct) => {
   bootStage(text, pct);
@@ -11582,24 +11582,29 @@ function doSwing() {
   const target = animalTarget();
   if (target && (!nearNode || !nearNode.alive ||
       target.dist < Math.hypot(nearNode.x - player.position.x, nearNode.z - player.position.z) + 0.9)) {
-    gatherCd = state.slot === 15 && state.greatsword ? 0.48 : state.slot === 11 && state.sword ? 0.34 : state.slot === 14 && state.spear ? 0.38 : 0.42; gatherAnim = 1; playGlbAction(state.slot === 14 && state.spear ? 'thrust' : (state.slot === 11 && state.sword) || (state.slot === 15 && state.greatsword) ? 'slash' : 'chop'); SFX.swing();
+    gatherCd = state.slot === 15 && state.greatsword ? 0.48 : state.slot === 11 && state.sword ? 0.34 : state.slot === 14 && state.spear ? 0.38 : 0.42; gatherAnim = 1; gatherKind = 'chop'; playGlbAction(state.slot === 14 && state.spear ? 'thrust' : (state.slot === 11 && state.sword) || (state.slot === 15 && state.greatsword) ? 'slash' : 'chop'); SFX.swing();
     coop.swingT = 0.45; // v107 remote swing animation
     if (window.__coopGuest) coopGuestHitAnimal(target.animal); else hitAnimal(target.animal);
     return;
   }
   if (nearNode && nearNode.alive) { doGather(); return; }
-  gatherCd = state.slot === 15 && state.greatsword ? 0.48 : 0.42; gatherAnim = 1; playGlbAction(state.slot === 14 && state.spear ? 'thrust' : (state.slot === 11 && state.sword) || (state.slot === 15 && state.greatsword) ? 'slash' : 'chop'); SFX.swing();
+  gatherCd = state.slot === 15 && state.greatsword ? 0.48 : 0.42; gatherAnim = 1; gatherKind = 'chop'; playGlbAction(state.slot === 14 && state.spear ? 'thrust' : (state.slot === 11 && state.sword) || (state.slot === 15 && state.greatsword) ? 'slash' : 'chop'); SFX.swing();
 }
 
 // ---------- gameplay ----------
 let vy = 0, grounded = true, walkPhase = 0, gatherAnim = 0, gatherCd = 0, nearNode = null;
+let gatherKind = 'chop'; // v109: 'pick' = crouch-reach gather (berries, ground pickups)
 function doJump() { if (state.dead) return; if (seatedRef) { standUp(); return; } if (grounded) { vy = 5.4; grounded = false; SFX.jump(); } }
 const YIELD = { wood: ['wood', 0x9a6b3f], stone: ['stone', 0xb9c1c9], ore: ['ore', 0xc96a3a], fiber: ['fiber', 0x7fae4a], berry: ['berry', 0xd63a4a], mushroom: ['mushroom', 0xc23b2e] };
 function doGather() {
   if (gatherCd > 0 || !nearNode || !nearNode.alive) return;
   const node = nearNode;
   gatherAnim = 1;
-  playGlbAction(['wood', 'stone', 'ore'].includes(node.type) ? 'chop' : 'pick');
+  // v109: ground pickups (sticks/pebbles/driftwood) crouch-reach like
+  // berries, not a hand chop -- their node types are wood/stone, so
+  // the pickup flag must win over the type check.
+  gatherKind = (node.pickup || !['wood', 'stone', 'ore'].includes(node.type)) ? 'pick' : 'chop';
+  playGlbAction(gatherKind);
   // v108: bare hands cannot break trees/rocks -- axe for trees,
   // kirka for rocks. Ground pickups and soft gathering stay by hand.
   if (!node.pickup && node.type === 'wood' &&
@@ -11744,7 +11749,7 @@ function castFishing() {
     if (isFishableWater(tx, tz)) { ok = true; break; }
   }
   if (!ok) { toast('Face the sea, a lake, pond or stream to cast'); return; }
-  gatherCd = 0.5; gatherAnim = 1;
+  gatherCd = 0.5; gatherAnim = 1; gatherKind = 'chop';
   fishing.active = true; fishing.phase = 'cast'; fishing.t = 0;
   fishing.x = tx; fishing.z = tz; fishing.y = waterYAt(tx, tz);
   fishing.fromX = player.position.x + fx * 0.4;
@@ -11770,7 +11775,7 @@ function reelFishing() {
   const wasBite = fishing.phase === 'bite', wasCast = fishing.phase === 'cast';
   const bx = fishing.x, bz = fishing.z;
   cancelFishing();
-  gatherAnim = 1; gatherCd = 0.45;
+  gatherAnim = 1; gatherKind = 'chop'; gatherCd = 0.45;
   SFX.fishReel(player.position.x, player.position.z);
   if (wasBite) {
     addItem('rawFish', 1);
@@ -19060,11 +19065,21 @@ function animate() {
     const torchHeld = torchEquipped();
     armL.sh.rotation.x = torchHeld ? -0.85 : -swing * 0.8 + idle;
     armL.el.rotation.x = torchHeld ? -0.4 : -0.32 - Math.max(0, swing) * 0.45;
+    let pickCrouch = 0;
     if (gatherAnim > 0) {
       gatherAnim = Math.max(0, gatherAnim - dt * 2.4);
+      if (gatherAnim <= 0) gatherKind = 'chop'; // v109 pick pose ends with the anim
       const t = 1 - gatherAnim;
       const strike = Math.sin(t * Math.PI);
-      if (state.slot === 14 && state.spear) { // thrust: pull back, drive forward, twist
+      if (gatherKind === 'pick') { // v109 crouch-reach to the ground, like berries
+        pickCrouch = strike;
+        armR.sh.rotation.x = -strike * 1.05; // arm reaches down-forward
+        armR.el.rotation.x = -0.15 - strike * 0.25;
+        torso.rotation.x = strike * 0.62; torso.rotation.y = strike * 0.08;
+        legL.hip.rotation.x = legR.hip.rotation.x = -strike * 0.55;
+        legL.knee.rotation.x = legR.knee.rotation.x = strike * 0.9;
+        legL.footG.rotation.x = legR.footG.rotation.x = -strike * 0.35;
+      } else if (state.slot === 14 && state.spear) { // thrust: pull back, drive forward, twist
         const k = strikeCurve(t);
         armR.sh.rotation.x = -0.55 - k * 0.75;
         armR.el.rotation.x = -0.85 + Math.max(0, k) * 0.65;
@@ -19083,7 +19098,7 @@ function animate() {
       armR.el.rotation.x = -0.32 - Math.max(0, -swing) * 0.45;
       torso.rotation.x = moving ? (sprint ? 0.16 : 0.07) : 0;
     }
-    hips.position.y = 0.92 + (moving ? Math.abs(Math.sin(walkPhase)) * 0.045 : Math.sin(elapsed * 1.7) * 0.008);
+    hips.position.y = 0.92 - pickCrouch * 0.34 + (moving ? Math.abs(Math.sin(walkPhase)) * 0.045 : Math.sin(elapsed * 1.7) * 0.008); // v109 crouch dip
     if (seatedRef) { // v101 procedural sit pose
       legL.hip.rotation.x = legR.hip.rotation.x = -1.42;
       legL.knee.rotation.x = legR.knee.rotation.x = 1.38;
@@ -19474,7 +19489,11 @@ function animate() {
     let rx = 0.25, rz = 0.1;
     if (gatherAnim > 0) {
       const t = 1 - gatherAnim;
-      if (state.slot === 14 && state.spear) { // first-person thrust forward
+      if (gatherKind === 'pick') { // v109 first-person reach down to the ground
+        const reach = Math.sin(t * Math.PI);
+        viewmodel.position.set(0.34 - reach * 0.06, -0.36 + sy - reach * 0.22, -0.68 - reach * 0.18);
+        viewmodel.rotation.set(0.25 + reach * 0.55, -0.18, 0.1);
+      } else if (state.slot === 14 && state.spear) { // first-person thrust forward
         const k = strikeCurve(t);
         viewmodel.position.set(0.34 - Math.max(0, k) * 0.10, -0.36 + sy + k * 0.05, -0.68 - k * 0.38);
         viewmodel.rotation.set(0.25 - k * 0.18, -0.18, 0.1);
