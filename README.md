@@ -3861,3 +3861,42 @@ camera inside the cave wall, and the torch held the wrong way.
   forest, chopping/gathering each, smoothness in densest view.
 - `BUILD_VERSION = 112` (both scripts), static labels v112,
   texture tag `?v=112`, `version.json` = 112.
+
+## v113 -- Blender-only trees, grey canopy fix, performance
+
+- Maa screenshot v112: suspicious grey slabs in tree canopies.
+  Cause: Maa's Pixel does not decode embedded GLB textures (label
+  'GLB male (no tex)'); the alpha leaf-cluster cards lost their
+  alpha map and rendered as solid grey/white plates. Fix: game
+  GLBs are now textureless (explicit material colours + vertex
+  colours, `make_game_bundle.py`), and the leaf-cluster alpha
+  texture is generated on a canvas in index.html -- cards can
+  never render as grey slabs. Alpha proof: 53% fully transparent.
+- Maa approved removing the old procedural palm/leafy/bush/rock
+  models completely: no fallback layer. Every such node renders
+  Blender near LOD1 or far LOD2 (new, `make_lod2.py`: palm 1,405 /
+  leafy 1,196 / bush 480 / rock 784 tris; individual leaf cards
+  and berry/coconut spheres dropped far away). Seeded layout
+  preserved (RNG calls kept), gather/collision/save unchanged.
+- Maa reported low FPS in v112; smoothness over detail distance:
+  near caps palm/leafy/bush/rock 7/6/5/5 at tier 0 down to 2/2/2/2
+  at tier 3 (was 14/12/10/10), near radius 24 m down to 15 m
+  (was 42-22 m), far LOD2 hidden past 85/65/50 m on tiers 1-3,
+  foliage and far LOD never cast shadows (near trunks/rocks only,
+  tier < 2), alphaTest 0.5, auto-quality reacts in 2 s below
+  48 fps (two tiers below 28 fps), pixel ratio capped 1.75.
+- Estimates (all 312 nodes, worst case): vegetation tris tier 0
+  ~441k, tier 1 ~393k, tier 2 ~305k, tier 3 ~233k; instanced
+  draw calls ~22 for all trees/bushes/rocks. Bundle
+  assets-trees.js 3,493,327 B (LOD1+LOD2, was 4,106,760 B LOD1
+  only with dead texture bytes).
+- Validation: node --check boot/module/bundles; 354 IDs no
+  duplicates; harness 12/12 PASS (caps per tier, tri budgets,
+  depleted hidden, canvas alpha, foliage shadow off, old
+  procedural models gone, v113 labels); LOD2 Cycles preview
+  inspected. No in-game screenshot (headless Chrome
+  policy-blocked), boot to first frame not executed -- Maa's
+  Pixel check: v113 label, no grey slabs in canopies, FPS in
+  forest, near/far swap pop-in, chopping/gathering each species.
+- `BUILD_VERSION = 113` (both scripts), static labels v113,
+  texture tag `?v=113`, `version.json` = 113.
