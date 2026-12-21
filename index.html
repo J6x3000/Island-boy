@@ -278,7 +278,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v121 · loading…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v122 · loading…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -813,7 +813,7 @@
     <div id="bootTrack"><div id="bootBar"></div></div>
     <button id="bootRetry" type="button">RELOAD GAME</button>
   </div>
-  <div class="ver" id="titleVer">v121 · loading…</div>
+  <div class="ver" id="titleVer">v122 · loading…</div>
 </div>
 
 <div id="coopPill"></div>
@@ -852,7 +852,7 @@
 
 <script>
 (function () {
-  var BUILD_VERSION = 121;
+  var BUILD_VERSION = 122;
   window.__IB_BUILD_VERSION = BUILD_VERSION;
   var startedAt = Date.now(), ready = false, failed = false;
   ['verLabel', 'titleVer'].forEach(function (id) {
@@ -937,10 +937,10 @@
   show('Loading island…', 6);
 })();
 </script>
-<script src="assets-textures.js?v=121" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
+<script src="assets-textures.js?v=122" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
 <script type="module" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load game engine')">
 import * as THREE from 'three';
-const BUILD_VERSION = 121;
+const BUILD_VERSION = 122;
 const bootStage = (text, pct) => { try { window.__ibBoot && window.__ibBoot.stage(text, pct); } catch (e) {} };
 const bootYield = async (text, pct) => {
   bootStage(text, pct);
@@ -11874,7 +11874,7 @@ function loadAnimalBundle() {
   }).catch(e => { animalBundlePromise = null; throw e; });
   return animalBundlePromise;
 }
-const ANIMAL_GLB_SCALE = { chicken: 0.85, pig: 0.85, cow: 0.38, crab: 2.3, dog: 0.92, cat: 1.12, turtle: 0.62, wolf: 0.92, fox: 0.72, dragon: 2.45, boss: 2.45 } // v90 boss wolf ~2.6 m at the head, ~3.3 m long; // v86 dragon ~9.0 m long, ~7.0 m tall, wings folded on the ground // pig ~0.86 m, hen ~0.55 m, crab ~0.46 m, dog ~0.72 m high, cat ~0.37 m, turtle ~1.0 m long
+const ANIMAL_GLB_SCALE = { chicken: 0.85, pig: 0.92, cow: 0.38, crab: 2.3, dog: 0.92, cat: 1.12, turtle: 0.62, wolf: 0.92, fox: 0.72, dragon: 2.45, boss: 2.45 } // v90 boss wolf ~2.6 m at the head, ~3.3 m long; // v86 dragon ~9.0 m long, ~7.0 m tall, wings folded on the ground // pig ~0.86 m, hen ~0.55 m, crab ~0.46 m, dog ~0.72 m high, cat ~0.37 m, turtle ~1.0 m long
 const ANIMAL_CLIPS = {
   chicken: { idle: 'Idle', graze: 'Idle', walk: 'Walk', run: 'Run', attack: 'Attack', death: 'Death', hit: null },
   pig: { idle: 'Idle', graze: 'Graze', walk: 'Walk', run: 'Run', attack: 'Attack', death: 'Death', hit: 'Hit' }, // v121 own Blender pig
@@ -12014,6 +12014,7 @@ function applyPigMaterials(root) {
     for (const m of mats) {
       if (!m || m.userData.ibPigDone) continue;
       m.userData.ibPigDone = true;
+      m.side = THREE.DoubleSide; // v122: body never culled by winding
       m.metalness = 0; // matte skin, never sky-mirror grey (v116/v117 lesson)
       m.envMapIntensity = 0.25;
       if (m.name === 'PigSkinMat') {
@@ -12037,6 +12038,7 @@ async function animalAttachGlb(a) {
     root.scale.setScalar(ANIMAL_GLB_SCALE[a.type] || 1);
     root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
     if (a.type === 'pig') applyPigMaterials(root); // v121 canvas skin
+    root.visible = true; // v122 explicit
     a.group.add(root);
     if (a.type === 'boss') { // v90: glowing red eyes + bone spine spikes on the wolf
       const bones = {};
@@ -13174,7 +13176,7 @@ const ANIMAL_MAKERS = { crab: makeCrab, chicken: makeChicken, pig: makePig, cow:
 const ANIMAL_HOMES = {
   crab:    [[12, 40], [-8, 42], [38, 10], [-38, 20], [74, 14]],
   chicken: [[-14, 28], [20, 14], [-28, -8], [8, 34], [58, 38]],
-  pig:     [[18, 24], [-24, 18], [14, 30], [-36, 2], [-52, -24]],
+  pig:     [[18, 24], [-24, 18], [14, 30], [-36, 2], [-52, -24], [54, 28], [24, -28], [8, 8]], // v122: 8 pigs, east/central/north homes too
   cow:     [[-18, -18], [24, -6], [-14, 28], [8, -32], [48, 44]],
   turtle:  [[16, 43], [-20, 41], [46, 22], [-46, 8]], // v84: beaches only
   wolf:    [[-32, -18]], // v96: ONE pack home in the NW forest highlands (away from the cave mouth)
@@ -13232,7 +13234,7 @@ function spawnAnimal(type, atPos) {
     glbRoot: null, glbMixer: null, glbActions: {}, animCurrent: '', attackAnimT: 0, hitAnimT: 0,
     wings: built.wings || [], claws: built.claws || [], ears: built.ears || [], tail: built.tail || null,
     arms: built.arms || [], eyes: built.eyes || [], removeMe: false, dawnT: 0,
-    packLeader, packSlot: type === 'wolf' ? idx : -1, packAggroT: 0, huntTarget: null, huntCd: 0,
+    packLeader, packSlot: type === 'wolf' ? idx : -1, packAggroT: 0, huntTarget: null, huntCd: type === 'wolf' ? 45 : 0, // v122: pigs roam before first hunt
     stolen: null, stealCd: 2 + Math.random() * 5,
     hp: packLeader ? 16 : def.hp, maxHp: packLeader ? 16 : def.hp, alive: true, yaw: Math.random() * Math.PI * 2,
     mode: 'idle', modeT: 1 + Math.random() * 3, phase: Math.random() * 10,
@@ -13249,7 +13251,7 @@ function spawnAnimal(type, atPos) {
 // v81: 4 of each species; v82 bigger island: 5 of each, 20 total,
 // the fifth of each species living in the outer ring.
 for (const t of ['crab', 'crab', 'crab', 'crab', 'crab', 'chicken', 'chicken', 'chicken', 'chicken', 'chicken',
-                 'pig', 'pig', 'pig', 'pig', 'pig', 'cow', 'cow', 'cow', 'cow', 'cow',
+                 'pig', 'pig', 'pig', 'pig', 'pig', 'pig', 'pig', 'pig', 'cow', 'cow', 'cow', 'cow', 'cow',
                  'turtle', 'turtle', 'turtle', 'turtle',
                  'wolf', 'wolf', 'wolf', 'wolf', 'fox', 'fox', 'fox', 'fox']) // v84 turtles; v96 wolf pack + foxes
   spawnAnimal(t);
@@ -16730,7 +16732,7 @@ function animalTarget() {
 }
 function killAnimal(a) {
   if (!a.alive) return;
-  a.alive = false; a.deathT = 0; a.respawnT = 45 + Math.random() * 35;
+  a.alive = false; a.deathT = 0; a.respawnT = a.type === 'pig' ? 22 + Math.random() * 18 : 45 + Math.random() * 35; // v122 pigs back sooner
   if (a.cave) caveAnimalKilled(a); // v90: boss death unlocks the chest
   if (a.type === 'stalker' && !a.cave) {
     state.stalkerLeft = Math.max(0, (state.stalkerLeft || 0) - 1);
@@ -16856,7 +16858,7 @@ function wolfPack() { return animals.filter(a => a.type === 'wolf' && a.alive &&
 function wolfLeader() { const p = wolfPack(); return p.find(a => a.packLeader) || p[0] || null; }
 function wolfPigTarget() {
   const leader = wolfLeader(); if (!leader) return null;
-  let best = null, bestD = 38;
+  let best = null, bestD = 26; // v122: pack does not cross the island to wipe pigs
   for (const a of animals) {
     if (a.type !== 'pig' || !a.alive || a.cave) continue;
     const d = Math.hypot(a.group.position.x - leader.group.position.x, a.group.position.z - leader.group.position.z);
@@ -16877,7 +16879,7 @@ function playerInWolfWay(wolf, pig) {
     Math.abs(player.position.y - wolf.group.position.y) < 2.2;
 }
 function wolfBitePig(wolf, pig) {
-  const dmg = wolf.packLeader ? 5 : 3;
+  const dmg = wolf.packLeader ? 4 : 2; // v122: no one-bite pig kill
   pig.hp -= dmg; pig.hitFlash = 1; pig.hitAnimT = 0.45;
   pig.fleeT = 3.2; pig.mode = 'flee';
   pig.threatX = wolf.group.position.x; pig.threatZ = wolf.group.position.z; pig.threatT = 4;
@@ -16892,12 +16894,53 @@ function wolfBitePig(wolf, pig) {
     const meal = lootDrops.find(l => l.type === 'rawMeat' &&
       Math.hypot(l.x - pig.group.position.x, l.z - pig.group.position.z) < 2.5);
     if (meal) { scene.remove(meal.mesh); lootDrops.splice(lootDrops.indexOf(meal), 1); }
-    for (const w of wolfPack()) { w.huntTarget = null; w.huntCd = 25 + Math.random() * 20; w.feedT = 6; }
+    for (const w of wolfPack()) { w.huntTarget = null; w.huntCd = 90 + Math.random() * 50; w.feedT = 10; } // v122
     if (Math.hypot(player.position.x - pig.group.position.x, player.position.z - pig.group.position.z) < 34)
       toast('The wolf pack brought down a pig!');
   }
 }
+// v122 (Maa ran the whole island, saw no pig): encounter guarantee.
+// If no living pig is within 42 m of the player, quietly move the
+// farthest pig (or revive a dead one) to valid grass 24-30 m away,
+// behind the player's facing so it never pops in on screen. Pigs
+// then roam/graze there naturally and are findable on any route.
+let pigEncounterT = 10;
+function pigEncounterTick(dt) {
+  if (!started || state.dead || window.__coopGuest) return;
+  pigEncounterT -= dt;
+  if (pigEncounterT > 0) return;
+  pigEncounterT = 14;
+  const pigs = animals.filter(a => a.type === 'pig' && !a.cave);
+  if (!pigs.length) return;
+  const near = pigs.some(a => a.alive &&
+    Math.hypot(a.group.position.x - player.position.x, a.group.position.z - player.position.z) < 42);
+  if (near) return;
+  let cand = null, candD = -1;
+  for (const a of pigs) {
+    const d = a.alive ? Math.hypot(a.group.position.x - player.position.x, a.group.position.z - player.position.z) : 999;
+    if (d > candD) { candD = d; cand = a; }
+  }
+  if (!cand || (cand.alive && candD < 55)) return;
+  for (let tries = 0; tries < 24; tries++) {
+    const ang = state.yaw + Math.PI + (Math.random() - 0.5) * 1.9;
+    const dist = 24 + Math.random() * 6;
+    const x = player.position.x + Math.sin(ang) * dist;
+    const z = player.position.z + Math.cos(ang) * dist;
+    const h = terrainH(x, z);
+    if (h < cand.def.minH || h > cand.def.maxH) continue;
+    if (freshNorm(x, z) < 1.15 || streamInfo(x, z).d < 2.2) continue;
+    cand.group.position.set(x, h, z);
+    cand.home = [x, z]; // new habitat patch where it was placed
+    cand.hp = cand.maxHp; cand.alive = true; cand.deathT = 0; cand.respawnT = 0;
+    cand.mode = 'graze'; cand.modeT = 3 + Math.random() * 3; cand.fleeT = 0;
+    cand.bar.visible = false;
+    cand.yaw = Math.atan2(player.position.x - x, player.position.z - z) + (Math.random() - 0.5);
+    animalResetPose(cand);
+    return;
+  }
+}
 function updateAnimals(dt) {
+  pigEncounterTick(dt);
   const hostile = state.tripT > 0 && !state.dead;
   const stalkerNight = isStalkerNight() && !state.dead;
   // protection is a player state, computed once per frame (only
@@ -16937,7 +16980,7 @@ function updateAnimals(dt) {
         const leader = a.type === 'wolf' ? wolfLeader() : null;
         const s = leader && leader !== a
           ? animalSpawnPos(a.type, 0, [leader.group.position.x, leader.group.position.z])
-          : animalSpawnPos(a.type, 18, a.home);
+          : animalSpawnPos(a.type, a.type === 'pig' ? 12 : 18, a.home);
         g.position.set(s.x, terrainH(s.x, s.z), s.z);
         a.hp = a.maxHp; a.alive = true; a.mode = 'idle'; a.modeT = 2; a.fleeT = 0; a.deathT = 0; a.packAggroT = 0; a.huntTarget = null; a.stolen = null;
         a.bar.visible = false;
@@ -17171,6 +17214,12 @@ function updateAnimals(dt) {
           if (a.home && Math.hypot(g.position.x - a.home[0], g.position.z - a.home[1]) > 26)
             a.yaw = Math.atan2(a.home[0] - g.position.x, a.home[1] - g.position.z);
         }
+      }
+      // v122: tight home leash -- a pig that fled/wandered far heads
+      // back to its habitat instead of vanishing across the island
+      if (a.home && Math.hypot(g.position.x - a.home[0], g.position.z - a.home[1]) > 22 && a.fleeT <= 0) {
+        a.mode = 'wander';
+        a.yaw = Math.atan2(a.home[0] - g.position.x, a.home[1] - g.position.z);
       }
       if (a.mode === 'wander') { speed = a.def.speed; moving = true; }
       // shy away if the player walks right up
