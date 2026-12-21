@@ -102,8 +102,6 @@
   #pausePanel .big { padding:0 46px; }
   #helpPanel p { font-size:14.5px; line-height:1.55; margin-bottom:9px; color:rgba(238,243,241,.92); }
   #helpPanel { width:min(520px,94vw); }
-  #helpPanel h3 { font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:#8fd8c8; margin:18px 0 7px; padding-top:12px; border-top:1px solid rgba(255,255,255,.14); }
-  #helpPanel h3:first-of-type { border-top:0; padding-top:2px; margin-top:4px; }
   #helpPanel ul { margin:0 0 4px; padding-left:20px; }
   #helpPanel li { font-size:14.5px; line-height:1.5; margin-bottom:5px; color:rgba(238,243,241,.94); }
   #helpPanel li b { color:#f0c67c; }
@@ -175,6 +173,15 @@
   .craftCatBtn.open .craftCatChevron { transform:rotate(180deg); }
   .craftCatBody { padding:10px 0 1px 10px; border-left:2px solid rgba(232,180,90,.35); margin-left:8px; }
   .craftCatBody .recipe { margin-bottom:8px; }
+  /* v110 help categories: same dropdown pattern as craft (Maa) */
+  .helpCat { margin-bottom:9px; }
+  .helpCatBtn { width:100%; min-height:52px; display:flex; align-items:center; gap:10px; padding:13px 16px; border-radius:16px; border:1px solid rgba(143,216,200,.35); background:linear-gradient(160deg,rgba(87,200,180,.20),rgba(255,255,255,.055)); color:#eef3f1; font-family:inherit; font-size:15.5px; font-weight:850; letter-spacing:.03em; text-align:left; cursor:pointer; }
+  .helpCatBtn:active { transform:scale(.99); background:rgba(87,200,180,.30); }
+  .helpCatBtn.open { border-color:rgba(232,180,90,.75); background:linear-gradient(160deg,rgba(232,180,90,.22),rgba(255,255,255,.055)); }
+  .helpCatMeta { margin-left:auto; font-size:11px; font-weight:800; letter-spacing:.08em; color:rgba(238,243,241,.66); white-space:nowrap; }
+  .helpCatChevron { font-size:18px; line-height:1; color:#f0c67c; transition:transform .18s; }
+  .helpCatBtn.open .helpCatChevron { transform:rotate(180deg); }
+  .helpCatBody { padding:10px 2px 2px 12px; border-left:2px solid rgba(232,180,90,.35); margin-left:8px; }
   /* v100 chest name row */
   .chestNameRow { display:flex; gap:7px; margin:2px 0 4px; }
   #chestNameInput { flex:1; min-width:0; padding:11px 13px; border-radius:13px; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.09); color:#eef3f1; font-family:inherit; font-size:15px; font-weight:700; outline:none; }
@@ -267,7 +274,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v109 · loading…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v110 · loading…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -512,8 +519,10 @@
 <div class="panel glass" id="helpPanel">
   <button class="panelX" id="helpX" aria-label="Close help">&#10005;</button>
   <h2>Island Boy</h2>
-  <div class="sub">You washed up with nothing. This island is home now.</div>
-  <h3>Start here — your first tools</h3>
+  <div class="sub">You washed up with nothing. This island is home now. Tap a category to drop its tips down.</div>
+  <div class="helpCat"><button class="helpCatBtn" id="helpCatStart" aria-expanded="false" aria-controls="helpCatStartBody"><span>Start here — your first tools</span><span class="helpCatMeta">7 tips</span><span class="helpCatChevron">&#9662;</span></button>
+  <div class="helpCatBody" id="helpCatStartBody" style="display:none">
+
   <ul>
     <li><b>Bare hands cannot chop trees or break rocks.</b></li>
     <li>Pick up <b>sticks</b> on the ground and <b>driftwood</b> on the beach for wood.</li>
@@ -523,7 +532,11 @@
     <li>Craft a <b>Stone Pickaxe / kirka</b> (3 stone + 2 wood + 1 fiber) to mine rocks and ore.</li>
     <li>Berries, hemp and mushrooms can always be gathered by hand.</li>
   </ul>
-  <h3>Controls</h3>
+  
+  </div></div>
+  <div class="helpCat"><button class="helpCatBtn" id="helpCatControls" aria-expanded="false" aria-controls="helpCatControlsBody"><span>Controls</span><span class="helpCatMeta">6 tips</span><span class="helpCatChevron">&#9662;</span></button>
+  <div class="helpCatBody" id="helpCatControlsBody" style="display:none">
+
   <ul>
     <li><b>Move:</b> left joystick (push fully to sprint) or WASD + Shift.</li>
     <li><b>Look:</b> drag the right side of the screen.</li>
@@ -532,7 +545,11 @@
     <li><b>View</b> (V): optional first person. Third person is the main view.</li>
     <li>Tools switch by themselves: axe for wood, kirka for stone/ore, sword or spear for animals.</li>
   </ul>
-  <h3>Inventory &amp; crafting</h3>
+  
+  </div></div>
+  <div class="helpCat"><button class="helpCatBtn" id="helpCatInventory" aria-expanded="false" aria-controls="helpCatInventoryBody"><span>Inventory &amp; crafting</span><span class="helpCatMeta">7 tips</span><span class="helpCatChevron">&#9662;</span></button>
+  <div class="helpCatBody" id="helpCatInventoryBody" style="display:none">
+
   <ul>
     <li>You start with <b>8 hotbar slots</b>. Each stack or tool takes one slot.</li>
     <li>The <b>top bar</b> shows totals. Tap food there to eat.</li>
@@ -542,7 +559,11 @@
     <li>Craft is grouped in categories — tap one to drop its recipes down.</li>
     <li>A <b>spear</b> (4 wood + 2 stone + 2 fiber) deals 3 damage with long reach.</li>
   </ul>
-  <h3>Survive — food, water, weather</h3>
+  
+  </div></div>
+  <div class="helpCat"><button class="helpCatBtn" id="helpCatSurvive" aria-expanded="false" aria-controls="helpCatSurviveBody"><span>Survive — food, water, weather</span><span class="helpCatMeta">10 tips</span><span class="helpCatChevron">&#9662;</span></button>
+  <div class="helpCatBody" id="helpCatSurviveBody" style="display:none">
+
   <ul>
     <li>Watch <b>health, hunger, thirst and warmth</b>. Nights are cold.</li>
     <li>Cooked food is far better than raw. Cook at a campfire or fireplace.</li>
@@ -555,7 +576,11 @@
     <li>An open campfire burns lower in rain, but still cooks and keeps stalkers off.</li>
     <li><b>Bandages</b> (3 fiber) restore +25 health, even on a full stomach.</li>
   </ul>
-  <h3>Animals &amp; dangers</h3>
+  
+  </div></div>
+  <div class="helpCat"><button class="helpCatBtn" id="helpCatAnimals" aria-expanded="false" aria-controls="helpCatAnimalsBody"><span>Animals &amp; dangers</span><span class="helpCatMeta">16 tips</span><span class="helpCatChevron">&#9662;</span></button>
+  <div class="helpCatBody" id="helpCatAnimalsBody" style="display:none">
+
   <ul>
     <li>Hunt crabs, chickens, pigs, cows and beach turtles. Loot with USE.</li>
     <li>Turtles drop a <b>shell</b>: craft a <b>Rainwater Collector</b> (1 shell + 6 wood + 4 fiber).</li>
@@ -574,14 +599,22 @@
     <li>Red <b>mushrooms</b> fill you up, but 1 in 4 starts a psychedelic trip.</li>
     <li>During a trip animals hunt you, and your pet becomes a huge rainbow-breathing dragon.</li>
   </ul>
-  <h3>Armor &amp; healing</h3>
+  
+  </div></div>
+  <div class="helpCat"><button class="helpCatBtn" id="helpCatArmor" aria-expanded="false" aria-controls="helpCatArmorBody"><span>Armor &amp; healing</span><span class="helpCatMeta">4 tips</span><span class="helpCatChevron">&#9662;</span></button>
+  <div class="helpCatBody" id="helpCatArmorBody" style="display:none">
+
   <ul>
     <li>Fiber clothes protect you: shirt +2, pants +2, hat +1 — full outfit <b>armor 5</b>.</li>
     <li>Armor sets: fiber 5, leather 12, metal 20. Clothes and a set do not stack; higher wins.</li>
     <li>Each armor point cuts attack damage by 2%.</li>
     <li>Armor does not stop hunger, thirst, cold or falls.</li>
   </ul>
-  <h3>Building &amp; home</h3>
+  
+  </div></div>
+  <div class="helpCat"><button class="helpCatBtn" id="helpCatBuilding" aria-expanded="false" aria-controls="helpCatBuildingBody"><span>Building &amp; home</span><span class="helpCatMeta">17 tips</span><span class="helpCatChevron">&#9662;</span></button>
+  <div class="helpCatBody" id="helpCatBuildingBody" style="display:none">
+
   <ul>
     <li>Build (B): foundation, wall, window wall, door, floor, stairs, roof — up to <b>10 storeys</b>.</li>
     <li>A <b>ghost</b> shows placement: green can place, red shows the reason.</li>
@@ -601,7 +634,11 @@
     <li>Demolish refuses load-bearing pieces, a smelting furnace, a full chest and a planted plot.</li>
     <li>Indoors the camera pulls in; blocking walls and roofs fade out.</li>
   </ul>
-  <h3>Furniture, storage &amp; farming</h3>
+  
+  </div></div>
+  <div class="helpCat"><button class="helpCatBtn" id="helpCatFurniture" aria-expanded="false" aria-controls="helpCatFurnitureBody"><span>Furniture, storage &amp; farming</span><span class="helpCatMeta">10 tips</span><span class="helpCatChevron">&#9662;</span></button>
+  <div class="helpCatBody" id="helpCatFurnitureBody" style="display:none">
+
   <ul>
     <li>Table, chair, rug, fireplace and armchair ghost-place like everything else.</li>
     <li>USE a chair or armchair to <b>sit and rest</b>: health recovers, hunger slows.</li>
@@ -614,7 +651,11 @@
     <li>Rain waters open plots. Water by hand with waterskin, collector or fresh water.</li>
     <li>Harvest gives the crop plus new seeds. Eat raw or cook at a fire.</li>
   </ul>
-  <h3>Companion</h3>
+  
+  </div></div>
+  <div class="helpCat"><button class="helpCatBtn" id="helpCatCompanion" aria-expanded="false" aria-controls="helpCatCompanionBody"><span>Companion</span><span class="helpCatMeta">5 tips</span><span class="helpCatChevron">&#9662;</span></button>
+  <div class="helpCatBody" id="helpCatCompanionBody" style="display:none">
+
   <ul>
     <li>Your dog or cat follows you and fights beside you.</li>
     <li>Feed it <b>raw meat</b> with USE. Watch its pink hunger bar.</li>
@@ -622,7 +663,11 @@
     <li>Build a <b>dog house / cat house</b> (12 wood + 6 fiber + 2 leather) with the ghost.</li>
     <li>Change species, breed, name, coat and size in pause &rarr; Character.</li>
   </ul>
-  <h3>Metal &amp; the secret cave</h3>
+  
+  </div></div>
+  <div class="helpCat"><button class="helpCatBtn" id="helpCatMetal" aria-expanded="false" aria-controls="helpCatMetalBody"><span>Metal &amp; the secret cave</span><span class="helpCatMeta">10 tips</span><span class="helpCatChevron">&#9662;</span></button>
+  <div class="helpCatBody" id="helpCatMetalBody" style="display:none">
+
   <ul>
     <li>Metal ore needs a <b>kirka</b>. An axe just bounces off.</li>
     <li>Make <b>low-grade fuel</b> from animal fat + fiber.</li>
@@ -635,7 +680,11 @@
     <li>Bring a torch or <b>Lantern Helmet</b> (2 metal bars + 2 fuel + 4 fiber, hands free).</li>
     <li>The <b>Alpha Stalker</b> guards the Ancient Greatsword. The chest refills every 3 days — so does its guard.</li>
   </ul>
-  <h3>Death &amp; respawn</h3>
+  
+  </div></div>
+  <div class="helpCat"><button class="helpCatBtn" id="helpCatDeath" aria-expanded="false" aria-controls="helpCatDeathBody"><span>Death &amp; respawn</span><span class="helpCatMeta">5 tips</span><span class="helpCatChevron">&#9662;</span></button>
+  <div class="helpCatBody" id="helpCatDeathBody" style="display:none">
+
   <ul>
     <li>There is no auto-respawn. Choose where to wake.</li>
     <li>Bed: 10 s, keep items. Sleeping bag: 30 s, keep items.</li>
@@ -643,7 +692,11 @@
     <li>Look, worn clothes and armor stay with you.</li>
     <li>Your island autosaves as you play.</li>
   </ul>
-  <h3>Co-op (up to 4 players)</h3>
+  
+  </div></div>
+  <div class="helpCat"><button class="helpCatBtn" id="helpCatCoop" aria-expanded="false" aria-controls="helpCatCoopBody"><span>Co-op (up to 4 players)</span><span class="helpCatMeta">8 tips</span><span class="helpCatChevron">&#9662;</span></button>
+  <div class="helpCatBody" id="helpCatCoopBody" style="display:none">
+
   <ul>
     <li>Title screen: <b>HOST CO-OP</b> for a 6-letter code, or <b>JOIN CO-OP</b> with a friend's code.</li>
     <li>The host island and base are shared.</li>
@@ -654,7 +707,11 @@
     <li>Some strict mobile networks block direct joins. Try Wi-Fi or the manual invite.</li>
     <li>Other players are simple name-label avatars. Simultaneous edits are last-writer-wins.</li>
   </ul>
-  <h3>Sound &amp; credits</h3>
+  
+  </div></div>
+  <div class="helpCat"><button class="helpCatBtn" id="helpCatSound" aria-expanded="false" aria-controls="helpCatSoundBody"><span>Sound &amp; credits</span><span class="helpCatMeta">7 tips</span><span class="helpCatChevron">&#9662;</span></button>
+  <div class="helpCatBody" id="helpCatSoundBody" style="display:none">
+
   <ul>
     <li><b>Sound</b> toggles effects. <b>Music</b> toggles ambience (birds, crickets, waves, rain).</li>
     <li>Ambience mutes during a mushroom trip; psytrance and breathing play instead.</li>
@@ -664,7 +721,8 @@
     <li>Pig, chicken, dog, cat, turtle, dragon, wolf and fox by Polyfork (polyfork.dev), CC BY 4.0, modified — smooth stylized low-poly, not photorealistic.</li>
     <li>See docs/asset-credits.md for full model credits.</li>
   </ul>
-  <p id="glbDiag"><b>Character:</b> loading…</p>
+    <p id="glbDiag"><b>Character:</b> loading…</p>
+  </div></div>
   <button class="closeBtn" id="helpClose">Close</button>
 </div>
 
@@ -738,7 +796,7 @@
     <div id="bootTrack"><div id="bootBar"></div></div>
     <button id="bootRetry" type="button">RELOAD GAME</button>
   </div>
-  <div class="ver" id="titleVer">v109 · loading…</div>
+  <div class="ver" id="titleVer">v110 · loading…</div>
 </div>
 
 <div id="coopPill"></div>
@@ -777,7 +835,7 @@
 
 <script>
 (function () {
-  var BUILD_VERSION = 109;
+  var BUILD_VERSION = 110;
   window.__IB_BUILD_VERSION = BUILD_VERSION;
   var startedAt = Date.now(), ready = false, failed = false;
   ['verLabel', 'titleVer'].forEach(function (id) {
@@ -862,10 +920,10 @@
   show('Loading island…', 6);
 })();
 </script>
-<script src="assets-textures.js?v=109" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
+<script src="assets-textures.js?v=110" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
 <script type="module" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load game engine')">
 import * as THREE from 'three';
-const BUILD_VERSION = 109;
+const BUILD_VERSION = 110;
 const bootStage = (text, pct) => { try { window.__ibBoot && window.__ibBoot.stage(text, pct); } catch (e) {} };
 const bootYield = async (text, pct) => {
   bootStage(text, pct);
@@ -11087,6 +11145,28 @@ function openCraftCategory(key) {
 for (const k of CRAFT_CATEGORIES)
   $('craftCat' + k).addEventListener('click', () =>
     openCraftCategory(openCraftCat === k ? null : k));
+// v110 help categories (Maa): same dropdown as craft -- tap a
+// category, its tips drop down; one open at a time, none open
+// until Maa picks one
+const HELP_CATEGORIES = ['Start', 'Controls', 'Inventory',
+  'Survive', 'Animals', 'Armor', 'Building', 'Furniture',
+  'Companion', 'Metal', 'Death', 'Coop', 'Sound'];
+let openHelpCat = null;
+function openHelpCategory(key) {
+  openHelpCat = HELP_CATEGORIES.includes(key) ? key : null;
+  for (const k of HELP_CATEGORIES) {
+    const btn = $('helpCat' + k), body = $('helpCat' + k + 'Body');
+    if (!btn || !body) continue;
+    const open = k === openHelpCat;
+    body.style.display = open ? 'block' : 'none';
+    btn.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  return openHelpCat;
+}
+for (const k of HELP_CATEGORIES)
+  $('helpCat' + k).addEventListener('click', () =>
+    openHelpCategory(openHelpCat === k ? null : k));
 function togglePanel(id, force) {
   if (state.dead && id !== 'deathPanel') return;
   const el = $(id);
