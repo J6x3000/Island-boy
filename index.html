@@ -278,7 +278,7 @@
 <div id="sunGhosts"><i></i><i></i><i></i></div>
 <div id="weatherFlash"></div>
 
-<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v119 · loading…</span></div><div class="rule"></div></div>
+<div class="hud" id="brand"><div class="name">ISLAND <em>BOY</em><span class="ver" id="verLabel">v120 · loading…</span></div><div class="rule"></div></div>
 <div class="hud glass" id="status">
   <div id="dayRow"><span id="dayLabel">DAY 1</span><span id="clockTime">08:00</span><span id="phaseLabel">MORNING</span></div>
   <div id="airRow">Air <span id="airTemp">21&deg;C</span> &middot; <span id="weatherLabel">Clear</span> &middot; <span id="viewLabel">Third person</span></div>
@@ -812,7 +812,7 @@
     <div id="bootTrack"><div id="bootBar"></div></div>
     <button id="bootRetry" type="button">RELOAD GAME</button>
   </div>
-  <div class="ver" id="titleVer">v119 · loading…</div>
+  <div class="ver" id="titleVer">v120 · loading…</div>
 </div>
 
 <div id="coopPill"></div>
@@ -851,7 +851,7 @@
 
 <script>
 (function () {
-  var BUILD_VERSION = 119;
+  var BUILD_VERSION = 120;
   window.__IB_BUILD_VERSION = BUILD_VERSION;
   var startedAt = Date.now(), ready = false, failed = false;
   ['verLabel', 'titleVer'].forEach(function (id) {
@@ -936,10 +936,10 @@
   show('Loading island…', 6);
 })();
 </script>
-<script src="assets-textures.js?v=119" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
+<script src="assets-textures.js?v=120" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load island textures')"></script>
 <script type="module" onerror="window.__ibBoot&&window.__ibBoot.fail('could not load game engine')">
 import * as THREE from 'three';
-const BUILD_VERSION = 119;
+const BUILD_VERSION = 120;
 const bootStage = (text, pct) => { try { window.__ibBoot && window.__ibBoot.stage(text, pct); } catch (e) {} };
 const bootYield = async (text, pct) => {
   bootStage(text, pct);
@@ -1844,8 +1844,8 @@ const MAT = {
   shroomStem: new THREE.MeshStandardMaterial({ color: 0xf3e7cf, roughness: 0.85, emissive: 0x2a2114, emissiveIntensity: 0.35 }),
   shroomCap: new THREE.MeshStandardMaterial({ color: 0xd63a2a, roughness: 0.5, emissive: 0x4a0d06, emissiveIntensity: 0.55 }),
   shroomSpot: new THREE.MeshStandardMaterial({ color: 0xfff3dc, roughness: 0.8, emissive: 0x332817, emissiveIntensity: 0.4 }),
-  hempLeaf: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }),
-  hempStalk: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.94 })
+  hempLeaf: new THREE.MeshStandardMaterial({ name: 'HempLeaf', color: 0xf3ecd4, vertexColors: true, roughness: 1, metalness: 0, envMapIntensity: 0.12, side: THREE.DoubleSide }),
+  hempStalk: new THREE.MeshStandardMaterial({ name: 'HempStalk', color: 0xe9dfc4, vertexColors: true, roughness: 1, metalness: 0, envMapIntensity: 0.1 })
 };
 
 addTripWobble(MAT.hempStalk, 0.02); addTripWobble(MAT.hempLeaf, 0.03);
@@ -1872,24 +1872,29 @@ function rockGeo(seedOff, detail = 2) {
 }
 // Leafy canopy: displaced, flattened icosphere (detail 2) so the silhouette
 // is an irregular leaf mass, skinned with the CC0 leafy-grass photo texture.
-// Real hemp plant, merged into two instanced geometries (branching green
-// stems + buds, and dense palmate leaves) in three silhouette variants.
-// A plant is a clump of curved, branching stems -- not bare sticks: every
-// node throws a side branch, long petioles carry drooping fan leaves of
-// 5-9 long serrated pointed leaflets, and pale bud clusters cap the tips.
+// Real hemp plant, merged into two instanced geometries (branching
+// olive stems + buds, and dense palmate leaves) in three silhouette
+// variants. v120: Maa's v119 screenshot showed tall sparse mint sticks
+// -- the leaf instanced part was never added to hemp nodes (only the
+// stem part was), and the old leaf geometry was ~5,000 tris/plant, far
+// too heavy to restore as-is. The plant is rebuilt bushy and cheap:
+// six leaning stems, fans from low nodes up, broad olive leaflets
+// (4 tris each) overlapping so no bare stick shows, ~1.6-1.8 m tall
+// and about as wide as tall. Natural yellow-olive/sage, distinct from the
+// yellow-green grass, emerald bushes and dark-teal ferns.
 function hempLeafTexture() {
   const cv = document.createElement('canvas'); cv.width = 128; cv.height = 256;
   const ctx = cv.getContext('2d');
   const grad = ctx.createLinearGradient(0, 256, 0, 0);
-  grad.addColorStop(0, '#b9cfa4'); grad.addColorStop(0.45, '#d7e6c2'); grad.addColorStop(1, '#eef3d8');
+  grad.addColorStop(0, '#6f7d49'); grad.addColorStop(0.45, '#87955a'); grad.addColorStop(1, '#a3a96e');
   ctx.fillStyle = grad; ctx.fillRect(0, 0, 128, 256);
   for (let i = 0; i < 900; i++) { // mottling so flat leaflets still read organic
-    ctx.fillStyle = i % 3 ? 'rgba(90,125,70,0.10)' : 'rgba(255,255,240,0.10)';
+    ctx.fillStyle = i % 3 ? 'rgba(46,58,28,0.16)' : 'rgba(196,198,138,0.10)';
     ctx.fillRect(hash(i, 71) * 128, hash(i, 72) * 256, 2.5, 5);
   }
-  ctx.strokeStyle = 'rgba(245,250,225,0.95)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(205,210,155,0.62)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(64, 256); ctx.lineTo(64, 4); ctx.stroke(); // midrib
-  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(240,248,215,0.55)';
+  ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(190,198,140,0.34)';
   for (let i = 0; i < 11; i++) { // diagonal side veins
     const y = 238 - i * 21;
     ctx.beginPath(); ctx.moveTo(64, y); ctx.lineTo(8, y - 26); ctx.stroke();
@@ -1904,6 +1909,7 @@ function hempPlantGeos(seedOff) {
   const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   const rrange = (a, b) => a + rand() * (b - a);
   const stem = { pos: [], col: [], uv: [] }, leaf = { pos: [], col: [], uv: [] };
+  let fanCount = 0, leafletCount = 0;
   const C = (h, s2, l) => new THREE.Color().setHSL(h, s2, l);
   const tri = (g, a, b, c, ca, cb, cc, ua, ub, uc) => {
     g.pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
@@ -1914,8 +1920,10 @@ function hempPlantGeos(seedOff) {
     tri(g, a, b, c, ca, cb, cc, [0, 0], [1, 0], [1, 1]);
     tri(g, a, c, d, ca, cc, cd, [0, 0], [1, 1], [0, 1]);
   };
-  // tapered tube along a curved point chain (stems and branches)
-  const tube = (pts, r0, r1, colA, colB, radial = 5) => {
+  // tapered tube along a curved point chain (stems and branches);
+  // low radial counts keep the whole plant near 2,000 tris (the old
+  // stem+leaf geometry was ~7,600)
+  const tube = (pts, r0, r1, colA, colB, radial = 4) => {
     const rings = [];
     for (let i = 0; i < pts.length; i++) {
       const t = i / (pts.length - 1);
@@ -1926,8 +1934,7 @@ function hempPlantGeos(seedOff) {
       const r = r0 + (r1 - r0) * t, ring = [];
       for (let k = 0; k < radial; k++) {
         const a = (k / radial) * Math.PI * 2 + seedOff;
-        // slight ribbing around the stem, like a real hemp stalk
-        const rr2 = r * (1 + 0.16 * Math.cos(a * 3));
+        const rr2 = r * (1 + 0.14 * Math.cos(a * 3)); // ribbed stalk
         ring.push(pts[i].clone().addScaledVector(n, Math.cos(a) * rr2).addScaledVector(bn, Math.sin(a) * rr2));
       }
       rings.push({ ring, col: colA.clone().lerp(colB, t) });
@@ -1939,106 +1946,113 @@ function hempPlantGeos(seedOff) {
           rings[i].col, rings[i].col, rings[i + 1].col, rings[i + 1].col);
       }
   };
-  // pale conical bud/flower cluster capping a stem or branch tip
+  // olive bud cluster capping a stem tip: two rings + tip, 15 tris
   const bud = (base, dir, len, rad) => {
-    const pts = [], prof = [0.35, 1, 0.92, 0.45, 0.05];
-    for (let i = 0; i < prof.length; i++)
-      pts.push(base.clone().addScaledVector(dir, len * i / (prof.length - 1)));
-    const colA = C(0.34 + rand() * 0.03, 0.5, 0.3), colB = C(0.29 + rand() * 0.04, 0.52, 0.45); // vivid lime-blue-green buds
-    // reuse tube with a bulging radius profile via segmented radii
-    for (let i = 0; i < pts.length - 1; i++)
-      tube([pts[i], pts[i + 1]], rad * prof[i], rad * prof[i + 1],
-        colA.clone().lerp(colB, i / (pts.length - 1)), colA.clone().lerp(colB, (i + 1) / (pts.length - 1)), 5);
-  };
-  // one palmate fan leaf: 5-9 long serrated pointed leaflets drooping
-  // naturally from the end of a petiole
-  const fanLeaf = (base, yaw, scale, droop) => {
-    const out = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
-    const side = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-    const count = [5, 7, 7, 9][Math.floor(rand() * 4)];
-    const hue = 0.355 + rand() * 0.04, light = 0.19 + rand() * 0.07; // blue-green, brighter than bushes/grass
-    const roll = rrange(-0.42, 0.42), pitchBase = rrange(0.02, 0.34);
-    for (let li = 0; li < count; li++) {
-      const f = count === 1 ? 0 : (li / (count - 1)) * 2 - 1; // -1..1 across the fan
-      const ang = f * rrange(0.78, 0.98);
-      const len = scale * (0.56 - Math.abs(f) * 0.21) * rrange(0.9, 1.08);
-      const dir = out.clone().multiplyScalar(Math.cos(ang))
-        .addScaledVector(side, Math.sin(ang))
-        .add(new THREE.Vector3(0, pitchBase - droop * 0.38 + f * roll - Math.abs(f) * 0.08, 0)).normalize();
-      const across = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
-      if (across.lengthSq() < 0.1) across.copy(side);
-      const colBase = C(hue, 0.56, light), colTip = C(hue - 0.02, 0.52, light + 0.11); // tips lean lime
-      const SEG = 4;
-      let prevL = base.clone(), prevR = base.clone(), prevC = colBase;
-      for (let i = 1; i <= SEG; i++) {
-        const t = i / SEG;
-        const centre = base.clone().addScaledVector(dir, len * t);
-        centre.y -= (droop * 0.3 + 0.045) * scale * t * t; // gravity arc
-        // serrated edge: alternating tooth width, widest a third along
-        const w = scale * 0.105 * Math.sin(Math.PI * Math.min(1, 0.18 + t * 0.95)) * (i % 2 ? 1 : 0.72) * (1 - t * 0.25);
-        const L = centre.clone().addScaledVector(across, -w);
-        const R = centre.clone().addScaledVector(across, w);
-        L.y -= w * 0.45; R.y -= w * 0.45; // shallow V-fold
-        const col = colBase.clone().lerp(colTip, t);
-        tri(leaf, prevL, prevR, R, prevC, prevC, col, [0, (i - 1) / SEG], [1, (i - 1) / SEG], [1, t]);
-        tri(leaf, prevL, R, L, prevC, col, col, [0, (i - 1) / SEG], [1, t], [0, t]);
-        prevL = L; prevR = R; prevC = col;
+    const ref = Math.abs(dir.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+    const n = new THREE.Vector3().crossVectors(ref, dir).normalize();
+    const bn = new THREE.Vector3().crossVectors(dir, n);
+    const colA = C(0.24 + rand() * 0.02, 0.4, 0.24), colB = C(0.215 + rand() * 0.02, 0.38, 0.34);
+    const ringAt = (t, r) => {
+      const c = base.clone().addScaledVector(dir, len * t), pts = [];
+      for (let k = 0; k < 5; k++) {
+        const a = (k / 5) * Math.PI * 2 + seedOff;
+        pts.push(c.clone().addScaledVector(n, Math.cos(a) * r).addScaledVector(bn, Math.sin(a) * r));
       }
-      const tip = base.clone().addScaledVector(dir, len * 1.14);
-      tip.y -= (droop * 0.3 + 0.045) * scale;
-      tri(leaf, prevL, prevR, tip, prevC, prevC, colTip, [0, 1], [1, 1], [0.5, 1]);
+      return pts;
+    };
+    const r0 = ringAt(0, rad * 0.55), r1 = ringAt(0.45, rad);
+    const tip = base.clone().addScaledVector(dir, len);
+    for (let k = 0; k < 5; k++) {
+      const k2 = (k + 1) % 5;
+      quad(stem, r0[k], r0[k2], r1[k2], r1[k], colA, colA, colB, colB);
+      tri(stem, r1[k], r1[k2], tip, colB, colB, colB, [0, 0.45], [1, 0.45], [0.5, 1]);
     }
   };
-  // long thin petiole from a node out to a fan leaf
+  // one palmate fan leaf: 5-7 broad olive leaflets, 4 tris each,
+  // drooping from the petiole end and overlapping their neighbours
+  const fanLeaf = (base, yaw, scale, droop) => {
+    fanCount++;
+    const out = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+    const side = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+    const count = [5, 7, 7, 7][Math.floor(rand() * 4)];
+    const hue = 0.238 + rand() * 0.032, light = 0.24 + rand() * 0.08; // yellow-olive/sage
+    const roll = rrange(-0.55, 0.55), pitchBase = rrange(0.2, 0.52);
+    for (let li = 0; li < count; li++) {
+      leafletCount++;
+      const f = count === 1 ? 0 : (li / (count - 1)) * 2 - 1;
+      const ang = f * rrange(0.82, 1.02);
+      const len = scale * (0.64 - Math.abs(f) * 0.2) * rrange(0.92, 1.08);
+      const dir = out.clone().multiplyScalar(Math.cos(ang))
+        .addScaledVector(side, Math.sin(ang))
+        .add(new THREE.Vector3(0, pitchBase - droop * 0.34 + f * roll - Math.abs(f) * 0.06, 0)).normalize();
+      let across = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0));
+      if (across.lengthSq() < 0.1) across = side.clone(); else across.normalize();
+      const colBase = C(hue, 0.4, light), colTip = C(hue - 0.015, 0.36, light + 0.08);
+      const colMid = colBase.clone().lerp(colTip, 0.55);
+      const w = scale * 0.118 * (1 - Math.abs(f) * 0.18); // broad leaflets
+      const pt = (t, sideOff) => {
+        const c = base.clone().addScaledVector(dir, len * t)
+          .addScaledVector(across, sideOff);
+        c.y -= (droop * 0.26 + 0.04) * scale * t * t + Math.abs(sideOff) * 0.62; // arc + V-fold
+        return c;
+      };
+      const B = base.clone(), L1 = pt(0.3, -w * 0.8), L2 = pt(0.68, -w * 0.62);
+      const TIP = pt(1.08, 0), R2 = pt(0.68, w * 0.62), R1 = pt(0.3, w * 0.8);
+      tri(leaf, B, L1, L2, colBase, colMid, colMid, [0.5, 0], [0, 0.3], [0.1, 0.68]);
+      tri(leaf, B, L2, TIP, colBase, colMid, colTip, [0.5, 0], [0.1, 0.68], [0.5, 1]);
+      tri(leaf, B, TIP, R2, colBase, colTip, colMid, [0.5, 0], [0.5, 1], [0.9, 0.68]);
+      tri(leaf, B, R2, R1, colBase, colMid, colMid, [0.5, 0], [0.9, 0.68], [1, 0.3]);
+    }
+  };
+  // short petiole ribbon from a node out to a fan leaf (2 tris)
   const petioleLeaf = (node, yaw, scale, droop) => {
     const out = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
-    const len = rrange(0.12, 0.22) * scale;
+    const side = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+    const len = rrange(0.09, 0.16) * scale;
     const end = node.clone().addScaledVector(out, len);
-    end.y += len * rrange(0.25, 0.55);
-    const mid = node.clone().lerp(end, 0.5); mid.y += 0.02;
-    tube([node, mid, end], 0.008, 0.005, C(0.34, 0.44, 0.32), C(0.35, 0.46, 0.4), 3);
-    fanLeaf(end, yaw + rrange(-0.25, 0.25), scale, droop);
+    end.y += len * rrange(0.3, 0.6);
+    const w = 0.011 * scale;
+    const colA = C(0.2, 0.36, 0.23), colB = C(0.23, 0.38, 0.31);
+    quad(stem, node.clone().addScaledVector(side, -w), node.clone().addScaledVector(side, w),
+      end.clone().addScaledVector(side, w * 0.6), end.clone().addScaledVector(side, -w * 0.6),
+      colA, colA, colB, colB);
+    fanLeaf(end, yaw + rrange(-0.22, 0.22), scale, droop);
   };
-  const STEMS = 5;
+  const STEMS = 6;
   for (let si = 0; si < STEMS; si++) {
     const centre = si === 0;
-    const yaw0 = (si / STEMS) * Math.PI * 2 + rrange(-0.4, 0.4);
-    const baseOff = centre ? 0 : rrange(0.07, 0.18);
+    const yaw0 = (si / STEMS) * Math.PI * 2 + rrange(-0.35, 0.35);
+    const baseOff = centre ? 0 : rrange(0.06, 0.2);
     const base = new THREE.Vector3(Math.sin(yaw0) * baseOff, -0.04, Math.cos(yaw0) * baseOff);
-    const height = centre ? rrange(2.02, 2.18) : rrange(1.68, 2.02);
-    const lean = centre ? rrange(0.03, 0.09) : rrange(0.16, 0.3);
-    const sway = rrange(-0.1, 0.1);
+    const height = centre ? rrange(1.66, 1.78) : rrange(1.4, 1.64);
+    const lean = centre ? rrange(0.03, 0.08) : rrange(0.16, 0.32);
+    const sway = rrange(-0.08, 0.08);
     const stemPt = t => new THREE.Vector3(
       base.x + Math.sin(yaw0) * lean * t * t + Math.cos(yaw0) * sway * Math.sin(t * 2.4),
       base.y + height * t,
       base.z + Math.cos(yaw0) * lean * t * t - Math.sin(yaw0) * sway * Math.sin(t * 2.4));
-    tube([0, 0.25, 0.5, 0.75, 1].map(stemPt), centre ? 0.034 : 0.027, 0.01,
-      C(0.34, 0.46, 0.27), C(0.35, 0.5, 0.38), 5);
-    const nodesAt = [0.22, 0.4, 0.58, 0.76, 0.9].map(t => Math.min(0.94, Math.max(0.16, t + rrange(-0.055, 0.055))));
-    nodesAt.forEach((t, ni) => {
+    tube([0, 0.34, 0.67, 1].map(stemPt), centre ? 0.032 : 0.026, 0.009,
+      C(0.18, 0.34, 0.18), C(0.22, 0.38, 0.27), 4);
+    [0.14, 0.34, 0.54, 0.74].forEach((t0, ni) => {
+      const t = Math.min(0.82, Math.max(0.13, t0 + rrange(-0.04, 0.04)));
       const node = stemPt(t);
-      const up = t; // higher nodes: smaller leaves, more bud
-      // side branch reaching out and up, then drooping at the tip
-      const bYaw = yaw0 + (ni % 2 ? 1 : -1) * rrange(0.35, 1.35) + rrange(-0.35, 0.35);
-      const bLen = rrange(0.34, 0.48) * (1 - up * 0.42);
+      const bYaw = yaw0 + (ni % 2 ? 1 : -1) * rrange(0.3, 1.15) + rrange(-0.3, 0.3);
+      const bLen = rrange(0.26, 0.36) * (1 - t * 0.34);
       const bOut = new THREE.Vector3(Math.sin(bYaw), 0, Math.cos(bYaw));
       const bPt = bt => node.clone()
         .addScaledVector(bOut, bLen * bt)
-        .add(new THREE.Vector3(0, bLen * (0.52 * bt - 0.34 * bt * bt), 0));
-      tube([0, 0.4, 0.75, 1].map(bPt), 0.013, 0.005, C(0.34, 0.44, 0.33), C(0.35, 0.48, 0.43), 4);
-      const leafScale = rrange(0.92, 1.14) * (1 - up * 0.3);
-      petioleLeaf(bPt(0.55), bYaw + rrange(-0.5, 0.5), leafScale, rrange(0.25, 0.5));
-      petioleLeaf(bPt(1), bYaw + rrange(-0.35, 0.35), leafScale * 0.85, rrange(0.35, 0.6));
-      // opposite fan leaf straight off the main stem at every node
-      petioleLeaf(node, bYaw + Math.PI + rrange(-0.55, 0.55), leafScale * 0.95, rrange(0.15, 0.55));
-      if (t > 0.55) bud(bPt(1), bOut.clone().add(new THREE.Vector3(0, 0.75, 0)).normalize(),
-        rrange(0.08, 0.11), rrange(0.024, 0.034));
+        .add(new THREE.Vector3(0, bLen * (0.42 * bt - 0.3 * bt * bt), 0));
+      tube([0, 0.5, 1].map(bPt), 0.012, 0.005, C(0.2, 0.36, 0.23), C(0.23, 0.38, 0.31), 3);
+      const leafScale = rrange(0.9, 1.06) * (1 - t * 0.28);
+      petioleLeaf(bPt(1), bYaw + rrange(-0.3, 0.3), leafScale * 0.92, rrange(0.05, 0.32));
+      // opposite fan on the two low nodes too, so the base is leafy
+      if (ni < 2) petioleLeaf(node, bYaw + Math.PI + rrange(-0.5, 0.5), leafScale, rrange(0.08, 0.28));
+      else petioleLeaf(bPt(0.55), bYaw + rrange(-0.55, 0.55), leafScale * 0.82, rrange(0.02, 0.28));
     });
-    // crowning bud + a small top fan on every stem
     const top = stemPt(1);
     bud(top, new THREE.Vector3(Math.sin(yaw0) * lean, 1, Math.cos(yaw0) * lean).normalize(),
-      rrange(0.11, 0.16), rrange(0.03, 0.042));
-    petioleLeaf(stemPt(0.95), yaw0 + rrange(-0.6, 0.6), 0.55, 0.3);
+      rrange(0.08, 0.11), rrange(0.026, 0.036));
+    petioleLeaf(stemPt(0.88), yaw0 + rrange(-0.6, 0.6), 0.74, -0.15);
   }
   const finish = g => {
     const geo = new THREE.BufferGeometry();
@@ -2046,9 +2060,17 @@ function hempPlantGeos(seedOff) {
     geo.setAttribute('color', new THREE.Float32BufferAttribute(g.col, 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(g.uv, 2));
     geo.computeVertexNormals();
+    geo.computeBoundingBox();
     return geo;
   };
-  return { stemGeo: finish(stem), leafGeo: finish(leaf) };
+  const stemGeo = finish(stem), leafGeo = finish(leaf);
+  const stats = { fans: fanCount, leaflets: leafletCount,
+    stemTris: stem.pos.length / 9, leafTris: leaf.pos.length / 9,
+    height: Math.max(stemGeo.boundingBox.max.y, leafGeo.boundingBox.max.y),
+    width: Math.max(leafGeo.boundingBox.max.x - leafGeo.boundingBox.min.x,
+      leafGeo.boundingBox.max.z - leafGeo.boundingBox.min.z) };
+  stemGeo.userData.hempStats = stats; leafGeo.userData.hempStats = stats;
+  return { stemGeo, leafGeo };
 }
 
 // Realistic bush, merged into two instanced geometries (twiggy branching
@@ -2174,7 +2196,8 @@ for (let i = 0; i < ORE; i++) {
   }
   nodes.push(node);
 }
-// hemp plants (fiber): bushy branching clumps, 1.8-2.4 m tall
+// hemp plants (fiber): bushy branching clumps, ~1.5-1.7 m tall,
+// about as wide as tall, leafy from the base (v120)
 for (let i = 0; i < FIBER; i++) {
   const s = scatterPos(0.7, 4.2, 6, 47); if (!s) continue;
   const node = { type: 'fiber', name: 'Hemp plant', x: s.x, z: s.z, y: s.h, hp: 3, maxHp: 3, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.35 };
@@ -2182,9 +2205,9 @@ for (let i = 0; i < FIBER; i++) {
   const sc = rr(0.92, 1.04);
   const quat = quatFromEuler(rr(-0.03, 0.03), rr(0, Math.PI * 2), rr(-0.03, 0.03));
   const pos = new THREE.Vector3(s.x, s.h - 0.02, s.z);
-  const scale = new THREE.Vector3(sc * 0.84, sc * rr(0.92, 1.0), sc * 0.84);
+  const scale = new THREE.Vector3(sc * rr(0.92, 1.0), sc * rr(0.94, 1.02), sc * rr(0.92, 1.0));
   addPart(node, variant.stem, idx, pos, quat, scale);
-  void (pos,quat,scale);
+  addPart(node, variant.leaf, idx, pos, quat, scale);
   nodes.push(node);
 }
 // berry bushes
@@ -2242,18 +2265,19 @@ for (const im of [oreIM, oreChunkIM, ...hempIMs.flatMap(h => [h.stem, h.leaf]), 
 // v56 plant colour language: each species owns a natural tone family so
 // the landscape varies and gatherables read at a glance -- grass
 // yellow-green, bushes deep emerald/olive (berry bushes warmer/redder),
-// hemp brighter vivid blue-green, ferns dark teal, palms blue-green,
+// hemp warm yellow-olive/sage, ferns dark teal, palms blue-green,
 // leafy trees olive-to-yellow-green. Multipliers stay moderate so night
 // and the mushroom trip never turn neon.
 {
   const c = new THREE.Color();
-  // hemp: brightest plant on the island, vivid blue-green with lime lift
+  // hemp: warm yellow-olive/sage -- distinct from yellow-green grass,
+  // emerald bushes and dark-teal ferns, never mint (v120)
   hempIMs.forEach((h, vi) => {
     for (let i = 0; i < h.leaf.count; i++) {
       const id = vi * 37 + i;
-      c.setRGB(0.78 + hash(id, 12) * 0.16, 1.1 + hash(id, 13) * 0.16, 0.94 + hash(id, 14) * 0.18);
+      c.setRGB(0.96 + hash(id, 12) * 0.14, 1.0 + hash(id, 13) * 0.1, 0.72 + hash(id, 14) * 0.14);
       h.leaf.setColorAt(i, c);
-      c.setRGB(0.84 + hash(id, 212) * 0.14, 1.04 + hash(id, 213) * 0.14, 0.9 + hash(id, 214) * 0.16);
+      c.setRGB(1.02 + hash(id, 212) * 0.12, 0.94 + hash(id, 213) * 0.1, 0.76 + hash(id, 214) * 0.12);
       h.stem.setColorAt(i, c);
     }
   });
@@ -2404,10 +2428,13 @@ const outerNodeStats = {};
     const node = { type: 'fiber', name: 'Hemp plant', x: sp.x, z: sp.z, y: sp.h, hp: 3, maxHp: 3, alive: true, respawnT: 0, parts: [], shake: 0, collR: 0.35 };
     const quat = quatFromEuler(rr(-0.03, 0.03), rr(0, 6.3), rr(-0.03, 0.03));
     const pos = new THREE.Vector3(sp.x, sp.h - 0.02, sp.z);
-    const scale = new THREE.Vector3(sc * 0.84, sc * rr(0.92, 1.0), sc * 0.84);
+    const scale = new THREE.Vector3(sc * rr(0.92, 1.0), sc * rr(0.94, 1.02), sc * rr(0.92, 1.0));
     addPart(node, variant.stem, idx, pos, quat, scale);
-    void (pos,quat,scale);
-    c.setRGB(0.78 + rnd() * 0.16, 1.1 + rnd() * 0.16, 0.94 + rnd() * 0.18); void (idx, c);
+    addPart(node, variant.leaf, idx, pos, quat, scale);
+    c.setRGB(0.96 + rnd() * 0.14, 1.0 + rnd() * 0.1, 0.72 + rnd() * 0.14);
+    variant.leaf.setColorAt(idx, c);
+    c.setRGB(1.02 + rnd() * 0.12, 0.94 + rnd() * 0.1, 0.76 + rnd() * 0.12);
+    variant.stem.setColorAt(idx, c);
     nodes.push(node); placed++;
   }
   outerNodeStats.hemp = placed;
@@ -2792,7 +2819,7 @@ const outerNodeStats = {};
     litter: litterSpots.length, decorBushes: bushesPlaced,
     decorPalms: decorPalmsPlaced, decorLeafy: decorLeafyPlaced,
     decorColliders: decorColliders.length, outerNodes: outerNodeStats, gatherTrees: decorPalmsPlaced + decorLeafyPlaced, gatherBushes: bushesPlaced, densityFactor: 1,
-    plantPalette: 'grass yellow-green patches / bushes deep emerald-olive / berry warm reddish-olive / hemp vivid blue-green / ferns dark teal / palms blue-green / leafy olive-yellow-green'
+    plantPalette: 'grass yellow-green patches / bushes deep emerald-olive / berry warm reddish-olive / hemp yellow-olive/sage / ferns dark teal / palms blue-green / leafy olive-yellow-green'
   });
 }
 // clouds: layered soft billboard puffs (canvas sprite, tinted by updateSky)
