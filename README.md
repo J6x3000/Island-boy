@@ -4414,3 +4414,59 @@ already low, so the plant is rebuilt bushy and cheap:
   udder read, FPS near cows.
 - `BUILD_VERSION = 125` (both scripts), static labels v125,
   texture tag `?v=125`, `version.json` = 125.
+
+## v126 -- horned improved Blender cow
+
+- Maa approved the further-refined Holstein cow from renders
+  (face profile fixed over several rounds: visible glossy brown
+  layered eyes with pale orbit halos, integrated muzzle of proper
+  size, poll/head above the ears, then curved horns starting
+  higher on the poll) and asked for it in game. LOD1 (17,790
+  tris, 15 primitives) replaces the v125 cow completely; 5 cows,
+  scale 0.95, behaviour/loot/co-op unchanged (hp 8, drops 3 raw
+  meat + 2 leather + 1 fat).
+- Game GLB (`make_game_cow.py`): embedded textures stripped
+  (Pixel GLB texture decode), constant channels pruned
+  (51 -> 3-13 per clip), clips resampled, UVs wrapped modulo 1,
+  16-bit normals; UVs kept for coat, leg coat and horn canvas
+  textures. 829,996 -> 447,528 B; `assets-animals.js`
+  3,517,885 -> 3,617,601 B (only the cow entry changed).
+  Horn vertices are 100% Head-weighted, so horns follow the head
+  in Graze/Attack/Hit/Idle/Death (Head channels) and the body in
+  Walk/Run (Hips/Chest channels).
+- Canvas textures in game: Holstein coat (`cowCoatTexture`)
+  mirrors the approved render's patch layout (jaw/eye/cheek
+  patches, narrow white blaze + nasal bridge, pale orbit halos
+  at u 0.435/0.565 so eyes read in profile), gentler warp/edge
+  noise on the head, domain-warped torn body patches, ~20,000
+  hair strokes from the patch mask; noise grids now wrap in u
+  for exact periodicity (belly seam invisible, v123 lesson).
+  Leg coat (knee/hock smudges, dusty cannon) and horn keratin
+  (base->tip gradient, subtle growth rings) also canvas-made.
+  Coat FrontSide, thin parts double-sided, metalness 0, eye
+  roughness 0.05, highlight emissive 0.55, bump coat 0.08 /
+  leg 0.05 / horn 0.04.
+- Performance: 17,790 x 5 = 88,950 cow tris (v125: 74,000),
+  15 primitives per cow; FPS on Maa's Pixel to check.
+- Validation: node --check boot/module/all bundles OK; ESLint
+  no-undef 0; 361 IDs, no dupes; no stale v125 labels/tags.
+  Boot executed in jsdom harness in shipped order (boot script
+  -> textures -> module, fake WebGL/canvas/PMREM, real THREE +
+  real GLB parse, animal/tree bundles preloaded locally because
+  jsdom cannot fetch file: script inserts) to ready title v126,
+  564 nodes: 5 cows GLB-attached at scale 0.95, procedural parts
+  hidden, all 7 actions on every cow, coat/leg/horn canvas maps
+  repeat-wrapped, metalness 0; every clip played; killAnimal
+  drops rawMeat x3 + leather x2 + fat; census crab/chicken/cow
+  5, pig 8, turtle/wolf/fox 4. Coat texture generated
+  standalone: 32.8% dark patches, seam-column mean diff 0.99,
+  eye-halo luminance 131/200 vs flank patch 18, blaze 217.
+  GLB seam analysis: 93 UV-jump triangles at |x| <= 0.067 on
+  the underside centreline, none on either flank. Character
+  GLB textured load timed out in jsdom only and fell back to
+  textureless (known harness limit). No in-game screenshot
+  (headless Chrome policy-blocked) -- Maa's Pixel check: v126
+  label, horned cows roaming/grazing, eyes visible in profile,
+  horns above ears, no flank seam, FPS near cows.
+- `BUILD_VERSION = 126` (both scripts), static labels v126,
+  texture tag `?v=126`, `version.json` = 126.
