@@ -262,3 +262,15 @@ nothing to credit.
   Badman in Blender for Island Boy (procedural geometry and
   textures, no third-party assets), LOD1 GLBs in
   `assets-trees.js`. No external licence or attribution needed.
+
+## v121 -- Blender pig (own model)
+
+- Pig: original model made by Badman in Blender for Island Boy
+  (procedural geometry, rig and Idle/Graze/Walk/Run/Attack/Hit/
+  Death animations, no third-party assets), approved by Maa from
+  renders before integration. Replaces the Polyfork pig (v48)
+  completely; that credit no longer applies to the pig. Game GLB
+  is textureless (skin texture generated on a canvas in game,
+  Maa's Pixel does not decode embedded GLB textures), LOD1
+  11,544 tris, 369,576 B shipped base64 in `assets-animals.js`.
+  No external licence or attribution needed.
