@@ -3925,3 +3925,42 @@ camera inside the cave wall, and the torch held the wrong way.
   v114 label, no grey slabs, FPS in forest.
 - `BUILD_VERSION = 114` (both scripts), static labels v114,
   texture tag `?v=114`, `version.json` = 114.
+
+## v115 -- Blender trees stop looking plasticine
+
+- Maa screenshot v114: Blender palm/leafy/bush/rock looked pale,
+  smooth and plasticine. Cause: textureless game GLBs with flat
+  colours -- the baseColorFactors were linear values that display
+  pale, instance tones multiplied above 1, and low roughness
+  (0.58-0.68 foliage) gave a plastic sheen.
+- Fix: canvas-generated surface detail in index.html (Maa's Pixel
+  does not decode embedded GLB textures, same reason as the v113
+  leaf-cluster alpha): 512px bark (deep vertical fissures, ridge
+  plates, knots, moss flecks), palm trunk (ring bands ~18 cm apart,
+  diamond leaf scars, fibres), rock (mineral patches, cracks with
+  lit edges, moss cushions), 256px leaf/dead-frond vein detail.
+  Assigned by material name with bump from the same canvas, repeat
+  scaled to the tube UVs (palm trunk v~26), roughness 0.92-1.0,
+  low envMapIntensity, rock flatShading (faceted, not a blob),
+  instance tones capped below 1, leaf-cluster leaves darkened.
+  Game GLB factors darkened too (linear values) and roughness
+  raised in make_game_bundle.py; bundle rebuilt, geometry and
+  tri counts unchanged (draw calls 22, caps/LOD/FPS work from
+  v113 untouched; five small shared canvas textures generated once).
+- Preview: renders/preview-v115.png (Blender Cycles, game LOD1 GLBs
+  with the same canvas textures rasterised to
+  renders/v115-textures/*.png) inspected -- dark fissured bark,
+  ringed palm trunk, faceted mossy rock, deep-green foliage.
+  Cluster cards still read as shards in Cycles dithered alpha;
+  in game they are alphaTest cutout as before.
+- Validation: node --check boot/module/all bundles OK; ESLint
+  no-undef 0; 354 IDs, no duplicates; jsdom boot harness executed
+  shipped order to ready title (v115 label, 564 nodes) and drove
+  initBlenderTrees with the real assets-trees.js: ready, 22 draw
+  calls, every bark/palm/rock/leaf/frond/dead/cluster material
+  has a map (bump on all but cluster), rock flat, roughness
+  0.92-1.0. No in-game screenshot (headless Chrome policy-blocked)
+  -- Maa's Pixel check: v115 label, trunks/rock/foliage no longer
+  pale plasticine, FPS in forest unchanged.
+- `BUILD_VERSION = 115` (both scripts), static labels v115,
+  texture tag `?v=115`, `version.json` = 115.
