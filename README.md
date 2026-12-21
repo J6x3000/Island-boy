@@ -4330,3 +4330,42 @@ already low, so the plant is rebuilt bushy and cheap:
   both sides, graze/walk/run, FPS near pigs.
 - `BUILD_VERSION = 123` (both scripts), static labels v123,
   texture tag `?v=123`, `version.json` = 123.
+
+## v124 -- spotted Blender pig
+
+- Maa approved the reference-based spotted pig from renders
+  (black patches, coarse bristles, floppy ears, anatomy-refined
+  torso: ribcage, hanging belly, topline, shoulder/hip muscles,
+  leg joints) and asked for it in game. LOD1 (12,886 tris,
+  bristles removed) replaces the v121 pink pig completely;
+  8 pigs, scale 0.92, behaviour/loot/wolf hunting/co-op unchanged.
+- Game GLB (`make_game_pig.py`): embedded texture stripped
+  (Pixel GLB texture decode), constant channels pruned, clips
+  resampled, UVs wrapped modulo 1, 16-bit normals. 644,700 ->
+  327,456 B; `assets-animals.js` 3,725,815 -> 3,641,655 B
+  (only the pig entry changed).
+- Spotted coat regenerated on a canvas in game (`pigSkinTexture`)
+  in body UV space (u around the body, 0.5 spine, seam under the
+  belly; v nose -> tail): same patch layout as the approved
+  render, domain-warped lobed edges, cream base, mud toward the
+  belly, ~22,000 hair strokes coloured from the patch mask.
+  Exactly periodic in u, so no flank seam (v123 lesson);
+  bumpScale 0.18 -> 0.10 so patch edges do not emboss.
+- Animations Idle/Graze/Walk/Run/Attack/Hit/Death all wired as
+  before (Graze roots with the snout down, ears flop).
+- Validation: node --check boot/module/all bundles OK; ESLint
+  no-undef 0; 361 IDs, no dupes; no stale v123 labels/tags.
+  Boot executed in jsdom harness in shipped order to ready title
+  v124, 564 nodes: 8 pigs GLB-attached (12,886 tris each,
+  103,088 total), procedural parts hidden, all 7 actions on
+  every pig, skin FrontSide / bump 0.10 / metalness 0 /
+  repeat-wrapped canvas map; every clip played, reset pose
+  upright; animal census crab/chicken/cow 5, pig 8,
+  turtle/wolf/fox 4. Canvas texture generated standalone in
+  Node and inspected: 22.5% dark patch coverage, patches on
+  both flanks and spine, u-periodic (seam columns match).
+  No in-game screenshot (headless Chrome policy-blocked) --
+  Maa's Pixel check: v124 label, spotted pigs visible roaming/
+  grazing, no flank seam, ears flop, FPS near 8 pigs.
+- `BUILD_VERSION = 124` (both scripts), static labels v124,
+  texture tag `?v=124`, `version.json` = 124.
