@@ -1,7 +1,7 @@
 {
-  "version": "0.2.7",
-  "versionCode": 13,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.2.7/IslandBoy-Unity-0.2.7.apk",
-  "notes": "8 soengut korralikult: Bald, Buzz, Crop, Long, Ponytail, Bun, Dreads, Mohawk. Habemed: None, Stubble, Short, Full, Mustache. Suu puhas.",
+  "version": "0.2.8",
+  "versionCode": 14,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.2.8/IslandBoy-Unity-0.2.8.apk",
+  "notes": "Soengud ja habemed uuesti korralikud (CC0 MakeHuman), kiiver alt ära, suu puhas.",
   "mandatory": false
 }
