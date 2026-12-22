@@ -1,7 +1,7 @@
 {
-  "version": "0.2.5",
-  "versionCode": 11,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.2.5/IslandBoy-Unity-0.2.5.apk",
-  "notes": "Soengud ja habemed õigetele pooltele: hobusesaba selja taha, habe näole.",
+  "version": "0.2.6",
+  "versionCode": 12,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.2.6/IslandBoy-Unity-0.2.6.apk",
+  "notes": "Soengud ja habemed põhjalikult ümber tehtud: tihedad juuksekiud, mohawk täishari, habe lõualuu vastu, suunurgad puhtad.",
   "mandatory": false
 }
