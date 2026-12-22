@@ -1,7 +1,7 @@
 {
-  "version": "0.2.9",
-  "versionCode": 15,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.2.9/IslandBoy-Unity-0.2.9.apk",
-  "notes": "Kiiver alt ära (Buzz/Dreads kiududena), hambad suust kustutatud, kulmud/ripsmed korras.",
+  "version": "0.2.10",
+  "versionCode": 16,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.2.10/IslandBoy-Unity-0.2.10.apk",
+  "notes": "Uus soeng Spikes (Island Boys): blondid küljed, püstised dread-piigid, punased otsad.",
   "mandatory": false
 }
