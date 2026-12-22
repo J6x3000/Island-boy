@@ -1,7 +1,7 @@
 {
-  "version": "0.2.2",
-  "versionCode": 8,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.2.2/IslandBoy-Unity-0.2.2.apk",
-  "notes": "Soengud ja habe korda, naistegelane ei veni, näo zoom automaatne, tegelast saab sõrmega keerutada.",
+  "version": "0.2.3",
+  "versionCode": 9,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.2.3/IslandBoy-Unity-0.2.3.apk",
+  "notes": "Soengud ja habe on nüüd õigetpidi, tegelane vaatab alguses kaamera poole.",
   "mandatory": false
 }
