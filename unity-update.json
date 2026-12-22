@@ -1,7 +1,7 @@
 {
-  "version": "0.2.0",
-  "versionCode": 6,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.2.0/IslandBoy-Unity-0.2.0.apk",
-  "notes": "Hallid lehekillud parandatud. Uus algusmenüü: Continue / New Game ja tegelase kohandamine.",
+  "version": "0.2.1",
+  "versionCode": 7,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.2.1/IslandBoy-Unity-0.2.1.apk",
+  "notes": "Algusmenüü parandatud: Continue / New Game ja tegelase kohandamine on nüüd nähtavad ja vajutatavad.",
   "mandatory": false
 }
