@@ -1,7 +1,7 @@
 {
-  "version": "0.2.4",
-  "versionCode": 10,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.2.4/IslandBoy-Unity-0.2.4.apk",
-  "notes": "Realistlikud Blenderi soengud ja habemed, vana soengukiht ja suunurkade jäänused eemaldatud.",
+  "version": "0.2.5",
+  "versionCode": 11,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.2.5/IslandBoy-Unity-0.2.5.apk",
+  "notes": "Soengud ja habemed õigetele pooltele: hobusesaba selja taha, habe näole.",
   "mandatory": false
 }
