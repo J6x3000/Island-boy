@@ -1,7 +1,7 @@
 {
-  "version": "0.1.3-prototype",
-  "versionCode": 4,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.1.3/IslandBoy-Unity-Prototype-0.1.3.apk",
-  "notes": "Hüppamine ei keera enam kaamerat.",
+  "version": "0.1.4-prototype",
+  "versionCode": 5,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.1.4/IslandBoy-Unity-Prototype-0.1.4.apk",
+  "notes": "Liikudes hüppamine ei keera enam kaamerat.",
   "mandatory": false
 }
