@@ -1,7 +1,7 @@
 {
-  "version": "0.2.8",
-  "versionCode": 14,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.2.8/IslandBoy-Unity-0.2.8.apk",
-  "notes": "Soengud ja habemed uuesti korralikud (CC0 MakeHuman), kiiver alt ära, suu puhas.",
+  "version": "0.2.9",
+  "versionCode": 15,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.2.9/IslandBoy-Unity-0.2.9.apk",
+  "notes": "Kiiver alt ära (Buzz/Dreads kiududena), hambad suust kustutatud, kulmud/ripsmed korras.",
   "mandatory": false
 }
