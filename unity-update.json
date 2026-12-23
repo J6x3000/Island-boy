@@ -1,7 +1,7 @@
 {
-  "version": "0.2.10",
-  "versionCode": 16,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.2.10/IslandBoy-Unity-0.2.10.apk",
-  "notes": "Uus soeng Spikes (Island Boys): blondid küljed, püstised dread-piigid, punased otsad.",
+  "version": "0.3.0",
+  "versionCode": 17,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.3.0/IslandBoy-Unity-0.3.0.apk",
+  "notes": "Korjamine ja inventuur: puud/põõsad/kivid, oksad/kivid/driftwood, marjad/hemp/seened, ressursiriba + hotbar, Stone Axe/Kirka craft.",
   "mandatory": false
 }
