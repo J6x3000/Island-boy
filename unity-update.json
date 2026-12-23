@@ -1,7 +1,7 @@
 {
-  "version": "0.3.2",
-  "versionCode": 19,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.3.2/IslandBoy-Unity-0.3.2.apk",
-  "notes": "Chop swing direction fixed: raise axe/pickaxe in front overhead, strike top-down.",
+  "version": "0.3.3",
+  "versionCode": 20,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.3.3/IslandBoy-Unity-0.3.3.apk",
+  "notes": "Kividest ei saa enam läbi jalutada.",
   "mandatory": false
 }
