@@ -1,7 +1,7 @@
 {
-  "version": "0.3.3",
-  "versionCode": 20,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.3.3/IslandBoy-Unity-0.3.3.apk",
-  "notes": "Kividest ei saa enam läbi jalutada.",
+  "version": "0.4.0",
+  "versionCode": 21,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.4.0/IslandBoy-Unity-0.4.0.apk",
+  "notes": "Ellujäämine: tervis, nälg, janu, soojus, päeva-öö tsükkel, joogivesi ja lõke.",
   "mandatory": false
 }
