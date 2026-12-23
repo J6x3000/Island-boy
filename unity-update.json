@@ -1,7 +1,7 @@
 {
-  "version": "0.3.0",
-  "versionCode": 17,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.3.0/IslandBoy-Unity-0.3.0.apk",
-  "notes": "Korjamine ja inventuur: puud/põõsad/kivid, oksad/kivid/driftwood, marjad/hemp/seened, ressursiriba + hotbar, Stone Axe/Kirka craft.",
+  "version": "0.3.1",
+  "versionCode": 18,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.3.1/IslandBoy-Unity-0.3.1.apk",
+  "notes": "Tool grip and animations: overhead axe/pickaxe chop, crouch-reach gathering, realistic jump, Stone Pickaxe name.",
   "mandatory": false
 }
