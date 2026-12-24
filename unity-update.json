@@ -1,7 +1,8 @@
 {
-  "version": "0.4.2",
-  "versionCode": 23,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.4.2/IslandBoy-Unity-0.4.2.apk",
-  "notes": "Puude ja põõsaste lehestik tihe ja ümar, kolmnurgad kadunud.",
+  "version": "0.4.3",
+  "versionCode": 24,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.4.3/IslandBoy-Unity-0.4.3.apk",
+  "sha256": "796c6998b6313987dd9c616a2d67e3f14263900e471c58119d0d5b182a77701f",
+  "notes": "Tavaliste puude tüved tahked ja pruunid. Uuendus laetakse mängu sisse, Downloads kausta faile ei kuhju.",
   "mandatory": false
 }
