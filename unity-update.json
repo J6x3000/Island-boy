@@ -1,7 +1,7 @@
 {
-  "version": "0.4.1",
-  "versionCode": 22,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.4.1/IslandBoy-Unity-0.4.1.apk",
-  "notes": "Parandus: algusmenüü, HUD ja salvestus töötavad taas.",
+  "version": "0.4.2",
+  "versionCode": 23,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.4.2/IslandBoy-Unity-0.4.2.apk",
+  "notes": "Puude ja põõsaste lehestik tihe ja ümar, kolmnurgad kadunud.",
   "mandatory": false
 }
