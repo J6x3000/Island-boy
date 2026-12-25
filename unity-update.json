@@ -1,8 +1,8 @@
 {
-  "version": "0.4.4",
-  "versionCode": 25,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.4.4/IslandBoy-Unity-0.4.4.apk",
-  "sha256": "ede42c6becbca0de235d50dba1b9dd6737937649deb86b50ff7b1711ed21e8f8",
-  "notes": "Tree and palm trunks are solid, roots sit in the ground.",
+  "version": "0.4.5",
+  "versionCode": 26,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.4.5/IslandBoy-Unity-0.4.5.apk",
+  "sha256": "a4ca208ae78707e0f0f0baa15d98ee545b45dbc7e73cbc942a1b6fdd63d8ff77",
+  "notes": "Tree and palm trunks are solid, roots sit in the ground. Update installs in-game.",
   "mandatory": false
 }
