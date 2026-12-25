@@ -1,8 +1,8 @@
 {
-  "version": "0.4.3",
-  "versionCode": 24,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.4.3/IslandBoy-Unity-0.4.3.apk",
-  "sha256": "796c6998b6313987dd9c616a2d67e3f14263900e471c58119d0d5b182a77701f",
-  "notes": "Tavaliste puude tüved tahked ja pruunid. Uuendus laetakse mängu sisse, Downloads kausta faile ei kuhju.",
+  "version": "0.4.4",
+  "versionCode": 25,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.4.4/IslandBoy-Unity-0.4.4.apk",
+  "sha256": "ede42c6becbca0de235d50dba1b9dd6737937649deb86b50ff7b1711ed21e8f8",
+  "notes": "Tree and palm trunks are solid, roots sit in the ground.",
   "mandatory": false
 }
