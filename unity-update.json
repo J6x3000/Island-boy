@@ -1,8 +1,8 @@
 {
-  "version": "0.5.0",
-  "versionCode": 27,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.5.0/IslandBoy-Unity-0.5.0.apk",
-  "sha256": "5862694bd1eefcce3a6ffaaed908e89eeff346369c0c5f333db0698889befe42",
-  "notes": "Building: foundation, walls, window, door, floor, stairs, unified roof and triangles. Ghost arrows, Rotate, Level, demolish refunds half.",
+  "version": "0.5.1",
+  "versionCode": 28,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.5.1/IslandBoy-Unity-0.5.1.apk",
+  "sha256": "86cd4d80e923f53df7a070ff530db8a3093ae1a6fc9354caaf993425be47c5b1",
+  "notes": "Building: foundation, walls, window, door, floor, stairs, unified roof and triangles. Ghost arrows, Rotate, Level, demolish refunds half. Updater installer fixed.",
   "mandatory": false
 }
