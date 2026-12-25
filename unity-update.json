@@ -1,8 +1,8 @@
 {
-  "version": "0.5.1",
-  "versionCode": 28,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.5.1/IslandBoy-Unity-0.5.1.apk",
-  "sha256": "86cd4d80e923f53df7a070ff530db8a3093ae1a6fc9354caaf993425be47c5b1",
-  "notes": "Building: foundation, walls, window, door, floor, stairs, unified roof and triangles. Ghost arrows, Rotate, Level, demolish refunds half. Updater installer fixed.",
+  "version": "0.5.2",
+  "versionCode": 29,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.5.2/IslandBoy-Unity-0.5.2.apk",
+  "sha256": "8e8318a476e83f740552ebfbb378831766b6652a3c63ce3963cd40a5b03fac13",
+  "notes": "Equilateral triangle foundation/floor/roof (Rust-style honeycomb): snaps to every square side, squares snap onto triangle sides, walls on free triangle edges. Rotate cycles snap spots.",
   "mandatory": false
 }
