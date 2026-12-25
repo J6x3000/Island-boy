@@ -1,8 +1,8 @@
 {
-  "version": "0.6.0",
-  "versionCode": 31,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.6.0/IslandBoy-Unity-0.6.0.apk",
-  "sha256": "edeff193e20ddbbb6f6c69737204d310425086867e39943e752b1fcc9b3cbaa2",
-  "notes": "Tools and crafting: Spear, Stone Sword, Torch, Fiber Shirt and Pants, Bandage, Furnace, Workbench, Anvil, metal ore and Metal Axe/Pickaxe/Sword. Update check is now cache-proof.",
+  "version": "0.6.1",
+  "versionCode": 32,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.6.1/IslandBoy-Unity-0.6.1.apk",
+  "sha256": "b5a23562b8e54ab6d8583ecf5680dcfe0451556b7003db7a7367d309ebf1e8c1",
+  "notes": "Realistic campfire: Blender stone ring, teepee logs with charred tips, glowing ember coals, particle flames, smoke and sparks, flickering light. Warmth and saved campfires unchanged.",
   "mandatory": false
 }
