@@ -1,8 +1,8 @@
 {
-  "version": "0.6.1",
-  "versionCode": 32,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.6.1/IslandBoy-Unity-0.6.1.apk",
-  "sha256": "b5a23562b8e54ab6d8583ecf5680dcfe0451556b7003db7a7367d309ebf1e8c1",
-  "notes": "Realistic campfire: Blender stone ring, teepee logs with charred tips, glowing ember coals, particle flames, smoke and sparks, flickering light. Warmth and saved campfires unchanged.",
+  "version": "0.6.2",
+  "versionCode": 33,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.6.2/IslandBoy-Unity-0.6.2.apk",
+  "sha256": "01ebcf2c78dcfe88285981a61a5c3f789b094af79516c405edfb6bf5686fb626",
+  "notes": "Realistic sunrise, sun, sunset and moon: gradient sky with warm horizon toward the sun, real-scale sun disc and halo, thin clouds, cratered moon with glow, stars only at night. Indoor camera pulls in close and walls/roof between camera and player fade, so you can see yourself inside the house. Save unchanged.",
   "mandatory": false
 }
