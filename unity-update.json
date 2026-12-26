@@ -1,8 +1,8 @@
 {
-  "version": "0.7.0",
-  "versionCode": 35,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.7.0/IslandBoy-Unity-0.7.0.apk",
-  "sha256": "9e14051ae890fc2c2750fd82416f894e0ef55d948adfff08edbc6c1b8ac58e0f",
-  "notes": "Animals and hunting: pigs, cows and wolves have HP, flee or fight back, loot raw meat, leather and fat from carcasses. Cook meat at a campfire, eat raw or cooked meat from the hotbar. Wolf pack hunts pigs, campfire holds wolves off unless you start the fight. Leather Armor (8 leather + 6 fiber, armor 12) and low-grade fuel rendered from animal fat. Save preserved (v7).",
+  "version": "0.7.1",
+  "versionCode": 36,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.7.1/IslandBoy-Unity-0.7.1.apk",
+  "sha256": "1867fb113f94be39f98d8be52bebd79fb5590fadc3034aaa2c83b93adf27ed47",
+  "notes": "UI icons everywhere (top bar, hotbar, craft, build, BAG/CRAFT/BUILD buttons), new Inventory window (BAG) with every item, and a craftable Backpack (12 fiber + 4 leather in CRAFT > Clothes) adding 10 pack slots and a pack on your back. Save preserved (v8).",
   "mandatory": false
 }
