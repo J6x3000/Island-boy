@@ -1,8 +1,8 @@
 {
-  "version": "0.6.3",
-  "versionCode": 34,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.6.3/IslandBoy-Unity-0.6.3.apk",
-  "sha256": "e894c335e20531eb85a62a91ff8da3cb03a05b19f081ae94029a729df63a135c",
-  "notes": "Realistic metal ore rock with rust veins, real tall hemp plant, realistic workbench with legs, pegboard and tools. All deployables (campfire, furnace, workbench, anvil) place with the same ghost as building: arrows, Rotate, Level, Place/Cancel, snap onto foundation/floor. Workbench must stand on a foundation or floor. Placed items demolish for half materials. Save preserved; a workbench buried under the floor lifts onto it.",
+  "version": "0.7.0",
+  "versionCode": 35,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.7.0/IslandBoy-Unity-0.7.0.apk",
+  "sha256": "9e14051ae890fc2c2750fd82416f894e0ef55d948adfff08edbc6c1b8ac58e0f",
+  "notes": "Animals and hunting: pigs, cows and wolves have HP, flee or fight back, loot raw meat, leather and fat from carcasses. Cook meat at a campfire, eat raw or cooked meat from the hotbar. Wolf pack hunts pigs, campfire holds wolves off unless you start the fight. Leather Armor (8 leather + 6 fiber, armor 12) and low-grade fuel rendered from animal fat. Save preserved (v7).",
   "mandatory": false
 }
