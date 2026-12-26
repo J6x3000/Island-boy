@@ -1,8 +1,8 @@
 {
-  "version": "0.6.2",
-  "versionCode": 33,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.6.2/IslandBoy-Unity-0.6.2.apk",
-  "sha256": "01ebcf2c78dcfe88285981a61a5c3f789b094af79516c405edfb6bf5686fb626",
-  "notes": "Realistic sunrise, sun, sunset and moon: gradient sky with warm horizon toward the sun, real-scale sun disc and halo, thin clouds, cratered moon with glow, stars only at night. Indoor camera pulls in close and walls/roof between camera and player fade, so you can see yourself inside the house. Save unchanged.",
+  "version": "0.6.3",
+  "versionCode": 34,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.6.3/IslandBoy-Unity-0.6.3.apk",
+  "sha256": "e894c335e20531eb85a62a91ff8da3cb03a05b19f081ae94029a729df63a135c",
+  "notes": "Realistic metal ore rock with rust veins, real tall hemp plant, realistic workbench with legs, pegboard and tools. All deployables (campfire, furnace, workbench, anvil) place with the same ghost as building: arrows, Rotate, Level, Place/Cancel, snap onto foundation/floor. Workbench must stand on a foundation or floor. Placed items demolish for half materials. Save preserved; a workbench buried under the floor lifts onto it.",
   "mandatory": false
 }
