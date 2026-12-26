@@ -1,8 +1,8 @@
 {
-  "version": "0.7.1",
-  "versionCode": 36,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.7.1/IslandBoy-Unity-0.7.1.apk",
-  "sha256": "1867fb113f94be39f98d8be52bebd79fb5590fadc3034aaa2c83b93adf27ed47",
-  "notes": "UI icons everywhere (top bar, hotbar, craft, build, BAG/CRAFT/BUILD buttons), new Inventory window (BAG) with every item, and a craftable Backpack (12 fiber + 4 leather in CRAFT > Clothes) adding 10 pack slots and a pack on your back. Save preserved (v8).",
+  "version": "0.7.2",
+  "versionCode": 37,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.7.2/IslandBoy-Unity-0.7.2.apk",
+  "sha256": "770c16ecc2173e1719c05adf86c4cb10bab6b81072de1b4df30968012daab89b",
+  "notes": "A much larger island around your old one (your house, inventory and save stay exactly where they were), with new hills, valleys, beaches and 4 new freshwater ponds, richer grass and ground, and a bigger clear sun and moon with halo. Save preserved (v8).",
   "mandatory": false
 }
