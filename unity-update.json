@@ -1,8 +1,8 @@
 {
-  "version": "0.7.2",
-  "versionCode": 37,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.7.2/IslandBoy-Unity-0.7.2.apk",
-  "sha256": "770c16ecc2173e1719c05adf86c4cb10bab6b81072de1b4df30968012daab89b",
-  "notes": "A much larger island around your old one (your house, inventory and save stay exactly where they were), with new hills, valleys, beaches and 4 new freshwater ponds, richer grass and ground, and a bigger clear sun and moon with halo. Save preserved (v8).",
+  "version": "0.7.3",
+  "versionCode": 38,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.7.3/IslandBoy-Unity-0.7.3.apk",
+  "sha256": "0269fad46396ad63855605497efbad960d7496cee7f4b148370a7bec065fee8a",
+  "notes": "Natural-shaped ponds with reeds and rocky banks instead of perfect circles, a mountain spring feeding a flowing river through the east pond to the sea (drinkable, wading slows you), and the sleeping bag + bed respawn system is back: craft them in CRAFT > Home, ghost-place them, and choose where to wake up when you die (bed 10 s, sleeping bag 30 s, beach 20 s with your items left on your corpse). Backpack is craftable in CRAFT > Clothes. Your house, inventory and save stay exactly where they were (save v9).",
   "mandatory": false
 }
