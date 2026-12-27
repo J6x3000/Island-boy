@@ -1,8 +1,8 @@
 {
-  "version": "0.8.5",
-  "versionCode": 50,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.5/IslandBoy-Unity-0.8.5.apk",
-  "sha256": "06948d227e693db3f961effc573ce471b7e385f4c0e41280a541e1015107a91c",
-  "notes": "Clothing fix. The white loincloth flap no longer pokes out at the back under fiber or leather pants: its model geometry is removed while pants are worn and returns when you are bare. Your house, inventory, backpack tier, position, chests, torches and save are preserved (save v11).",
+  "version": "0.8.6",
+  "versionCode": 51,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.6/IslandBoy-Unity-0.8.6.apk",
+  "sha256": "7f38d62217634c30936e84950915b071e16d32f79b6833d8f81b196e8dea4aab",
+  "notes": "Building fix. Walls, window walls and doors now snap to the free edge of an elevated foundation or floor in front of you, at deck height, and the ghost starts on the storey you are standing on. Walls can also be added from outside the deck edge. Your house, inventory, backpack tier, position, chests, torches and save are preserved (save v11).",
   "mandatory": false
 }
