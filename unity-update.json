@@ -1,8 +1,8 @@
 {
-  "version": "0.7.4",
-  "versionCode": 39,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.7.4/IslandBoy-Unity-0.7.4.apk",
-  "sha256": "04bd4eb5309b7c123ce6fc18ba0e4e5785f48c4a8c8e6713cded5e11e2821ab1",
-  "notes": "Door fix: doors now swing away from you whichever side you stand on, the open panel has no collision, and it never solidifies around you in the doorway, so opening a door cannot trap you behind it. House, inventory and save preserved (v9).",
+  "version": "0.7.5",
+  "versionCode": 40,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.7.5/IslandBoy-Unity-0.7.5.apk",
+  "sha256": "03a920d04a33c4096aa8d8f2ad40fbae593c8bf18495f78a64ec0b682aad6d41",
+  "notes": "Fully English: every menu, button, prompt, item name and message checked and confirmed in English, ready to share with English-speaking friends. Includes the door fix: doors swing away from you whichever side you stand on and cannot trap you. House, inventory and save preserved (v9).",
   "mandatory": false
 }
