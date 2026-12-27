@@ -1,8 +1,8 @@
 {
-  "version": "0.8.10",
-  "versionCode": 55,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.10/IslandBoy-Unity-0.8.10.apk",
-  "sha256": "6b8ca49551bfe3e7326b66de8c5de012df70f9fdfe0b40906b8108f57aaeaedb",
-  "notes": "Stable quality 0: the game now holds quality 0 as its home and absorbs load with a smooth invisible render-scale dip (0.88-1.00) instead of flipping quality steps every few seconds. Colour grading, MSAA and shadow quality never switch off, so the picture no longer changes between washed-out and bright. Only sustained under-38 FPS for 12 seconds drops one step, and sustained over-58 FPS for 18 seconds returns to quality 0. Grass is drawn in smaller chunks so off-screen grass costs nothing. Fixes a floating duplicate sword/tool and the white loincloth patch showing under pants. Your house, inventory, backpack, chests, torches, position and save are preserved (save v11).",
+  "version": "0.8.11",
+  "versionCode": 56,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.11/IslandBoy-Unity-0.8.11.apk",
+  "sha256": "1500a102e00ea467f5d5f8fd0dd848fb049942d8285202b6d9263e1e703172a6",
+  "notes": "Dry land is matte again: grass, sand and rock no longer shine like water or carry a sheen that moves with you; only the sea, ponds and river stay glossy. Quality 0 now reacts faster and dips render scale further (to 0.78) inside quality 0 instead of dropping frame rate, with cheaper shadows, grass, ocean and point lights. Night and base views are optimised too: nearest torches/campfires carry the light, night colours are deeper and more natural, and the pale glossy night terrain is gone. Your house, inventory, backpack, chests, torches, position and save are preserved (save v11).",
   "mandatory": false
 }
