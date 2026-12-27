@@ -1,8 +1,8 @@
 {
-  "version": "0.7.6",
-  "versionCode": 41,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.7.6/IslandBoy-Unity-0.7.6.apk",
-  "sha256": "459ad1019fa2b0a546cc8d02a8d68e532cd7aa2052caf3e0e1b2ea694b1ca90e",
-  "notes": "Animals swim now: pigs, cows and wolves wade in shallow water and swim in deep ponds, the river and the sea with heads above water and legs paddling, instead of walking underwater. Fleeing and hunting animals cross water too, and carcasses float. House, inventory, backpack and save preserved (v9). Fully English, door fix included.",
+  "version": "0.7.7",
+  "versionCode": 42,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.7.7/IslandBoy-Unity-0.7.7.apk",
+  "sha256": "0e437d207c2dddc133deeb90ab3b4ec61eed398df4da4e92f2aa0210c96ecc9c",
+  "notes": "Mushrooms: 1 in 4 starts a 50-second trip - colours saturate and wave, surfaces breathe and morph, faint geometric patterns at the edges, pupils dilate on you and the animals, and Maa's song plays while ambience mutes. Animals still attack during a trip, so watch the wolves. House, inventory, backpack and save preserved (v9). Fully English, swimming and door fix included.",
   "mandatory": false
 }
