@@ -1,8 +1,8 @@
 {
-  "version": "0.7.7",
-  "versionCode": 42,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.7.7/IslandBoy-Unity-0.7.7.apk",
-  "sha256": "0e437d207c2dddc133deeb90ab3b4ec61eed398df4da4e92f2aa0210c96ecc9c",
-  "notes": "Mushrooms: 1 in 4 starts a 50-second trip - colours saturate and wave, surfaces breathe and morph, faint geometric patterns at the edges, pupils dilate on you and the animals, and Maa's song plays while ambience mutes. Animals still attack during a trip, so watch the wolves. House, inventory, backpack and save preserved (v9). Fully English, swimming and door fix included.",
+  "version": "0.7.8",
+  "versionCode": 43,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.7.8/IslandBoy-Unity-0.7.8.apk",
+  "sha256": "4fbac47a9cd8a17c330e77c8252f51cc5a024ea1e35b20f2e6b68f29c64256f3",
+  "notes": "Mushroom trip turned up: extra intense contrast and saturation, much stronger morphing, and the sky gradually turns intense psychedelic colours. Animals attack during a trip now - wolves hunt you and pigs and cows charge, so watch out. Maa's song and dilated pupils stay. House, inventory, backpack and save preserved (v9). Fully English, swimming and door fix included.",
   "mandatory": false
 }
