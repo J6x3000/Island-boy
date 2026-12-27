@@ -1,8 +1,8 @@
 {
-  "version": "0.7.8",
-  "versionCode": 43,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.7.8/IslandBoy-Unity-0.7.8.apk",
-  "sha256": "4fbac47a9cd8a17c330e77c8252f51cc5a024ea1e35b20f2e6b68f29c64256f3",
-  "notes": "Mushroom trip turned up: extra intense contrast and saturation, much stronger morphing, and the sky gradually turns intense psychedelic colours. Animals attack during a trip now - wolves hunt you and pigs and cows charge, so watch out. Maa's song and dilated pupils stay. House, inventory, backpack and save preserved (v9). Fully English, swimming and door fix included.",
+  "version": "0.7.9",
+  "versionCode": 44,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.7.9/IslandBoy-Unity-0.7.9.apk",
+  "sha256": "850a574e36d50b56b879bb166f82ac6dd728325b3b56111ccc80edfc77b1c847",
+  "notes": "Beach respawn is instant (0 s) and wakes you on a real shoreline, far from where you died; your items stay on your corpse. Fiber plants are hemp plants again. Hotbar is 8 slots and carry is limited: Fiber Backpack (20 fiber) adds 15 pack slots, Leather Backpack (12 leather + 10 fiber, craft at your workbench base) adds 30. Tap a pack item in BAG to swap it onto the hotbar. DROP button drops items (1 / 10 / all); ground piles can be picked up and despawn after 15 minutes. New chests, ghost-placed on your base: Small Chest (12 wood, 12 slots) and Large Chest (20 wood + 4 metal bars, 24 slots, workbench base). Workbench crafting now works anywhere on the connected foundation base the workbench stands on. Demolishing a chest refunds half its materials and spills its contents onto the ground. House, inventory, backpack and save preserved (save v10, old saves migrate with nothing deleted). Fully English, swimming, door fix and mushroom trip included.",
   "mandatory": false
 }
