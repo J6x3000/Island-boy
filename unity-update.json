@@ -1,8 +1,8 @@
 {
-  "version": "0.8.3",
-  "versionCode": 48,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.3/IslandBoy-Unity-0.8.3.apk",
-  "sha256": "ad0f66154f475b898f459cf63b645cd9fa0957a96442553b2f693287bd6b69fa",
-  "notes": "Smaller leather helmet, tighter chest reach and performance fixes. The Leather Helmet now sits lower and closer to the head on both characters, with the cheek and neck flaps tucked in and the beard clear. Chests open only when you stand right next to them: the USE prompt now needs 0.60 m from the chest edge instead of 0.85 m. Wall torch and campfire lights switch off when you are more than about 30 m away, so placed torches no longer cost performance across the island, and the lower quality steps render sharper (0.90 / 0.80 scale instead of 0.85 / 0.72) so the picture is less pixelated if the frame rate dips. Your house, inventory, backpack tier, position, chests, torches and save are preserved (save v11).",
+  "version": "0.8.4",
+  "versionCode": 49,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.4/IslandBoy-Unity-0.8.4.apk",
+  "sha256": "b01000d91abadea1ce1d78492359d77a0859bc7fe3dd5689b587b4bd5480144f",
+  "notes": "HUD and controls layout. BUILD and CRAFT now sit at the top-right edge of the screen, and the BAG button sits beside the hotbar at the same height, so the left side of the screen is clear. The joystick is slightly bigger and fixed in place. You can now drag to rotate the camera from anywhere on the screen except button areas: the hotbar, BAG, BUILD, CRAFT, USE, JUMP, SPRINT, the joystick and open panels never start a camera drag, and a finger that starts on a button never rotates the camera even if it slides off. Your house, inventory, backpack tier, position, chests, torches and save are preserved (save v11).",
   "mandatory": false
 }
