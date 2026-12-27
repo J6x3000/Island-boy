@@ -1,8 +1,8 @@
 {
-  "version": "0.7.3",
-  "versionCode": 38,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.7.3/IslandBoy-Unity-0.7.3.apk",
-  "sha256": "0269fad46396ad63855605497efbad960d7496cee7f4b148370a7bec065fee8a",
-  "notes": "Natural-shaped ponds with reeds and rocky banks instead of perfect circles, a mountain spring feeding a flowing river through the east pond to the sea (drinkable, wading slows you), and the sleeping bag + bed respawn system is back: craft them in CRAFT > Home, ghost-place them, and choose where to wake up when you die (bed 10 s, sleeping bag 30 s, beach 20 s with your items left on your corpse). Backpack is craftable in CRAFT > Clothes. Your house, inventory and save stay exactly where they were (save v9).",
+  "version": "0.7.4",
+  "versionCode": 39,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.7.4/IslandBoy-Unity-0.7.4.apk",
+  "sha256": "04bd4eb5309b7c123ce6fc18ba0e4e5785f48c4a8c8e6713cded5e11e2821ab1",
+  "notes": "Door fix: doors now swing away from you whichever side you stand on, the open panel has no collision, and it never solidifies around you in the doorway, so opening a door cannot trap you behind it. House, inventory and save preserved (v9).",
   "mandatory": false
 }
