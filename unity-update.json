@@ -1,8 +1,8 @@
 {
-  "version": "0.7.5",
-  "versionCode": 40,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.7.5/IslandBoy-Unity-0.7.5.apk",
-  "sha256": "03a920d04a33c4096aa8d8f2ad40fbae593c8bf18495f78a64ec0b682aad6d41",
-  "notes": "Fully English: every menu, button, prompt, item name and message checked and confirmed in English, ready to share with English-speaking friends. Includes the door fix: doors swing away from you whichever side you stand on and cannot trap you. House, inventory and save preserved (v9).",
+  "version": "0.7.6",
+  "versionCode": 41,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.7.6/IslandBoy-Unity-0.7.6.apk",
+  "sha256": "459ad1019fa2b0a546cc8d02a8d68e532cd7aa2052caf3e0e1b2ea694b1ca90e",
+  "notes": "Animals swim now: pigs, cows and wolves wade in shallow water and swim in deep ponds, the river and the sea with heads above water and legs paddling, instead of walking underwater. Fleeing and hunting animals cross water too, and carcasses float. House, inventory, backpack and save preserved (v9). Fully English, door fix included.",
   "mandatory": false
 }
