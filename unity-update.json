@@ -1,8 +1,8 @@
 {
-  "version": "0.8.8",
-  "versionCode": 53,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.8/IslandBoy-Unity-0.8.8.apk",
-  "sha256": "cb8ba9a15b7ad171ff00405a4f90b08e02d41a1c3a2ba0dd7d9e4d40c4e4deb0",
-  "notes": "Drink prompt only at the water's edge, one held tool at a time, BUILD/CRAFT buttons moved slightly down, and new metal armor in CRAFT > Clothes: Metal Helmet (armor 5), Metal Cuirass (armor 9) and Metal Leg Armor (armor 6), crafted separately at a Workbench + Anvil from metal bars, fiber and leather. Full set armor 20. Your house, inventory, backpack tier, position, chests, torches and save are preserved (save v11).",
+  "version": "0.8.9",
+  "versionCode": 54,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.9/IslandBoy-Unity-0.8.9.apk",
+  "sha256": "2afe3a36ae76aa6c19131cdf5002d70fe2017732e1011104fb28ad70c0dc51ba",
+  "notes": "Graphics stage 1: erosion-noise gullies and sediment on the terrain (your house ground height is unchanged), PBR materials with normal/roughness/metallic maps for wood, rock, leather, cloth, skin and metal, a wave shader with travelling waves, shore foam, sky reflection and sun/moon glints on the sea, ponds and river, and filmic colour grading. Adaptive quality drops grading and wave detail first if FPS falls. Your house, inventory, backpack tier, position, chests, torches and save are preserved (save v11).",
   "mandatory": false
 }
