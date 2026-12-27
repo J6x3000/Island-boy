@@ -1,8 +1,8 @@
 {
-  "version": "0.8.6",
-  "versionCode": 51,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.6/IslandBoy-Unity-0.8.6.apk",
-  "sha256": "7f38d62217634c30936e84950915b071e16d32f79b6833d8f81b196e8dea4aab",
-  "notes": "Building fix. Walls, window walls and doors now snap to the free edge of an elevated foundation or floor in front of you, at deck height, and the ghost starts on the storey you are standing on. Walls can also be added from outside the deck edge. Your house, inventory, backpack tier, position, chests, torches and save are preserved (save v11).",
+  "version": "0.8.7",
+  "versionCode": 52,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.7/IslandBoy-Unity-0.8.7.apk",
+  "sha256": "ad759581ed88f3d7bd9e44b2e45abeb9223811a5c27e4381a828ff75fbeea74a",
+  "notes": "Building fix. Standing on an upper floor or roof deck, the Floor ghost now extends that deck at the same height when a wall stands below the shared or far edge, instead of refusing one storey too high. Roof and triangle floor/roof ghosts follow the same deck level, and the ghost snaps to the supported cell in front of you at a deck edge. Use Level+ for the ceiling above a deck. Your house, inventory, backpack tier, position, chests, torches and save are preserved (save v11).",
   "mandatory": false
 }
