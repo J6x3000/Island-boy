@@ -1,8 +1,8 @@
 {
-  "version": "0.8.15",
-  "versionCode": 60,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.15/IslandBoy-Unity-0.8.15.apk",
-  "sha256": "ab92477a8f7ca7723f279e4249790f200012ee92d2b6e9c042717eba275bafe6",
-  "notes": "Pine forest inland, palms back on the beach, shore cobbles and a proper sword grip! Palms grow only on the true sea beach. Inland is a dense pine forest like your reference photos: layered-whorl pines with feathery needle sprays, fern carpet, snags, fallen logs, rocks and mushrooms - everything gatherable. Small rounded shore stones cluster at pond, river and sea waterlines. A few more animals roam in small groups. A clear perimeter is kept around your foundations and grows as you build. Your fingers now curl around the sword grip in a real fist. House, inventory, backpack, chests, torches, position and save preserved (save v11).",
+  "version": "0.8.16",
+  "versionCode": 61,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.16/IslandBoy-Unity-0.8.16.apk",
+  "sha256": "b126ba95db7f4b4f8e3ece72b74f3617978cefb6a1d1dd72ac54dec9e09cf060",
+  "notes": "Buddy has arrived! Wild dogs and cats roam the island - 5 dog breeds and 6 cat breeds including the grey longhair. Feed one meat to tame your Buddy: it follows you, sits and stays with USE, helps you fight wolves and night stalkers, and needs food and care. Craft a Kennel or Cat House in CRAFT > Home as its respawn home. Wolves and Buddy wear real fur cards that thin out with distance for FPS. Volumetric layered clouds and transparent rain included. House, inventory, backpack, chests, torches, position and save preserved (save v11).",
   "mandatory": false
 }
