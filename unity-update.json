@@ -1,8 +1,8 @@
 {
-  "version": "0.8.13",
-  "versionCode": 58,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.13/IslandBoy-Unity-0.8.13.apk",
-  "sha256": "389e2768e9a95531c16a7c618685434e50db3cfb4d981be9d24ffda5ac2e4b5b",
-  "notes": "Animals now live spread across the island in small groups in their own biomes - pig pairs in forest, meadow and the dry south, cow pairs on meadows, and two wolf packs in the north-west forest and north-east highland - wandering and respawning around their own homes instead of gathering near your base. Inland is greener: twice as many leafy trees and bushes (all gatherable, palms still only on the beach), more grass, and wild flowers in six colours drifting through meadows and forest. Your house, inventory, backpack, chests, torches, position and save are preserved (save v11).",
+  "version": "0.8.14",
+  "versionCode": 59,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.14/IslandBoy-Unity-0.8.14.apk",
+  "sha256": "b6f0ab3be0ffb5b235296fdd593317375558f06eeaf0fe7f9ef05720fff5b23a",
+  "notes": "Farming, turtles, rainwater and weather! Find potato, carrot and pumpkin seeds in berry bushes, hemp and mushrooms, craft Small (1 plant) and Large (4 plants) Garden Plots in CRAFT > Home, ghost-place them on open soil, plant, water by hand or let rain do it, harvest crops plus seeds back, and eat them raw or cooked at a campfire. Sea turtles now live on the beaches - hunt one for a Turtle Shell and meat, then craft a Rainwater Collector (1 shell + 6 wood + 4 fiber) that fills only under open sky when it rains; drink from it or fill a Waterskin (CRAFT > Tools, 3 drinks). The island has weather now: clear, cloudy, rain and storms with lightning and thunder - you stay dry under a roof, but exposed rain chills you. Your house, inventory, backpack, chests, torches, position and save are preserved (save v11).",
   "mandatory": false
 }
