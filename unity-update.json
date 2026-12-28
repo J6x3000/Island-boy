@@ -1,8 +1,8 @@
 {
-  "version": "0.8.11",
-  "versionCode": 56,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.11/IslandBoy-Unity-0.8.11.apk",
-  "sha256": "1500a102e00ea467f5d5f8fd0dd848fb049942d8285202b6d9263e1e703172a6",
-  "notes": "Dry land is matte again: grass, sand and rock no longer shine like water or carry a sheen that moves with you; only the sea, ponds and river stay glossy. Quality 0 now reacts faster and dips render scale further (to 0.78) inside quality 0 instead of dropping frame rate, with cheaper shadows, grass, ocean and point lights. Night and base views are optimised too: nearest torches/campfires carry the light, night colours are deeper and more natural, and the pale glossy night terrain is gone. Your house, inventory, backpack, chests, torches, position and save are preserved (save v11).",
+  "version": "0.8.12",
+  "versionCode": 57,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.12/IslandBoy-Unity-0.8.12.apk",
+  "sha256": "3e59540ad6d933bc591b3ff1c1aed2fe400552ace719af83a46fe02df67b9ea1",
+  "notes": "The island is bigger and wilder: higher mountains, valleys, cliff benches, forest, meadow and dry southern biomes, two new ponds and a second river through the west valley to the sea. Palm trees now grow only on the beach, and chopping a palm may shake a coconut loose - collect it from the ground and eat it for hunger and thirst. Your house ground is unchanged exactly, and your house, inventory, backpack, chests, torches, position and save are preserved (save v11).",
   "mandatory": false
 }
