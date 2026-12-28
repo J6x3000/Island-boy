@@ -1,8 +1,8 @@
 {
-  "version": "0.8.16",
-  "versionCode": 61,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.16/IslandBoy-Unity-0.8.16.apk",
-  "sha256": "b126ba95db7f4b4f8e3ece72b74f3617978cefb6a1d1dd72ac54dec9e09cf060",
-  "notes": "Buddy has arrived! Wild dogs and cats roam the island - 5 dog breeds and 6 cat breeds including the grey longhair. Feed one meat to tame your Buddy: it follows you, sits and stays with USE, helps you fight wolves and night stalkers, and needs food and care. Craft a Kennel or Cat House in CRAFT > Home as its respawn home. Wolves and Buddy wear real fur cards that thin out with distance for FPS. Volumetric layered clouds and transparent rain included. House, inventory, backpack, chests, torches, position and save preserved (save v11).",
+  "version": "0.8.17",
+  "versionCode": 62,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.17/IslandBoy-Unity-0.8.17.apk",
+  "sha256": "d73b052f43b21bdeb845274e4a6164d2937e01576cb39648740aaac4f6f1eac6",
+  "notes": "Rain now covers the whole sky with dark clouds and clears when the rain stops, and the square cloud shapes are gone. Picked berry bushes lose their berries until they regrow, trees sit on their roots, every inland pond and river is drinkable at the edge, sea turtles stay on the sea beach, and USE prompts only appear when you stand beside the thing. House, inventory, backpack, chests, torches, position and save preserved (save v11).",
   "mandatory": false
 }
