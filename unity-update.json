@@ -1,8 +1,8 @@
 {
-  "version": "0.8.20",
-  "versionCode": 65,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.20/IslandBoy-Unity-0.8.20.apk",
-  "sha256": "e6366701fc7534c4ab3f520fb4391d255fa22740991f0070a2987e61bf0641c7",
-  "notes": "Furniture is here: craft a Table, Chair, Shelf, Fireplace and Rug under CRAFT > Home > Furniture and ghost-place them like other deployables. Stand beside a chair and tap USE to sit; move, jump or USE stands you up. The fireplace gives real flames, light and warmth, and the rug is flat to walk over. BUILD and CRAFT are now neat dropdown menus on the right side of the screen: tap a category to open it, cards show the icon, name, cost and how many you have. When food, bandages or other usable items run out, their icon now disappears completely instead of leaving an empty ghost. The cave end wall is sealed (no bright seams or grass inside), the entrance light shaft is soft and feathered, and the cave runs lighter: grass, rain and clouds are no longer drawn deep inside. House, inventory, backpack, chests, torches, Buddy, position and save preserved (save v11).",
+  "version": "0.8.21",
+  "versionCode": 66,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.21/IslandBoy-Unity-0.8.21.apk",
+  "sha256": "7c30729b51dd5b5db4e9f4a0f636f9053324ed93c2223fdfff122e4bf68b98c9",
+  "notes": "The sky now scatters real air: pale haze melts the horizon into the sea at noon, sunrise and sunset glow warm toward the sun, the sun itself turns deep red on the horizon, and distant land fades into the same haze colour. Rain still covers the whole sky dark, then clears. New building: Wooden Fence (4 wood) and Wooden Gate (5 wood + 1 fiber) under BUILD > Fence & Gate, and Balcony Railing (4 wood) under BUILD > Floors & Stairs. All three use the same ghost placement (arrows, Rotate, Level, Place, Cancel): fence and gate snap to ground, foundation and floor edges, the gate opens and closes with USE beside it and never traps you, and the railing snaps to free floor edges so you cannot walk off your balcony. Closed fence, gate and railing also block animals and night stalkers. New Game customization now shows a bare survivor (no old armor) so every appearance change is visible, and a new Buddy row lets you pick None or any of the 11 dog and cat breeds: your chosen Buddy stands beside you in the preview and starts tamed beside you, saved. House, inventory, backpack, chests, torches, Buddy, position and save preserved (save v11).",
   "mandatory": false
 }
