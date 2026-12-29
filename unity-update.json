@@ -1,8 +1,8 @@
 {
-  "version": "0.8.24",
-  "versionCode": 69,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.24/IslandBoy-Unity-0.8.24.apk",
-  "sha256": "bc2d9a6dd17c8b2e5abd36baebb609aa4e34039f9bb2d557cfdf6820563725ee",
-  "notes": "Hold USE to farm: keep your finger on USE and you keep chopping trees, mining stone and metal ore, gathering and swinging at animals instead of tapping for every hit. Tapping works exactly as before, and one-shot things (doors, gates, chests, drinking, Buddy, cooking) still only respond to a tap, so holding can never toggle a door open and shut. Also fixed hitting through walls: a night stalker pacing outside your house can no longer be hit from inside through a wall, window or closed door, and loot cannot be taken through a wall either; an open doorway is still a real gap you can swing through. House, inventory, backpack, chests, torches, Buddy, position and save preserved (save v11).",
+  "version": "0.8.25",
+  "versionCode": 70,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.25/IslandBoy-Unity-0.8.25.apk",
+  "sha256": "517424407475b09ec7cff051c453d9731f301b6240283ba04268ae7a49a06bb7",
+  "notes": "The shotgun is here. Make charcoal at the Fireplace (USE adds 2 wood, collect +3 charcoal after 45s), mine sulfur ore on high rocky ground with a Metal Pickaxe, cook it in the Furnace (CRAFT > Stations > Work Stations), mix gunpowder x2 (CRAFT > Stations > Fuel) and craft Shotgun Shells x4 and the Shotgun itself in CRAFT > Weapons at a Workbench + Anvil. Select the shotgun and tap or hold USE to fire: 8 pellets, best at 5-15 m, weak past 20 m, 5 shells in the tube reloading shell by shell. Walls, floors, fences and terrain block pellets, Buddy is never hit, and the bang alerts wolves and stalkers within about 40 m. New HELP button explains the whole chain. House, inventory, backpack, chests, Buddy, position and save preserved (save v11).",
   "mandatory": false
 }
