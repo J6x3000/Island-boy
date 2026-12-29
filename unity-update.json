@@ -1,8 +1,8 @@
 {
-  "version": "0.8.22",
-  "versionCode": 67,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.22/IslandBoy-Unity-0.8.22.apk",
-  "sha256": "860eb8d066430179aaded488b8e2d1d51571caf80679006ecb4af36324ee6db9",
-  "notes": "Fixed transparent underwear in character customization: both the male and female survivor now wear a proper opaque brown loincloth (front, back and side panels) instead of see-through briefs. The grip-curl hand mesh no longer overrides the loincloth when you open New Game from an armored save, and pants/armor still hide the loincloth underneath as before. House, inventory, backpack, chests, torches, Buddy, position and save preserved (save v11).",
+  "version": "0.8.23",
+  "versionCode": 68,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.23/IslandBoy-Unity-0.8.23.apk",
+  "sha256": "59701cb8cb2e1090892c406469b1f4c33c5e5491b732fe7483fb11806b6e7ce2",
+  "notes": "Interior walls are here: Wall, Window Wall and Door now snap green on shared edges between neighbouring foundations, floors and triangle pieces, so you can partition a house into rooms (honeycomb layouts included) and put doors inside the house. Interior doors open, close solid and prompt only beside them, and a closed exterior still seals the house at night. The backpack also sits flush on your back again, bare or in shirt, leather or metal armor, with one strap over each shoulder instead of floating behind you. House, inventory, backpack, chests, torches, Buddy, position and save preserved (save v11).",
   "mandatory": false
 }
