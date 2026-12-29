@@ -1,8 +1,8 @@
 {
-  "version": "0.8.23",
-  "versionCode": 68,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.23/IslandBoy-Unity-0.8.23.apk",
-  "sha256": "59701cb8cb2e1090892c406469b1f4c33c5e5491b732fe7483fb11806b6e7ce2",
-  "notes": "Interior walls are here: Wall, Window Wall and Door now snap green on shared edges between neighbouring foundations, floors and triangle pieces, so you can partition a house into rooms (honeycomb layouts included) and put doors inside the house. Interior doors open, close solid and prompt only beside them, and a closed exterior still seals the house at night. The backpack also sits flush on your back again, bare or in shirt, leather or metal armor, with one strap over each shoulder instead of floating behind you. House, inventory, backpack, chests, torches, Buddy, position and save preserved (save v11).",
+  "version": "0.8.24",
+  "versionCode": 69,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.24/IslandBoy-Unity-0.8.24.apk",
+  "sha256": "bc2d9a6dd17c8b2e5abd36baebb609aa4e34039f9bb2d557cfdf6820563725ee",
+  "notes": "Hold USE to farm: keep your finger on USE and you keep chopping trees, mining stone and metal ore, gathering and swinging at animals instead of tapping for every hit. Tapping works exactly as before, and one-shot things (doors, gates, chests, drinking, Buddy, cooking) still only respond to a tap, so holding can never toggle a door open and shut. Also fixed hitting through walls: a night stalker pacing outside your house can no longer be hit from inside through a wall, window or closed door, and loot cannot be taken through a wall either; an open doorway is still a real gap you can swing through. House, inventory, backpack, chests, torches, Buddy, position and save preserved (save v11).",
   "mandatory": false
 }
