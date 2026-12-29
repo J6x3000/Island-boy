@@ -1,8 +1,8 @@
 {
-  "version": "0.8.19",
-  "versionCode": 64,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.19/IslandBoy-Unity-0.8.19.apk",
-  "sha256": "c7fec5b20dcdf71c897be7dfaad16c8fb075972d7eb090f4d77be8d08108b92b",
-  "notes": "A compass now runs along the top edge of the screen, like a heading tape: the fixed marker in the centre shows the direction you are facing, and N, NE, E, SE, S, SW, W, NW with degree numbers slide past as you turn the camera. North is toward the island's north mountains, east toward the sunrise side. House, inventory, backpack, chests, torches, Buddy, position and save preserved (save v11).",
+  "version": "0.8.20",
+  "versionCode": 65,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.20/IslandBoy-Unity-0.8.20.apk",
+  "sha256": "e6366701fc7534c4ab3f520fb4391d255fa22740991f0070a2987e61bf0641c7",
+  "notes": "Furniture is here: craft a Table, Chair, Shelf, Fireplace and Rug under CRAFT > Home > Furniture and ghost-place them like other deployables. Stand beside a chair and tap USE to sit; move, jump or USE stands you up. The fireplace gives real flames, light and warmth, and the rug is flat to walk over. BUILD and CRAFT are now neat dropdown menus on the right side of the screen: tap a category to open it, cards show the icon, name, cost and how many you have. When food, bandages or other usable items run out, their icon now disappears completely instead of leaving an empty ghost. The cave end wall is sealed (no bright seams or grass inside), the entrance light shaft is soft and feathered, and the cave runs lighter: grass, rain and clouds are no longer drawn deep inside. House, inventory, backpack, chests, torches, Buddy, position and save preserved (save v11).",
   "mandatory": false
 }
