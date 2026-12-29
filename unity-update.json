@@ -1,8 +1,8 @@
 {
-  "version": "0.8.17",
-  "versionCode": 62,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.17/IslandBoy-Unity-0.8.17.apk",
-  "sha256": "d73b052f43b21bdeb845274e4a6164d2937e01576cb39648740aaac4f6f1eac6",
-  "notes": "Rain now covers the whole sky with dark clouds and clears when the rain stops, and the square cloud shapes are gone. Picked berry bushes lose their berries until they regrow, trees sit on their roots, every inland pond and river is drinkable at the edge, sea turtles stay on the sea beach, and USE prompts only appear when you stand beside the thing. House, inventory, backpack, chests, torches, position and save preserved (save v11).",
+  "version": "0.8.18",
+  "versionCode": 63,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.18/IslandBoy-Unity-0.8.18.apk",
+  "sha256": "6f9c424f0c5e9138660d8c124a45236af271b28efe6135da5eccb2a2d1ebba4e",
+  "notes": "A secret cave hides in the south-east mountains: head north-east up the slope from the south-east pond and look for the rock arch facing you. Inside it is dark, so bring a torch or craft the new Lantern Helmet (CRAFT > Tools, 2 metal bars + 2 fuel + 2 fiber at a Workbench). Cave stalkers guard the tunnel and the Alpha Stalker boss waits in the end chamber. Beat it to take the Ancient Greatsword and open the treasure chest, which refills every 3 days. House, inventory, backpack, chests, torches, position and save preserved (save v11).",
   "mandatory": false
 }
