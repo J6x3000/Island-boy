@@ -1,8 +1,8 @@
 {
-  "version": "0.8.27",
-  "versionCode": 72,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.27/IslandBoy-Unity-0.8.27.apk",
-  "sha256": "d51730c9ad1a2a5dcb8572c960a032d5a7adacd93514b84256e3dd33dfada712",
-  "notes": "Interior walls in honeycomb bases are fixed: a diagonal triangle-edge wall no longer blocks a wall, window or door on a different shared inside edge with a false Wall already here message. True duplicates on the same edge are still refused. HELP moved to the top-left corner and now opens a full game tutorial with dropdown categories and simple explanations: controls, survival, gathering and crafting, building, food water and farming, animals and Buddy, night cave and boss, metal and shotgun. House, inventory, backpack, chests, Buddy, position and save preserved (save v11).",
+  "version": "0.8.28",
+  "versionCode": 73,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.28/IslandBoy-Unity-0.8.28.apk",
+  "sha256": "7b420399e517b302fe083fdd260ca656d9e1720cc268f8cbc2ca453f847cd467",
+  "notes": "Sulfur ore nodes now use a realistic volcanic rock model with yellow sulfur crust and crystal clusters instead of the recoloured metal ore with cube shards; mining rules are unchanged (Metal Pickaxe only, 6 hits, +2 sulfur ore per hit, respawn). The straw hat is now a woven Blender model with a fibre band and rear knot, and the old fiber clothes are replaced by a woven Straw Shirt and Straw Pants in the same style on both the male and female characters. Fiber Shirt and Fiber Pants are renamed to Straw Shirt and Straw Pants everywhere; your existing shirt and pants stay in your inventory, backpack and chests. Backpack fit over the straw shirt and leather armor was adjusted so the pack sits flush without clipping. House, inventory, backpack, chests, Buddy, position and save preserved (save v11).",
   "mandatory": false
 }
