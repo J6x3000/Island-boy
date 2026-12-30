@@ -1,8 +1,8 @@
 {
-  "version": "0.8.28",
-  "versionCode": 73,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.28/IslandBoy-Unity-0.8.28.apk",
-  "sha256": "7b420399e517b302fe083fdd260ca656d9e1720cc268f8cbc2ca453f847cd467",
-  "notes": "Sulfur ore nodes now use a realistic volcanic rock model with yellow sulfur crust and crystal clusters instead of the recoloured metal ore with cube shards; mining rules are unchanged (Metal Pickaxe only, 6 hits, +2 sulfur ore per hit, respawn). The straw hat is now a woven Blender model with a fibre band and rear knot, and the old fiber clothes are replaced by a woven Straw Shirt and Straw Pants in the same style on both the male and female characters. Fiber Shirt and Fiber Pants are renamed to Straw Shirt and Straw Pants everywhere; your existing shirt and pants stay in your inventory, backpack and chests. Backpack fit over the straw shirt and leather armor was adjusted so the pack sits flush without clipping. House, inventory, backpack, chests, Buddy, position and save preserved (save v11).",
+  "version": "0.8.29",
+  "versionCode": 74,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.29/IslandBoy-Unity-0.8.29.apk",
+  "sha256": "0e64025eef3e40d825716c0d22afb071e6444b9b63f9e24010e69e8e9dcb6977",
+  "notes": "Every menu now closes from a red X button centred on the top edge of the panel: BAG, BUILD, CRAFT, HELP, chest, garden plot, drop and demolish panels, plus the character creation and overwrite-confirm panels. The old corner X is gone. The compass strip hides while a menu is open so the X never sits over it, and comes back when you close the menu. There are now 30 sulfur ore nodes on the island instead of 18, spread over high rocky ground in every part of the island; mining is unchanged (Metal Pickaxe only, 6 hits, +2 sulfur ore per hit, respawn). House, inventory, backpack, chests, Buddy, position and save preserved (save v11).",
   "mandatory": false
 }
