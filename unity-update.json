@@ -1,8 +1,8 @@
 {
-  "version": "0.8.31",
-  "versionCode": 76,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.31/IslandBoy-Unity-0.8.31.apk",
-  "sha256": "5b670662a46f22d0c0a1ea6cd3714fb8e681d1fb43e3e3c1d5862b73cef1eb2b",
-  "notes": "Straw clothes fit properly now: the shirt, sleeves and pants were re-fitted to the body (no more barrel torso or pad shoulders) and the backpack sits against the back instead of floating behind it. Night and indoor performance work: stars, clouds, grass and small ground items no longer draw when walls hide them, and quality steps now pull in detail distance as well as resolution, so the base at night should hold frame rate better. Fishing, top-centre menu X and extra sulfur ore from the previous updates are included. House, inventory, backpack, chests, Buddy, position and save preserved (save v11).",
+  "version": "0.8.32",
+  "versionCode": 77,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.32/IslandBoy-Unity-0.8.32.apk",
+  "sha256": "5e5300043ade3096fef2ac5f0c3af221271b8b7a08129509008614748d720017",
+  "notes": "New equipment screen: BAG now shows EQUIPMENT on the left (character silhouette with head, torso and legs slots plus your Armor Rating) and INVENTORY on the right, like the reference picture. Crafted clothes land in your inventory first \u2014 tap a piece, then Equip to wear it; tap a worn piece on the left to take it off. Worn armor takes no inventory space, and only worn pieces give armor. Clothes you were already wearing stay on. House, inventory, backpack, chests, Buddy, position and save preserved (save v11).",
   "mandatory": false
 }
