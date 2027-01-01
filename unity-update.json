@@ -1,8 +1,8 @@
 {
-  "version": "0.8.33",
-  "versionCode": 78,
-  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.33/IslandBoy-Unity-0.8.33.apk",
-  "sha256": "26bc5fd6b9f4678c87f242fd6a8e034973bcbc02d7739105b26fff5577cd8fea",
-  "notes": "A very large snowy mountain now rises in the far south-west corner of the island, with a spiral path (stone cairns mark the climb) to its snowy peak. A frost dragon guards a great treasure there: the Dragon Sword (damage 12, the strongest weapon) and the Dragon Armor set (armor 29, stronger than metal 20, styled after the dragon itself). The dragon fights with claw swipes and freezing breath, the snow drains warmth, and dragon and treasure return after 5 game days. Equip the armor in BAG like other clothes. House, inventory, backpack, chests, Buddy, position and save preserved (save v11).",
+  "version": "0.8.34",
+  "versionCode": 79,
+  "apkUrl": "https://github.com/J6x3000/Island-boy/releases/download/unity-v0.8.34/IslandBoy-Unity-0.8.34.apk",
+  "sha256": "b95c82efa8f359e9a70906d142c150c1058546b23d0b7676ace71aa4b4825a0f",
+  "notes": "Dragon peak visual fixes: the flat blue rectangles on the snowy mountain are now proper faceted ice crystal clusters, the path cairns are irregular stacked stones instead of snowman-like smooth balls, and the Frost Dragon breathes a soft cone of frost particles instead of huge white cylinders. House, inventory, backpack, chests, Buddy, position and save preserved (save v11).",
   "mandatory": false
 }
